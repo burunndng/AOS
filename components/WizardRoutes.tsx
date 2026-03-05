@@ -55,6 +55,7 @@ const ChronobiologyProtocolWizard = lazy(() => import('./wizards/ChronobiologyPr
 const RelationalBlueprintWizard = lazy(() => import('./wizards/RelationalBlueprintWizard.tsx'));
 const PolyvagalWizard = lazy(() => import('./wizards/PolyvagalWizard'));
 const RealityTunnelWizard = lazy(() => import('./wizards/RealityTunnelWizard.tsx'));
+const RelationalPatternTracker = lazy(() => import('./wizards/RelationalPatternTracker.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -583,6 +584,13 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
             case 'chronobiology':
               return (
                 <ChronobiologyProtocolWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                />
+              );
+            case 'relational':
+              return (
+                <RelationalPatternTracker
                   isOpen={true}
                   onClose={() => navigateBack()}
                 />

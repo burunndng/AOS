@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSubscription } from '../../hooks/useSubscription';
-import { X, ArrowRight, ArrowLeft, Check, BookOpen, Users, Clock, Target, Sparkles, Info, Star, TrendingUp, Video } from 'lucide-react';
+import { X, ChevronRight, ChevronLeft, Save, Loader2, ArrowRight, BookOpen, Target, Info, Star, Eye, Compass, Sunrise, Flame } from 'lucide-react';
 import { IntegratedInsight } from '../../types.ts';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { MeditationPractice } from '../../data/meditationPractices.ts';
@@ -24,6 +24,49 @@ interface MeditationWizardProps {
 
 type WizardStep = 'welcome' | 'assessment' | 'results' | 'practice-details';
 
+// ─── Step metadata ─────────────────────────────────────────────────────────────
+
+const SECTION_ICONS = [Compass, Target, Eye, Sunrise, Flame];
+
+const STEP_META = [
+  { label: 'Welcome', icon: Compass, desc: 'Set your intention for practice' },
+  { label: 'Discovery', icon: Eye, desc: 'Explore your inner landscape' },
+  { label: 'Recommendations', icon: Star, desc: 'Your personalised matches' },
+  { label: 'Deep Dive', icon: BookOpen, desc: 'Full practice exploration' },
+];
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">{children}</p>;
+}
+
+function StepRail({ current, steps }: { current: number; steps: typeof STEP_META }) {
+  return (
+    <div className="flex flex-col gap-1 py-2">
+      {steps.map((meta, i) => {
+        const Icon = meta.icon;
+        const done = i < current;
+        const active = i === current;
+        return (
+          <div key={i} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 ${active ? 'bg-amber-500/10 border border-amber-500/20' : done ? 'opacity-60' : 'opacity-30'}`}>
+            <div className={`shrink-0 ${active ? 'text-amber-400' : done ? 'text-amber-600' : 'text-stone-600'}`}>
+              <Icon size={18} />
+            </div>
+            <div className="min-w-0">
+              <p className={`text-xs font-semibold font-serif truncate ${active ? 'text-amber-300' : done ? 'text-stone-400' : 'text-stone-600'}`}>
+                {meta.label}
+              </p>
+              {active && <p className="text-[10px] text-stone-500 leading-tight mt-0.5">{meta.desc}</p>}
+            </div>
+            {done && <div className="ml-auto shrink-0 w-1.5 h-1.5 rounded-full bg-amber-600" />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function MeditationWizard({ onClose, onSessionSave, insightContext, markInsightAsAddressed }: MeditationWizardProps) {
   const { recordWizardSession } = useSubscription();
   const [step, setStep] = useState<WizardStep>('welcome');
@@ -34,9 +77,11 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
   const [showIntroScreens, setShowIntroScreens] = useState(false);
   const [meditationPractices, setMeditationPractices] = useState<any>([]);
   const [isDataLoading, setIsDataLoading] = useState(true);
+  const [clarityBefore, setClarityBefore] = useState(50);
+  const [clarityAfter, setClarityAfter] = useState(50);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Dynamically import meditation practices to reduce main bundle
     import('../../data/meditationPractices.ts').then(module => {
       setMeditationPractices(module.default || []);
       setIsDataLoading(false);
@@ -46,11 +91,15 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     });
   }, []);
 
+  // Scroll to top on step/section change
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [step, currentSectionIndex]);
+
   const questionsBySection = getQuestionsBySection();
   const currentSection = sectionOrder[currentSectionIndex];
   const currentQuestions = questionsBySection[currentSection] || [];
 
-  // Check if current section is complete
   const isSectionComplete = () => {
     return currentQuestions.every(q => answers[q.id] !== undefined);
   };
@@ -63,7 +112,6 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     if (currentSectionIndex < sectionOrder.length - 1) {
       setCurrentSectionIndex(prev => prev + 1);
     } else {
-      // Assessment complete, generate recommendations
       generateRecommendations();
     }
   };
@@ -75,12 +123,8 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
   };
 
   const generateRecommendations = () => {
-    // Prevent generating recommendations if data is still loading
-    if (isDataLoading || meditationPractices.length === 0) {
-      return;
-    }
+    if (isDataLoading || meditationPractices.length === 0) return;
 
-    // Build user profile from answers
     const userProfile: UserProfile = {
       background: {
         cultural: answers['cultural-background'],
@@ -111,10 +155,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
 
     const report = meditationRecommender.generateReport(meditationPractices, userProfile);
     setRecommendations(report);
-
-    // Save minimal session to localStorage (just completion status)
     saveMinimalSession(report);
-
     setStep('results');
   };
 
@@ -125,24 +166,17 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
       date: new Date().toISOString(),
       completed: true,
       linkedInsightId: insightContext?.id,
-      selectedMeditation: {
-        name: report.topRecommendation.practice.name,
-      },
+      selectedMeditation: { name: report.topRecommendation.practice.name },
     };
 
     void recordWizardSession();
 
-    // Call onSessionSave handler if provided (for Intelligence Hub integration)
     if (onSessionSave) {
       onSessionSave(session);
     } else {
-      // Fallback: Save to localStorage directly
       try {
         const existing = (StorageManager.getUntyped('meditationWizardSessions') || []) as any[];
         StorageManager.setUntyped('meditationWizardSessions', [...existing, session]);
-        console.log('[MeditationWizard] Session saved');
-
-        // Mark insight as addressed in Intelligence Hub
         if (session.linkedInsightId && markInsightAsAddressed) {
           markInsightAsAddressed(session.linkedInsightId, 'Meditation Finder', sessionId);
         }
@@ -152,85 +186,41 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     }
   };
 
-  const renderWelcome = () => (
-    <div className="space-y-6 py-8">
-      <div className="text-center space-y-4">
-        <div className="w-20 h-20 bg-gradient-to-br from-neutral-800 to-neutral-700 rounded-full mx-auto flex items-center justify-center">
-          <Sparkles size={40} className="text-white" />
-        </div>
-        <h2 className="text-3xl font-bold text-slate-100">Meditation Practice Finder</h2>
-        <p className="text-slate-300 text-lg max-w-2xl mx-auto">
-          Discover the meditation practice that's right for you. This personalized assessment will match you with compatible practices based on your goals, personality, and circumstances.
-        </p>
-      </div>
+  // ─── Get current step index for sidebar ───────────────────────────────────────
+  const getStepIndex = (): number => {
+    if (step === 'welcome') return 0;
+    if (step === 'assessment') return 1;
+    if (step === 'results') return 2;
+    if (step === 'practice-details') return 3;
+    return 0;
+  };
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-3xl mx-auto mt-8">
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
-          <BookOpen className="text-neutral-400 mb-2" size={20} />
-          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">12 Practice Styles</h3>
-          <p className="text-xs sm:text-sm text-slate-400">From Samatha to MBSR, we cover major meditation traditions</p>
-        </div>
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
-          <Target className="text-green-400 mb-2" size={20} />
-          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Personalized Matching</h3>
-          <p className="text-xs sm:text-sm text-slate-400">Smart algorithm considers your goals, personality, and lifestyle</p>
-        </div>
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
-          <Users className="text-neutral-400 mb-2" size={20} />
-          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Evidence-Based</h3>
-          <p className="text-xs sm:text-sm text-slate-400">Research-backed recommendations with scientific studies</p>
-        </div>
-        <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 sm:p-4">
-          <Clock className="text-amber-400 mb-2" size={20} />
-          <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">5-Minute Assessment</h3>
-          <p className="text-xs sm:text-sm text-slate-400">Quick questionnaire to find your perfect practice</p>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-4 items-center mt-8">
-        <button
-          onClick={() => setStep('assessment')}
-          className="btn-luminous px-8 py-3 rounded-lg font-semibold text-lg transition inline-flex items-center gap-2"
-        >
-          Start Assessment
-          <ArrowRight size={20} />
-        </button>
-
-        <div className="relative w-full max-w-md">
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-700/0 via-slate-700/20 to-slate-700/0 rounded-lg"></div>
-          <button
-            onClick={() => setShowIntroScreens(true)}
-            className="relative w-full px-6 py-3 rounded-lg font-semibold border-2 border-neutral-600 text-slate-200 hover:border-neutral-500 hover:bg-neutral-800/50 transition inline-flex items-center justify-center gap-2"
-          >
-            <Video size={20} />
-            Learn About Meditation Types
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  // ─── Render question ─────────────────────────────────────────────────────────
 
   const renderQuestion = (question: Question) => {
     const answer = answers[question.id];
 
     if (question.type === 'multiple-choice') {
       return (
-        <div className="space-y-3">
-          {question.options?.map(option => (
-            <button
-              key={option.value}
-              onClick={() => handleAnswer(question.id, option.value)}
-              className={`w-full text-left p-4 rounded-lg border-2 transition ${answer === option.value
-                  ? 'border-accent bg-accent/10 font-semibold'
-                  : 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
-                }`}
-            >
-              <div className="flex items-center justify-between">
-                <span>{option.text}</span>
-                {answer === option.value && <Check size={20} className="text-accent" />}
-              </div>
-            </button>
-          ))}
+        <div className="space-y-2">
+          {question.options?.map(option => {
+            const active = answer === option.value;
+            return (
+              <button
+                key={option.value}
+                onClick={() => handleAnswer(question.id, option.value)}
+                className={`w-full text-left px-4 py-3 rounded-xl border transition-all duration-150 ${active
+                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                  : 'bg-stone-900/60 border-stone-700/40 text-stone-300 hover:border-stone-600'
+                  }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm">{option.text}</span>
+                  {active && <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
+                </div>
+              </button>
+            );
+          })}
         </div>
       );
     }
@@ -238,40 +228,38 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     if (question.type === 'multi-select') {
       const selectedValues = answer || [];
       return (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {question.options?.map(option => {
             const isSelected = selectedValues.includes(option.value);
             const canSelect = !question.maxSelections || selectedValues.length < question.maxSelections || isSelected;
-
             return (
               <button
                 key={option.value}
                 onClick={() => {
                   if (!canSelect && !isSelected) return;
-
                   const newValues = isSelected
                     ? selectedValues.filter((v: any) => v !== option.value)
                     : [...selectedValues, option.value];
                   handleAnswer(question.id, newValues);
                 }}
                 disabled={!canSelect && !isSelected}
-                className={`w-full text-left p-4 rounded-lg border-2 transition ${isSelected
-                    ? 'border-accent bg-accent/10 font-semibold'
-                    : canSelect
-                      ? 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
-                      : 'border-neutral-700 bg-neutral-800/30 opacity-50 cursor-not-allowed'
+                className={`w-full text-left px-4 py-3 rounded-xl border transition-all duration-150 ${isSelected
+                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                  : canSelect
+                    ? 'bg-stone-900/60 border-stone-700/40 text-stone-300 hover:border-stone-600'
+                    : 'bg-stone-900/40 border-stone-700/20 text-stone-600 cursor-not-allowed opacity-40'
                   }`}
               >
                 <div className="flex items-center justify-between">
-                  <span>{option.text}</span>
-                  {isSelected && <Check size={20} className="text-accent" />}
+                  <span className="text-sm">{option.text}</span>
+                  {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
                 </div>
               </button>
             );
           })}
           {question.maxSelections && (
-            <p className="text-sm text-slate-400 mt-2">
-              {selectedValues.length} of {question.maxSelections} selected
+            <p className="text-xs text-stone-500 mt-1">
+              <span className="font-mono text-amber-400">{selectedValues.length}</span> of {question.maxSelections} selected
             </p>
           )}
         </div>
@@ -279,20 +267,21 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     }
 
     if (question.type === 'scale') {
+      const val = answer || Math.floor(((question.scaleMax || 10) - (question.scaleMin || 1)) / 2) + (question.scaleMin || 1);
       return (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <input
             type="range"
             min={question.scaleMin}
             max={question.scaleMax}
-            value={answer || Math.floor(((question.scaleMax || 10) - (question.scaleMin || 1)) / 2) + (question.scaleMin || 1)}
+            value={val}
             onChange={(e) => handleAnswer(question.id, parseInt(e.target.value))}
-            className="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-accent"
+            className="w-full h-1.5 bg-stone-800 rounded-full accent-amber-500 cursor-pointer"
           />
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-400">{question.scaleLabels?.[0]}</span>
-            <span className="text-accent font-semibold">{answer || Math.floor(((question.scaleMax || 10) - (question.scaleMin || 1)) / 2) + (question.scaleMin || 1)}</span>
-            <span className="text-slate-400">{question.scaleLabels?.[1]}</span>
+          <div className="flex justify-between items-center text-xs">
+            <span className="text-stone-500">{question.scaleLabels?.[0]}</span>
+            <span className="text-xl font-mono font-bold text-amber-400">{val}</span>
+            <span className="text-stone-500">{question.scaleLabels?.[1]}</span>
           </div>
         </div>
       );
@@ -300,25 +289,19 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
 
     if (question.type === 'yes-no') {
       return (
-        <div className="flex gap-4">
-          <button
-            onClick={() => handleAnswer(question.id, 'yes')}
-            className={`flex-1 p-4 rounded-lg border-2 transition ${answer === 'yes'
-                ? 'border-accent bg-accent/10 font-semibold'
-                : 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
-              }`}
-          >
-            Yes
-          </button>
-          <button
-            onClick={() => handleAnswer(question.id, 'no')}
-            className={`flex-1 p-4 rounded-lg border-2 transition ${answer === 'no'
-                ? 'border-accent bg-accent/10 font-semibold'
-                : 'border-neutral-700 bg-neutral-800/50 hover:border-neutral-600'
-              }`}
-          >
-            No
-          </button>
+        <div className="flex gap-3">
+          {(['yes', 'no'] as const).map(opt => (
+            <button
+              key={opt}
+              onClick={() => handleAnswer(question.id, opt)}
+              className={`flex-1 py-3 rounded-xl border text-sm font-medium transition-all duration-150 ${answer === opt
+                ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                : 'bg-stone-900/60 border-stone-700/40 text-stone-400 hover:border-stone-600'
+                }`}
+            >
+              {opt === 'yes' ? 'Yes' : 'No'}
+            </button>
+          ))}
         </div>
       );
     }
@@ -326,116 +309,141 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     return null;
   };
 
-  const renderAssessment = () => (
+  // ─── Step renderers ──────────────────────────────────────────────────────────
+
+  const renderWelcome = () => (
     <div className="space-y-6">
-      {/* Progress bar */}
-      <div className="space-y-2">
-        <div className="flex justify-between text-sm text-slate-400">
-          <span>{currentSection}</span>
-          <span>Section {currentSectionIndex + 1} of {sectionOrder.length}</span>
+      <div className="text-center mb-6">
+        <div className="inline-block text-amber-400/60 mb-3">
+          <Compass size={44} />
         </div>
-        <div className="w-full bg-neutral-800 rounded-full h-2">
-          <div
-            className="bg-gradient-to-r from-neutral-800 to-neutral-700 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${((currentSectionIndex + 1) / sectionOrder.length) * 100}%` }}
-          />
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Finding Your Practice</h2>
+        <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
+          Every contemplative tradition offers a different doorway into presence. This assessment maps your goals, temperament, and circumstances to the practice most likely to meet you where you are.
+        </p>
+      </div>
+
+      {/* Bookend metric */}
+      <div>
+        <div className="flex justify-between items-center mb-1.5">
+          <label className="text-xs text-stone-400">How clear are you about what practice suits you?</label>
+          <span className="text-xl font-mono font-bold text-amber-400">{clarityBefore}%</span>
+        </div>
+        <input type="range" min={0} max={100} value={clarityBefore} onChange={e => setClarityBefore(Number(e.target.value))}
+          className="w-full h-2 bg-stone-800 rounded-full accent-amber-500 cursor-pointer" />
+        <div className="flex justify-between text-[10px] text-stone-600 mt-1">
+          <span>Completely uncertain</span><span>Very clear</span>
         </div>
       </div>
 
-      {/* Section description */}
-      <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg p-4">
-        <div className="flex items-start gap-2">
-          <Info size={20} className="text-neutral-400 mt-0.5 flex-shrink-0" />
-          <p className="text-sm text-slate-300">{sectionDescriptions[currentSection]}</p>
-        </div>
-      </div>
-
-      {/* Questions */}
-      <div className="space-y-8">
-        {currentQuestions.map(question => (
-          <div key={question.id} className="space-y-4">
-            <h3 className="text-lg font-semibold text-slate-100">{question.text}</h3>
-            {renderQuestion(question)}
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          { icon: BookOpen, label: '12 Practice Styles', desc: 'Samatha to MBSR, across major traditions', color: 'text-indigo-400' },
+          { icon: Target, label: 'Personalised Matching', desc: 'Considers goals, personality, and lifestyle', color: 'text-amber-400' },
+          { icon: Eye, label: 'Evidence-Based', desc: 'Research-backed with scientific studies', color: 'text-indigo-400' },
+          { icon: Sunrise, label: '5-Minute Assessment', desc: 'Quick questionnaire for deep results', color: 'text-amber-400' },
+        ].map((item, i) => (
+          <div key={i} className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4">
+            <item.icon className={`${item.color} mb-2`} size={20} />
+            <h3 className="text-sm font-semibold text-stone-100 mb-1">{item.label}</h3>
+            <p className="text-xs text-stone-500 leading-relaxed">{item.desc}</p>
           </div>
         ))}
       </div>
 
-      {/* Navigation */}
-      <div className="flex items-center justify-between pt-6 border-t border-neutral-700">
-        <button
-          onClick={handleBack}
-          disabled={currentSectionIndex === 0}
-          className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${currentSectionIndex === 0
-              ? 'bg-neutral-800 text-slate-500 cursor-not-allowed'
-              : 'bg-neutral-700 text-slate-100 hover:bg-neutral-600'
-            }`}
-        >
-          <ArrowLeft size={20} />
-          Back
-        </button>
-
-        <button
-          onClick={handleNext}
-          disabled={!isSectionComplete() || isDataLoading}
-          className={`px-6 py-2 rounded-lg font-medium transition inline-flex items-center gap-2 ${isSectionComplete() && !isDataLoading
-              ? 'btn-luminous'
-              : 'bg-neutral-800 text-slate-500 cursor-not-allowed'
-            }`}
-        >
-          {currentSectionIndex === sectionOrder.length - 1 ? 'Get Recommendations' : 'Next'}
-          <ArrowRight size={20} />
-        </button>
+      {/* Info about intro screens */}
+      <div className="bg-indigo-950/20 border border-indigo-500/15 rounded-xl p-4 flex items-start gap-3">
+        <Info size={16} className="text-indigo-400 shrink-0 mt-0.5" />
+        <div>
+          <p className="text-xs text-stone-400 leading-relaxed">
+            Not sure what meditation styles exist?{' '}
+            <button onClick={() => setShowIntroScreens(true)} className="text-indigo-400 hover:text-indigo-300 underline transition-colors">
+              Explore the meditation landscape first
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );
 
+  const renderAssessment = () => {
+    const SectionIcon = SECTION_ICONS[currentSectionIndex] || Eye;
+    return (
+      <div className="space-y-6">
+        {/* Section header */}
+        <div className="text-center mb-4">
+          <div className="inline-block text-amber-400/60 mb-2">
+            <SectionIcon size={40} />
+          </div>
+          <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">{currentSection}</h2>
+          <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
+            {sectionDescriptions[currentSection]}
+          </p>
+        </div>
+
+        {/* Progress */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-stone-500">Section {currentSectionIndex + 1} of {sectionOrder.length}</span>
+          <div className="flex gap-1 flex-1">
+            {sectionOrder.map((_, i) => (
+              <div key={i} className={`h-0.5 flex-1 rounded-full transition-all ${i <= currentSectionIndex ? 'bg-amber-500' : 'bg-stone-800'}`} />
+            ))}
+          </div>
+        </div>
+
+        {/* Questions */}
+        <div className="space-y-6">
+          {currentQuestions.map(question => (
+            <div key={question.id} className="space-y-3">
+              <h3 className="text-sm font-semibold text-stone-200 leading-relaxed">{question.text}</h3>
+              {renderQuestion(question)}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   const renderResults = () => {
     if (!recommendations) return null;
-
-    const { topRecommendation, alternatives, notRecommended, hybridApproach } = recommendations;
+    const { topRecommendation, alternatives, hybridApproach } = recommendations;
+    const clarityDelta = clarityAfter - clarityBefore;
 
     return (
       <div className="space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-16 h-16 bg-gradient-to-br from-neutral-800 to-neutral-700 rounded-full mx-auto flex items-center justify-center">
-            <Star size={32} className="text-white" />
-          </div>
-          <h2 className="text-2xl font-bold text-slate-100">Your Personalized Recommendations</h2>
-          <p className="text-slate-400">Based on your assessment responses</p>
+        <div className="text-center mb-4">
+          <div className="inline-block text-amber-400/60 mb-2"><Star size={44} /></div>
+          <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Your Practice Map</h2>
+          <p className="text-xs font-mono text-amber-500/60 mt-1">
+            Clarity: {clarityBefore}% → {clarityAfter}%{' '}
+            {clarityDelta > 0 && <span className="text-emerald-400">(+{clarityDelta})</span>}
+          </p>
         </div>
 
-        {/* Radar Chart — Match Profile */}
-        <div className="bg-neutral-900/50 border border-neutral-700 rounded-xl p-4 flex flex-col items-center">
-          <h4 className="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-3">Match Profile</h4>
+        {/* Bookend metric re-measure */}
+        <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4">
+          <div className="flex justify-between items-center mb-1.5">
+            <label className="text-xs text-stone-400">Now — how clear are you about what practice suits you?</label>
+            <span className="text-xl font-mono font-bold text-amber-400">{clarityAfter}%</span>
+          </div>
+          <input type="range" min={0} max={100} value={clarityAfter} onChange={e => setClarityAfter(Number(e.target.value))}
+            className="w-full h-1.5 bg-stone-800 rounded-full accent-amber-500 cursor-pointer" />
+        </div>
+
+        {/* Radar Chart */}
+        <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4 flex flex-col items-center">
+          <SectionLabel>Match Profile</SectionLabel>
           <svg viewBox="0 0 200 200" className="w-48 h-48 sm:w-56 sm:h-56">
-            {/* Background grid rings */}
             {[0.25, 0.5, 0.75, 1].map((r) => (
-              <polygon
-                key={r}
-                points={[0, 1, 2, 3].map((i) => {
-                  const angle = (Math.PI / 2) * i - Math.PI / 2;
-                  return `${100 + Math.cos(angle) * 80 * r},${100 + Math.sin(angle) * 80 * r}`;
-                }).join(' ')}
-                fill="none"
-                stroke="#334155"
-                strokeWidth="0.5"
-              />
+              <polygon key={r} points={[0, 1, 2, 3].map((i) => {
+                const angle = (Math.PI / 2) * i - Math.PI / 2;
+                return `${100 + Math.cos(angle) * 80 * r},${100 + Math.sin(angle) * 80 * r}`;
+              }).join(' ')} fill="none" stroke="#44403c" strokeWidth="0.5" />
             ))}
-            {/* Axis lines */}
             {[0, 1, 2, 3].map((i) => {
               const angle = (Math.PI / 2) * i - Math.PI / 2;
-              return (
-                <line
-                  key={i}
-                  x1="100" y1="100"
-                  x2={100 + Math.cos(angle) * 80}
-                  y2={100 + Math.sin(angle) * 80}
-                  stroke="#334155"
-                  strokeWidth="0.5"
-                />
-              );
+              return <line key={i} x1="100" y1="100" x2={100 + Math.cos(angle) * 80} y2={100 + Math.sin(angle) * 80} stroke="#44403c" strokeWidth="0.5" />;
             })}
-            {/* Data polygon */}
             <polygon
               points={(() => {
                 const values = [
@@ -449,11 +457,8 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
                   return `${100 + Math.cos(angle) * 80 * v},${100 + Math.sin(angle) * 80 * v}`;
                 }).join(' ');
               })()}
-              fill="rgba(20, 184, 166, 0.15)"
-              stroke="#14b8a6"
-              strokeWidth="2"
+              fill="rgba(129, 140, 248, 0.12)" stroke="#818cf8" strokeWidth="2"
             />
-            {/* Data points */}
             {[
               topRecommendation.score.breakdown.goalAlignment,
               topRecommendation.score.breakdown.personalityFit,
@@ -461,29 +466,13 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
               topRecommendation.score.breakdown.culturalAlignment,
             ].map((v, i) => {
               const angle = (Math.PI / 2) * i - Math.PI / 2;
-              return (
-                <circle
-                  key={i}
-                  cx={100 + Math.cos(angle) * 80 * v}
-                  cy={100 + Math.sin(angle) * 80 * v}
-                  r="3"
-                  fill="#14b8a6"
-                />
-              );
+              return <circle key={i} cx={100 + Math.cos(angle) * 80 * v} cy={100 + Math.sin(angle) * 80 * v} r="3" fill="#818cf8" />;
             })}
-            {/* Labels */}
             {['Goal', 'Personality', 'Practical', 'Cultural'].map((label, i) => {
               const angle = (Math.PI / 2) * i - Math.PI / 2;
-              const lx = 100 + Math.cos(angle) * 95;
-              const ly = 100 + Math.sin(angle) * 95;
               return (
-                <text
-                  key={label}
-                  x={lx} y={ly}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  className="text-[9px] fill-slate-400 font-medium"
-                >
+                <text key={label} x={100 + Math.cos(angle) * 95} y={100 + Math.sin(angle) * 95}
+                  textAnchor="middle" dominantBaseline="central" className="text-[9px] fill-stone-500 font-medium">
                   {label}
                 </text>
               );
@@ -491,118 +480,111 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
           </svg>
         </div>
 
-        {/* Top Recommendation */}
-        <div className="bg-gradient-to-br from-neutral-900/30 to-neutral-900/30 border-2 border-neutral-500/40 rounded-xl p-6 space-y-4">
-          <div className="flex items-center gap-2">
-            <Star className="text-green-400" size={24} />
-            <h3 className="text-xl font-bold text-slate-100">Top Recommendation</h3>
+        {/* Top Recommendation — Artifact Card */}
+        <div className="bg-gradient-to-br from-stone-900 to-stone-950 border border-amber-500/15 rounded-2xl p-5 space-y-4">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-1.5">Top Recommendation</p>
+            <h3 className="text-xl font-serif font-light text-stone-100">{topRecommendation.practice.name}</h3>
+            <p className="text-sm text-stone-300 leading-relaxed mt-2">{topRecommendation.practice.overview.description}</p>
           </div>
 
-          <div className="space-y-3">
-            <h4 className="text-2xl font-bold text-green-400">{topRecommendation.practice.name}</h4>
-            <p className="text-slate-300 leading-relaxed">{topRecommendation.practice.overview.description}</p>
+          <div className="h-px bg-stone-800" />
 
-            <div className="bg-neutral-900/50 rounded-lg p-4 space-y-2">
-              <h5 className="font-semibold text-slate-100 text-sm">Why this practice?</h5>
-              <p className="text-sm text-slate-300">{topRecommendation.why}</p>
-            </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-1.5">Why This Practice</p>
+            <p className="text-sm text-stone-300 leading-relaxed">{topRecommendation.why}</p>
+          </div>
 
-            {/* Score breakdown */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-              <div className="bg-neutral-900/50 rounded-lg p-2 sm:p-3 text-center">
-                <div className="text-xl sm:text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.goalAlignment * 100)}%</div>
-                <div className="text-[10px] sm:text-xs text-slate-400 mt-1">Goal Match</div>
-              </div>
-              <div className="bg-neutral-900/50 rounded-lg p-2 sm:p-3 text-center">
-                <div className="text-xl sm:text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.personalityFit * 100)}%</div>
-                <div className="text-[10px] sm:text-xs text-slate-400 mt-1">Personality Fit</div>
-              </div>
-              <div className="bg-neutral-900/50 rounded-lg p-2 sm:p-3 text-center">
-                <div className="text-xl sm:text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.practicalFit * 100)}%</div>
-                <div className="text-[10px] sm:text-xs text-slate-400 mt-1">Practical Fit</div>
-              </div>
-              <div className="bg-neutral-900/50 rounded-lg p-2 sm:p-3 text-center">
-                <div className="text-xl sm:text-2xl font-bold text-accent">{Math.round(topRecommendation.score.breakdown.culturalAlignment * 100)}%</div>
-                <div className="text-[10px] sm:text-xs text-slate-400 mt-1">Cultural Fit</div>
-              </div>
-            </div>
+          <div className="h-px bg-stone-800" />
 
-            {/* Next steps */}
-            {topRecommendation.nextSteps.length > 0 && (
-              <div className="bg-neutral-900/50 rounded-lg p-4 space-y-2">
-                <h5 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
-                  <TrendingUp size={16} />
-                  Next Steps
-                </h5>
-                <ul className="space-y-2">
+          {/* Score breakdown */}
+          <div className="grid grid-cols-4 gap-2">
+            {[
+              { label: 'Goal', value: topRecommendation.score.breakdown.goalAlignment },
+              { label: 'Personality', value: topRecommendation.score.breakdown.personalityFit },
+              { label: 'Practical', value: topRecommendation.score.breakdown.practicalFit },
+              { label: 'Cultural', value: topRecommendation.score.breakdown.culturalAlignment },
+            ].map((m, i) => (
+              <div key={i} className="text-center">
+                <p className="text-lg font-mono font-bold text-amber-400">{Math.round(m.value * 100)}%</p>
+                <p className="text-[10px] text-stone-500 mt-0.5">{m.label}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Next steps */}
+          {topRecommendation.nextSteps.length > 0 && (
+            <>
+              <div className="h-px bg-stone-800" />
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-2">First Steps</p>
+                <div className="space-y-2">
                   {topRecommendation.nextSteps.map((step, i) => (
-                    <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                      <span className="text-accent font-bold">{i + 1}.</span>
-                      <span>{step}</span>
-                    </li>
+                    <div key={i} className="text-sm text-stone-300 flex items-start gap-2">
+                      <span className="text-amber-400 font-mono font-bold shrink-0">{i + 1}.</span>
+                      <span className="leading-relaxed">{step}</span>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
-            )}
+            </>
+          )}
 
-            <button
-              onClick={() => {
-                setSelectedPractice(topRecommendation.practice);
-                setStep('practice-details');
-              }}
-              className="w-full btn-luminous py-3 rounded-lg font-semibold transition"
-            >
-              View Full Practice Details
-            </button>
-          </div>
+          <button
+            onClick={() => { setSelectedPractice(topRecommendation.practice); setStep('practice-details'); }}
+            className="w-full flex items-center justify-center gap-2 px-6 py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-sm font-semibold transition-all shadow-lg shadow-amber-900/20"
+          >
+            View Full Practice Details
+            <ChevronRight size={16} />
+          </button>
         </div>
 
-        {/* Alternative recommendations */}
+        {/* Alternatives */}
         {alternatives.length > 0 && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold text-slate-100">Alternative Practices to Consider</h3>
-            <div className="grid gap-4">
-              {alternatives.map((alt, i) => (
-                <div key={i} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-lg font-bold text-slate-100">{alt.practice.name}</h4>
-                    <span className="text-sm text-accent font-semibold">{Math.round(alt.score.overallScore * 100)}% match</span>
-                  </div>
-                  <p className="text-sm text-slate-300">{alt.why}</p>
-                  <button
-                    onClick={() => {
-                      setSelectedPractice(alt.practice);
-                      setStep('practice-details');
-                    }}
-                    className="text-sm text-accent hover:underline"
-                  >
-                    Learn more →
-                  </button>
+          <div className="space-y-3">
+            <SectionLabel>Alternative Practices</SectionLabel>
+            {alternatives.map((alt, i) => (
+              <div key={i} className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-semibold text-stone-100">{alt.practice.name}</h4>
+                  <span className="text-xs font-mono font-bold text-amber-400">{Math.round(alt.score.overallScore * 100)}%</span>
                 </div>
-              ))}
-            </div>
+                <p className="text-xs text-stone-400 leading-relaxed">{alt.why}</p>
+                <button
+                  onClick={() => { setSelectedPractice(alt.practice); setStep('practice-details'); }}
+                  className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1"
+                >
+                  Explore this practice <ArrowRight size={12} />
+                </button>
+              </div>
+            ))}
           </div>
         )}
 
         {/* Hybrid approach */}
         {hybridApproach && (
-          <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg p-4 space-y-2">
-            <h4 className="font-semibold text-slate-100">💡 Hybrid Approach Suggestion</h4>
-            <p className="text-sm text-slate-300">{hybridApproach.description}</p>
-            <p className="text-sm text-slate-400 italic">{hybridApproach.schedule}</p>
+          <div className="bg-indigo-950/20 border border-indigo-500/15 rounded-xl p-4">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400/60 mb-2">Hybrid Approach</p>
+            <p className="text-sm text-stone-300 leading-relaxed">{hybridApproach.description}</p>
+            <p className="text-xs text-stone-500 italic mt-2">{hybridApproach.schedule}</p>
           </div>
         )}
 
-        {/* Retry button */}
-        <div className="text-center pt-4">
+        {/* Insight line */}
+        <div className="bg-stone-900/60 border border-stone-700/30 rounded-xl p-4 text-center">
+          <p className="text-base font-serif text-amber-300">"The practice that finds you is the one that meets resistance with curiosity."</p>
+        </div>
+
+        {/* Meta-awareness footnote */}
+        <div className="text-center py-2">
+          <p className="text-xs text-stone-600 italic">"Recommending the 'right' practice is itself a practice in being wrong gracefully."</p>
+        </div>
+
+        {/* Retry */}
+        <div className="text-center">
           <button
-            onClick={() => {
-              setStep('welcome');
-              setCurrentSectionIndex(0);
-              setAnswers({});
-              setRecommendations(null);
-            }}
-            className="text-slate-400 hover:text-slate-200 transition text-sm"
+            onClick={() => { setStep('welcome'); setCurrentSectionIndex(0); setAnswers({}); setRecommendations(null); setClarityBefore(50); setClarityAfter(50); }}
+            className="text-xs text-stone-500 hover:text-amber-400 underline transition-colors"
           >
             Start over with new assessment
           </button>
@@ -615,166 +597,279 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     if (!selectedPractice) return null;
 
     return (
-      <div className="space-y-6 max-h-[70vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-neutral-900 pb-4 border-b border-neutral-700 z-10">
-          <button
-            onClick={() => setStep('results')}
-            className="text-accent hover:underline mb-4 inline-flex items-center gap-1 text-sm"
-          >
-            <ArrowLeft size={16} />
-            Back to recommendations
-          </button>
-          <h2 className="text-3xl font-bold text-slate-100">{selectedPractice.name}</h2>
-          <p className="text-slate-400">{selectedPractice.tradition}</p>
+      <div className="space-y-6">
+        <div className="text-center mb-4">
+          <div className="inline-block text-amber-400/60 mb-2"><BookOpen size={40} /></div>
+          <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">{selectedPractice.name}</h2>
+          <p className="text-xs text-stone-500">{selectedPractice.tradition}</p>
         </div>
 
         {/* Overview */}
-        <div className="space-y-3">
-          <h3 className="text-xl font-bold text-slate-100">Overview</h3>
-          <p className="text-slate-300 leading-relaxed">{selectedPractice.overview.description}</p>
-          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-            <h4 className="font-semibold text-slate-100 mb-2">Philosophy</h4>
-            <p className="text-sm text-slate-300">{selectedPractice.overview.philosophy}</p>
+        <div className="bg-gradient-to-br from-stone-900 to-stone-950 border border-amber-500/15 rounded-2xl p-5 space-y-4">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-1.5">Overview</p>
+            <p className="text-sm text-stone-300 leading-relaxed">{selectedPractice.overview.description}</p>
+          </div>
+          <div className="h-px bg-stone-800" />
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-1.5">Philosophy</p>
+            <p className="text-sm text-stone-300 leading-relaxed">{selectedPractice.overview.philosophy}</p>
           </div>
         </div>
 
         {/* Goals */}
-        <div className="space-y-3">
-          <h3 className="text-xl font-bold text-slate-100">Goals</h3>
-          <ul className="space-y-2">
+        <div>
+          <SectionLabel>Goals</SectionLabel>
+          <div className="space-y-2">
             {selectedPractice.overview.goals.map((goal, i) => (
-              <li key={i} className="flex items-start gap-2 text-slate-300">
-                <Target size={16} className="text-accent mt-1 flex-shrink-0" />
-                <span>{goal}</span>
-              </li>
+              <div key={i} className="flex items-start gap-3 text-sm text-stone-300">
+                <Target size={14} className="text-indigo-400 mt-0.5 shrink-0" />
+                <span className="leading-relaxed">{goal}</span>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
 
-        {/* Practice Instructions */}
-        <div className="space-y-3">
-          <h3 className="text-xl font-bold text-slate-100">How to Practice</h3>
-          <p className="text-slate-300">{selectedPractice.practice.coreTechnique}</p>
+        {/* Instructions */}
+        <div>
+          <SectionLabel>How to Practice</SectionLabel>
+          <p className="text-sm text-stone-400 mb-3 leading-relaxed">{selectedPractice.practice.coreTechnique}</p>
           <div className="space-y-2">
             {selectedPractice.practice.instructions.map((instruction, i) => (
-              <div key={i} className="flex items-start gap-3 text-sm text-slate-300">
-                <span className="bg-accent/20 text-accent w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 font-semibold">
-                  {i + 1}
-                </span>
-                <span>{instruction}</span>
+              <div key={i} className="flex items-start gap-3 text-sm text-stone-300">
+                <span className="bg-amber-500/15 text-amber-300 w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-mono font-bold">{i + 1}</span>
+                <span className="leading-relaxed">{instruction}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Research Benefits */}
-        <div className="space-y-3">
-          <h3 className="text-lg sm:text-xl font-bold text-slate-100">Research-Backed Benefits</h3>
+        <div>
+          <SectionLabel>Research-Backed Benefits</SectionLabel>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg p-3">
-              <h4 className="font-semibold text-neutral-400 text-sm mb-2">Cognitive</h4>
-              <ul className="space-y-1">
-                {selectedPractice.research.benefits.cognitive.map((benefit, i) => (
-                  <li key={i} className="text-xs text-slate-300">• {benefit}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-green-900/20 border border-green-700/50 rounded-lg p-3">
-              <h4 className="font-semibold text-green-400 text-sm mb-2">Emotional</h4>
-              <ul className="space-y-1">
-                {selectedPractice.research.benefits.emotional.map((benefit, i) => (
-                  <li key={i} className="text-xs text-slate-300">• {benefit}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg p-3">
-              <h4 className="font-semibold text-neutral-400 text-sm mb-2">Physical</h4>
-              <ul className="space-y-1">
-                {selectedPractice.research.benefits.physical.map((benefit, i) => (
-                  <li key={i} className="text-xs text-slate-300">• {benefit}</li>
-                ))}
-              </ul>
-            </div>
+            {([
+              { label: 'Cognitive', data: selectedPractice.research.benefits.cognitive, color: 'indigo' },
+              { label: 'Emotional', data: selectedPractice.research.benefits.emotional, color: 'amber' },
+              { label: 'Physical', data: selectedPractice.research.benefits.physical, color: 'indigo' },
+            ] as const).map((cat, i) => (
+              <div key={i} className={`bg-stone-900/40 border border-stone-700/30 rounded-xl p-3`}>
+                <h4 className={`text-xs font-semibold mb-2 ${cat.color === 'indigo' ? 'text-indigo-400' : 'text-amber-400'}`}>{cat.label}</h4>
+                <ul className="space-y-1">
+                  {cat.data.map((benefit, j) => (
+                    <li key={j} className="text-xs text-stone-400 leading-relaxed">• {benefit}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Resources */}
-        <div className="space-y-3">
-          <h3 className="text-xl font-bold text-slate-100">Recommended Resources</h3>
+        {/* Books */}
+        <div>
+          <SectionLabel>Recommended Reading</SectionLabel>
           <div className="space-y-2">
-            <h4 className="font-semibold text-slate-200 text-sm">Books</h4>
             {selectedPractice.resources.books.slice(0, 3).map((book, i) => (
-              <div key={i} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3">
-                <div className="font-semibold text-slate-100 text-sm">{book.title}</div>
-                <div className="text-xs text-slate-400">by {book.author}</div>
-                {book.level && <div className="text-xs text-slate-500 mt-1">{book.level}</div>}
+              <div key={i} className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-3">
+                <p className="text-sm font-semibold text-stone-200">{book.title}</p>
+                <p className="text-xs text-stone-500">by {book.author}</p>
+                {book.level && <p className="text-[10px] text-stone-600 mt-0.5">{book.level}</p>}
               </div>
             ))}
           </div>
         </div>
 
         {/* Pros & Cons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <h4 className="font-semibold text-green-400">Pros</h4>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <SectionLabel>Strengths</SectionLabel>
             <ul className="space-y-1">
               {selectedPractice.considerations.pros.map((pro, i) => (
-                <li key={i} className="text-sm text-slate-300">✓ {pro}</li>
+                <li key={i} className="text-xs text-stone-300 flex gap-2"><span className="text-emerald-400 shrink-0">✓</span>{pro}</li>
               ))}
             </ul>
           </div>
-          <div className="space-y-2">
-            <h4 className="font-semibold text-amber-400">Considerations</h4>
+          <div>
+            <SectionLabel>Considerations</SectionLabel>
             <ul className="space-y-1">
               {selectedPractice.considerations.cons.map((con, i) => (
-                <li key={i} className="text-sm text-slate-300">• {con}</li>
+                <li key={i} className="text-xs text-stone-300 flex gap-2"><span className="text-amber-400 shrink-0">◆</span>{con}</li>
               ))}
             </ul>
           </div>
         </div>
 
         {/* Who it's for */}
-        <div className="bg-neutral-900/20 border border-neutral-700/50 rounded-lg p-4">
-          <h4 className="font-semibold text-slate-100 mb-2">Who is this practice for?</h4>
-          <p className="text-sm text-slate-300">{selectedPractice.considerations.whoItsFor}</p>
+        <div className="bg-indigo-950/20 border border-indigo-500/15 rounded-xl p-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400/60 mb-2">Who Is This For</p>
+          <p className="text-sm text-stone-300 leading-relaxed">{selectedPractice.considerations.whoItsFor}</p>
         </div>
       </div>
     );
   };
+
+  // ─── Navigation helpers ──────────────────────────────────────────────────────
+
+  const canAdvance = () => {
+    if (step === 'welcome') return true;
+    if (step === 'assessment') return isSectionComplete() && !isDataLoading;
+    return false;
+  };
+
+  const getButtonLabel = () => {
+    if (step === 'welcome') return 'Begin Assessment';
+    if (step === 'assessment') {
+      if (currentSectionIndex === sectionOrder.length - 1) return 'Generate Recommendations';
+      return 'Continue';
+    }
+    if (step === 'results') return 'Close';
+    if (step === 'practice-details') return 'Close';
+    return 'Continue';
+  };
+
+  const handleMainNext = () => {
+    if (step === 'welcome') {
+      setStep('assessment');
+    } else if (step === 'assessment') {
+      handleNext();
+    } else {
+      onClose();
+    }
+  };
+
+  const handleMainBack = () => {
+    if (step === 'assessment' && currentSectionIndex > 0) {
+      handleBack();
+    } else if (step === 'assessment' && currentSectionIndex === 0) {
+      setStep('welcome');
+    } else if (step === 'results') {
+      // Can't go back from results to assessment logically
+    } else if (step === 'practice-details') {
+      setStep('results');
+    }
+  };
+
+  const showBack = () => {
+    if (step === 'welcome') return false;
+    if (step === 'results') return false;
+    return true;
+  };
+
+  // ─── Sidebar marginalia ──────────────────────────────────────────────────────
+
+  const renderMarginalia = () => {
+    const items: { label: string; value: string }[] = [];
+    if (clarityBefore > 0) items.push({ label: 'Clarity (before)', value: `${clarityBefore}%` });
+    if (answers['primary-goals']?.length) items.push({ label: 'Goals', value: Array.isArray(answers['primary-goals']) ? answers['primary-goals'].join(', ') : answers['primary-goals'] });
+    if (answers['temperament']) items.push({ label: 'Temperament', value: answers['temperament'] });
+    if (answers['time-available']) items.push({ label: 'Time', value: answers['time-available'] });
+    if (recommendations) {
+      items.push({ label: 'Top match', value: recommendations.topRecommendation.practice.name });
+      if (clarityAfter !== clarityBefore) items.push({ label: 'Clarity (after)', value: `${clarityAfter}%` });
+    }
+    if (items.length === 0) return null;
+
+    return (
+      <div className="mt-auto pt-4 border-t border-stone-800/50 space-y-2">
+        {items.map((item, i) => (
+          <div key={i}>
+            <p className="text-[10px] text-stone-600 uppercase tracking-widest mb-0.5">{item.label}</p>
+            <p className="text-xs text-amber-400/80 truncate">{item.value}</p>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  // ─── Render ──────────────────────────────────────────────────────────────────
 
   return (
     <>
       {showIntroScreens && (
         <MeditationIntroductionScreens onClose={() => setShowIntroScreens(false)} />
       )}
-      <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-0 sm:p-4 overflow-y-auto">
-        <div className="bg-neutral-900 border-x border-neutral-700 sm:border rounded-none sm:rounded-xl w-full sm:max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+      <div className="fixed inset-0 z-50 flex items-stretch bg-stone-950/95 backdrop-blur-md" role="dialog" aria-modal="true">
+        {/* Ambient glow */}
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-amber-500/4 blur-[120px] rounded-full" />
+          <div className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-indigo-800/5 blur-[80px] rounded-full" />
+        </div>
+
+        {/* Sidebar */}
+        <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-stone-950 border-r border-stone-800/60 p-5">
+          <div className="mb-6">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="text-amber-500/70"><Compass size={20} /></div>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Spirit Practice</span>
+            </div>
+            <h1 className="text-lg font-serif font-light text-stone-200 leading-tight">Meditation<br />Practice Finder</h1>
+          </div>
+
+          <StepRail current={getStepIndex()} steps={STEP_META} />
+          {renderMarginalia()}
+        </aside>
+
+        {/* Main */}
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* Header */}
-          <div className="sticky top-0 z-10 flex-shrink-0 border-b border-neutral-700 p-4 sm:p-6 bg-neutral-900">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <Sparkles size={24} className="text-accent sm:w-7 sm:h-7" />
-                <h1 className="text-lg sm:text-2xl font-bold text-slate-100">
-                  {step === 'welcome' && 'Meditation Practice Finder'}
-                  {step === 'assessment' && 'Assessment'}
-                  {step === 'results' && 'Your Recommendations'}
-                  {step === 'practice-details' && 'Practice Details'}
-                </h1>
+          <header className="flex items-center justify-between px-5 py-3 border-b border-stone-800/60 shrink-0">
+            <div className="flex items-center gap-2 lg:hidden">
+              <div className="text-amber-500/60">
+                {React.createElement(STEP_META[getStepIndex()].icon, { size: 16 })}
               </div>
-              <button onClick={onClose} className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-neutral-800 rounded-lg transition">
-                <X size={24} className="text-slate-400" />
-              </button>
+              <span className="text-xs text-stone-400 font-serif">{STEP_META[getStepIndex()].label}</span>
+            </div>
+            <div className="hidden lg:flex items-center gap-2">
+              <span className="text-xs text-stone-500">Step {getStepIndex() + 1} of {STEP_META.length}</span>
+              <div className="flex gap-1">
+                {STEP_META.map((_, i) => (
+                  <div key={i} className={`h-0.5 w-6 rounded-full transition-all ${i <= getStepIndex() ? 'bg-amber-500' : 'bg-stone-800'}`} />
+                ))}
+              </div>
+            </div>
+            <button onClick={onClose} className="p-2 rounded-lg text-stone-500 hover:text-stone-200 hover:bg-stone-800/60 transition-all" aria-label="Close">
+              <X size={18} />
+            </button>
+          </header>
+
+          {/* Content */}
+          <div ref={scrollRef} className="flex-1 overflow-y-auto">
+            <div className="max-w-2xl mx-auto px-5 py-8">
+              {step === 'welcome' && renderWelcome()}
+              {step === 'assessment' && renderAssessment()}
+              {step === 'results' && renderResults()}
+              {step === 'practice-details' && renderPracticeDetails()}
             </div>
           </div>
 
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-            {step === 'welcome' && renderWelcome()}
-            {step === 'assessment' && renderAssessment()}
-            {step === 'results' && renderResults()}
-            {step === 'practice-details' && renderPracticeDetails()}
-          </div>
+          {/* Footer */}
+          <footer className="shrink-0 border-t border-stone-800/60 px-5 py-3 flex items-center justify-between bg-stone-950/80">
+            <button
+              onClick={handleMainBack}
+              disabled={!showBack()}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            >
+              <ChevronLeft size={16} /> Back
+            </button>
+
+            {step === 'results' || step === 'practice-details' ? (
+              <button
+                onClick={onClose}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 transition-all shadow-lg shadow-amber-900/30"
+              >
+                <Save size={16} /> Done
+              </button>
+            ) : (
+              <button
+                onClick={handleMainNext}
+                disabled={!canAdvance()}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20"
+              >
+                {getButtonLabel()}
+                <ChevronRight size={16} />
+              </button>
+            )}
+          </footer>
         </div>
       </div>
     </>
