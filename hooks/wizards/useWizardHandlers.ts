@@ -1019,6 +1019,20 @@ ${session.contradictionInsights?.length ? `Contradictions discovered: ${session.
 ${session.completionSummary ? `Summary: ${typeof session.completionSummary === 'string' ? session.completionSummary : (session.completionSummary.userInsights || session.completionSummary.notes || 'Session complete')}` : ''}
 ${session.sessionNotes ? `Notes: ${session.sessionNotes}` : ''}`.trim();
     const summary = `Memory reconsolidation: ${session.implicitBeliefs?.[0]?.belief || 'core belief'}`;
+    if (userId) {
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'memory_reconsolidation',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Memory Reconsolidation] Failed to save session:', error);
+      }
+    }
+
     try {
       const insight = await generateInsightAndRefreshGuidance({
         wizardType: 'Memory Reconsolidation',
@@ -1037,12 +1051,14 @@ ${session.sessionNotes ? `Notes: ${session.sessionNotes}` : ''}`.trim();
           existingInsights: integratedInsights.length,
         }
       });
-      setIntegratedInsights(prev => [...prev, insight]);
+      if (insight) {
+        setIntegratedInsights(prev => [...prev, insight]);
+      }
     } catch (err) {
       console.error('[Memory Reconsolidation] Failed to generate insight:', err);
     }
     alert('Memory Reconsolidation session saved!');
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMemoryReconHistory, setDraftMemoryRecon, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMemoryReconHistory, setDraftMemoryRecon, setIntegratedInsights, memoryReconHistory, integratedInsights]);
 
   const handleSaveShadowSession = useCallback(async (session: coreTypes.ShadowSessionResult) => {
     setShadowSessionHistory(prev => [...prev.filter(s => s.id !== session.id), session]);

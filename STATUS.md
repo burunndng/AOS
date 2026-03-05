@@ -1452,3 +1452,14 @@ Deployed.
 
 ### Root now contains only
 `CLAUDE.md` `LEARNINGS.md` `STATUS.md` `AGENTS.md` `BOOTSTRAP.md` + code dirs
+
+---
+
+## 2026-03-05 — CBM-I Interpretation Lens Wizard
+
+### Added
+- Created `cbm-interpretation-lens` wizard mapping for CBM-I training (MVP logic).
+- Created Supabase migration `20260305_cbm_tables.sql` for CBM tracking.
+- Added data stores: `data/cbmScenarios.ts` and `data/cbmFeedback.ts`.
+- Integrated with `Intelligence Hub` (via `insightGenerator.ts` and `constants.ts`).
+- Passed `npm run build` validation.

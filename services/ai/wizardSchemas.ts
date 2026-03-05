@@ -582,3 +582,16 @@ export const realityTunnelIntegrationSchema = z.object({
   }),
 });
 export type RealityTunnelIntegration = z.infer<typeof realityTunnelIntegrationSchema>;
+
+// ============================================================================
+// CBM-I Interpretation Lens Wizard Schemas
+// ============================================================================
+
+export const cbmWeeklyReviewSchema = z.object({
+  trendSummary: z.string().min(20).max(500),
+  hardestScenarioReflection: z.string().min(20).max(300),
+  microExperiment: z.string().min(20).max(200),
+  dominantQuadrant: z.enum(['UL', 'UR', 'LL', 'LR']),
+  growingEdge: z.string().min(10).max(200),
+});
+
