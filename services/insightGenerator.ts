@@ -66,7 +66,8 @@ interface InsightGenerationInput {
     | 'Cultural Shadow Excavator'
     | '4-Quadrant Catalyst'
     | 'Chronobiology Protocol'
-    | 'Relational Blueprint';
+    | 'Relational Blueprint'
+    | 'Polyvagal Trainer';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

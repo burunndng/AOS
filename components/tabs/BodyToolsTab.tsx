@@ -108,6 +108,12 @@ export default function BodyToolsTab({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <BodyToolCard
+            icon={React.createElement(getIconComponent('NeuroVortex') || getIconComponent('VesselFrame') || 'div', { size: 28, className: 'text-teal-400' })}
+            title="Nervous System State Check-In"
+            description="Before cognitive or shadow work — locate your polyvagal state (Ventral/Sympathetic/Dorsal) and return to nervous system safety through somatic co-regulation and state-appropriate interventions."
+            onStart={() => setActiveWizard('polyvagal-trainer')}
+          />
+          <BodyToolCard
             icon={React.createElement(getIconComponent('VesselFrame') || 'div', { size: 28, className: 'text-emerald-400' })}
             title="Integral Body Architect"
             description="Synthesize a 7-day plan that balances Yang programming (training, sleep, nutrition) with Yin cultivation (Qigong, breathing, subtle body work)."

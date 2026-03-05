@@ -53,6 +53,7 @@ const CulturalShadowExcavator = lazy(() => import('./wizards/CulturalShadowExcav
 const FourQuadrantCatalystWizard = lazy(() => import('./wizards/FourQuadrantCatalystWizard.tsx'));
 const ChronobiologyProtocolWizard = lazy(() => import('./wizards/ChronobiologyProtocolWizard.tsx'));
 const RelationalBlueprintWizard = lazy(() => import('./wizards/RelationalBlueprintWizard.tsx'));
+const PolyvagalWizard = lazy(() => import('./wizards/PolyvagalWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -590,6 +591,14 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <RelationalBlueprintWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
+                />
+              );
+            case 'polyvagal-trainer':
+              return (
+                <PolyvagalWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  userId={userId}
                 />
               );
             default:
