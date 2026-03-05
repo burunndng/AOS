@@ -1,5 +1,5 @@
 import React, { useReducer, useEffect, useRef } from 'react';
-import WizardFrame from '../shared/WizardFrame';
+import { WizardFrame } from '../shared/WizardFrame';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../shared/ToastContext';
 import {
@@ -31,7 +31,7 @@ import { CBM_SCENARIOS, getOnboardingScenarios } from '../../data/cbmScenarios';
 import { getRandomFeedback } from '../../data/cbmFeedback';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { cbmWeeklyReviewSchema } from '../../services/ai/wizardSchemas';
-import { registerInsight } from '../../services/insightGenerator';
+import { generateInsightFromSession } from '../../services/insightGenerator';
 
 const QUADRANT_LABELS: Record<Quadrant, string> = {
   UL: 'Self / Internal',
@@ -120,7 +120,7 @@ function reducer(state: State, action: Action): State {
 
 export default function InterpretationLensWizard({ onClose, onSave }: WizardProps) {
   const { user } = useAuth();
-  const { showToast } = useToast();
+  const { addToast } = useToast();
   const [state, dispatch] = useReducer(reducer, {
     status: 'IDLE',
     profile: null,
@@ -147,13 +147,13 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
         dispatch({ type: 'SET_PROFILE', profile, recentSessions: sessions });
       } catch (err) {
         console.error(err);
-        showToast('Failed to load CBM data', 'error');
+        addToast('Failed to load CBM data', 'error');
       } finally {
         dispatch({ type: 'SET_LOADING', isLoading: false });
       }
     }
     loadData();
-  }, [user, showToast]);
+  }, [user, addToast]);
 
   const handleStartOnboarding = () => {
     dispatch({ type: 'START_ONBOARDING', scenarios: getOnboardingScenarios() });
@@ -287,7 +287,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             'UR': { p: 'Interoception', r: 'High threat response to physical sensations.' },
             'LR': { p: 'Immunity to Change', r: 'High threat response to systemic constraints.' }
           };
-          registerInsight({
+          generateInsightFromSession({
             wizardType: 'cbm-interpretation-lens',
             sessionId: savedSession.id,
             sessionName: 'CBM Training',
@@ -301,7 +301,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
     } catch (err) {
       console.error(err);
-      showToast('Failed to save session', 'error');
+      addToast('Failed to save session', 'error');
     } finally {
       dispatch({ type: 'SET_LOADING', isLoading: false });
     }
@@ -343,7 +343,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
         await saveWeeklyReview(user.id, reviewData, aiReview, reviewSessions.map(s => s.id));
         
-        registerInsight({
+        generateInsightFromSession({
           wizardType: 'cbm-interpretation-lens',
           sessionId: `weekly-${reviewData.weekNumber}`,
           sessionName: 'CBM Weekly Review',

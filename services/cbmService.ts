@@ -12,8 +12,8 @@ import {
 } from '../types';
 
 export async function getCbmProfile(userId: string): Promise<CbmProfile | null> {
-  const { data, error } = await supabase
-    .from('cbm_profiles')
+  const { data, error } = await (supabase as any)
+    .from('cbm_profiles' as any)
     .select('*')
     .eq('user_id', userId)
     .single();
@@ -37,8 +37,8 @@ export async function getCbmProfile(userId: string): Promise<CbmProfile | null> 
 }
 
 export async function createCbmProfile(userId: string, fingerprint: BiasFingerprint): Promise<CbmProfile> {
-  const { data, error } = await supabase
-    .from('cbm_profiles')
+  const { data, error } = await (supabase as any)
+    .from('cbm_profiles' as any)
     .insert({
       user_id: userId,
       bias_fingerprint: fingerprint,
@@ -74,8 +74,8 @@ export async function updateCbmProfile(userId: string, updates: Partial<CbmProfi
   if (updates.seenScenarioIds) dbUpdates.seen_scenario_ids = updates.seenScenarioIds;
   dbUpdates.updated_at = new Date().toISOString();
 
-  const { error } = await supabase
-    .from('cbm_profiles')
+  const { error } = await (supabase as any)
+    .from('cbm_profiles' as any)
     .update(dbUpdates)
     .eq('user_id', userId);
 
@@ -83,8 +83,8 @@ export async function updateCbmProfile(userId: string, updates: Partial<CbmProfi
 }
 
 export async function saveCbmSession(userId: string, session: Omit<CbmSession, 'id' | 'createdAt'>): Promise<CbmSession> {
-  const { data, error } = await supabase
-    .from('cbm_sessions')
+  const { data, error } = await (supabase as any)
+    .from('cbm_sessions' as any)
     .insert({
       user_id: userId,
       session_number: session.sessionNumber,
@@ -113,8 +113,8 @@ export async function saveCbmSession(userId: string, session: Omit<CbmSession, '
 }
 
 export async function getRecentSessions(userId: string, limit: number): Promise<CbmSession[]> {
-  const { data, error } = await supabase
-    .from('cbm_sessions')
+  const { data, error } = await (supabase as any)
+    .from('cbm_sessions' as any)
     .select('*')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
@@ -139,8 +139,8 @@ export async function getRecentSessions(userId: string, limit: number): Promise<
 }
 
 export async function saveWeeklyReview(userId: string, data: WeeklyReviewData, aiReview: CbmWeeklyReviewAI, sessionIds: string[]): Promise<void> {
-  const { error } = await supabase
-    .from('cbm_weekly_reviews')
+  const { error } = await (supabase as any)
+    .from('cbm_weekly_reviews' as any)
     .insert({
       user_id: userId,
       week_number: data.weekNumber,
@@ -153,8 +153,8 @@ export async function saveWeeklyReview(userId: string, data: WeeklyReviewData, a
 }
 
 export async function getLatestWeeklyReview(userId: string): Promise<CbmWeeklyReviewAI | null> {
-  const { data, error } = await supabase
-    .from('cbm_weekly_reviews')
+  const { data, error } = await (supabase as any)
+    .from('cbm_weekly_reviews' as any)
     .select('ai_review')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
