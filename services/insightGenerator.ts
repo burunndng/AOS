@@ -21,53 +21,54 @@ import { WIZARD_INSIGHT_POLICY } from '../constants.ts';
 
 interface InsightGenerationInput {
   wizardType:
-    | '3-2-1 Reflection'
-    | 'IFS Session'
-    | 'Bias Detective'
-    | 'Bias Finder'
-    | 'Subject-Object Explorer'
-    | 'Perspective-Shifter'
-    | 'Polarity Mapper'
-    | 'Kegan Assessment'
-    | 'Relational Pattern'
-    | 'Role Alignment'
-    | 'Big Mind Process'
-    | 'Memory Reconsolidation'
-    | 'Eight Zones'
-    | 'Adaptive Cycle Mapper'
-    | 'Adaptive Cycle Lens'
-    | 'Somatic Practice'
-    | 'Jhana Guide'
-    | 'Attachment Assessment'
-    | 'Attachment Practice'
-    | 'Integral Body Plan'
-    | 'Workout Program'
-    | 'Shadow Journaling'
-    | 'Immunity to Change'
-    | 'DBT Coach'
-    | 'Context AI Root Cause'
-    | 'Schema Detective'
-    | 'Bioenergetics'
-    | 'Meditation Finder'
-    | 'Decision Wizard'
-    | 'Psychedelic Journey'
-    | 'States Training'
-    | 'Coherence Audit'
-    | 'Tree of Life Coaching'
-    | 'Advaita Master Coach'
-    | 'Golden Shadow'
-    | 'Contemplative Inquiry'
-    | 'Moral Reasoning'
-    | 'Interoception'
-    | 'Ultimate Concern'
-    | 'Practice Designer'
-    | 'Relational Field Mapper'
-    | 'Life Architecture Wizard'
-    | 'Cultural Shadow Excavator'
-    | '4-Quadrant Catalyst'
-    | 'Chronobiology Protocol'
-    | 'Relational Blueprint'
-    | 'Polyvagal Trainer';
+  | '3-2-1 Reflection'
+  | 'IFS Session'
+  | 'Bias Detective'
+  | 'Bias Finder'
+  | 'Subject-Object Explorer'
+  | 'Perspective-Shifter'
+  | 'Polarity Mapper'
+  | 'Kegan Assessment'
+  | 'Relational Pattern'
+  | 'Role Alignment'
+  | 'Big Mind Process'
+  | 'Memory Reconsolidation'
+  | 'Eight Zones'
+  | 'Adaptive Cycle Mapper'
+  | 'Adaptive Cycle Lens'
+  | 'Somatic Practice'
+  | 'Jhana Guide'
+  | 'Attachment Assessment'
+  | 'Attachment Practice'
+  | 'Integral Body Plan'
+  | 'Workout Program'
+  | 'Shadow Journaling'
+  | 'Immunity to Change'
+  | 'DBT Coach'
+  | 'Context AI Root Cause'
+  | 'Schema Detective'
+  | 'Bioenergetics'
+  | 'Meditation Finder'
+  | 'Decision Wizard'
+  | 'Psychedelic Journey'
+  | 'States Training'
+  | 'Coherence Audit'
+  | 'Tree of Life Coaching'
+  | 'Advaita Master Coach'
+  | 'Golden Shadow'
+  | 'Contemplative Inquiry'
+  | 'Moral Reasoning'
+  | 'Interoception'
+  | 'Ultimate Concern'
+  | 'Practice Designer'
+  | 'Relational Field Mapper'
+  | 'Life Architecture Wizard'
+  | 'Cultural Shadow Excavator'
+  | '4-Quadrant Catalyst'
+  | 'Chronobiology Protocol'
+  | 'Relational Blueprint'
+  | 'Polyvagal Trainer'
+  | 'Reality Tunnel';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
@@ -136,10 +137,10 @@ export async function generateInsightFromSession(
     // Calculate actual confidence from data volume
     const dataConfidence = dataContext
       ? calculateConfidenceFromDataVolume(
-          dataContext.totalSessions || 1,
-          dataContext.sessionsInLastWeek || 0,
-          dataContext.existingInsights || 0
-        )
+        dataContext.totalSessions || 1,
+        dataContext.sessionsInLastWeek || 0,
+        dataContext.existingInsights || 0
+      )
       : 0.65; // Default moderate confidence if no data context
 
     // Prepare context for AI
@@ -515,16 +516,16 @@ export function calculatePatternImprovement(
   // This could be enhanced with ML later
   if (practiceFrequency > sessionFrequency * 1.5) {
     if (practitionerNotes?.toLowerCase().includes('better') ||
-        practitionerNotes?.toLowerCase().includes('improved') ||
-        practitionerNotes?.toLowerCase().includes('progress')) {
+      practitionerNotes?.toLowerCase().includes('improved') ||
+      practitionerNotes?.toLowerCase().includes('progress')) {
       return 'improved';
     }
     return 'stable';
   }
 
   if (practitionerNotes?.toLowerCase().includes('harder') ||
-      practitionerNotes?.toLowerCase().includes('struggle') ||
-      practitionerNotes?.toLowerCase().includes('worse')) {
+    practitionerNotes?.toLowerCase().includes('struggle') ||
+    practitionerNotes?.toLowerCase().includes('worse')) {
     return 'worsened';
   }
 

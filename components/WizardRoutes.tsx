@@ -54,6 +54,7 @@ const FourQuadrantCatalystWizard = lazy(() => import('./wizards/FourQuadrantCata
 const ChronobiologyProtocolWizard = lazy(() => import('./wizards/ChronobiologyProtocolWizard.tsx'));
 const RelationalBlueprintWizard = lazy(() => import('./wizards/RelationalBlueprintWizard.tsx'));
 const PolyvagalWizard = lazy(() => import('./wizards/PolyvagalWizard'));
+const RealityTunnelWizard = lazy(() => import('./wizards/RealityTunnelWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -598,6 +599,16 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <PolyvagalWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
+                  userId={userId}
+                />
+              );
+            case 'reality-tunnel':
+              return (
+                <RealityTunnelWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  draft={drafts.draftRealityTunnel ?? null}
+                  onSave={handlers.handleSaveRealityTunnelSession}
                   userId={userId}
                 />
               );
