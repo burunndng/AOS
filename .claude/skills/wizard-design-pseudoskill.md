@@ -196,7 +196,7 @@ Progress bars: `h-0.5 w-6 rounded-full` — amber when reached, `bg-stone-800` w
 
 **Critical:** The forward button label changes based on what will happen:
 - `"Continue"` + ChevronRight → simple navigation
-- `"Synthesise"` + spinner-or-chevron → AI processing will occur
+- `"Synthesize"` + spinner-or-chevron → AI processing will occur
 - `"Save session"` + Save icon → final step
 
 ---
