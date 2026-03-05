@@ -642,4 +642,4 @@ const stepSix = `
 }
 `;
 
-fs.writeFileSync('/home/trip/Videos/AOS-claude-audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak/components/wizards/ThreeTwoOneWizard.tsx', stepOne + stepTwo + stepThree + stepFour + stepFive + stepSix);
+fs.writeFileSync(require('path').join(__dirname, '..', 'components', 'wizards', 'ThreeTwoOneWizard.tsx'), stepOne + stepTwo + stepThree + stepFour + stepFive + stepSix);
