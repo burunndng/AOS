@@ -10,6 +10,7 @@ import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection
 import SafetyBanner from '../shared/SafetyBanner';
 import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 import { practices } from '../../constants';
+import { wizardSessionService } from '../../services/wizardSessionService';
 
 // Content type for Gemini system instruction
 interface Content {
@@ -104,6 +105,16 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [introOpeningInput, setIntroOpeningInput] = useState(''); // Optional opening message from intro screen
   const [showMobilePanel, setShowMobilePanel] = useState(false); // Mobile session info panel
   const [isClosing, setIsClosing] = useState(false); // Track if user clicked FINISH and wizard is closing
+  const [priorSessions, setPriorSessions] = useState<any[]>([]);
+  const [showPriorSessions, setShowPriorSessions] = useState(false);
+
+  useEffect(() => {
+    if (!hasStartedSession && userId) {
+      wizardSessionService.getSessionsByType(userId, 'IFS Session').then(sessions => {
+        setPriorSessions(sessions.slice(0, 5));
+      });
+    }
+  }, [hasStartedSession, userId]);
   const [phaseGuideDismissed, setPhaseGuideDismissed] = useState(false); // Task 1: Phase guide dismissal
   const [unburdenRelease, setUnburdenRelease] = useState(''); // Task 5: Unburdening ritual fields
   const [unburdenElement, setUnburdenElement] = useState('light');
@@ -867,6 +878,43 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           className="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl p-3.5 text-stone-100 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500/40 resize-none text-sm transition-all"
         />
       </div>
+
+      {/* Prior Sessions */}
+      {priorSessions.length > 0 && (
+        <div className="bg-stone-900/40 border border-stone-800/50 rounded-2xl overflow-hidden">
+          <button
+            onClick={() => setShowPriorSessions(v => !v)}
+            className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-stone-800/30 transition-colors"
+          >
+            <span className="text-xs font-mono tracking-wide uppercase text-stone-500">
+              {priorSessions.length} prior session{priorSessions.length !== 1 ? 's' : ''}
+            </span>
+            {showPriorSessions ? <ChevronUp size={14} className="text-stone-600" /> : <ChevronDown size={14} className="text-stone-600" />}
+          </button>
+          {showPriorSessions && (
+            <div className="border-t border-stone-800/50 divide-y divide-stone-800/30">
+              {priorSessions.map((s, i) => (
+                <div key={s.id || i} className="px-5 py-3 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-stone-500 font-mono">
+                      {new Date(s.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </span>
+                    {s.currentPhase && (
+                      <span className="text-[10px] text-purple-400/70 font-mono uppercase tracking-wide">{s.currentPhase}</span>
+                    )}
+                  </div>
+                  {s.primaryPart?.name && (
+                    <p className="text-xs text-stone-300 font-medium">Part: {s.primaryPart.name}</p>
+                  )}
+                  {s.primaryPart?.role && (
+                    <p className="text-xs text-stone-500 leading-relaxed line-clamp-2">{s.primaryPart.role}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* CTA Button */}
       <button
