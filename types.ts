@@ -402,6 +402,11 @@ export interface ThreeTwoOneSession {
   watchFor?: string; // AI-generated re-emergence warning
   dialogueDepth?: number; // Number of exchanges completed
   compactMode?: boolean; // Experienced user compact mode
+
+  // Redesigned wizard UI cache fields
+  faceItProbe?: string;       // Cached AI reflective probe from FACE_IT step
+  beItSomaticPrompt?: string; // Cached somatic guidance from BE_IT step
+  initialIntensity?: number;  // Bookend metric — trigger intensity at start
 }
 
 export type WizardPhase = 'IDENTIFY' | 'EXPLORE' | 'DEEPEN' | 'UNBURDEN' | 'INTEGRATE' | 'CLOSING';
