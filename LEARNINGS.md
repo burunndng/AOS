@@ -292,3 +292,18 @@ Reuse when: Any query against `user_profiles` — never select `email` from it.
 What: Custom SacredGeometryIcon components do NOT accept `style`, `strokeWidth`, or other SVG props. Passing them causes TypeScript errors. Only `size`, `className`, and `color` are valid.
 Where: `src/components/mastery/ModulePod.tsx`, all SacredGeometryIcons usage.
 Reuse when: Rendering any icon from `components/visualizations/SacredGeometryIcons/`.
+
+### <a id="state-traversal-constraint"></a>Polyvagal state-traversal: no skipping nervous system levels — 2026-03-05
+What: Polyvagal Theory requires users to be regulated at one level before ascending to the next. A Dorsal (shutdown) user must first discharge via Dorsal intervention, then move to Sympathetic, then Ventral. Never skip from Dorsal → Ventral directly. Implemented via conditional `traversalLevel` state in PolyvagalWizard that gates available interventions.
+Where: `components/wizards/PolyvagalWizard.tsx` lines 76-82 (availableInterventions logic), `onRegulationCheck` callback line 135-146 (routes back to INTERVENTION_SELECT if not yet regulated, or ascends one level if dorsal→sympathetic).
+Reuse when: Building somatic/nervous-system-aware wizards — always validate that intervention progression respects the user's current state, not their goal state.
+
+### <a id="tailwind-dynamic-classes"></a>Tailwind dynamic class names must be static in template literals — 2026-03-05
+What: Tailwind CSS cannot detect class names constructed via template literals (e.g., `` focus:${ring} ``). Classes are purged at build time; dynamic construction fails silently in production (styles vanish). Use static property mapping instead: define all variant strings in objects (e.g., `focusRing: 'focus:ring-emerald-400'`) and spread them into the className.
+Where: `components/visualizations/AutonomicLadder.tsx` — STATES array now includes static `focusRing` property for each state instead of interpolating `focus:${ring}` in className.
+Reuse when: Any Tailwind utility that varies by condition or prop — always use object mapping with static string values, never template interpolation.
+
+### <a id="insight-context-registration"></a>New wizards must register in priorInsightContext.ts isModality() functions — 2026-03-05
+What: The Intelligence Hub classifies insights by modality (Body/Mind/Shadow/Spirit) using `isBodyModality()`, `isMindModality()`, etc. in `priorInsightContext.ts`. New wizards must add their keyword to the appropriate modality function, or cross-modal synthesis won't recognize insights from that wizard. Checked during code review; no compile-time error.
+Where: `services/priorInsightContext.ts` lines 57-71 (isBodyModality checks for keywords like 'Bioenergetics', 'Somatic', etc.). Wizard type checked against `mindToolType` field in IntegratedInsight.
+Reuse when: Registering a new insight-generating wizard — always add two places: `WIZARD_INSIGHT_POLICY` (constants.ts) + `InsightGenerationInput.wizardType` (insightGenerator.ts) + keyword in priorInsightContext.ts isModality() function (third place, easy to forget).

@@ -1,3 +1,29 @@
+## 2026-03-05 — Polyvagal State Mapping & Co-Regulation Wizard (9 commits)
+
+### Added
+- **`data/polyvagalInterventions.ts`** — Intervention library (6 practices: Slow Orienting, Gentle Rocking, Physiological Sigh, Voo Vocalization, Tremor Discharge, Safe Place Anchor) + state markers (Ventral/Sympathetic/Dorsal) with Deb Dana's somatic language ("I can / I must / I can't"). Supports Polyvagal Theory-based nervous system classification.
+- **`components/visualizations/AutonomicLadder.tsx`** — 3-state radio selector for autonomic state assessment. Displays state labels, somatic cues, body sensations, and cognitive availability (Ventral = prefrontal access; Dorsal = offline). ARIA-compliant, Tailwind focus styles (fixed dynamic class bug post-review).
+- **`components/wizards/PolyvagalWizard.tsx`** — 8-step state machine (Onboarding → Assessment → AI Co-Regulation → Intervention Select/Guide → Regulation Check → Ventral Anchor → Complete). Features: (a) state-traversal constraint — dorsal users only see dorsal interventions; sympathetic only sympathetic; no skipping levels; (b) AI co-regulation script via Grok → MiMo → Qwen fallback; (c) crisis detection on self-report; (d) somatic intervention step-by-step guides; (e) ventral anchor establishment. Draft persistence + Supabase session save. Dark IFS-inspired UI (stone backgrounds, emerald accents, occult aesthetic).
+- **`types.ts`** — `PolyvagalSession`, `PolyvagalDraft`, `PolyvagalStateValue`, `PolyvagalStateAssessment` interfaces. Added to `AllSessionTypes` union for cross-modal synthesis.
+- **`config/specialistAgents.ts`** — `PROTOCOL_SOMATIC_EXPERIENCING` (crisis intervention tool). Bottom-up body tracking, pendulum technique, sensory focus (not analysis). Integrated into specialist switchboard alongside DBT/CBT/ACT protocols.
+
+### Changed
+- **`components/WizardRoutes.tsx`** — Added lazy import + case for 'polyvagal-trainer' wizard.
+- **`constants.ts`** — Added 'Polyvagal Trainer' to `WIZARD_INSIGHT_POLICY.interactive` (insight-generating wizard).
+- **`services/insightGenerator.ts`** — Added 'Polyvagal Trainer' to `InsightGenerationInput.wizardType` union (required for insight generation, paired with constants.ts registration).
+- **`components/tabs/BodyToolsTab.tsx`** — Added "Nervous System State Check-In" card at top of Body tools grid (prioritized as prerequisite before inner work).
+- **`services/priorInsightContext.ts`** — Added 'Polyvagal' keyword to `isBodyModality()` so Intelligence Hub correctly classifies Polyvagal insights as Body modality for cross-modal synthesis.
+
+### Fixed
+- **`components/wizards/PolyvagalWizard.tsx`** — Fixed dead "Still activated" button: `onRegulationCheck(false)` now routes back to `INTERVENTION_SELECT` so user can try another intervention (was no-op, leaving user stuck).
+- **`components/visualizations/AutonomicLadder.tsx`** — Fixed Tailwind dynamic class bug: moved `focus:ring-*` classes to static `focusRing` property in STATES array so Tailwind build-time purge doesn't drop focus styles. All 3 states now have correct focus rings in production.
+
+### Verified
+- Build: ✅ passed (14.21s). Type-check: ✅ no new errors.
+- Code review: ✅ approved (Opus model, all 3 HIGH/MEDIUM issues fixed post-review).
+- Tests: ✓ AutonomicLadder 3/3 pass, polyvagal-types 1/1 pass.
+- Git: ✅ pushed to `chore/codebase-cleanup` branch on GitHub (9 commits visible).
+
 ## 2026-03-04 — AXIS Enactment Map + 5 Critical Fixes (2 commits)
 
 ### Added
