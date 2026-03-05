@@ -1,11 +1,10 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useAuth } from '../../contexts/AuthContext';
-import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
-import { WizardFrame } from '../shared/WizardFrame';
-import SafetyBanner from '../shared/SafetyBanner';
-import { callGPTOssExactoThenMimoJson } from '../../services/ai/aiCore';
+import { X, ChevronRight, ChevronLeft, Loader2, Save, Users, Eye, Heart, Layers, Shield, Compass, MessageSquare, FileText } from 'lucide-react';
 import { generateInsightFromSession } from '../../services/insightGenerator';
+import { callGPTOssExactoThenMimoJson } from '../../services/ai/aiCore';
+import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { practices } from '../../constants';
 import {
   relationalPatternHypothesisSchema,
@@ -18,11 +17,25 @@ import type {
   RelationalEntry,
   RelationalBlueprintArtifact,
 } from '../../types';
+import DyadBridgeIcon from '../visualizations/SacredGeometryIcons/DyadBridgeIcon';
+import PatternMandalaIcon from '../visualizations/SacredGeometryIcons/PatternMandalaIcon';
 
 type Step = 'ENTRY' | 'WITNESSES' | 'CAST' | 'PATTERN' | 'SOMATIC' | 'ORIGIN' | 'GROUND' | 'MOVE' | 'BLUEPRINT';
 
 const STEPS: Step[] = ['ENTRY', 'WITNESSES', 'CAST', 'PATTERN', 'SOMATIC', 'ORIGIN', 'GROUND', 'MOVE', 'BLUEPRINT'];
 const TOTAL_STEPS = STEPS.length;
+
+const STEP_META: Record<Step, { label: string; icon: any; desc: string }> = {
+  ENTRY: { label: 'Entry', icon: Heart, desc: 'What draws you here' },
+  WITNESSES: { label: 'Witnesses', icon: Users, desc: 'Name three relationships' },
+  CAST: { label: 'Roles', icon: Layers, desc: 'Map the cast of characters' },
+  PATTERN: { label: 'Pattern', icon: Eye, desc: 'The recurring dynamic' },
+  SOMATIC: { label: 'Somatic', icon: Shield, desc: 'How it lives in your body' },
+  ORIGIN: { label: 'Origin', icon: Compass, desc: 'Where this pattern started' },
+  GROUND: { label: 'Ground', icon: DyadBridgeIcon, desc: 'Pause & arrive' },
+  MOVE: { label: 'Move', icon: MessageSquare, desc: 'Your relational move' },
+  BLUEPRINT: { label: 'Blueprint', icon: PatternMandalaIcon, desc: 'Your synthesis' },
+};
 
 interface RelationalBlueprintWizardProps {
   isOpen: boolean;
@@ -38,7 +51,7 @@ const initialDraft: RelationalBlueprintDraft = {
   ],
   confirmedPattern: '',
   patternConfirmationMethod: 'accepted',
-  synthesisAngleUsed: 'roles',
+  synthesisAngleUsed: 'user-authored',
   somaticCues: [],
   somaticFreeText: '',
   interruptTrigger: '',
@@ -48,9 +61,12 @@ const initialDraft: RelationalBlueprintDraft = {
   relationalMoveType: '',
   relationalRecipient: '',
   relationalMessage: '',
-  artifactSavedAt: '',
-  deadline: '',
   messageSentStatus: 'unsent',
+  sentResponse: '',
+  notSentReason: '',
+  deadline: '',
+  artifactSavedAt: '',
+  lastResurfacedDate: '',
   patternMechanismSummary: '',
   relationalStrengthIdentified: '',
 };
@@ -60,68 +76,54 @@ const initialDraft: RelationalBlueprintDraft = {
 // ============================================================================
 
 const RELATIONAL_SYNTHESIS_ROLES_PROMPT = (roles: string, breakdowns: string) => `
-You are analyzing relational patterns across 3 relationships by examining the user's relational ROLES.
+Synthesize this data into a PATTERN HYPOTHESIS — the recurring relational dynamic this person enacts.
 
-RELATIONSHIP SUMMARY:
+ROLES:
 ${roles}
 
-BREAKDOWN MOMENTS (optional context):
+BREAKDOWNS:
 ${breakdowns}
 
-Synthesize the recurring PATTERN across these three relationships, focusing on how the user positions themselves and what recurring dynamic emerges across all three.
-
-The hypothesis should surface the core relational mechanism—what role they habitually step into, what they unconsciously expect, what they offer, what they avoid.
-
-Example good hypothesis: "You tend to position yourself as the resolver or mediator, taking responsibility for others' emotional safety. When that role is challenged or rejected, you experience it as abandonment or betrayal."
-
-Respond with minimal explanation—just the pattern hypothesis and which synthesis angle felt most revealing.
+Look for: repeated positioning, complementary roles, escalation patterns, withdrawal patterns.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
-  "patternHypothesis": "You tend to position yourself as the resolver or mediator, taking responsibility for others' emotional safety.",
+  "patternHypothesis": "You position yourself as the caretaker who absorbs others' distress, then withdraw when your own needs surface — creating the abandonment you fear.",
   "synthesisAngle": "roles"
 }
 `;
 
 const RELATIONAL_SYNTHESIS_BREAKDOWN_PROMPT = (breakdowns: string) => `
-You are analyzing relational patterns across 3 relationships by examining BREAKDOWN MOMENTS.
+Synthesize this data into a PATTERN HYPOTHESIS — the recurring relational dynamic this person enacts.
 
 BREAKDOWN MOMENTS:
 ${breakdowns}
 
-Synthesize the recurring PATTERN in how relationships deteriorate or rupture across all three. What is the inflection point? What happens right before the breakdown that the user can't tolerate? What is the user doing or not doing at that moment?
-
-The hypothesis should surface the core wound or trigger—what constellation of dynamics, repeated across all three, signals "this relationship is ending."
-
-Example good hypothesis: "When your partner/friend needs emotional containment without you being able to 'fix' it, you experience it as rejection of your care. You then withdraw, creating the very abandonment you feared."
-
-Respond with minimal explanation—just the pattern hypothesis and which synthesis angle felt most revealing.
+Look for: what triggers the rupture, what role each person is in at the moment of breakdown, what the person does immediately after.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
-  "patternHypothesis": "When your partner needs emotional containment you can't provide, you withdraw, creating the abandonment you feared.",
-  "synthesisAngle": "breakdown-moments"
+  "patternHypothesis": "You position yourself as the caretaker who absorbs others' distress, then withdraw when your own needs surface — creating the abandonment you fear.",
+  "synthesisAngle": "breakdowns"
 }
 `;
 
 const RELATIONAL_MESSAGE_CLARIFY_PROMPT = (message: string) => `
-The user has drafted this relational message to send (or has imagined sending):
+The user has drafted this relational message:
 
 "${message}"
 
-Rewrite this message to REMOVE self-protection moves—justifications, explanations, or hedging that positions the user as "not bad."
+Rewrite to remove self-protective hedging and softening. Keep the core truth. Use "I" statements. Remove:
+- Over-explaining or context-setting
+- Softening language ("I think maybe...", "I don't know if this makes sense but...")
+- Pre-emptive apologies
+- Qualifying ("It's probably just me but...")
 
-Use the user's own words and language register. Do not translate to clinical or spiritual vocabulary.
-
-The goal: a message that speaks a clean truth without armor.
-
-Example bad version with protection: "I know you probably think I'm overreacting, but when you didn't call, I felt abandoned, which I realize is probably my trauma..."
-
-Example clean version: "When you didn't call, I felt abandoned."
+Keep it under 150 words if possible.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
-  "rewrite": "When you didn't call, I felt abandoned."
+  "rewrite": "What you said last week hurt. It echoed an old pattern, and I need you to know that."
 }
 `;
 
@@ -133,10 +135,6 @@ The user has drafted this relational message:
 Condense this to its essential truth—remove elaboration, context-setting, or softening.
 
 Use the user's own words. Keep it under 100 words if possible.
-
-Example long version: "I've been thinking about what happened last week, and I realize that when you said that thing, I felt really hurt because it reminded me of a pattern I've experienced before, and I need you to know that it had a bigger impact than you probably realized..."
-
-Example condensed: "What you said last week hurt. It echoed an old pattern, and I need you to know that."
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
@@ -153,9 +151,6 @@ Look for: "You always...", "You never...", "You made me...", pathologizing langu
 
 If the message has blame phrasing, provide a rewrite that expresses the IMPACT on the user without attributing intention or character to the other person.
 
-Example with blame: "You're so selfish. You only think about yourself and you always abandon me when I need you."
-Example without blame: "When you're not available, I feel abandoned. I need to know I matter to you."
-
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
   "hasBlamePhrasing": true,
@@ -168,13 +163,7 @@ const RELATIONAL_FINAL_SYNTHESIS_PROMPT = (patternHypothesis: string, somaticSig
 Synthesize this relational blueprint into TWO final insights:
 
 1. PATTERN MECHANISM: How does this recurring pattern actually WORK? What is the underlying mechanism?
-   - What does the user unconsciously expect?
-   - What are they protecting against?
-   - What would happen if they acted differently?
-
 2. RELATIONAL STRENGTH: What relational capacity or gift is visible in this pattern?
-   - Even in repetitive or painful dynamics, there's usually a relational skill or commitment.
-   - What do they reliably do? What do they care about? What are they loyal to?
 
 CONFIRMED PATTERN:
 ${patternHypothesis}
@@ -185,7 +174,7 @@ ${somaticSig}
 ORIGIN NOTES (what they've said about how this began):
 ${originNotes}
 
-Synthesize both insights—pattern mechanism (what's happening) and relational strength (what's working, even if unconsciously). Keep each to 1-2 sentences.
+Synthesize both insights. Keep each to 1-2 sentences.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
@@ -198,40 +187,90 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 // SUB-COMPONENTS
 // ============================================================================
 
-const IsolatedTextarea = React.memo(function IsolatedTextarea({
-  value,
-  onChange,
-  placeholder,
-  rows = 4,
-  className = '',
-}: {
-  value: string;
-  onChange: (val: string) => void;
-  placeholder?: string;
-  rows?: number;
-  className?: string;
-}) {
-  const [local, setLocal] = useState(value);
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">{children}</p>;
+}
 
-  useEffect(() => {
-    setLocal(value);
-  }, [value]);
-
-  const handleBlur = useCallback(() => {
-    onChange(local);
-  }, [local, onChange]);
-
+function AiThinking({ label }: { label: string }) {
   return (
-    <textarea
-      value={local}
-      onChange={(e) => setLocal(e.currentTarget.value)}
-      onBlur={handleBlur}
-      placeholder={placeholder}
-      rows={rows}
-      className={`w-full px-3 py-2 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 ${className}`}
-    />
+    <div className="flex items-center gap-3 p-4 bg-stone-900/60 border border-rose-500/10 rounded-xl">
+      <Loader2 size={16} className="text-rose-500 animate-spin shrink-0" />
+      <p className="text-xs text-stone-400 italic">{label}</p>
+    </div>
   );
-});
+}
+
+function AiCard({ label, text }: { label: string; text: string }) {
+  return (
+    <div className="bg-gradient-to-br from-rose-950/20 to-stone-900/60 border border-rose-500/15 rounded-xl px-4 py-3 text-sm text-stone-300 leading-relaxed">
+      <span className="text-rose-500/60 text-xs font-bold uppercase tracking-widest block mb-1">{label}</span>
+      {text}
+    </div>
+  );
+}
+
+function FieldTextarea({ label, value, onChange, placeholder, rows = 3 }: {
+  label?: string; value: string; onChange: (v: string) => void; placeholder: string; rows?: number;
+}) {
+  return (
+    <div>
+      {label && <SectionLabel>{label}</SectionLabel>}
+      <textarea
+        value={value} onChange={e => onChange(e.target.value)}
+        placeholder={placeholder} rows={rows}
+        className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500/30 transition-all"
+      />
+    </div>
+  );
+}
+
+function FieldInput({ value, onChange, placeholder, type = 'text' }: {
+  value: string; onChange: (v: string) => void; placeholder: string; type?: string;
+}) {
+  return (
+    <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+      className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500/30 transition-all" />
+  );
+}
+
+function FieldSelect({ value, onChange, options, placeholder }: {
+  value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; placeholder?: string;
+}) {
+  return (
+    <select value={value} onChange={e => onChange(e.target.value)}
+      className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition-all">
+      {placeholder && <option value="">{placeholder}</option>}
+      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
+  );
+}
+
+function StepRail({ current }: { current: number }) {
+  return (
+    <div className="flex flex-col gap-1 py-2">
+      {STEPS.map((stepKey, i) => {
+        const meta = STEP_META[stepKey];
+        const Icon = meta.icon;
+        const done = i < current;
+        const active = i === current;
+        return (
+          <div key={stepKey} className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-300 ${active ? 'bg-rose-500/10 border border-rose-500/20' : done ? 'opacity-60' : 'opacity-30'}`}>
+            <div className={`shrink-0 ${active ? 'text-rose-400' : done ? 'text-rose-600' : 'text-stone-600'}`}>
+              <Icon size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className={`text-xs font-semibold font-serif truncate ${active ? 'text-rose-300' : done ? 'text-stone-400' : 'text-stone-600'}`}>
+                {meta.label}
+              </p>
+              {active && <p className="text-[10px] text-stone-500 leading-tight mt-0.5">{meta.desc}</p>}
+            </div>
+            {done && <div className="ml-auto shrink-0 w-1.5 h-1.5 rounded-full bg-rose-600" />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 const RelationshipCard = React.memo(function RelationshipCard({
   index,
@@ -252,98 +291,29 @@ const RelationshipCard = React.memo(function RelationshipCard({
   const handleFieldChange = useCallback((field: keyof RelationalEntry, value: any) => {
     const updated = { ...local, [field]: value };
     setLocal(updated);
-    onChange(updated); // commit on every change, not just blur — prevents data loss on Next click
+    onChange(updated);
   }, [local, onChange]);
 
   return (
-    <div className="border border-purple-900/30 rounded p-3 bg-slate-900/40 space-y-2">
+    <div className="bg-stone-900/60 border border-rose-500/15 rounded-xl overflow-hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between text-left font-serif text-sm text-purple-300 hover:text-purple-200"
+        className="w-full flex items-center justify-between text-left px-4 py-3 hover:bg-stone-800/40 transition-colors"
       >
-        <span>{local.pseudonym || `Relationship ${index + 1}`}</span>
-        <span className="text-xs">{isOpen ? '−' : '+'}</span>
+        <span className="font-serif text-sm text-rose-300">{local.pseudonym || `Relationship ${index + 1}`}</span>
+        <span className="text-xs text-stone-500">{isOpen ? '−' : '+'}</span>
       </button>
 
       {isOpen && (
-        <div className="space-y-2 mt-2 pt-2 border-t border-purple-900/20">
-          <input
-            type="text"
-            placeholder="Pseudonym (e.g., 'Alex', 'The Friend')"
-            value={local.pseudonym}
-            onChange={(e) => handleFieldChange('pseudonym', e.target.value)}
-            className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-          />
-
-          <input
-            type="text"
-            placeholder="Relationship type (e.g., 'romantic', 'parent', 'colleague')"
-            value={local.relationshipType}
-            onChange={(e) => handleFieldChange('relationshipType', e.target.value)}
-            className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-          />
-
-          <select
-            value={local.status}
-            onChange={(e) => handleFieldChange('status', e.target.value as 'active' | 'past' | 'estranged')}
-            className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-          >
-            <option value="active">Active</option>
-            <option value="past">Past</option>
-            <option value="estranged">Estranged</option>
-          </select>
-
-          <input
-            type="text"
-            placeholder="Duration (e.g., '5 years', '2 months')"
-            value={local.duration}
-            onChange={(e) => handleFieldChange('duration', e.target.value)}
-            className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-          />
-
-          <textarea
-            placeholder="Your role in this relationship"
-            value={local.selfRole}
-            onChange={(e) => handleFieldChange('selfRole', e.target.value)}
-            rows={2}
-            className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-          />
-
-          <textarea
-            placeholder="Their role / how they are with you"
-            value={local.otherRole}
-            onChange={(e) => handleFieldChange('otherRole', e.target.value)}
-            rows={2}
-            className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-          />
-
-          <textarea
-            placeholder="What was the breakdown moment or key wound?"
-            value={local.breakdownMoment}
-            onChange={(e) => handleFieldChange('breakdownMoment', e.target.value)}
-            rows={2}
-            className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-          />
-
-          <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
-              checked={local.isCurrent}
-              onChange={(e) => handleFieldChange('isCurrent', e.target.checked)}
-              className="w-4 h-4"
-            />
-            <span>Currently active</span>
-          </label>
-
-          <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
-              checked={local.isHistorical}
-              onChange={(e) => handleFieldChange('isHistorical', e.target.checked)}
-              className="w-4 h-4"
-            />
-            <span>Past / closed</span>
-          </label>
+        <div className="px-4 pb-4 space-y-3 border-t border-stone-800/40">
+          <div className="pt-3 space-y-3">
+            <FieldInput placeholder="Pseudonym (e.g., 'Alex', 'The Friend')" value={local.pseudonym} onChange={v => handleFieldChange('pseudonym', v)} />
+            <FieldInput placeholder="Relationship type (e.g., 'romantic', 'parent')" value={local.relationshipType} onChange={v => handleFieldChange('relationshipType', v)} />
+            <FieldSelect value={local.status} onChange={v => handleFieldChange('status', v as any)} options={[
+              { value: 'active', label: 'Active' }, { value: 'past', label: 'Past' }, { value: 'estranged', label: 'Estranged' },
+            ]} />
+            <FieldInput placeholder="Duration (e.g., '5 years', '2 months')" value={local.duration} onChange={v => handleFieldChange('duration', v)} />
+          </div>
         </div>
       )}
     </div>
@@ -358,6 +328,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
   const [step, setStep] = useState<Step>('ENTRY');
   const [draft, updateDraft, , clearDraft] = useWizardDraft<RelationalBlueprintDraft>('aura-draft-relational-blueprint', initialDraft);
   const { user } = useAuth();
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -368,8 +339,12 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
 
   const currentStepIndex = STEPS.indexOf(step);
 
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [step]);
+
   // ============================================================================
-  // VALIDATION GATES — all hooks MUST be called before any early return
+  // VALIDATION
   // ============================================================================
 
   const getValidationError = useCallback((): string | null => {
@@ -383,7 +358,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
 
       case 'WITNESSES': {
         const filled = draft.relationships.filter((r) => r.pseudonym && r.relationshipType && r.duration);
-        if (filled.length < 2) return 'Please fill in at least 2 relationships (at least: name, type, duration). Adding a 3rd gives stronger pattern insight.';
+        if (filled.length < 2) return 'Please fill in at least 2 relationships (at least: name, type, duration).';
         const allHaveStatus = draft.relationships.every((r) => r.status === 'active' || r.status === 'past' || r.status === 'estranged');
         if (!allHaveStatus) return 'Please specify the status of each relationship.';
         const tempConstraint = draft.relationships.filter((r) => r.isCurrent || r.isHistorical).length;
@@ -429,17 +404,18 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
     return getValidationError() === null;
   }, [getValidationError]);
 
-  // Update error display whenever validation state changes
   useEffect(() => {
     setError(getValidationError());
   }, [getValidationError]);
 
-  // Early returns AFTER all hooks
   if (!isOpen) return null;
   if (!draft) return null;
 
-  // Convenience alias for saving full draft state (updateDraft merges partial)
   const saveDraft = (newDraft: RelationalBlueprintDraft) => updateDraft(newDraft);
+
+  // ============================================================================
+  // HANDLERS
+  // ============================================================================
 
   const handleNext = async () => {
     if (!canAdvance) return;
@@ -450,24 +426,16 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
       setStep(nextStep);
       saveDraft(draft);
 
-      // Run AI synthesis on Pattern screen
       if (nextStep === 'PATTERN' && !draft.confirmedPattern) {
         setIsLoading(true);
         try {
-          // Try roles synthesis first
           const rolesText = draft.relationships.map((r) => `${r.pseudonym}: You are ${r.selfRole}. They are ${r.otherRole}.`).join('\n');
-          const breakdownsText = draft.relationships
-            .filter((r) => r.breakdownMoment)
-            .map((r) => `${r.pseudonym}: ${r.breakdownMoment}`)
-            .join('\n');
-
+          const breakdownsText = draft.relationships.filter((r) => r.breakdownMoment).map((r) => `${r.pseudonym}: ${r.breakdownMoment}`).join('\n');
           const rolesPrompt = RELATIONAL_SYNTHESIS_ROLES_PROMPT(rolesText, breakdownsText);
           const result = await callGPTOssExactoThenMimoJson('RelationalPatternHypothesis', rolesPrompt, relationalPatternHypothesisSchema);
-
           let finalPattern = result.patternHypothesis;
           let finalAngle = result.synthesisAngle;
 
-          // If roles synthesis produces a short/generic result, try breakdown synthesis as fallback
           if (finalPattern.length < 60 && breakdownsText.trim().length > 20) {
             try {
               const breakdownPrompt = RELATIONAL_SYNTHESIS_BREAKDOWN_PROMPT(breakdownsText);
@@ -476,16 +444,10 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
                 finalPattern = breakdownResult.patternHypothesis;
                 finalAngle = breakdownResult.synthesisAngle;
               }
-            } catch {
-              // Breakdown synthesis failed — keep roles result
-            }
+            } catch { /* keep roles result */ }
           }
 
-          saveDraft({
-            ...draft,
-            confirmedPattern: finalPattern,
-            synthesisAngleUsed: finalAngle,
-          });
+          saveDraft({ ...draft, confirmedPattern: finalPattern, synthesisAngleUsed: finalAngle });
         } catch (err) {
           console.error('Pattern synthesis failed:', err);
           setError('Pattern synthesis failed. Please describe the pattern manually.');
@@ -509,7 +471,6 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
     setIsSaving(true);
     setIsLoading(true);
     try {
-      // Generate final synthesis
       const somaticSig = [...draft.somaticCues, draft.somaticFreeText].filter(Boolean).join(' · ');
       const originNotes = [
         draft.originUsefulness && `Usefulness: ${draft.originUsefulness}`,
@@ -546,7 +507,6 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
         relationalStrengthIdentified: synthesis.relationalStrengthIdentified,
       };
 
-      // Save insight — only set artifactSavedAt after confirmed save
       let insightSaved = false;
       if (user?.id) {
         try {
@@ -571,7 +531,6 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
           setError('Blueprint synthesized but could not save to Insights. Your data is preserved — try saving again.');
         }
       } else {
-        // Anonymous user — local-only save counts as success
         insightSaved = true;
       }
 
@@ -584,7 +543,6 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
           lastResurfacedDate: new Date().toISOString(),
         });
       } else {
-        // Still save the synthesis text so it's visible, but don't mark as saved
         saveDraft({
           ...draft,
           patternMechanismSummary: synthesis.patternMechanismSummary,
@@ -653,46 +611,45 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
   };
 
   // ============================================================================
-  // RENDER SCREENS
+  // SOMATIC CHIPS
+  // ============================================================================
+
+  const SOMATIC_CUES = ['Chest tightness', 'Throat closure', 'Stomach clench', 'Numbness', 'Dissociation', 'Rage', 'Shame', 'Vertigo'];
+
+  // ============================================================================
+  // STEP RENDERERS
   // ============================================================================
 
   const renderStep = () => {
     switch (step) {
       case 'ENTRY':
         return (
-          <div className="space-y-4">
-            <div>
-              <p className="text-xs text-slate-400 mb-2">
+          <div className="space-y-6">
+            <div className="text-center mb-6">
+              <div className="inline-block text-rose-400/60 mb-3"><Heart size={44} /></div>
+              <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Relational Blueprint</h2>
+              <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
                 You're going to explore a relational pattern by looking at three relationships. Start by sharing what draws you to explore this now.
               </p>
             </div>
-
-            <SafetyBanner crisisLevel={crisisLevel} />
-
-            <div>
-              <label className="block text-xs font-serif text-purple-300 mb-2">What's prompting you to explore this pattern?</label>
-              <IsolatedTextarea
-                value={draft.entryContext}
-                onChange={(val) => {
-                  saveDraft({ ...draft, entryContext: val });
-                  setCrisisLevel(detectCrisisLevel(val));
-                }}
-                placeholder="A recent relationship wound, a repeating dynamic, a moment of clarity about your own role..."
-                rows={5}
-              />
-            </div>
+            <FieldTextarea
+              label="What's prompting you to explore this pattern?"
+              value={draft.entryContext}
+              onChange={(val) => { saveDraft({ ...draft, entryContext: val }); setCrisisLevel(detectCrisisLevel(val)); }}
+              placeholder="A recent relationship wound, a repeating dynamic, a moment of clarity about your own role…"
+              rows={5}
+            />
           </div>
         );
 
       case 'WITNESSES':
         return (
-          <div className="space-y-4">
-            <div>
-              <p className="text-xs text-slate-400 mb-2">
-                Name three relationships where you notice this pattern. They can be romantic, familial, friendships, professional—any relationship where something similar repeats.
-              </p>
+          <div className="space-y-6">
+            <div className="text-center mb-4">
+              <div className="inline-block text-rose-400/60 mb-2"><Users size={40} /></div>
+              <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Name Three Relationships</h2>
+              <p className="text-sm text-stone-400 max-w-md mx-auto">Where does this pattern repeat? They can be romantic, familial, friendships, professional.</p>
             </div>
-
             <div className="space-y-3">
               {draft.relationships.map((entry, idx) => (
                 <RelationshipCard
@@ -707,57 +664,31 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
                 />
               ))}
             </div>
-            <p className="text-xs text-slate-500 mt-1">Adding 2–3 relationships gives the strongest pattern insight, but 2 is enough to begin.</p>
+            <p className="text-[10px] text-stone-600 italic text-center">2–3 relationships gives the strongest pattern insight, but 2 is enough to begin.</p>
           </div>
         );
 
       case 'CAST':
         return (
-          <div className="space-y-4">
-            <p className="text-xs text-slate-400">
-              For each relationship, describe the ROLES: What is your role? What is theirs?
-            </p>
-
-            <div className="space-y-6">
+          <div className="space-y-6">
+            <div className="text-center mb-4">
+              <div className="inline-block text-rose-400/60 mb-2"><Layers size={40} /></div>
+              <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">The Cast of Characters</h2>
+              <p className="text-sm text-stone-400 max-w-md mx-auto">For each relationship, describe the roles — yours and theirs — and the breakdown moment.</p>
+            </div>
+            <div className="space-y-5">
               {draft.relationships.map((entry, idx) => (
-                <div key={idx} className="border border-purple-900/30 rounded p-3 bg-slate-900/40 space-y-3">
-                  <h4 className="font-serif text-sm text-purple-300">{entry.pseudonym || `Relationship ${idx + 1}`}</h4>
-
-                  <IsolatedTextarea
-                    placeholder="Your role in this relationship..."
-                    value={entry.selfRole}
-                    onChange={(val) => {
-                      const newRels = [...draft.relationships];
-                      newRels[idx].selfRole = val;
-                      saveDraft({ ...draft, relationships: newRels });
-                    }}
-                    rows={2}
-                    className="px-2 py-1"
-                  />
-
-                  <IsolatedTextarea
-                    placeholder="Their role / how they are with you..."
-                    value={entry.otherRole}
-                    onChange={(val) => {
-                      const newRels = [...draft.relationships];
-                      newRels[idx].otherRole = val;
-                      saveDraft({ ...draft, relationships: newRels });
-                    }}
-                    rows={2}
-                    className="px-2 py-1"
-                  />
-
-                  <IsolatedTextarea
-                    placeholder="What was the breakdown moment or key wound?"
-                    value={entry.breakdownMoment}
-                    onChange={(val) => {
-                      const newRels = [...draft.relationships];
-                      newRels[idx].breakdownMoment = val;
-                      saveDraft({ ...draft, relationships: newRels });
-                    }}
-                    rows={2}
-                    className="px-2 py-1"
-                  />
+                <div key={idx} className="bg-stone-900/60 border border-rose-500/15 rounded-xl p-4 space-y-3">
+                  <p className="font-serif text-sm text-rose-300">{entry.pseudonym || `Relationship ${idx + 1}`}</p>
+                  <FieldTextarea placeholder="Your role in this relationship…" value={entry.selfRole} onChange={(val) => {
+                    const newRels = [...draft.relationships]; newRels[idx].selfRole = val; saveDraft({ ...draft, relationships: newRels });
+                  }} rows={2} />
+                  <FieldTextarea placeholder="Their role / how they are with you…" value={entry.otherRole} onChange={(val) => {
+                    const newRels = [...draft.relationships]; newRels[idx].otherRole = val; saveDraft({ ...draft, relationships: newRels });
+                  }} rows={2} />
+                  <FieldTextarea placeholder="What was the breakdown moment or key wound?" value={entry.breakdownMoment} onChange={(val) => {
+                    const newRels = [...draft.relationships]; newRels[idx].breakdownMoment = val; saveDraft({ ...draft, relationships: newRels });
+                  }} rows={2} />
                 </div>
               ))}
             </div>
@@ -766,68 +697,71 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
 
       case 'PATTERN':
         return (
-          <div className="space-y-4">
-            <p className="text-xs text-slate-400">
-              What is the recurring pattern across these three relationships? What role do you habitually step into? What dynamic repeats?
-            </p>
-
-            <div>
-              <label className="block text-xs font-serif text-purple-300 mb-2">The Pattern</label>
-              <IsolatedTextarea
-                value={draft.confirmedPattern}
-                onChange={(val) => saveDraft({ ...draft, confirmedPattern: val })}
-                placeholder="The pattern hypothesis..."
-                rows={5}
-              />
+          <div className="space-y-6">
+            <div className="text-center mb-4">
+              <div className="inline-block text-rose-400/60 mb-2"><Eye size={40} /></div>
+              <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">The Pattern</h2>
+              <p className="text-sm text-stone-400 max-w-md mx-auto">What is the recurring dynamic? What role do you habitually step into?</p>
             </div>
-
-            <div className="text-xs text-slate-400">
-              <p>Synthesis angle used: {draft.synthesisAngleUsed}</p>
-            </div>
+            {isLoading && <AiThinking label="Synthesizing pattern from your relationships…" />}
+            <FieldTextarea
+              label="The Pattern"
+              value={draft.confirmedPattern}
+              onChange={(val) => saveDraft({ ...draft, confirmedPattern: val })}
+              placeholder="The AI-generated pattern hypothesis appears here. Edit freely — this is your truth to confirm."
+              rows={5}
+            />
+            {draft.synthesisAngleUsed && (
+              <p className="text-[10px] text-stone-600 italic">Synthesis angle: {draft.synthesisAngleUsed}</p>
+            )}
           </div>
         );
 
       case 'SOMATIC':
         return (
-          <div className="space-y-4">
-            <p className="text-xs text-slate-400">
-              How does this pattern FEEL in your body? Where do you sense it? What is the somatic signature?
-            </p>
+          <div className="space-y-6">
+            <div className="text-center mb-4">
+              <div className="inline-block text-rose-400/60 mb-2"><Shield size={40} /></div>
+              <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Somatic Signature</h2>
+              <p className="text-sm text-stone-400 max-w-md mx-auto">How does this pattern feel in your body? Where do you sense it?</p>
+            </div>
 
             <div>
-              <p className="text-xs font-serif text-purple-300 mb-2">Somatic Cues</p>
-              <div className="space-y-2">
-                {['Chest tightness', 'Throat closure', 'Stomach clench', 'Numbness', 'Dissociation', 'Rage', 'Shame', 'Vertigo'].map((cue) => (
-                  <label key={cue} className="flex items-center gap-2 text-xs">
-                    <input
-                      type="checkbox"
-                      checked={draft.somaticCues.includes(cue)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          saveDraft({ ...draft, somaticCues: [...draft.somaticCues, cue] });
-                        } else {
-                          saveDraft({ ...draft, somaticCues: draft.somaticCues.filter((c) => c !== cue) });
-                        }
-                      }}
-                      className="w-4 h-4"
-                    />
-                    <span>{cue}</span>
-                  </label>
+              <SectionLabel>Somatic Cues</SectionLabel>
+              <div className="flex flex-wrap gap-2">
+                {SOMATIC_CUES.map((cue) => (
+                  <button
+                    key={cue}
+                    onClick={() => {
+                      if (draft.somaticCues.includes(cue)) {
+                        saveDraft({ ...draft, somaticCues: draft.somaticCues.filter(c => c !== cue) });
+                      } else {
+                        saveDraft({ ...draft, somaticCues: [...draft.somaticCues, cue] });
+                      }
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-150 min-h-[36px] ${draft.somaticCues.includes(cue)
+                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                      : 'bg-stone-900/60 border-stone-700/40 text-stone-400 hover:border-stone-600'
+                      }`}
+                  >
+                    {cue}
+                  </button>
                 ))}
               </div>
             </div>
 
-            <IsolatedTextarea
+            <FieldTextarea
               value={draft.somaticFreeText || ''}
               onChange={(val) => saveDraft({ ...draft, somaticFreeText: val })}
-              placeholder="Or describe it in your own words..."
+              placeholder="Or describe it in your own words…"
               rows={3}
             />
 
-            <IsolatedTextarea
+            <FieldTextarea
+              label="What interrupts this pattern?"
               value={draft.interruptTrigger}
               onChange={(val) => saveDraft({ ...draft, interruptTrigger: val })}
-              placeholder="What interrupts this pattern? What breaks the spell?"
+              placeholder="What breaks the spell? What disrupts the automatic sequence?"
               rows={3}
             />
           </div>
@@ -836,33 +770,30 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
       case 'ORIGIN':
         if (!originGateAcknowledged) {
           return (
-            <div className="space-y-5">
-              <div className="border border-purple-900/30 rounded p-4 bg-slate-900/40 space-y-3">
-                <p className="font-serif text-purple-300 text-lg">Before we go deeper</p>
-                <p className="text-slate-300 text-sm">
+            <div className="space-y-6">
+              <div className="text-center mb-4">
+                <div className="inline-block text-rose-400/60 mb-3"><Compass size={44} /></div>
+                <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Before We Go Deeper</h2>
+              </div>
+              <div className="bg-stone-900/60 border border-rose-500/15 rounded-2xl p-5 space-y-3">
+                <p className="text-sm text-stone-300 leading-relaxed">
                   This next step explores where your relational patterns may have started — including childhood and family experiences. This can bring up strong feelings.
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-stone-500">
                   If you're working with a therapist, this is good material to bring to them. If strong feelings arise, you can always save and return later.
                 </p>
               </div>
               <div className="flex flex-col gap-3">
-                <button
-                  onClick={() => setOriginGateAcknowledged(true)}
-                  className="w-full px-3 py-3 bg-purple-700 hover:bg-purple-600 text-white rounded text-sm font-serif min-h-[44px]"
-                >
+                <button onClick={() => setOriginGateAcknowledged(true)}
+                  className="w-full px-4 py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-sm font-serif min-h-[44px] transition-all shadow-lg shadow-rose-900/20">
                   I'm ready to continue
                 </button>
-                <button
-                  onClick={() => { saveDraft(draft); onClose(); }}
-                  className="w-full px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded text-xs min-h-[44px]"
-                >
+                <button onClick={() => { saveDraft(draft); onClose(); }}
+                  className="w-full px-4 py-2.5 bg-stone-800 hover:bg-stone-700 text-stone-300 rounded-xl text-xs min-h-[44px] transition-all">
                   Save &amp; come back later
                 </button>
-                <button
-                  onClick={() => setStep('GROUND')}
-                  className="w-full px-3 py-2 text-slate-400 hover:text-slate-300 rounded text-xs min-h-[44px]"
-                >
+                <button onClick={() => setStep('GROUND')}
+                  className="w-full px-4 py-2 text-stone-500 hover:text-stone-300 rounded-xl text-xs min-h-[44px] transition-all">
                   Skip this step
                 </button>
               </div>
@@ -870,39 +801,31 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
           );
         }
         return (
-          <div className="space-y-4">
-            <SafetyBanner crisisLevel={crisisLevel} />
+          <div className="space-y-6">
+            <div className="text-center mb-4">
+              <div className="inline-block text-rose-400/60 mb-2"><Compass size={40} /></div>
+              <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">The Origin</h2>
+              <p className="text-sm text-stone-400 max-w-md mx-auto">Where did this pattern come from? What is it protecting you from?</p>
+            </div>
 
-            <p className="text-xs text-slate-400">
-              Where did this pattern come from? What is it protecting you from or helping you achieve?
-            </p>
-
-            <IsolatedTextarea
+            <FieldTextarea
+              label="How has this pattern been useful or protective?"
               value={draft.originUsefulness}
-              onChange={(val) => {
-                saveDraft({ ...draft, originUsefulness: val });
-                setCrisisLevel(detectCrisisLevel(val));
-              }}
-              placeholder="How has this pattern been useful or protective? What does it allow or help you do?"
+              onChange={(val) => { saveDraft({ ...draft, originUsefulness: val }); setCrisisLevel(detectCrisisLevel(val)); }}
+              placeholder="What does this pattern allow or help you do?"
               rows={3}
             />
-
-            <IsolatedTextarea
+            <FieldTextarea
+              label="Where did you learn this?"
               value={draft.originSource}
-              onChange={(val) => {
-                saveDraft({ ...draft, originSource: val });
-                setCrisisLevel(detectCrisisLevel(val));
-              }}
-              placeholder="Where did you learn this? What relationship or experience taught you this pattern?"
+              onChange={(val) => { saveDraft({ ...draft, originSource: val }); setCrisisLevel(detectCrisisLevel(val)); }}
+              placeholder="What relationship or experience taught you this pattern?"
               rows={3}
             />
-
-            <IsolatedTextarea
+            <FieldTextarea
+              label="What would happen if you stopped?"
               value={draft.originProtection}
-              onChange={(val) => {
-                saveDraft({ ...draft, originProtection: val });
-                setCrisisLevel(detectCrisisLevel(val));
-              }}
+              onChange={(val) => { saveDraft({ ...draft, originProtection: val }); setCrisisLevel(detectCrisisLevel(val)); }}
               placeholder="What would happen if you didn't enact this pattern? What are you protecting against?"
               rows={3}
             />
@@ -912,26 +835,28 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
       case 'GROUND':
         return (
           <div className="space-y-6">
-            <div className="border border-purple-900/30 rounded p-4 bg-slate-900/40 space-y-3 text-center">
-              <p className="font-serif text-purple-300 text-lg">Pause & Ground</p>
-              <p className="text-slate-300 text-sm">Before moving into action, take a moment to arrive in your body.</p>
-              <ul className="text-slate-400 text-xs space-y-2 text-left max-w-xs mx-auto list-disc list-inside">
-                <li>Feel your feet on the floor</li>
-                <li>Take 3 slow breaths</li>
-                <li>Notice how your body feels right now</li>
-              </ul>
+            <div className="text-center mb-4">
+              <div className="inline-block text-rose-400/60 mb-3"><DyadBridgeIcon size={44} /></div>
+              <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Pause & Ground</h2>
+              <p className="text-sm text-stone-400 max-w-md mx-auto">Before moving into action, take a moment to arrive in your body.</p>
+            </div>
+            <div className="bg-stone-900/60 border border-rose-500/15 rounded-2xl p-6 space-y-4 text-center">
+              <div className="space-y-3 max-w-xs mx-auto text-left">
+                {['Feel your feet on the floor', 'Take 3 slow breaths', 'Notice how your body feels right now'].map((item, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <div className="w-1.5 h-1.5 rounded-full bg-rose-500/50 shrink-0" />
+                    <p className="text-sm text-stone-300">{item}</p>
+                  </div>
+                ))}
+              </div>
             </div>
             <div className="flex flex-col gap-3">
-              <button
-                onClick={() => setStep('MOVE')}
-                className="w-full px-3 py-3 bg-purple-700 hover:bg-purple-600 text-white rounded text-sm font-serif min-h-[44px]"
-              >
+              <button onClick={() => setStep('MOVE')}
+                className="w-full px-4 py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-sm font-serif min-h-[44px] transition-all shadow-lg shadow-rose-900/20">
                 I feel grounded — continue
               </button>
-              <button
-                onClick={() => { saveDraft(draft); onClose(); }}
-                className="w-full px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded text-xs min-h-[44px]"
-              >
+              <button onClick={() => { saveDraft(draft); onClose(); }}
+                className="w-full px-4 py-2.5 bg-stone-800 hover:bg-stone-700 text-stone-300 rounded-xl text-xs min-h-[44px] transition-all">
                 Save &amp; come back later
               </button>
             </div>
@@ -940,148 +865,104 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
 
       case 'MOVE':
         return (
-          <div className="space-y-4">
-            <p className="text-xs text-slate-400">
-              Based on this insight, is there a relational move you want to make? A conversation to have, a boundary to set, a request to express?
-            </p>
-
-            <div>
-              <label className="block text-xs font-serif text-purple-300 mb-2">Type of Move</label>
-              <select
-                value={draft.relationalMoveType}
-                onChange={(e) => saveDraft({ ...draft, relationalMoveType: e.target.value as any })}
-                className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-              >
-                <option value="">Select...</option>
-                <option value="disclosure">Disclosure (sharing something about myself)</option>
-                <option value="request">Request (asking for something)</option>
-                <option value="repair">Repair (addressing a rupture)</option>
-                <option value="agreement">Agreement (clarifying expectations)</option>
-              </select>
+          <div className="space-y-6">
+            <div className="text-center mb-4">
+              <div className="inline-block text-rose-400/60 mb-2"><MessageSquare size={40} /></div>
+              <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Your Relational Move</h2>
+              <p className="text-sm text-stone-400 max-w-md mx-auto">Is there a conversation to have, a boundary to set, a request to express?</p>
             </div>
 
-            <input
-              type="text"
-              placeholder="Who is this for?"
-              value={draft.relationalRecipient}
-              onChange={(e) => saveDraft({ ...draft, relationalRecipient: e.target.value })}
-              className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-            />
+            <FieldSelect value={draft.relationalMoveType} onChange={v => saveDraft({ ...draft, relationalMoveType: v as any })} placeholder="Select type of move…" options={[
+              { value: 'disclosure', label: 'Disclosure (sharing something about myself)' },
+              { value: 'request', label: 'Request (asking for something)' },
+              { value: 'repair', label: 'Repair (addressing a rupture)' },
+              { value: 'agreement', label: 'Agreement (clarifying expectations)' },
+            ]} />
 
-            <IsolatedTextarea
-              value={draft.relationalMessage}
-              onChange={(val) => saveDraft({ ...draft, relationalMessage: val })}
-              placeholder="Draft your message..."
-              rows={4}
-            />
+            <FieldInput value={draft.relationalRecipient} onChange={v => saveDraft({ ...draft, relationalRecipient: v })} placeholder="Who is this for?" />
 
-            <div className="flex gap-2">
-              <button
-                onClick={handleMessageClarify}
-                disabled={isLoading || !draft.relationalMessage}
-                className="px-2 py-1 text-xs bg-purple-700 hover:bg-purple-600 disabled:bg-slate-700 text-white rounded"
-              >
-                Remove Self-Protection
-              </button>
-              <button
-                onClick={handleMessageShorten}
-                disabled={isLoading || !draft.relationalMessage}
-                className="px-2 py-1 text-xs bg-purple-700 hover:bg-purple-600 disabled:bg-slate-700 text-white rounded"
-              >
-                Make Shorter
-              </button>
-              <button
-                onClick={handleBlameCheck}
-                disabled={isLoading || !draft.relationalMessage}
-                className="px-2 py-1 text-xs bg-purple-700 hover:bg-purple-600 disabled:bg-slate-700 text-white rounded"
-              >
-                Check Blame
-              </button>
+            <FieldTextarea value={draft.relationalMessage} onChange={v => saveDraft({ ...draft, relationalMessage: v })} placeholder="Draft your message…" rows={4} />
+
+            {/* AI tools */}
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: 'Remove Self-Protection', onClick: handleMessageClarify },
+                { label: 'Make Shorter', onClick: handleMessageShorten },
+                { label: 'Check Blame', onClick: handleBlameCheck },
+              ].map(tool => (
+                <button key={tool.label} onClick={tool.onClick} disabled={isLoading || !draft.relationalMessage}
+                  className="px-3 py-2 text-xs bg-rose-600/80 hover:bg-rose-500 disabled:bg-stone-800 disabled:text-stone-600 text-white rounded-lg transition-all min-h-[36px]">
+                  {tool.label}
+                </button>
+              ))}
             </div>
 
             {blameCoachingNote && (
-              <div className="p-3 bg-amber-900/20 border border-amber-700/40 rounded text-xs text-amber-200 space-y-2">
-                <p className="font-semibold">We noticed some blame language.</p>
-                <p className="text-amber-300">Consider focusing on your feelings and needs. Here's a possible rewrite:</p>
+              <div className="bg-gradient-to-br from-amber-950/20 to-stone-900/60 border border-amber-500/20 rounded-xl p-4 space-y-2 text-xs">
+                <p className="font-semibold text-amber-300">We noticed some blame language.</p>
+                <p className="text-amber-200/80">Consider focusing on your feelings and needs:</p>
                 <p className="italic text-amber-100">"{blameCoachingNote}"</p>
-                <p className="text-amber-400">You can use "Clarify" to rework this further.</p>
               </div>
             )}
 
-            <div>
-              <label className="block text-xs font-serif text-purple-300 mb-2">Send Status</label>
-              <select
-                value={draft.messageSentStatus}
-                onChange={(e) => saveDraft({ ...draft, messageSentStatus: e.target.value as any })}
-                className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-              >
-                <option value="unsent">Not yet sent</option>
-                <option value="sent">Already sent</option>
-                <option value="decided-not-to">Decided not to send</option>
-              </select>
-            </div>
+            <FieldSelect value={draft.messageSentStatus} onChange={v => saveDraft({ ...draft, messageSentStatus: v as any })} options={[
+              { value: 'unsent', label: 'Not yet sent' },
+              { value: 'sent', label: 'Already sent' },
+              { value: 'decided-not-to', label: 'Decided not to send' },
+            ]} />
 
             {draft.messageSentStatus === 'sent' && (
-              <IsolatedTextarea
-                value={draft.sentResponse || ''}
-                onChange={(val) => saveDraft({ ...draft, sentResponse: val })}
-                placeholder="How did they respond?"
-                rows={3}
-              />
+              <FieldTextarea value={draft.sentResponse || ''} onChange={v => saveDraft({ ...draft, sentResponse: v })} placeholder="How did they respond?" rows={3} />
             )}
-
             {draft.messageSentStatus === 'decided-not-to' && (
-              <IsolatedTextarea
-                value={draft.notSentReason || ''}
-                onChange={(val) => saveDraft({ ...draft, notSentReason: val })}
-                placeholder="Why did you decide not to send it?"
-                rows={3}
-              />
+              <FieldTextarea value={draft.notSentReason || ''} onChange={v => saveDraft({ ...draft, notSentReason: v })} placeholder="Why did you decide not to send it?" rows={3} />
             )}
 
-            <input
-              type="date"
-              value={draft.deadline}
-              onChange={(e) => saveDraft({ ...draft, deadline: e.target.value })}
-              className="w-full px-2 py-1 bg-slate-900 text-slate-100 border border-purple-900/30 rounded text-xs focus:outline-none focus:ring-1 focus:ring-purple-500/50"
-            />
+            <input type="date" value={draft.deadline} onChange={e => saveDraft({ ...draft, deadline: e.target.value })}
+              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition-all" />
           </div>
         );
 
       case 'BLUEPRINT':
         return (
-          <div className="space-y-4">
-            <div className="border border-purple-900/30 rounded p-4 bg-slate-900/40 space-y-3">
-              <h3 className="font-serif text-purple-300">Your Relational Blueprint</h3>
+          <div className="space-y-6">
+            <div className="text-center mb-4">
+              <div className="inline-block text-rose-400/60 mb-3"><PatternMandalaIcon size={44} /></div>
+              <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Your Relational Blueprint</h2>
+            </div>
 
+            <div className="bg-gradient-to-br from-stone-900 to-stone-950 border border-rose-500/15 rounded-2xl p-5 space-y-4">
               <div>
-                <p className="text-xs font-serif text-slate-400 mb-1">Pattern</p>
-                <p className="text-sm text-slate-200">{draft.confirmedPattern}</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-rose-500/60 mb-1.5">Pattern</p>
+                <p className="text-sm text-stone-300 leading-relaxed">{draft.confirmedPattern}</p>
               </div>
-
+              <div className="h-px bg-stone-800" />
               <div>
-                <p className="text-xs font-serif text-slate-400 mb-1">Somatic Signature</p>
-                <p className="text-sm text-slate-200">{draft.somaticCues.join(', ')}</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-rose-500/60 mb-1.5">Somatic Signature</p>
+                <p className="text-sm text-stone-300">{draft.somaticCues.join(', ') || 'Not specified'}</p>
               </div>
-
+              <div className="h-px bg-stone-800" />
               <div>
-                <p className="text-xs font-serif text-slate-400 mb-1">Pattern Mechanism</p>
-                <p className="text-sm text-slate-200">{draft.patternMechanismSummary || 'Generating...'}</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-rose-500/60 mb-1.5">Pattern Mechanism</p>
+                <p className="text-sm text-stone-300 leading-relaxed">{draft.patternMechanismSummary || 'Generating…'}</p>
               </div>
-
+              <div className="h-px bg-stone-800" />
               <div>
-                <p className="text-xs font-serif text-slate-400 mb-1">Relational Strength</p>
-                <p className="text-sm text-slate-200">{draft.relationalStrengthIdentified || 'Generating...'}</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-rose-500/60 mb-1.5">Relational Strength</p>
+                <p className="text-sm text-stone-300 leading-relaxed">{draft.relationalStrengthIdentified || 'Generating…'}</p>
               </div>
             </div>
 
-            <button
-              onClick={handleComplete}
-              disabled={isSaving || !!draft.artifactSavedAt}
-              className="w-full px-3 py-2 bg-purple-700 hover:bg-purple-600 disabled:bg-slate-700 text-white rounded text-sm font-serif"
-            >
-              {isSaving ? 'Saving...' : draft.artifactSavedAt ? 'Blueprint Saved' : 'Save Blueprint to Insights'}
-            </button>
+            <div className="flex justify-center">
+              <button
+                onClick={handleComplete}
+                disabled={isSaving || !!draft.artifactSavedAt}
+                className="flex items-center gap-2 px-8 py-3 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-400 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-rose-900/30"
+              >
+                {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                {isSaving ? 'Saving…' : draft.artifactSavedAt ? 'Blueprint Saved' : 'Save Blueprint to Insights'}
+              </button>
+            </div>
           </div>
         );
 
@@ -1091,11 +972,7 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
   };
 
   const isBlueprintStep = step === 'BLUEPRINT';
-  const nextButtonLabel = isBlueprintStep
-    ? 'Done'
-    : currentStepIndex === TOTAL_STEPS - 2
-      ? 'Synthesize'
-      : 'Next';
+  const nextButtonLabel = isBlueprintStep ? 'Done' : currentStepIndex === TOTAL_STEPS - 2 ? 'Synthesize' : 'Continue';
 
   const handleFrameNext = () => {
     if (isBlueprintStep) {
@@ -1106,29 +983,96 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
     }
   };
 
+  // ============================================================================
+  // RENDER
+  // ============================================================================
+
   return (
-    <WizardFrame
-      title="Relational Blueprint"
-      currentStep={currentStepIndex + 1}
-      totalSteps={TOTAL_STEPS}
-      accentColor="purple"
-      onClose={onClose}
-      onBack={handlePrev}
-      onNext={handleFrameNext}
-      isLoading={isLoading}
-      nextButtonDisabled={!canAdvance || crisisLevel === 'high'}
-      nextButtonText={nextButtonLabel}
-      showBackButton={currentStepIndex > 0}
-    >
-      <div className="space-y-4">
-        {error && (
-          <div className="p-3 bg-rose-900/20 border border-rose-900/50 rounded text-rose-300 text-xs">
-            {error}
+    <div className="fixed inset-0 z-50 flex items-stretch bg-stone-950/95 backdrop-blur-md" role="dialog" aria-modal="true">
+      {/* Ambient glow */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-rose-500/4 blur-[120px] rounded-full" />
+        <div className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-rose-800/5 blur-[80px] rounded-full" />
+      </div>
+
+      {/* Sidebar */}
+      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-stone-950 border-r border-stone-800/60 p-5">
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-1">
+            <div className="text-rose-500/70"><PatternMandalaIcon size={20} /></div>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Relational</span>
+          </div>
+          <h1 className="text-lg font-serif font-light text-stone-200 leading-tight">Blueprint<br />Workshop</h1>
+        </div>
+
+        <StepRail current={currentStepIndex} />
+
+        {/* Draft info */}
+        {draft.confirmedPattern && (
+          <div className="mt-auto pt-4 border-t border-stone-800/50 space-y-2">
+            <div>
+              <p className="text-[10px] text-stone-600 uppercase tracking-widest mb-0.5">Pattern</p>
+              <p className="text-xs text-rose-400/80 line-clamp-3">{draft.confirmedPattern.slice(0, 80)}…</p>
+            </div>
           </div>
         )}
+      </aside>
 
-        {renderStep()}
+      {/* Main */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Top bar */}
+        <header className="flex items-center justify-between px-5 py-3 border-b border-stone-800/60 shrink-0">
+          <div className="flex items-center gap-2 lg:hidden">
+            <div className="text-rose-500/60">
+              {React.createElement(STEP_META[step].icon, { size: 16 })}
+            </div>
+            <span className="text-xs text-stone-400 font-serif">{STEP_META[step].label}</span>
+          </div>
+          <div className="hidden lg:flex items-center gap-2">
+            <span className="text-xs text-stone-500">Step {currentStepIndex + 1} of {TOTAL_STEPS}</span>
+            <div className="flex gap-1">
+              {Array.from({ length: TOTAL_STEPS }, (_, i) => (
+                <div key={i} className={`h-0.5 w-5 rounded-full transition-all ${i <= currentStepIndex ? 'bg-rose-500' : 'bg-stone-800'}`} />
+              ))}
+            </div>
+          </div>
+          <button onClick={onClose} className="p-2 rounded-lg text-stone-500 hover:text-stone-200 hover:bg-stone-800/60 transition-all" aria-label="Close">
+            <X size={18} />
+          </button>
+        </header>
+
+        {/* Scrollable content */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto">
+          <div className="max-w-2xl mx-auto px-5 py-8">
+            {error && (
+              <div className="mb-4 bg-red-950/30 border border-red-700/30 rounded-xl p-3 text-xs text-red-300">{error}</div>
+            )}
+            {renderStep()}
+          </div>
+        </div>
+
+        {/* Footer navigation */}
+        <footer className="shrink-0 border-t border-stone-800/60 px-5 py-3 flex items-center justify-between bg-stone-950/80">
+          <button
+            onClick={handlePrev}
+            disabled={currentStepIndex === 0 || isLoading}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+            <ChevronLeft size={16} /> Back
+          </button>
+
+          <div className="flex items-center gap-3">
+            {step === 'GROUND' ? null : (
+              <button
+                onClick={handleFrameNext}
+                disabled={!canAdvance || isLoading}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-rose-900/20">
+                {isLoading ? <Loader2 size={16} className="animate-spin" /> : nextButtonLabel}
+                {!isLoading && <ChevronRight size={16} />}
+              </button>
+            )}
+          </div>
+        </footer>
       </div>
-    </WizardFrame>
+    </div>
   );
 }

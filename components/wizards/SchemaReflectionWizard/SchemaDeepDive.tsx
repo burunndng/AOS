@@ -1,9 +1,11 @@
 /**
  * Schema Reflection Wizard - Step 3: Deep Dive
- * Rate resonance for each selected schema
+ * Rate resonance for each selected schema.
+ * Design: stone-950 system, violet secondary, amber interactive.
  */
 
 import React from 'react';
+import { Search } from 'lucide-react';
 import { SchemaDefinition } from './schemaContent';
 import { SchemaResonance } from '../../../services/schemaReflectionService';
 
@@ -21,100 +23,90 @@ export default function SchemaDeepDive({
   onRating
 }: SchemaDeepDiveProps) {
   if (selectedSchemas.length === 0) {
-    return <div className="text-slate-400">No schemas selected</div>;
+    return <div className="text-stone-500 text-sm">No schemas selected</div>;
   }
 
   const current = selectedSchemas[currentIndex];
   const schema = schemas.find(s => s.schema_id === current.schema_id);
 
   if (!schema) {
-    return <div className="text-slate-400">Schema not found</div>;
+    return <div className="text-stone-500 text-sm">Schema not found</div>;
   }
 
-  const handleRatingClick = (rating: 1 | 2 | 3 | 4 | 5) => {
-    onRating(schema.schema_id, rating);
-  };
-
   return (
-    <div className="space-y-6 max-w-2xl">
-      {/* Progress Indicator */}
-      <div className="text-xs text-slate-500">
-        Schema {currentIndex + 1} of {selectedSchemas.length}
-      </div>
-
-      {/* Schema Title */}
-      <div>
-        <h3 className="text-2xl font-serif text-amber-50 mb-2">
+    <div className="space-y-6">
+      {/* Chapter framing */}
+      <div className="text-center mb-4">
+        <div className="inline-block text-amber-400/60 mb-2">
+          <Search size={40} />
+        </div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">
           {schema.plain_name}
-        </h3>
-        <p className="text-slate-300 leading-relaxed mb-4">
-          {schema.full_description}
+        </h2>
+        <p className="text-xs text-stone-500 font-mono">
+          Schema {currentIndex + 1} of {selectedSchemas.length}
         </p>
       </div>
 
-      {/* How It Shows Up */}
+      {/* Description */}
+      <p className="text-sm text-stone-300 leading-relaxed">
+        {schema.full_description}
+      </p>
+
+      {/* How it shows up */}
       <div>
-        <h4 className="text-sm font-semibold text-amber-200 mb-3">How This Might Show Up</h4>
-        <ul className="space-y-2">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-3">How This Might Show Up</p>
+        <div className="space-y-2">
           {schema.example_manifestations.map((manifestation, i) => (
-            <li key={i} className="text-slate-300 flex gap-3">
-              <span className="text-amber-400 flex-shrink-0">◆</span>
+            <div key={i} className="flex gap-3 p-3 bg-stone-900/40 border border-stone-700/30 rounded-xl text-sm text-stone-300">
+              <span className="text-violet-400 shrink-0">◆</span>
               <span className="leading-relaxed">{manifestation}</span>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
 
-      {/* Common Origins */}
-      <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-        <h4 className="text-xs font-semibold text-amber-200 uppercase tracking-wider mb-2">
-          Common Origins
-        </h4>
-        <p className="text-sm text-slate-300 leading-relaxed">
-          {schema.common_origins}
-        </p>
+      {/* Common origins */}
+      <div className="bg-violet-950/20 border border-violet-500/15 rounded-xl p-4">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-violet-400/60 mb-2">Common Origins</p>
+        <p className="text-sm text-stone-300 leading-relaxed">{schema.common_origins}</p>
       </div>
 
       {/* Resonance Rating */}
       <div>
-        <h4 className="text-sm font-semibold text-amber-200 mb-4">
-          How much does this resonate with you?
-        </h4>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-4">How much does this resonate?</p>
         <div className="flex items-center gap-3 justify-center">
           {([1, 2, 3, 4, 5] as const).map(rating => (
             <button
               key={rating}
-              onClick={() => handleRatingClick(rating)}
-              className={`w-12 h-12 rounded-full transition-all transform hover:scale-110 active:scale-95 ${
-                current.resonance_rating >= rating
-                  ? 'bg-amber-500 shadow-lg shadow-amber-500/30 text-slate-900 font-bold'
-                  : 'bg-slate-700 hover:bg-slate-600 text-slate-400'
-              }`}
+              onClick={() => onRating(schema.schema_id, rating)}
+              className={`w-12 h-12 rounded-full transition-all duration-150 text-sm font-mono font-bold ${current.resonance_rating >= rating
+                  ? 'bg-amber-500 shadow-lg shadow-amber-500/20 text-stone-950'
+                  : 'bg-stone-900/60 border border-stone-700/40 text-stone-500 hover:border-stone-600'
+                }`}
               title={`Rate ${rating}/5`}
             >
               {rating}
             </button>
           ))}
         </div>
-        <div className="text-xs text-slate-500 text-center mt-3">
+        <div className="text-center mt-3">
           {current.resonance_rating > 0 ? (
-            <span>
-              Your rating: <span className="text-amber-400 font-semibold">{current.resonance_rating}/5</span>
-            </span>
+            <p className="text-xs text-stone-500">
+              Your rating: <span className="font-mono font-bold text-amber-400">{current.resonance_rating}/5</span>
+            </p>
           ) : (
-            <span>Tap a circle to rate</span>
+            <p className="text-xs text-stone-600">Tap a circle to rate</p>
           )}
         </div>
       </div>
 
-      {/* Navigation Info */}
-      <div className="text-xs text-slate-500 text-center">
-        {currentIndex === selectedSchemas.length - 1 ? (
-          <span>This is the last schema. Click Next to continue to reflection.</span>
-        ) : (
-          <span>Click Next to rate the next schema.</span>
-        )}
-      </div>
+      {/* Navigation hint */}
+      <p className="text-xs text-stone-600 italic text-center">
+        {currentIndex === selectedSchemas.length - 1
+          ? 'This is the last schema. Click Next to continue to reflection.'
+          : 'Click Next to rate the next schema.'}
+      </p>
     </div>
   );
 }
