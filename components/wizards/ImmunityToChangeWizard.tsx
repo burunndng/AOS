@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { z } from 'zod';
-import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Lightbulb, Check, AlertCircle } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Check, AlertCircle } from 'lucide-react';
 import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight, ImmunityToChangeSession } from '../../types.ts';
 import { getIconComponent, IconName } from '../../.claude/lib/iconMap.ts';
@@ -139,44 +139,32 @@ const BEHAVIOR_PATTERNS = [
   { id: 'forget', label: 'Deprioritization and strategic amnesia', iconName: 'EngramArchive' },
 ];
 
-const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
-  const steps: { label: string; value: WizardStep }[] = [
-    { label: 'Intro', value: 'INTRODUCTION' },
-    { label: 'Domain', value: 'GOAL_CATEGORY' },
-    { label: 'Goal', value: 'GOAL_DETAILS' },
-    { label: 'Behaviors', value: 'BEHAVIORS' },
-    { label: 'Reveal', value: 'REVELATION' },
-    { label: 'Experiment', value: 'ASSUMPTION_TEST' },
-    { label: 'Complete', value: 'COMPLETE' },
-  ];
+const STEPS: { label: string; value: WizardStep }[] = [
+  { label: 'Introduction', value: 'INTRODUCTION' },
+  { label: 'Domain', value: 'GOAL_CATEGORY' },
+  { label: 'Goal', value: 'GOAL_DETAILS' },
+  { label: 'Behaviors', value: 'BEHAVIORS' },
+  { label: 'Revelation', value: 'REVELATION' },
+  { label: 'Experiment', value: 'ASSUMPTION_TEST' },
+  { label: 'Complete', value: 'COMPLETE' },
+];
 
-  const currentIndex = steps.findIndex(s => s.value === currentStep);
+const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
+  const currentIndex = STEPS.findIndex(s => s.value === currentStep);
+  const progress = ((currentIndex + 1) / STEPS.length) * 100;
 
   return (
-    <div className="flex items-center justify-between mt-4 mb-6">
-      {steps.map((step, index) => (
-        <React.Fragment key={step.value}>
-          <div className="flex flex-col items-center flex-1">
-            <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all duration-300 text-xs sm:text-sm ${
-              index < currentIndex ? 'bg-teal-500 text-white' :
-              index === currentIndex ? 'bg-teal-600 text-white ring-4 ring-teal-500/30' :
-              'bg-neutral-700 text-slate-400'
-            }`}>
-              {index < currentIndex ? '✓' : index + 1}
-            </div>
-            <p className={`mt-1 sm:mt-2 text-[10px] sm:text-xs text-center max-w-[60px] sm:max-w-[80px] leading-tight ${
-              index === currentIndex ? 'text-teal-300 font-bold' : 'text-slate-400'
-            }`}>
-              {step.label}
-            </p>
-          </div>
-          {index < steps.length - 1 && (
-            <div className={`flex-auto h-0.5 transition-all duration-300 ${
-              index < currentIndex ? 'bg-teal-500' : 'bg-neutral-700'
-            }`} />
-          )}
-        </React.Fragment>
-      ))}
+    <div className="mb-4">
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="text-xs font-medium text-stone-300">{STEPS[currentIndex]?.label}</span>
+        <span className="text-[10px] text-stone-500">{currentIndex + 1} of {STEPS.length}</span>
+      </div>
+      <div className="h-0.5 w-full bg-stone-800 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-amber-500 rounded-full transition-all duration-500"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
     </div>
   );
 };
@@ -546,9 +534,9 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
-      <div className="relative w-full sm:max-w-2xl lg:max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90vh] bg-neutral-950 rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border-x sm:border border-amber-500/20">
-        {/* Header with Cyan Gradient */}
-        <div className="relative bg-gradient-to-r from-amber-900/40 to-amber-800/40 text-white p-3 sm:p-6 border-b border-amber-500/30">
+      <div className="relative w-full sm:max-w-2xl lg:max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90vh] bg-stone-950 rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border-x sm:border border-amber-500/20">
+        {/* Header */}
+        <div className="relative bg-stone-950 text-white p-3 sm:p-6 border-b border-amber-500/15">
           <button
             onClick={onClose}
             className="absolute top-2 sm:top-4 right-2 sm:right-4 p-2 hover:bg-white/10 rounded-lg transition-colors shrink-0"
@@ -556,72 +544,72 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           >
             <X size={20} />
           </button>
-          <h1 className="text-xl sm:text-3xl font-bold tracking-tight font-display truncate pr-8" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+          <h1 className="text-xl sm:text-3xl font-serif font-light text-stone-100 truncate pr-8">
             Immunity to Change
           </h1>
-          <p className="text-xs sm:text-sm text-teal-100/70 mt-1 sm:mt-2 font-sans">
-            Kegan & Lahey framework for revealing hidden competing commitments
+          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600/70 mt-1">
+            Kegan & Lahey · Hidden Competing Commitments
           </p>
         </div>
 
         {/* Progress Bar */}
-        <div className="px-3 sm:px-6 pt-3 sm:pt-4 bg-neutral-950">
+        <div className="px-3 sm:px-6 pt-3 sm:pt-4 bg-stone-950">
           <ProgressBar currentStep={currentStep} />
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-neutral-950">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-stone-950">
           {/* Introduction */}
           {currentStep === 'INTRODUCTION' && (
             <div className="space-y-6 max-w-4xl mx-auto">
-              
+
               {pastSessionPendingReview && (
-                <div className="bg-gradient-to-br from-teal-900/30 to-emerald-900/20 border-2 border-teal-500/40 rounded-xl p-4 sm:p-6 mb-6">
+                <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-4 sm:p-6 mb-6">
                   <div className="flex items-start gap-3">
-                    <Lightbulb size={24} className="text-teal-400 shrink-0 mt-1" />
+                    <div className="w-2 h-2 rounded-full bg-amber-400 mt-2 shrink-0" />
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-teal-100 mb-2 font-display">Experiment Follow-up</h3>
-                      <p className="text-sm text-slate-300 mb-4">
+                      <h3 className="text-base font-serif font-light text-stone-100 mb-2">Experiment Follow-up</h3>
+                      <p className="text-sm text-stone-400 mb-4">
                         In a previous session, you designed an experiment to test this big assumption:
-                        <br/><span className="italic text-teal-200 mt-2 block">"{pastSessionPendingReview.bigAssumptions[0]}"</span>
+                        <br/><span className="italic text-stone-200 mt-2 block">"{pastSessionPendingReview.bigAssumptions[0]}"</span>
                       </p>
-                      
+
                       {!reviewingPast ? (
                         <div className="flex gap-3">
-                          <button 
+                          <button
                             onClick={() => setReviewingPast(true)}
-                            className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-sm transition-colors"
+                            className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-stone-950 font-medium rounded-lg text-sm transition-colors"
                           >
                             Log Result
                           </button>
-                          <button 
+                          <button
                             onClick={() => setPastSessionPendingReview(null)}
-                            className="px-4 py-2 border border-slate-600 hover:bg-slate-800 text-slate-300 rounded-lg text-sm transition-colors"
+                            className="px-4 py-2 border border-stone-700 hover:border-amber-500/40 text-stone-400 rounded-lg text-sm transition-colors"
                           >
                             Dismiss
                           </button>
                         </div>
                       ) : (
                         <div className="space-y-3 mt-4">
-                          <label className="block text-sm text-slate-200 font-medium">What happened when you ran the experiment?</label>
+                          <label className="block text-sm text-stone-200 font-medium">What happened when you ran the experiment?</label>
                           <textarea
                             value={pastResultText}
                             onChange={(e) => setPastResultText(e.target.value)}
                             placeholder="e.g., I asked them to do it and they actually did a decent job. It didn't fall apart like I assumed."
                             rows={3}
-                            className="w-full px-3 py-2 bg-neutral-900 border border-teal-500/30 rounded-lg text-sm text-slate-200"
+                            className="w-full px-3 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg text-sm text-stone-200 focus:outline-none focus:border-amber-500/40 placeholder:text-stone-600"
                           />
                           <div className="flex gap-2">
-                            <button 
+                            <button
                               onClick={savePastSessionReview}
                               disabled={!pastResultText.trim()}
-                              className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-sm disabled:opacity-50 transition-colors"
+                              className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-stone-950 font-medium rounded-lg text-sm disabled:opacity-50 transition-colors"
                             >
                               Save Result
                             </button>
-                            <button 
+                            <button
                               onClick={() => setReviewingPast(false)}
-                              className="px-4 py-2 border border-slate-600 hover:bg-slate-800 text-slate-300 rounded-lg text-sm transition-colors"
+                              className="px-4 py-2 border border-stone-700 text-stone-400 rounded-lg text-sm transition-colors"
                             >
                               Cancel
                             </button>
@@ -633,49 +621,39 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                 </div>
               )}
 
-              <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border border-amber-500/30 rounded-xl p-6 sm:p-8">
-                <h2 className="text-xl sm:text-2xl font-bold text-teal-100 mb-4 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+              <div className="bg-stone-900/30 border border-stone-700/30 rounded-2xl p-6 sm:p-8">
+                <h2 className="text-xl sm:text-2xl font-serif font-light text-stone-100 mb-4">
                   The Architecture of Immunity to Change
                 </h2>
-                <p className="text-slate-300 leading-relaxed mb-4 text-sm sm:text-base">
+                <p className="text-stone-400 leading-relaxed mb-4 text-sm sm:text-base">
                   Persistent, contradictory behavioral patterns often reflect not a lack of commitment or willpower, but rather hidden competing commitments—unconscious allegiances that protect us from perceived threats while simultaneously preventing desired development.
                 </p>
-                <p className="text-slate-300 leading-relaxed mb-6 text-sm sm:text-base">
+                <p className="text-stone-400 leading-relaxed mb-6 text-sm sm:text-base">
                   This assessment reveals the four-column structure that illuminates the psychological homeostasis maintaining your current state, enabling genuine transformation through conscious engagement with your system's deeper logic.
                 </p>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
-                  <div className="bg-neutral-900/60 border border-amber-500/20 rounded-lg p-3 sm:p-4 text-center">
-                    <div className="text-amber-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">I. Goal</div>
-                    <div className="text-slate-300 text-xs">Stated improvement</div>
-                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">What you aspire to</div>
-                  </div>
-                  <div className="bg-neutral-900/60 border border-orange-500/20 rounded-lg p-3 sm:p-4 text-center">
-                    <div className="text-orange-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">II. Behaviors</div>
-                    <div className="text-slate-300 text-xs">Contradictory patterns</div>
-                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">What you do instead</div>
-                  </div>
-                  <div className="bg-neutral-900/60 border border-purple-500/20 rounded-lg p-3 sm:p-4 text-center relative">
-                    <Lock size={14} className="absolute top-2 right-2 text-purple-400 opacity-50" />
-                    <div className="text-purple-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">III. Commitments</div>
-                    <div className="text-slate-300 text-xs">Hidden allegiances</div>
-                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">Unconscious protection</div>
-                  </div>
-                  <div className="bg-neutral-900/60 border border-pink-500/20 rounded-lg p-3 sm:p-4 text-center relative">
-                    <Lock size={14} className="absolute top-2 right-2 text-pink-400 opacity-50" />
-                    <div className="text-pink-400 font-bold text-xs sm:text-sm mb-1 sm:mb-2">IV. Assumptions</div>
-                    <div className="text-slate-300 text-xs">Deep beliefs</div>
-                    <div className="text-slate-400 text-[10px] sm:text-xs mt-1">What makes it necessary</div>
-                  </div>
+                {/* Roman numeral legend strip */}
+                <div className="flex gap-2 sm:gap-3 flex-wrap">
+                  {[
+                    { num: 'I', label: 'Goal', desc: 'What you aspire to' },
+                    { num: 'II', label: 'Behaviors', desc: 'What you do instead' },
+                    { num: 'III', label: 'Commitments', desc: 'Unconscious protection', locked: true },
+                    { num: 'IV', label: 'Assumptions', desc: 'Foundational beliefs', locked: true },
+                  ].map(col => (
+                    <div key={col.num} className={`flex-1 min-w-[100px] bg-stone-900/60 border ${col.locked ? 'border-amber-500/20' : 'border-stone-700/30'} rounded-xl p-3 text-center`}>
+                      <div className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${col.locked ? 'text-amber-500/60' : 'text-stone-500'}`}>{col.num}</div>
+                      <div className="text-stone-200 text-xs font-medium">{col.label}</div>
+                      <div className="text-stone-600 text-[10px] mt-0.5">{col.desc}</div>
+                      {col.locked && <Lock size={10} className="text-amber-500/40 mx-auto mt-1" />}
+                    </div>
+                  ))}
                 </div>
 
-                <div className="bg-teal-500/10 border border-amber-500/30 rounded-lg p-4">
-                  <div className="flex items-start gap-3">
-                    <Lightbulb size={20} className="text-amber-400 flex-shrink-0 mt-1" />
-                    <div className="text-xs sm:text-sm text-slate-300">
-                      <strong className="text-teal-300">Example:</strong> Goal: "Delegate more" → Hidden Commitment: "Maintaining control safeguards quality" → Big Assumption: "If I don't do it, it won't meet my standards, which means I've failed"
-                    </div>
-                  </div>
+                <div className="mt-5 bg-amber-500/5 border border-amber-500/15 rounded-xl p-4 flex items-start gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
+                  <p className="text-xs sm:text-sm text-stone-400">
+                    <strong className="text-amber-400/80">Example:</strong> Goal: "Delegate more" → Hidden Commitment: "Maintaining control safeguards quality" → Big Assumption: "If I don't do it, it won't meet my standards, which means I've failed"
+                  </p>
                 </div>
               </div>
             </div>
@@ -684,16 +662,11 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           {/* Step 1: Goal Category Selection */}
           {currentStep === 'GOAL_CATEGORY' && (
             <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
-              <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border-2 border-amber-500/40 rounded-xl p-4 sm:p-8">
-                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
-                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-teal-300 font-bold text-sm">1</span>
-                  </div>
-                  <h2 className="text-lg sm:text-2xl font-bold text-teal-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Select Developmental Domain
-                  </h2>
-                </div>
-                <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
+              <div className="bg-stone-900/30 border border-stone-700/30 rounded-2xl p-4 sm:p-8">
+                <h2 className="text-lg sm:text-2xl font-serif font-light text-stone-100 mb-2">
+                  Select Developmental Domain
+                </h2>
+                <p className="text-stone-500 mb-5 sm:mb-6 text-xs sm:text-sm">
                   Which life domain contains the improvement goal you want to explore?
                 </p>
 
@@ -705,20 +678,18 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                         setSelectedCategory(category.id);
                         setSelectedGoal('');
                       }}
-                      className={`text-left p-4 sm:p-6 rounded-xl border-2 transition-all ${
+                      className={`text-left p-5 sm:p-6 rounded-2xl border transition-all ${
                         selectedCategory === category.id
-                          ? 'bg-amber-500/20 border-teal-400 shadow-lg shadow-cyan-500/20'
-                          : 'bg-neutral-900/40 border-slate-700 hover:border-amber-500/50'
+                          ? 'border-amber-500/60 bg-amber-500/8 shadow-[0_0_20px_rgba(245,158,11,0.07)]'
+                          : 'bg-stone-900/40 border-stone-700/30 hover:border-amber-500/40'
                       }`}
                     >
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 text-amber-400/70">
-                          {React.createElement(getIconComponent(category.iconName as IconName) || 'div', { size: 32 })}
-                        </div>
-                        <h3 className="font-bold text-slate-100 text-sm sm:text-base">{category.label}</h3>
+                      <div className="w-10 h-10 text-amber-400/60 mb-3">
+                        {React.createElement(getIconComponent(category.iconName as IconName) || 'div', { size: 40 })}
                       </div>
-                      <p className="text-xs text-slate-400">
-                        {category.goals.length} domains
+                      <h3 className="font-serif font-light text-stone-100 text-base sm:text-lg mb-1">{category.label}</h3>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500">
+                        {category.goals.length} practice areas
                       </p>
                     </button>
                   ))}
@@ -730,17 +701,12 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           {/* Step 2: Specific Goal Selection */}
           {currentStep === 'GOAL_DETAILS' && (
             <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
-              <div className="bg-gradient-to-br from-amber-900/20 to-amber-800/10 border-2 border-amber-500/40 rounded-xl p-4 sm:p-8">
-                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
-                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-teal-300 font-bold text-sm">1</span>
-                  </div>
-                  <h2 className="text-lg sm:text-2xl font-bold text-teal-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Specify Your Goal
-                  </h2>
-                </div>
+              <div className="bg-stone-900/30 border border-stone-700/30 rounded-2xl p-4 sm:p-8">
+                <h2 className="text-lg sm:text-2xl font-serif font-light text-stone-100 mb-2">
+                  Specify Your Goal
+                </h2>
 
-                <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
+                <p className="text-stone-500 mb-4 sm:mb-6 text-xs sm:text-sm">
                   Select the specific improvement you seek, or articulate your own developmental aim.
                 </p>
 
@@ -754,8 +720,8 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                       }}
                       className={`w-full text-left p-3 sm:p-4 rounded-lg border transition-all text-xs sm:text-sm ${
                         selectedGoal === goal
-                          ? 'bg-amber-500/20 border-teal-400 text-teal-100 font-medium'
-                          : 'bg-neutral-900/40 border-slate-700 text-slate-300 hover:border-amber-500/50'
+                          ? 'bg-amber-500/10 border-amber-500/50 text-amber-100'
+                          : 'bg-stone-900/40 border-stone-700/30 text-stone-300 hover:border-amber-500/50'
                       }`}
                     >
                       {goal}
@@ -766,8 +732,8 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                     onClick={() => setSelectedGoal('custom')}
                     className={`w-full text-left p-3 sm:p-4 rounded-lg border transition-all text-xs sm:text-sm ${
                       selectedGoal === 'custom'
-                        ? 'bg-amber-500/20 border-teal-400 text-teal-100 font-medium'
-                        : 'bg-neutral-900/40 border-slate-700 text-slate-300 hover:border-amber-500/50'
+                        ? 'bg-amber-500/10 border-amber-500/50 text-amber-100'
+                        : 'bg-stone-900/40 border-stone-700/30 text-stone-300 hover:border-amber-500/50'
                     }`}
                   >
                     ✎ Articulate a custom goal...
@@ -776,7 +742,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
 
                 {selectedGoal === 'custom' && (
                   <div className="mb-4 sm:mb-6">
-                    <label className="block text-slate-300 text-xs sm:text-sm mb-2 font-medium">
+                    <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                       Specify your improvement goal:
                     </label>
                     <input
@@ -787,7 +753,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                         setCrisisLevel(detectCrisisLevel(e.target.value));
                       }}
                       placeholder="e.g., Increase epistemic humility in decision-making"
-                      className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-amber-500/30 rounded-lg focus:outline-none focus:border-amber-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                       maxLength={100}
                     />
                   </div>
@@ -795,7 +761,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
 
                 {selectedGoal && selectedGoal !== 'custom' && (
                   <div>
-                    <label className="block text-slate-300 text-xs sm:text-sm mb-2 font-medium">
+                    <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                       Contextual specification (optional):
                     </label>
                     <input
@@ -806,7 +772,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                         setCrisisLevel(detectCrisisLevel(e.target.value));
                       }}
                       placeholder="e.g., specifically within professional hierarchies"
-                      className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-amber-500/30 rounded-lg focus:outline-none focus:border-amber-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                      className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                       maxLength={80}
                     />
                   </div>
@@ -818,23 +784,17 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           {/* Step 3: Behaviors — free-text reflection + optional pattern checkboxes */}
           {currentStep === 'BEHAVIORS' && (
             <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
-              <div className="bg-gradient-to-br from-orange-900/20 to-orange-800/10 border-2 border-orange-500/40 rounded-xl p-4 sm:p-8">
-                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
-                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-orange-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-orange-300 font-bold text-sm">2</span>
-                  </div>
-                  <h2 className="text-lg sm:text-2xl font-bold text-orange-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Behavioral Patterns & Contradictions
-                  </h2>
-                </div>
-
-                <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
+              <div className="bg-stone-900/30 border border-stone-700/30 rounded-2xl p-4 sm:p-8">
+                <h2 className="text-lg sm:text-2xl font-serif font-light text-stone-100 mb-2">
+                  Behavioral Patterns & Contradictions
+                </h2>
+                <p className="text-stone-500 mb-5 sm:mb-6 text-xs sm:text-sm">
                   Column II of the ITC map: what you do (or don't do) instead of acting on your goal.
                 </p>
 
                 {/* Primary: free-text reflection */}
                 <div className="mb-5 sm:mb-6">
-                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
+                  <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                     Describe a recent specific situation where you tried to act on this goal but didn't. What did you do instead?
                   </label>
                   <textarea
@@ -845,37 +805,37 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                     }}
                     placeholder="e.g., Last Monday my manager asked for volunteers to lead the project. I stayed silent and then spent the afternoon reorganizing my task list, telling myself I wasn't ready yet..."
                     rows={5}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-orange-500/30 rounded-lg focus:outline-none focus:border-orange-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500 resize-none"
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-stone-900/50 border border-stone-700/40 rounded-xl focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600 resize-none"
                   />
                 </div>
 
-                {/* Secondary: pattern checkboxes */}
+                {/* Secondary: pattern chips */}
                 <div className="mb-4">
-                  <p className="text-slate-400 text-xs sm:text-sm mb-3">
-                    Do any of these patterns also apply? <span className="text-slate-500">(optional)</span>
+                  <p className="text-stone-500 text-xs sm:text-sm mb-3">
+                    Do any of these patterns also apply? <span className="text-stone-600">(optional)</span>
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 mb-4">
                     {BEHAVIOR_PATTERNS.map(pattern => (
                       <button
                         key={pattern.id}
                         onClick={() => togglePattern(pattern.id)}
-                        className={`text-left p-3 rounded-lg border-2 transition-all ${
+                        className={`text-left p-2.5 rounded-xl border transition-all ${
                           selectedPatterns.includes(pattern.id)
-                            ? 'bg-orange-500/20 border-orange-400 shadow-lg'
-                            : 'bg-neutral-900/40 border-slate-700 hover:border-orange-500/50'
+                            ? 'bg-amber-500/10 border-amber-500/40'
+                            : 'bg-stone-900/40 border-stone-700/30 hover:border-amber-500/30'
                         }`}
                       >
-                        <div className="flex items-center gap-2 sm:gap-3">
-                          <div className="w-6 h-6 text-orange-400/70 flex-shrink-0">
-                            {React.createElement(getIconComponent(pattern.iconName as IconName) || 'div', { size: 20 })}
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 text-amber-400/60 flex-shrink-0">
+                            {React.createElement(getIconComponent(pattern.iconName as IconName) || 'div', { size: 16 })}
                           </div>
-                          <span className={`text-xs sm:text-sm ${
-                            selectedPatterns.includes(pattern.id) ? 'text-orange-100 font-medium' : 'text-slate-300'
+                          <span className={`text-xs ${
+                            selectedPatterns.includes(pattern.id) ? 'text-amber-100' : 'text-stone-400'
                           }`}>
                             {pattern.label}
                           </span>
                           {selectedPatterns.includes(pattern.id) && (
-                            <Check size={14} className="text-orange-400 ml-auto flex-shrink-0" />
+                            <Check size={12} className="text-amber-400 ml-auto flex-shrink-0" />
                           )}
                         </div>
                       </button>
@@ -883,16 +843,16 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                   </div>
                 </div>
 
-                <div className="bg-neutral-900/60 rounded-lg p-3 sm:p-4 border border-slate-800">
-                  <label className="block text-slate-300 text-xs sm:text-sm mb-2 font-medium">
-                    Anything else you notice? <span className="text-slate-500">(optional)</span>
+                <div className="bg-stone-900/50 rounded-xl p-3 sm:p-4 border border-stone-800">
+                  <label className="block text-stone-400 text-xs sm:text-sm mb-2 font-medium">
+                    Anything else you notice? <span className="text-stone-600">(optional)</span>
                   </label>
                   <input
                     type="text"
                     value={customBehavior}
                     onChange={(e) => setCustomBehavior(e.target.value)}
                     placeholder="e.g., I start strong but find reasons to stop after a few days"
-                    className="w-full px-3 sm:px-4 py-2 bg-neutral-800 border border-orange-500/30 rounded-lg focus:outline-none focus:border-orange-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                    className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                     maxLength={120}
                   />
                 </div>
@@ -906,92 +866,114 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
               {isGenerating ? (
                 <div className="text-center py-12 sm:py-16">
                   <div className="inline-block animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-4 border-amber-500 border-t-transparent mb-4"></div>
-                  <p className="text-slate-300 text-base sm:text-lg">Analyzing psychological homeostasis patterns...</p>
-                  <p className="text-slate-500 text-xs sm:text-sm mt-2">Revealing hidden competing commitments</p>
+                  <p className="text-stone-300 text-base sm:text-lg">Analyzing psychological homeostasis patterns...</p>
+                  <p className="text-stone-500 text-xs sm:text-sm mt-2">Revealing hidden competing commitments</p>
                 </div>
               ) : (
                 <>
-                  {/* Review Columns 1 & 2 */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
-                    <div className="bg-teal-900/20 border border-amber-500/30 rounded-lg p-4 sm:p-6">
-                      <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-teal-300 font-bold text-xs sm:text-sm">I</span>
-                        </div>
-                        <h3 className="text-sm sm:text-lg font-bold text-teal-100">Improvement Goal</h3>
-                      </div>
-                      <p className="text-slate-300 text-xs sm:text-sm">{getFullGoalText()}</p>
+                  {/* Desktop: horizontal 4-column Kegan map; Mobile: vertical stack */}
+                  <div className="hidden sm:flex gap-3 items-stretch">
+                    {/* Column I */}
+                    <div className="flex-1 bg-stone-900/40 border border-stone-700/30 rounded-2xl p-5 flex flex-col">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/50 mb-2">I</div>
+                      <h3 className="font-serif font-light text-stone-200 text-sm mb-3">Improvement Goal</h3>
+                      <p className="text-stone-400 text-xs leading-relaxed flex-1">{getFullGoalText()}</p>
                     </div>
 
-                    <div className="bg-orange-900/20 border border-orange-500/30 rounded-lg p-4 sm:p-6">
-                      <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-orange-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-orange-300 font-bold text-xs sm:text-sm">II</span>
-                        </div>
-                        <h3 className="text-sm sm:text-lg font-bold text-orange-100">Behavioral Patterns</h3>
-                      </div>
-                      <ul className="text-slate-300 text-xs sm:text-sm space-y-1">
+                    {/* Separator */}
+                    <div className="flex items-center text-stone-700">
+                      <ChevronRight size={16} />
+                    </div>
+
+                    {/* Column II */}
+                    <div className="flex-1 bg-stone-900/40 border border-stone-700/30 rounded-2xl p-5 flex flex-col">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/50 mb-2">II</div>
+                      <h3 className="font-serif font-light text-stone-200 text-sm mb-3">Behavioral Patterns</h3>
+                      <ul className="text-stone-400 text-xs space-y-1.5 flex-1">
                         {getBehaviorDescriptions().slice(0, 5).map((b, i) => (
-                          <li key={i} className="truncate">• {b}</li>
+                          <li key={i} className="leading-relaxed">• {b}</li>
                         ))}
                       </ul>
                     </div>
-                  </div>
 
-                  {/* Chain visual separator */}
-                  <div className="flex items-center justify-center py-2 sm:py-4">
-                    <div className="flex items-center gap-2">
-                      <ChevronRight size={20} className="text-teal-500 sm:w-6 sm:h-6" />
-                      <Unlock size={20} className="text-purple-400 animate-pulse sm:w-6 sm:h-6" />
-                      <ChevronRight size={20} className="text-teal-500 sm:w-6 sm:h-6" />
+                    {/* Separator with unlock icon */}
+                    <div className="flex flex-col items-center justify-center gap-1 text-stone-600">
+                      <ChevronRight size={16} />
+                      <Unlock size={12} className="text-amber-500/40 animate-pulse" />
                     </div>
-                  </div>
 
-                  {/* Revealed Columns 3 & 4 */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                    <div className="bg-purple-900/20 border-2 border-purple-500/40 rounded-lg p-4 sm:p-6 animate-slide-in-right">
-                      <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-purple-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-purple-300 font-bold text-xs sm:text-sm">III</span>
-                        </div>
-                        <h3 className="text-sm sm:text-lg font-bold text-purple-100">Hidden Competing Commitments</h3>
-                      </div>
-                      <p className="text-slate-400 text-xs mb-3 sm:mb-4">Unconscious allegiances protecting the current system:</p>
-                      <ul className="text-slate-300 text-xs sm:text-sm space-y-2 sm:space-y-3">
+                    {/* Column III */}
+                    <div className="flex-1 bg-stone-900/40 border border-amber-500/30 rounded-2xl p-5 flex flex-col shadow-[0_0_16px_rgba(245,158,11,0.05)]">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-2">III</div>
+                      <h3 className="font-serif font-light text-amber-100/80 text-sm mb-3">Hidden Competing Commitments</h3>
+                      <ul className="text-stone-400 text-xs space-y-2.5 flex-1">
                         {hiddenCommitments.map((c, i) => (
-                          <li key={i} className="bg-purple-500/10 border border-purple-500/30 rounded p-2 sm:p-3">
-                            <strong className="text-purple-300">#{i + 1}</strong> {c}
+                          <li key={i} className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-2.5 leading-relaxed">
+                            {c}
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="bg-pink-900/20 border-2 border-pink-500/40 rounded-lg p-4 sm:p-6 animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
-                      <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-pink-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-pink-300 font-bold text-xs sm:text-sm">IV</span>
-                        </div>
-                        <h3 className="text-sm sm:text-lg font-bold text-pink-100">Big Assumptions</h3>
-                      </div>
-                      <p className="text-slate-400 text-xs mb-3 sm:mb-4">Foundational beliefs that make competing commitments feel necessary:</p>
-                      <ul className="text-slate-300 text-xs sm:text-sm space-y-2 sm:space-y-3">
+                    {/* Separator */}
+                    <div className="flex items-center text-stone-600">
+                      <ChevronRight size={16} />
+                    </div>
+
+                    {/* Column IV */}
+                    <div className="flex-1 bg-stone-900/40 border border-amber-500/40 rounded-2xl p-5 flex flex-col shadow-[0_0_20px_rgba(245,158,11,0.07)]">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/70 mb-2">IV</div>
+                      <h3 className="font-serif font-light text-amber-100 text-sm mb-3">Big Assumptions</h3>
+                      <ul className="text-stone-300 text-xs space-y-2.5 flex-1">
                         {bigAssumptions.map((a, i) => (
-                          <li key={i} className="bg-pink-500/10 border border-pink-500/30 rounded p-2 sm:p-3">
-                            <strong className="text-pink-300">#{i + 1}</strong> {a}
+                          <li key={i} className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5 leading-relaxed">
+                            {a}
                           </li>
                         ))}
                       </ul>
                     </div>
                   </div>
 
-                  <div className="bg-teal-500/10 border border-amber-500/30 rounded-lg p-4 sm:p-6 mt-4 sm:mt-6">
-                    <div className="flex items-start gap-2 sm:gap-3">
-                      <Lightbulb size={20} className="text-amber-400 flex-shrink-0 mt-1" />
-                      <div className="text-xs sm:text-sm text-slate-300 space-y-2">
+                  {/* Mobile: vertical stack */}
+                  <div className="sm:hidden space-y-3">
+                    <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/50 mb-1">I · Goal</div>
+                      <p className="text-stone-300 text-xs leading-relaxed">{getFullGoalText()}</p>
+                    </div>
+                    <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/50 mb-2">II · Behavioral Patterns</div>
+                      <ul className="text-stone-400 text-xs space-y-1">
+                        {getBehaviorDescriptions().slice(0, 5).map((b, i) => (
+                          <li key={i}>• {b}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="bg-stone-900/40 border border-amber-500/30 rounded-xl p-4">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-2">III · Hidden Competing Commitments</div>
+                      <ul className="text-stone-400 text-xs space-y-2">
+                        {hiddenCommitments.map((c, i) => (
+                          <li key={i} className="bg-amber-500/5 border border-amber-500/15 rounded p-2">{c}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="bg-stone-900/40 border border-amber-500/40 rounded-xl p-4">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/70 mb-2">IV · Big Assumptions</div>
+                      <ul className="text-stone-300 text-xs space-y-2">
+                        {bigAssumptions.map((a, i) => (
+                          <li key={i} className="bg-amber-500/10 border border-amber-500/20 rounded p-2">{a}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="bg-amber-500/5 border border-amber-500/15 rounded-xl p-4 sm:p-5">
+                    <div className="flex items-start gap-3">
+                      <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
+                      <div className="text-xs sm:text-sm text-stone-400 space-y-2">
                         <p>
-                          <strong className="text-teal-300">Developmental Engagement:</strong> The goal is not elimination of these commitments—they serve protective functions—but rather conscious exploration and potential evolution of the underlying assumptions that make them feel necessary.
+                          <strong className="text-amber-400/80">Developmental Engagement:</strong> The goal is not elimination of these commitments—they serve protective functions—but rather conscious exploration and potential evolution of the underlying assumptions that make them feel necessary.
                         </p>
-                        <p className="text-slate-400 text-xs">
+                        <p className="text-stone-600 text-xs">
                           <strong>Reference:</strong> Kegan, R., & Lahey, L. L. (2009). Immunity to Change: How to Overcome It and Unlock Potential in Yourself and Your Organization. Harvard Business School Press.
                         </p>
                       </div>
@@ -1001,7 +983,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                   <div className="flex justify-end">
                     <button
                       onClick={exportToMarkdown}
-                      className="px-3 sm:px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg transition-colors flex items-center gap-2 text-xs sm:text-sm"
+                      className="px-3 sm:px-4 py-2 border border-stone-700 hover:border-amber-500/40 hover:text-amber-400 text-stone-400 rounded-lg transition-colors flex items-center gap-2 text-xs sm:text-sm"
                     >
                       <Download size={16} />
                       Export Analysis
@@ -1015,31 +997,25 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           {/* Assumption Test */}
           {currentStep === 'ASSUMPTION_TEST' && (
             <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
-              <div className="bg-gradient-to-br from-teal-900/20 to-teal-800/10 border-2 border-teal-500/40 rounded-xl p-4 sm:p-8">
-                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
-                  <div className="w-8 sm:w-10 h-8 sm:h-10 bg-teal-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-teal-300 font-bold text-sm">V</span>
-                  </div>
-                  <h2 className="text-lg sm:text-2xl font-bold text-teal-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
-                    Designing Your Assumption Test
-                  </h2>
-                </div>
-
-                <p className="text-slate-400 mb-4 sm:mb-6 text-xs sm:text-sm">
+              <div className="bg-stone-900/30 border border-stone-700/30 rounded-2xl p-4 sm:p-8">
+                <h2 className="text-lg sm:text-2xl font-serif font-light text-stone-100 mb-2">
+                  Designing Your Assumption Test
+                </h2>
+                <p className="text-stone-500 mb-5 sm:mb-6 text-xs sm:text-sm">
                   Big assumptions feel like facts. The way to loosen their grip is to treat them as hypotheses and design small, safe experiments.
                 </p>
 
                 {/* Show the first big assumption */}
                 {bigAssumptions.length > 0 && (
-                  <div className="bg-pink-900/20 border border-pink-500/30 rounded-lg p-3 sm:p-4 mb-5 sm:mb-6">
-                    <p className="text-xs text-pink-400 font-medium mb-1">Your first big assumption:</p>
-                    <p className="text-slate-200 text-xs sm:text-sm italic">"{bigAssumptions[0]}"</p>
+                  <div className="bg-stone-900/50 border border-stone-700/40 rounded-xl p-4 mb-5 sm:mb-6">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-2">Your first big assumption</p>
+                    <p className="text-stone-200 text-sm font-serif italic">"{bigAssumptions[0]}"</p>
                   </div>
                 )}
 
                 {/* Somatic Anchoring */}
-                <div className="mb-5 sm:mb-6 bg-slate-900/50 p-4 rounded-lg border border-slate-700">
-                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
+                <div className="mb-5 sm:mb-6 bg-amber-500/5 border border-amber-500/20 rounded-xl p-4">
+                  <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                     Read your first Big Assumption aloud. Take a slow breath and notice what happens in your body. Name the physical sensation (e.g., tightness in chest, shallow breath) that accompanies this belief.
                     <span className="text-rose-400 ml-1">*</span>
                   </label>
@@ -1051,14 +1027,14 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                       setCrisisLevel(detectCrisisLevel(e.target.value));
                     }}
                     placeholder="e.g., My stomach drops and my shoulders tense up"
-                    className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-teal-500/30 rounded-lg focus:outline-none focus:border-teal-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                    className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600 mt-2"
                   />
                 </div>
 
                 {/* Experiment action */}
                 <div className="mb-4 sm:mb-5">
-                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
-                    What is one small action you could take <strong>this week</strong> that would give you real data about whether this assumption is actually true?
+                  <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
+                    What is one small action you could take <strong className="text-stone-200">this week</strong> that would give you real data about whether this assumption is actually true?
                     <span className="text-rose-400 ml-1">*</span>
                   </label>
                   <textarea
@@ -1069,13 +1045,13 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                     }}
                     placeholder="e.g., Ask one colleague to take ownership of the client summary draft — without revising it afterward — and observe what actually happens to the quality."
                     rows={4}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-neutral-900 border border-teal-500/30 rounded-lg focus:outline-none focus:border-teal-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500 resize-none"
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-stone-900/50 border border-stone-700/40 rounded-xl focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600 resize-none"
                   />
                 </div>
 
                 {/* Expected surprise */}
                 <div className="mb-4 sm:mb-5">
-                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
+                  <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                     What outcome would surprise you most?
                   </label>
                   <input
@@ -1083,29 +1059,29 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                     value={expectedSurprise}
                     onChange={(e) => setExpectedSurprise(e.target.value)}
                     placeholder="e.g., That the work comes back better than I would have done it"
-                    className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-teal-500/30 rounded-lg focus:outline-none focus:border-teal-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                    className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                   />
                 </div>
 
                 {/* Experiment timing */}
-                <div>
-                  <label className="block text-slate-200 text-xs sm:text-sm mb-2 font-medium">
-                    When will you try this? <span className="text-slate-500">(optional)</span>
+                <div className="mb-5">
+                  <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
+                    When will you try this? <span className="text-stone-600">(optional)</span>
                   </label>
                   <input
                     type="text"
                     value={experimentDate}
                     onChange={(e) => setExperimentDate(e.target.value)}
                     placeholder="e.g., Tuesday morning, this weekend, next team meeting"
-                    className="w-full px-3 sm:px-4 py-2 bg-neutral-900 border border-teal-500/30 rounded-lg focus:outline-none focus:border-teal-400 text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                    className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                   />
                 </div>
 
-                <div className="bg-teal-500/10 border border-teal-500/30 rounded-lg p-3 sm:p-4 mt-4 sm:mt-5">
+                <div className="bg-amber-500/5 border border-amber-500/15 rounded-xl p-3 sm:p-4">
                   <div className="flex items-start gap-2 sm:gap-3">
-                    <Lightbulb size={16} className="text-teal-400 flex-shrink-0 mt-0.5" />
-                    <p className="text-xs text-slate-300">
-                      <strong className="text-teal-300">Key principle:</strong> The experiment doesn't need to prove the assumption wrong. It simply needs to generate real data — information you currently don't have because the assumption has prevented you from looking.
+                    <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
+                    <p className="text-xs text-stone-400">
+                      <strong className="text-amber-400/80">Key principle:</strong> The experiment doesn't need to prove the assumption wrong. It simply needs to generate real data — information you currently don't have because the assumption has prevented you from looking.
                     </p>
                   </div>
                 </div>
@@ -1116,18 +1092,18 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           {/* Complete */}
           {currentStep === 'COMPLETE' && (
             <div className="text-center space-y-4 sm:space-y-6 max-w-2xl mx-auto py-8 sm:py-12">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto border-2 border-teal-400">
-                <Check size={32} className="text-amber-400 sm:w-10 sm:h-10" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto border border-amber-500/30">
+                {React.createElement(getIconComponent('TransformativeArc' as IconName) || Check, { size: 36, className: 'text-amber-400' })}
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-teal-100 font-display" style={{ fontFamily: 'Cormorant Garamond, serif' }}>
+              <h2 className="text-2xl sm:text-3xl font-serif font-light text-stone-100">
                 System Revealed
               </h2>
-              <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
+              <p className="text-stone-400 leading-relaxed text-sm sm:text-base">
                 Your Immunity to Change analysis has been saved. You now possess explicit visibility into the psychological homeostasis that maintains your current equilibrium—the foundation for genuine developmental transformation.
               </p>
-              <div className="bg-teal-900/20 border border-amber-500/30 rounded-lg p-4 sm:p-6">
-                <p className="text-slate-300 text-xs sm:text-sm">
-                  <strong className="text-teal-300">Integration Path:</strong> These competing commitments are not obstacles to overcome but wisdom to integrate. Test your big assumptions through small experiments. What becomes possible when you no longer believe these foundational assumptions to be unquestionable truth?
+              <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4 sm:p-6">
+                <p className="text-stone-400 text-xs sm:text-sm">
+                  <strong className="text-amber-400/80">Integration Path:</strong> These competing commitments are not obstacles to overcome but wisdom to integrate. Test your big assumptions through small experiments. What becomes possible when you no longer believe these foundational assumptions to be unquestionable truth?
                 </p>
               </div>
             </div>
@@ -1140,18 +1116,18 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
 
           {/* Error Display */}
           {error && (
-            <div className="mt-4 p-3 sm:p-4 bg-red-900/20 border-2 border-red-500/40 rounded-lg">
+            <div className="mt-4 p-3 sm:p-4 bg-red-900/20 border border-red-500/30 rounded-lg">
               <p className="text-red-300 text-xs sm:text-sm">{error}</p>
             </div>
           )}
         </div>
 
         {/* Footer Navigation */}
-        <div className="bg-neutral-900 border-t border-amber-500/20 p-3 sm:p-6 flex items-center justify-between gap-2">
+        <div className="bg-stone-950 border-t border-stone-800 p-3 sm:p-6 flex items-center justify-between gap-2">
           <button
             onClick={handleBack}
             disabled={currentStep === 'INTRODUCTION' || isGenerating}
-            className="px-3 sm:px-6 py-2 border-2 border-amber-500 text-teal-300 rounded-lg hover:bg-teal-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
+            className="px-3 sm:px-6 py-2 border border-stone-700 text-stone-400 rounded-lg hover:border-amber-500/40 hover:text-amber-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
           >
             <ArrowLeft size={16} />
             <span className="hidden sm:inline">Back</span>
@@ -1160,7 +1136,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           <button
             onClick={handleNext}
             disabled={isGenerating}
-            className="px-3 sm:px-6 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
+            className="px-3 sm:px-6 py-2 bg-amber-600 hover:bg-amber-500 text-stone-950 font-medium rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
           >
             {currentStep === 'COMPLETE' ? 'Close' : 'Next'}
             <ArrowRight size={16} />
