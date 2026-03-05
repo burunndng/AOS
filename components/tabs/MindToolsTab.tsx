@@ -327,6 +327,13 @@ export default function MindToolsTab({
             color="amber"
             onStart={() => setActiveWizard('reality-tunnel')}
           />
+          <ToolCard
+            icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
+            title="Interpretation Lens (CBM-I)"
+            description="Condition your mind to favor growth and neutral interpretations over habitual threat responses."
+            color="emerald"
+            onStart={() => setActiveWizard('cbm-interpretation-lens')}
+          />
           <button
             onClick={() => setShowCrisisTools(true)}
             className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg"
