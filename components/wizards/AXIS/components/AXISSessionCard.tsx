@@ -1,6 +1,8 @@
 /**
  * AXIS Session Card
  * Display session summary in history
+ *
+ * Design: stone-950 base
  */
 
 import React from 'react';
@@ -49,13 +51,13 @@ export default function AXISSessionCard({ session, onSelect }: AXISSessionCardPr
   return (
     <button
       onClick={onSelect}
-      className="w-full text-left p-4 bg-slate-900/50 border border-slate-700 rounded-lg hover:border-slate-600 hover:bg-slate-900/70 transition-colors"
+      className="w-full text-left p-4 bg-stone-900/40 border border-stone-700/30 rounded-xl hover:border-stone-600 hover:bg-stone-900/60 transition-all"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           {/* Title & Status */}
           <div className="flex items-center gap-2 mb-2">
-            <h3 className="font-serif text-amber-50 text-base truncate">{session.title}</h3>
+            <h3 className="font-serif text-stone-100 text-base truncate">{session.title}</h3>
             {session.status === 'closed' && (
               <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
             )}
@@ -65,31 +67,31 @@ export default function AXISSessionCard({ session, onSelect }: AXISSessionCardPr
           </div>
 
           {/* Meta */}
-          <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
-            <span className="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300">
+          <div className="flex items-center gap-2 text-xs text-stone-500 mb-2">
+            <span className="px-1.5 py-0.5 bg-stone-800/60 border border-stone-700/30 rounded-lg text-stone-400 text-[10px]">
               {activityLabel}
             </span>
-            <span>•</span>
+            <span>·</span>
             <span>{timeAgo}</span>
             {session.status === 'closed' && (
               <>
-                <span>•</span>
-                <span className="text-emerald-400">Closed</span>
+                <span>·</span>
+                <span className="text-emerald-400/70">Closed</span>
               </>
             )}
             {session.status === 'active' && (
               <>
-                <span>•</span>
-                <span className="text-amber-400">Open</span>
+                <span>·</span>
+                <span className="text-amber-400/70">Open</span>
               </>
             )}
           </div>
 
           {/* Intention Preview */}
-          <p className="text-sm text-slate-300 line-clamp-2">{session.intention}</p>
+          <p className="text-sm text-stone-400 line-clamp-2">{session.intention}</p>
         </div>
 
-        <ChevronRight className="w-5 h-5 text-slate-500 flex-shrink-0" />
+        <ChevronRight className="w-5 h-5 text-stone-600 flex-shrink-0" />
       </div>
     </button>
   );
