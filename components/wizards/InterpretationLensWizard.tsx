@@ -1,4 +1,4 @@
-import React, { useReducer, useEffect, useRef } from 'react';
+import React, { useReducer, useEffect } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../shared/ToastContext';
@@ -19,7 +19,6 @@ import {
   saveCbmSession,
   getRecentSessions,
   saveWeeklyReview,
-  getLatestWeeklyReview,
   computeAccuracyScore,
   computeQuadrantScores,
   shouldTriggerWeeklyReview,
@@ -32,12 +31,19 @@ import { getRandomFeedback } from '../../data/cbmFeedback';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { cbmWeeklyReviewSchema } from '../../services/ai/wizardSchemas';
 import { generateInsightFromSession } from '../../services/insightGenerator';
+import { ChevronRight, Save, X, Clock, Pause, Check } from 'lucide-react';
+import {
+  FocusApertureIcon,
+  PatternMandalaIcon,
+  TransformativeArcIcon,
+  ConsciousNodeIcon
+} from '../visualizations/SacredGeometryIcons';
 
 const QUADRANT_LABELS: Record<Quadrant, string> = {
-  UL: 'Self / Internal',
-  UR: 'Action / Body',
-  LL: 'Relational',
-  LR: 'Systems / Environment'
+  UL: 'Interior · Self',
+  UR: 'Exterior · Action',
+  LL: 'Interior · Relational',
+  LR: 'Exterior · Systems'
 };
 
 const CBM_WEEKLY_REVIEW_FALLBACK: CbmWeeklyReviewAI = {
@@ -59,7 +65,7 @@ interface State {
   status: StateStatus;
   profile: CbmProfile | null;
   recentSessions: CbmSession[];
-  scenarios: CbmBankScenario[]; // For both onboarding and drill
+  scenarios: CbmBankScenario[];
   currentScenarioIndex: number;
   trials: TrialMetrics[];
   reflectionText: string;
@@ -75,6 +81,7 @@ type Action =
   | { type: 'START_ONBOARDING'; scenarios: CbmBankScenario[] }
   | { type: 'RECORD_TRIAL'; trial: TrialMetrics }
   | { type: 'NEXT_SCENARIO'; feedback: string | null }
+  | { type: 'CLEAR_FEEDBACK' }
   | { type: 'FINISH_ONBOARDING'; profile: CbmProfile }
   | { type: 'START_DRILL'; scenarios: CbmBankScenario[] }
   | { type: 'FINISH_DRILL' }
@@ -95,6 +102,8 @@ function reducer(state: State, action: Action): State {
       return { ...state, trials: [...state.trials, action.trial] };
     case 'NEXT_SCENARIO':
       return { ...state, currentScenarioIndex: state.currentScenarioIndex + 1, feedbackMsg: action.feedback, startTime: Date.now() };
+    case 'CLEAR_FEEDBACK':
+      return { ...state, feedbackMsg: null };
     case 'FINISH_ONBOARDING':
       return { ...state, status: 'BIAS_MAP_RESULT', profile: action.profile };
     case 'START_DRILL':
@@ -140,8 +149,11 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
   useEffect(() => {
     async function loadData() {
-      if (!user) return;
       try {
+        if (!user) {
+          dispatch({ type: 'SET_LOADING', isLoading: false });
+          return;
+        }
         const profile = await getCbmProfile(user.id);
         const sessions = await getRecentSessions(user.id, 10);
         dispatch({ type: 'SET_PROFILE', profile, recentSessions: sessions });
@@ -222,23 +234,14 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
         dispatch({ type: 'FINISH_DRILL' });
       } else {
         dispatch({ type: 'NEXT_SCENARIO', feedback });
-        if (feedback) {
-          setTimeout(() => {
-            // Using a simple state-based clear or just letting the next scenario handle it.
-            // For MVP we'll just clear the msg if still on same scenario or after delay.
-            // But since dispatch NEXT_SCENARIO sets it, we need a way to clear it.
-            // Adding a small effect or another dispatch.
-          }, 1500);
-        }
       }
     }
   };
 
-  // Add effect to clear feedback message
   useEffect(() => {
     if (state.feedbackMsg) {
       const timer = setTimeout(() => {
-        dispatch({ type: 'NEXT_SCENARIO', feedback: null });
+        dispatch({ type: 'CLEAR_FEEDBACK' });
       }, 1500);
       return () => clearTimeout(timer);
     }
@@ -258,7 +261,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
     if (!user || !state.profile) return;
     dispatch({ type: 'SET_LOADING', isLoading: true });
 
-    const newStreak = isSessionBlockedToday(state.profile.lastSessionAt) ? state.profile.streak : state.profile.streak + 1; // Simplistic streak for MVP
+    const newStreak = isSessionBlockedToday(state.profile.lastSessionAt) ? state.profile.streak : state.profile.streak + 1;
 
     const sessionData: Omit<CbmSession, 'id' | 'createdAt'> = {
       userId: user.id,
@@ -285,11 +288,9 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
       dispatch({ type: 'SET_PROFILE', profile: updatedProfile, recentSessions: [savedSession, ...state.recentSessions] });
       dispatch({ type: 'SUBMIT_SESSION', session: savedSession });
 
-      // Check shadow work flag
       (['UL', 'UR', 'LL', 'LR'] as Quadrant[]).forEach(q => {
         if (shouldFlagForShadowWork([savedSession, ...state.recentSessions], q)) {
-          // Fire shadow work insight immediately
-          const shadowMap = {
+          const shadowMap: Record<string, { p: string, r: string }> = {
             'LL': { p: '3-2-1 Reflection', r: 'High threat response in relational domains.' },
             'UL': { p: 'Shadow Journaling', r: 'High threat response to internal states.' },
             'UR': { p: 'Interoception', r: 'High threat response to physical sensations.' },
@@ -302,8 +303,8 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             sessionReport: `User shows persistent threat bias in ${q}.`,
             sessionSummary: `Threat bias detected in ${q}.`,
             userId: user.id,
-            availablePractices: [] // MVP mock
-          }).catch(console.error); // don't block
+            availablePractices: []
+          }).catch(console.error);
         }
       });
 
@@ -355,7 +356,6 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
           console.error("AI Review failed, using fallback", aiErr);
         }
 
-
         await saveWeeklyReview(user.id, reviewData, aiReview, reviewSessions.map(s => s.id));
 
         generateInsightFromSession({
@@ -384,36 +384,63 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
     const scenario = state.scenarios[state.currentScenarioIndex];
     if (!scenario) return null;
 
-    // Shuffle options using useMemo to prevent re-shuffling on re-renders
     const options = React.useMemo(() => {
-      return [
-        { text: scenario.completions.threat, type: 'threat' as const },
-        { text: scenario.completions.neutral, type: 'neutral' as const },
-        { text: scenario.completions.growth, type: 'growth' as const }
-      ].sort(() => Math.random() - 0.5);
-    }, [scenario.id]);
+        const str = scenario.id + state.currentScenarioIndex;
+        let seed = 0;
+        for (let i = 0; i < str.length; i++) {
+            seed = ((seed << 5) - seed) + str.charCodeAt(i);
+            seed |= 0; 
+        }
+        const pseudoRandom = () => {
+            const x = Math.sin(seed++) * 10000;
+            return x - Math.floor(x);
+        };
+
+        return [
+            { text: scenario.completions.threat, type: 'threat' as const },
+            { text: scenario.completions.neutral, type: 'neutral' as const },
+            { text: scenario.completions.growth, type: 'growth' as const }
+        ].sort(() => pseudoRandom() - 0.5);
+    }, [scenario.id, state.currentScenarioIndex, scenario.completions]);
 
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50dvh] space-y-8 animate-in fade-in zoom-in duration-300">
-        <h3 className="text-xl md:text-2xl font-serif text-stone-200 text-center max-w-2xl leading-relaxed">
+      <div className="flex flex-col items-center justify-center min-h-[55dvh] w-full max-w-2xl mx-auto">
+        <div className="text-center space-y-2 mb-8 w-full">
+          <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold">
+            {state.status === 'ONBOARDING' ? 'BASELINE CALIBRATION' : 'REFRACTION TRAINING'}
+          </div>
+          <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold">
+            SCENARIO {state.currentScenarioIndex + 1} OF {state.scenarios.length}
+          </div>
+          <div className="w-full max-w-md mx-auto h-0.5 bg-stone-800 rounded-full mt-2">
+            <div 
+              className="h-full bg-amber-500/70 rounded-full transition-all duration-300"
+              style={{ width: `${((state.currentScenarioIndex + 1) / state.scenarios.length) * 100}%` }}
+            />
+          </div>
+        </div>
+
+        <h3 className="text-xl md:text-2xl font-serif font-light text-stone-300 text-center max-w-2xl leading-relaxed py-8">
           {scenario.scenarioText}
         </h3>
-        <div className="w-full max-w-md space-y-3">
+
+        <div className="w-full max-w-lg space-y-2.5">
           {options.map((opt, i) => (
             <button
               key={i}
               onClick={() => handleChoice(opt.type)}
-              className="w-full p-4 text-left rounded-xl bg-stone-900 border border-stone-800 hover:border-amber-500/50 hover:bg-stone-800/50 transition-colors text-stone-300"
+              className="w-full p-4 text-left rounded-xl bg-stone-900/50 border border-stone-700/30 text-stone-300 text-sm leading-relaxed hover:border-amber-500/40 hover:bg-stone-900/70 active:bg-amber-500/10 active:border-amber-500/40 transition-colors duration-150"
             >
               {opt.text}
             </button>
           ))}
         </div>
-        {state.feedbackMsg && (
-          <div className="text-amber-500 font-medium h-6 animate-in slide-in-from-bottom-2">
-            {state.feedbackMsg}
+
+        <div className="h-8 mt-4 w-full flex items-center justify-center">
+          <div className={`text-sm font-medium text-amber-400/80 transition-opacity duration-300 ${state.feedbackMsg ? 'opacity-100' : 'opacity-0'}`}>
+            {state.feedbackMsg || 'Nice'}
           </div>
-        )}
+        </div>
       </div>
     );
   };
@@ -421,7 +448,13 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
   if (state.isLoading && state.status === 'IDLE') {
     return (
       <WizardFrame title="Interpretation Lens" currentStep={0} totalSteps={1} onClose={onClose} onBack={onClose} onNext={() => { }}>
-        <div className="flex justify-center py-20"><div className="w-8 h-8 rounded-full border-2 border-amber-500 border-t-transparent animate-spin" /></div>
+        <div className="min-h-[60dvh] flex flex-col items-center justify-center space-y-6">
+          <FocusApertureIcon className="size-10 text-amber-400/40 mb-2" />
+          <div className="w-8 h-8 flex-shrink-0 rounded-full border-2 border-amber-500 border-t-transparent animate-spin" />
+          <div className="text-xs text-stone-500 tracking-wide uppercase font-bold mt-4">
+            CALIBRATING INSTRUMENT…
+          </div>
+        </div>
       </WizardFrame>
     );
   }
@@ -438,28 +471,86 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
       showBackButton={false}
       isLoading={state.isLoading}
     >
-      <div className="max-w-2xl mx-auto py-8">
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden flex items-center justify-center">
+        <div className="absolute w-[400px] h-[400px] bg-amber-500/3 blur-[100px] rounded-full" />
+        <div className="absolute w-[200px] h-[200px] bg-amber-500/3 blur-[60px] rounded-full" />
+        {['ONBOARDING', 'DRILLING'].includes(state.status) && (
+          <div className="absolute w-[100px] h-[100px] bg-amber-500/2 blur-[30px] rounded-full" />
+        )}
+      </div>
+
+      <div className="relative z-10 w-full flex flex-col items-center">
 
         {state.status === 'IDLE' && !state.profile && (
-          <div className="text-center space-y-6">
-            <h2 className="text-2xl font-serif text-stone-100">Welcome to Interpretation Lens</h2>
-            <p className="text-stone-400">This module trains your mind to break habitual threat responses by rapidly conditioning neutral and growth-oriented interpretations.</p>
-            <button onClick={handleStartOnboarding} className="px-6 py-3 rounded-full bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-colors">
-              Start Baseline Assessment
+          <div className="min-h-[55dvh] flex flex-col items-center justify-center space-y-6 w-full max-w-2xl mx-auto py-8">
+            <FocusApertureIcon className="size-12 text-amber-400/60" />
+            <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2">INTERPRETATION LENS</div>
+            <h2 className="text-2xl font-serif font-light text-stone-100 mt-2 mb-4">Calibrate Your Lens</h2>
+            
+            <p className="text-sm text-stone-400 max-w-lg mx-auto leading-relaxed text-center mb-6">
+              This module trains your mind to break habitual threat responses by rapidly conditioning neutral and growth-oriented interpretations. 
+              First, we establish your baseline assessment (takes about 3 minutes). Don't overthink. Speed reveals pattern.
+            </p>
+
+            <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4 max-w-md mx-auto w-full mb-8">
+              <ul className="text-xs text-stone-400 space-y-2 text-left">
+                <li className="flex gap-2 items-start"><span className="text-stone-600 mt-1">•</span> You'll see ambiguous scenarios.</li>
+                <li className="flex gap-2 items-start"><span className="text-stone-600 mt-1">•</span> Choose the interpretation that feels most accurate.</li>
+                <li className="flex gap-2 items-start"><span className="text-stone-600 mt-1">•</span> Your pattern of choices reveals your interpretive habits.</li>
+              </ul>
+            </div>
+
+            <button onClick={handleStartOnboarding} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/20 duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25">
+              <span>Begin Baseline</span>
+              <ChevronRight className="size-4" />
             </button>
           </div>
         )}
 
         {state.status === 'READY' && state.profile && (
-          <div className="text-center space-y-6">
-            <h2 className="text-2xl font-serif text-stone-100">Ready for Session {state.profile.sessionCount + 1}</h2>
+          <div className="min-h-[55dvh] flex flex-col items-center justify-center space-y-6 w-full max-w-2xl mx-auto py-8">
+            <FocusApertureIcon className="size-12 text-amber-400/60" />
+            <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2">SESSION {state.profile.sessionCount + 1}</div>
+            <h2 className="text-2xl font-serif font-light text-stone-100 mt-2 mb-4">Ready to Train</h2>
+            
+            <p className="text-sm text-stone-400 text-center max-w-lg mx-auto mb-6">
+              14 rapid scenarios. Choose the healthiest interpretation. Speed matters — your first instinct is the data.
+            </p>
+            
             {isBlocked ? (
-              <p className="text-stone-400">You have already completed a session today. The brain needs time to consolidate these new pathways. Come back tomorrow.</p>
+              <div className="bg-stone-900/30 border border-stone-700/20 rounded-xl p-5 max-w-md w-full flex flex-col items-center text-center mt-4">
+                <Clock className="size-8 text-stone-500 mb-4" />
+                <h3 className="font-serif font-light text-stone-200 mb-2">Consolidation Period</h3>
+                <p className="text-sm text-stone-400 mb-6">
+                  You've completed today's session. The brain needs time to consolidate these new pathways. Return tomorrow.
+                </p>
+                <button onClick={onClose} className="text-stone-400 hover:text-stone-300 px-6 py-2.5 transition-colors focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25 rounded-xl">
+                  Close
+                </button>
+              </div>
             ) : (
               <>
-                <p className="text-stone-400">14 rapid scenarios. Don't overthink, just choose the healthiest interpretation.</p>
-                <button onClick={handleStartDrill} className="px-6 py-3 rounded-full bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-colors">
-                  Start Session
+                <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4 w-full max-w-sm mt-4 mb-6">
+                  <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-4 text-center">CURRENT CALIBRATION</div>
+                  <div className="flex justify-between items-center px-4">
+                    <div className="flex flex-col items-center">
+                      <span className="text-[10px] uppercase tracking-widest text-stone-500 mb-1">Sessions</span>
+                      <span className="font-mono font-bold text-amber-400/80">{state.profile.sessionCount}</span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span className="text-[10px] uppercase tracking-widest text-stone-500 mb-1">Streak</span>
+                      <span className="font-mono font-bold text-amber-400/80">{state.profile.streak} days</span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span className="text-[10px] uppercase tracking-widest text-stone-500 mb-1">Phase</span>
+                      <span className="font-mono font-bold text-amber-400/80">{state.profile.currentPhase}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button onClick={handleStartDrill} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/20 duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25">
+                  <span>Begin Session</span>
+                  <ChevronRight className="size-4" />
                 </button>
               </>
             )}
@@ -469,84 +560,210 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
         {(state.status === 'ONBOARDING' || state.status === 'DRILLING') && renderDrill()}
 
         {state.status === 'BIAS_MAP_RESULT' && state.profile && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-serif text-stone-100 text-center">Baseline Established</h2>
-            <p className="text-stone-400 text-center">Your personalized training program has been generated based on your responses.</p>
-            <div className="flex justify-center">
-              <button onClick={() => dispatch({ type: 'READY' })} className="px-6 py-3 rounded-full bg-stone-800 text-stone-200 hover:bg-stone-700 transition-colors">
-                Continue to Training
-              </button>
+          <div className="min-h-[55dvh] flex flex-col items-center justify-center space-y-6 w-full max-w-2xl mx-auto py-8">
+            <PatternMandalaIcon className="size-12 text-amber-400/60" />
+            <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2">BASELINE COMPLETE</div>
+            <h2 className="text-2xl font-serif font-light text-stone-100 text-center mb-4">Your Bias Fingerprint</h2>
+            
+            <p className="text-sm text-stone-400 text-center max-w-lg mx-auto mb-6">
+              Your initial pattern has been mapped across four domains. Training will focus on your areas of highest threat bias.
+            </p>
+
+            <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-5 space-y-4 max-w-lg w-full mb-4">
+              <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-4 text-center">DOMAIN READINGS</div>
+              {(['UL', 'UR', 'LL', 'LR'] as Quadrant[]).map(q => {
+                const d = state.profile!.biasFingerprint.domains[q];
+                const isHigh = state.profile!.biasFingerprint.highBiasDomains.includes(q);
+                return (
+                  <div key={q} className="flex items-center py-1.5">
+                    <div className="text-sm text-stone-400 w-36 shrink-0">{QUADRANT_LABELS[q]}</div>
+                    <div className="flex-1 h-3 rounded-full overflow-hidden flex bg-stone-800 transition-all duration-700 ease-out">
+                      <div className="bg-red-500/60" style={{ width: `${d.threatPct * 100}%` }} />
+                      <div className="bg-stone-500/60" style={{ width: `${d.neutralPct * 100}%` }} />
+                      <div className="bg-emerald-500/50" style={{ width: `${d.growthPct * 100}%` }} />
+                    </div>
+                    <div className="w-16 flex justify-end">
+                      {isHigh && <span className="text-[10px] text-amber-400 font-bold tracking-wider">FOCUS</span>}
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="flex justify-center gap-4 pt-4 border-t border-stone-800">
+                <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-red-500/60"></div><span className="text-[10px] text-stone-500">Threat</span></div>
+                <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-stone-500/60"></div><span className="text-[10px] text-stone-500">Neutral</span></div>
+                <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-emerald-500/50"></div><span className="text-[10px] text-stone-500">Growth</span></div>
+              </div>
             </div>
+
+            {state.profile.biasFingerprint.highBiasDomains.length > 0 && (
+              <div className="text-xs text-stone-500 text-center italic mb-6">
+                Training will prioritize: {state.profile.biasFingerprint.highBiasDomains.map(q => QUADRANT_LABELS[q]).join(', ')}
+              </div>
+            )}
+
+            <button onClick={() => dispatch({ type: 'READY' })} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/20 duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25">
+              <span>Begin Training</span>
+              <ChevronRight className="size-4" />
+            </button>
           </div>
         )}
 
         {state.status === 'REFLECTING' && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-serif text-stone-100 text-center">Session Complete</h2>
-            <div className="space-y-3">
-              <label className="text-sm font-medium text-stone-400">Any brief reflections? (Optional)</label>
+          <div className="min-h-[55dvh] flex flex-col items-center justify-center space-y-6 w-full max-w-2xl mx-auto py-8">
+            <TransformativeArcIcon className="size-10 text-amber-400/60" />
+            <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2">POST-SESSION</div>
+            <h2 className="text-2xl font-serif font-light text-stone-100 text-center mb-4">Brief Reflection</h2>
+            
+            <p className="text-sm text-stone-400 text-center max-w-lg mx-auto mb-2">
+              Before we log this session, a moment to notice. What patterns did you catch yourself in?
+            </p>
+
+            <div className="flex justify-center gap-6 py-3 mb-4 w-full max-w-lg">
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] text-stone-500 uppercase font-bold tracking-widest mb-1">Scenarios</span>
+                <span className="font-mono text-amber-400/80 text-sm">{state.trials.length}</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] text-stone-500 uppercase font-bold tracking-widest mb-1">Avg Speed</span>
+                <span className="font-mono text-amber-400/80 text-sm">
+                  {state.trials.length > 0 
+                    ? Math.round(state.trials.reduce((acc, t) => acc + t.responseTimeMs, 0) / state.trials.length)
+                    : 0}ms
+                </span>
+              </div>
+            </div>
+
+            <div className="w-full max-w-lg space-y-2 mb-6">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-stone-500">REFLECTION</div>
               <textarea
                 value={state.reflectionText}
                 onChange={e => dispatch({ type: 'SET_REFLECTION', text: e.target.value })}
-                className="w-full h-32 bg-stone-900 border border-stone-800 rounded-xl p-4 text-stone-200 focus:outline-none focus:border-amber-500/50 resize-none"
-                placeholder="Notice any patterns in what felt difficult?"
+                className="w-full h-28 bg-stone-950/80 border border-stone-700/50 rounded-xl p-4 text-sm text-stone-300 placeholder-stone-600 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25 resize-none"
+                placeholder="Any patterns you noticed? Scenarios that felt particularly charged? (Optional)"
               />
             </div>
-            <div className="flex justify-center">
-              <button onClick={() => submitSession(state.reflectionText)} className="px-6 py-3 rounded-full bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-colors">
-                Save Session
+
+            <div className="flex flex-col items-center gap-4">
+              <button 
+                onClick={() => submitSession(state.reflectionText)} 
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/20 duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25"
+              >
+                <span>Save Session</span>
+                <Save className="size-4" />
+              </button>
+              <button 
+                onClick={() => submitSession('')}
+                className="text-xs text-stone-500 hover:text-stone-400 underline cursor-pointer focus:outline-none bg-transparent border-none p-0"
+              >
+                Skip reflection
               </button>
             </div>
           </div>
         )}
 
         {state.status === 'SESSION_COMPLETE' && state.profile && (
-          <div className="text-center space-y-6">
-            <h2 className="text-2xl font-serif text-stone-100">Training Logged</h2>
-            <p className="text-stone-400">Current Streak: {state.profile.streak} days</p>
-            <button onClick={handleComplete} className="px-6 py-3 rounded-full bg-stone-800 text-stone-200 hover:bg-stone-700 transition-colors">
-              Finish
+          <div className="min-h-[55dvh] flex flex-col items-center justify-center space-y-6 w-full max-w-2xl mx-auto py-8">
+            <ConsciousNodeIcon className="size-10 text-amber-400/60" />
+            <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2">SESSION LOGGED</div>
+            <h2 className="text-2xl font-serif font-light text-stone-100 text-center mb-6">Calibration Recorded</h2>
+
+            <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-5 max-w-sm w-full mx-auto space-y-4 mb-4">
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-1">SESSION</span>
+                <span className="text-lg font-mono font-bold text-amber-400/80">#{state.profile.sessionCount}</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-1">STREAK</span>
+                <span className="text-lg font-mono font-bold text-amber-400/80">{state.profile.streak} days</span>
+              </div>
+              {state.recentSessions[0] && (
+                <div className="flex flex-col items-center">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-1">ACCURACY</span>
+                  <span className={`text-lg font-mono font-bold ${state.recentSessions[0].accuracyScore >= 70 ? 'text-amber-400/80' : 'text-stone-400'}`}>
+                    {Math.round(state.recentSessions[0].accuracyScore)}%
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <p className="text-xs text-stone-500 text-center italic mb-6">
+              The brain needs ~24 hours to consolidate new interpretation pathways.
+            </p>
+
+            <button onClick={handleComplete} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-stone-800 text-stone-200 hover:bg-stone-700 transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25">
+              <span>Complete</span>
+              <Check className="size-4" />
             </button>
           </div>
         )}
 
         {state.status === 'WEEKLY_REVIEW' && state.weeklyReviewData && state.aiReview && (
-          <div className="space-y-8">
-            <h2 className="text-3xl font-serif text-stone-100 text-center mb-8">Weekly Flexibility Review</h2>
+          <div className="w-full flex flex-col items-center space-y-6">
+            <div className="w-full max-w-lg bg-gradient-to-b from-amber-950/15 to-stone-900/50 border border-amber-500/12 rounded-2xl overflow-hidden mt-6 mb-2">
+              <div className="p-6 pb-4 flex flex-col items-center">
+                <PatternMandalaIcon className="size-10 text-amber-400/60 mb-4" />
+                <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/50 mb-2">WEEKLY REVIEW</div>
+                <h2 className="text-2xl font-serif font-light text-stone-100 text-center mb-1">Flexibility Report</h2>
+                <p className="text-xs text-stone-500 text-center">Week {state.weeklyReviewData.weekNumber} · {state.weeklyReviewData.sessionsCompleted} sessions</p>
+              </div>
+              
+              <div className="h-px bg-stone-800 mx-6" />
 
-            <div className="bg-stone-900/50 border border-stone-800 p-6 rounded-2xl space-y-4">
-              <h3 className="text-amber-500 font-medium">AI Synthesis</h3>
-              <p className="text-stone-300 leading-relaxed">{state.aiReview.trendSummary}</p>
-            </div>
+              <div className="px-6 py-5">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/50 mb-2">OPTICIAN</div>
+                <p className="text-sm text-stone-300 leading-relaxed">{state.aiReview.trendSummary}</p>
+              </div>
 
-            <div className="space-y-4">
-              <h3 className="text-sm font-medium text-stone-400 uppercase tracking-wider">Quadrant Flexibility</h3>
-              <div className="space-y-4">
+              <div className="h-px bg-stone-800 mx-6" />
+
+              <div className="px-6 py-5 space-y-3">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">DOMAIN FLEXIBILITY</div>
                 {Object.entries(state.weeklyReviewData.quadrantScores).map(([q, data]) => (
-                  <div key={q} className="flex items-center gap-3">
-                    <span className="text-stone-400 text-sm w-32">{QUADRANT_LABELS[q as Quadrant]}</span>
-                    <div className="flex-1 h-2 bg-stone-800 rounded-full overflow-hidden">
+                  <div key={q} className="flex items-center gap-3 py-1.5">
+                    <span className="text-sm text-stone-400 w-36 shrink-0">{QUADRANT_LABELS[q as Quadrant]}</span>
+                    <div className="flex-1 h-1.5 bg-stone-800 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-amber-500 rounded-full transition-all duration-1000 ease-out"
+                        className="h-full bg-amber-500/70 rounded-full transition-all duration-500"
                         style={{ width: `${data.mean * 100}%` }}
                       />
                     </div>
-                    <span className="text-stone-400 text-xs w-8 text-right">
+                    <span className={`w-6 text-right text-xs ${data.trend === 'up' ? 'text-emerald-400' : data.trend === 'down' ? 'text-red-400' : 'text-stone-500'}`}>
                       {data.trend === 'up' ? '↑' : data.trend === 'down' ? '↓' : '→'}
                     </span>
                   </div>
                 ))}
               </div>
+
+              <div className="h-px bg-stone-800 mx-6" />
+
+              <div className="px-6 py-5">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">GROWING EDGE</div>
+                <p className="text-sm text-stone-300 leading-relaxed">{state.aiReview.hardestScenarioReflection}</p>
+                <div className="mt-2 inline-block bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-1 text-xs text-amber-300">
+                  {state.aiReview.growingEdge}
+                </div>
+              </div>
+
+              <div className="h-px bg-stone-800 mx-6" />
+
+              <div className="px-6 py-5">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">PRESCRIPTION</div>
+                <div className="bg-amber-950/20 border border-amber-500/15 rounded-xl p-4 mt-2 flex gap-3">
+                  <TransformativeArcIcon className="size-5 text-amber-400/60 shrink-0 mt-0.5" />
+                  <p className="text-sm text-stone-300 leading-relaxed">{state.aiReview.microExperiment}</p>
+                </div>
+              </div>
+
+              <div className="px-6 py-6 text-center bg-black/20">
+                <div className="text-base font-serif text-amber-300 italic">"We do not see the world as it is. We see it as we are."</div>
+                <div className="mt-3 text-xs text-stone-600 italic">This review interprets your interpretations — a lens examining lenses.<br/>The flexibility it measures is itself a constructed metric.</div>
+              </div>
             </div>
 
-            <div className="bg-stone-900/50 border border-stone-800 p-6 rounded-2xl space-y-4">
-              <h3 className="text-amber-500 font-medium">Micro-Experiment</h3>
-              <p className="text-stone-300 leading-relaxed">{state.aiReview.microExperiment}</p>
-            </div>
-
-            <div className="flex justify-center pt-8">
-              <button onClick={onClose} className="px-6 py-3 rounded-full bg-stone-800 text-stone-200 hover:bg-stone-700 transition-colors">
-                Close Review
+            <div className="flex justify-center pb-8">
+              <button onClick={onClose} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-stone-800 text-stone-200 hover:bg-stone-700 transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25">
+                <span>Close Review</span>
+                <Check className="size-4" />
               </button>
             </div>
           </div>
