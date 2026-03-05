@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, BookOpen } from 'lucide-react';
-import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
+
 import type { AXISSynthesisBrief } from '../../../../types';
 
 const MAX_TOPIC_LENGTH = 100;
@@ -52,7 +52,8 @@ ${nextSession?.entryPoint ? `Entry: ${nextSession.entryPoint}` : ''}
 ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` : ''}`.trim();
     }
 
-    const raw = StorageManager.getUntyped(DRAFT_STORAGE_KEY);
+    const rawStr = localStorage.getItem(DRAFT_STORAGE_KEY);
+    const raw = rawStr ? JSON.parse(rawStr) : null;
     if (raw) {
       try {
         const draft = raw as any;
@@ -79,7 +80,7 @@ ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` 
     if (topic || prompt || context || helpType || challengeLevel || urgency || broaderContext || priorBrief) {
       const draft = { topic, prompt, context, priorBrief, helpType, challengeLevel, urgency, broaderContext, broaderDetails };
       try {
-        StorageManager.setUntyped(DRAFT_STORAGE_KEY, draft);
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
       } catch (e) {
         console.error('[AXIS] Failed to save prompt draft:', e);
       }
@@ -90,7 +91,7 @@ ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` 
 
   const handleContinue = () => {
     if (canContinue) {
-      StorageManager.delete(DRAFT_STORAGE_KEY);
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
       const contextData = {
         topic: topic.trim(),
         prompt: prompt.trim(),
@@ -118,8 +119,8 @@ ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` 
       type="button"
       onClick={onToggle}
       className={`text-left px-3 py-2 rounded-xl text-sm border transition-all duration-150 ${selected
-          ? 'bg-violet-500/15 border-violet-500/40 text-violet-300'
-          : 'bg-stone-900/60 border-stone-700/40 text-stone-400 hover:border-stone-600'
+        ? 'bg-violet-500/15 border-violet-500/40 text-violet-300'
+        : 'bg-stone-900/60 border-stone-700/40 text-stone-400 hover:border-stone-600'
         }`}
     >
       {option}

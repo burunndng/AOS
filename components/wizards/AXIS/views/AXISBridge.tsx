@@ -1,11 +1,12 @@
 /**
  * AXIS Bridge
  * Display both prompts (context package + synthesis prompt) for AI conversation
- * Location: components/wizards/AXIS/views/AXISBridge.tsx
+ *
+ * Design: stone-950 base · Violet secondary
  */
 
 import React, { useState, useMemo } from 'react';
-import { ChevronLeft, Copy, Check, MessageSquare, FileText } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Check, MessageSquare, FileText } from 'lucide-react';
 import type { AXISSession } from '../../../../types';
 import { useAXISAnchor } from '../hooks/useAXISAnchor';
 
@@ -217,108 +218,97 @@ ${instructions}`;
   // RENDER
   // ============================================
   return (
-    <div className="space-y-8 max-w-5xl mx-auto pt-4 animate-in fade-in duration-500">
-      {/* Header */}
-      <div className="pb-6 border-b border-purple-400/10 space-y-3">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-2 text-purple-300/70 hover:text-purple-300 transition-colors group"
-        >
-          <ChevronLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
-          <span className="text-sm font-medium">Back to Framing</span>
-        </button>
-        <h2 className="text-4xl font-serif text-neutral-50">Your Session Package</h2>
-        <p className="text-neutral-300 text-base leading-relaxed">
+    <div className="space-y-6">
+      {/* Chapter heading */}
+      <div className="text-center mb-2">
+        <div className="inline-block text-violet-400/60 mb-3"><FileText size={44} /></div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">Your Session Package</h2>
+        <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
           Two prompts to guide your AI conversation. Copy and use them in sequence.
         </p>
       </div>
 
       {/* Instructions Overview */}
-      <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-slate-100">How This Works</h3>
-        <ol className="space-y-3 text-slate-300">
-          <li className="flex gap-3">
-            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-600 text-white text-sm flex items-center justify-center font-medium">1</span>
-            <span><strong className="text-purple-300">Copy the Context Package</strong> (below) and paste it to start your AI conversation</span>
-          </li>
-          <li className="flex gap-3">
-            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-600 text-white text-sm flex items-center justify-center font-medium">2</span>
-            <span><strong className="text-purple-300">Have your conversation</strong> — take as long as you need</span>
-          </li>
-          <li className="flex gap-3">
-            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-600 text-white text-sm flex items-center justify-center font-medium">3</span>
-            <span><strong className="text-purple-300">When finished,</strong> copy the Synthesis Prompt (below) and paste it to generate a continuity brief</span>
-          </li>
-          <li className="flex gap-3">
-            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-600 text-white text-sm flex items-center justify-center font-medium">4</span>
-            <span><strong className="text-purple-300">Save the brief</strong> somewhere — you'll paste it next session to continue</span>
-          </li>
+      <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-5 space-y-3">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">How This Works</p>
+        <ol className="space-y-3 text-stone-300">
+          {[
+            { step: '1', text: <><strong className="text-violet-300">Copy the Context Package</strong> and paste it to start your AI conversation</> },
+            { step: '2', text: <><strong className="text-violet-300">Have your conversation</strong> — take as long as you need</> },
+            { step: '3', text: <><strong className="text-violet-300">When finished,</strong> copy the Synthesis Prompt and paste it to generate a continuity brief</> },
+            { step: '4', text: <><strong className="text-violet-300">Save the brief</strong> somewhere — you'll paste it next session to continue</> },
+          ].map(({ step, text }) => (
+            <li key={step} className="flex gap-3 text-sm">
+              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-violet-500/20 text-violet-300 text-xs flex items-center justify-center font-bold border border-violet-500/30">{step}</span>
+              <span>{text}</span>
+            </li>
+          ))}
         </ol>
       </div>
 
-      {/* Prompts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Prompts */}
+      <div className="space-y-4">
         {/* Prompt 1: Context Package */}
-        <div className="bg-purple-950/30 border border-purple-500/30 rounded-xl overflow-hidden flex flex-col">
-          <div className="px-6 py-4 bg-purple-950/50 border-b border-purple-500/20 flex items-center justify-between">
+        <div className="bg-stone-900/40 border border-violet-500/20 rounded-xl overflow-hidden">
+          <div className="px-5 py-3 bg-gradient-to-r from-violet-950/30 to-stone-900/60 border-b border-violet-500/15 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <MessageSquare size={20} className="text-purple-400" />
+              <MessageSquare size={18} className="text-violet-400" />
               <div>
-                <h3 className="font-semibold text-purple-100">1. Context Package</h3>
-                <p className="text-xs text-purple-300/70">START your conversation</p>
+                <h3 className="font-semibold text-sm text-stone-100">1. Context Package</h3>
+                <p className="text-[10px] text-violet-400/70 uppercase tracking-wider">Start your conversation</p>
               </div>
             </div>
             <button
               onClick={copyContext}
-              className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-medium transition-all"
+              className="flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-medium transition-all"
             >
               {copiedContext ? <Check size={14} /> : <Copy size={14} />}
               {copiedContext ? 'Copied!' : 'Copy'}
             </button>
           </div>
-          <pre className="p-4 overflow-auto text-xs text-slate-300 leading-relaxed font-mono flex-1 max-h-96">
+          <pre className="p-4 overflow-auto text-xs text-stone-400 leading-relaxed font-mono max-h-72">
             {contextPackage}
           </pre>
         </div>
 
         {/* Prompt 2: Synthesis Prompt */}
-        <div className="bg-purple-950/30 border border-purple-500/30 rounded-xl overflow-hidden flex flex-col">
-          <div className="px-6 py-4 bg-purple-950/50 border-b border-purple-500/20 flex items-center justify-between">
+        <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl overflow-hidden">
+          <div className="px-5 py-3 bg-stone-900/60 border-b border-stone-700/30 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <FileText size={20} className="text-purple-400" />
+              <FileText size={18} className="text-stone-400" />
               <div>
-                <h3 className="font-semibold text-purple-100">2. Synthesis Prompt</h3>
-                <p className="text-xs text-purple-300/70">END your conversation</p>
+                <h3 className="font-semibold text-sm text-stone-200">2. Synthesis Prompt</h3>
+                <p className="text-[10px] text-stone-500 uppercase tracking-wider">End your conversation</p>
               </div>
             </div>
             <button
               onClick={copySynthesis}
-              className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-medium transition-all"
+              className="flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-medium transition-all"
             >
               {copiedSynthesis ? <Check size={14} /> : <Copy size={14} />}
               {copiedSynthesis ? 'Copied!' : 'Copy'}
             </button>
           </div>
-          <pre className="p-4 overflow-auto text-xs text-slate-300 leading-relaxed font-mono flex-1 max-h-96">
+          <pre className="p-4 overflow-auto text-xs text-stone-400 leading-relaxed font-mono max-h-72">
             {synthesisPrompt}
           </pre>
         </div>
       </div>
 
-      {/* Navigation */}
-      <div className="flex justify-between pt-6 border-t border-slate-700">
+      {/* Footer */}
+      <div className="flex items-center justify-between pt-4 border-t border-stone-800/60">
         <button
           onClick={onBack}
-          className="flex items-center gap-2 px-4 py-2 text-slate-400 hover:text-slate-200 transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all"
         >
-          <ChevronLeft size={18} />
-          Back
+          <ChevronLeft size={16} /> Back
         </button>
         <button
           onClick={onComplete}
-          className="px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-serif font-medium transition-all"
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white transition-all shadow-lg shadow-amber-900/20"
         >
-          I'm Ready → Go to Waiting Room
+          I'm Ready → Waiting Room
+          <ChevronRight size={16} />
         </button>
       </div>
     </div>
