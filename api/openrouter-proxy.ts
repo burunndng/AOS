@@ -51,6 +51,8 @@ const ALLOWED_MODELS = new Set([
   'qwen/qwen3-30b-a3b-instruct-2507',
   'deepseek/deepseek-v3.2',
   'minimax/minimax-m2.5',
+  'minimax/minimax-m2-her',
+  'minimax/minimax-m2',
   'openai/gpt-oss-120b',
   // Legacy / preset variants
   'openai/gpt-oss-120b:exacto',
@@ -171,7 +173,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(parsed.reasoning && { reasoning: parsed.reasoning }),
       ...(parsed.response_format && { response_format: parsed.response_format }),
       ...(parsed.provider && { provider: parsed.provider }),
-      ...(parsed.reasoning && { reasoning: parsed.reasoning }),
     };
 
     // 20-second timeout on upstream fetch

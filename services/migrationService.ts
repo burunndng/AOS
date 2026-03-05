@@ -59,13 +59,14 @@ export const markMigrationCompleted = async (authUserId: string): Promise<boolea
   try {
     const { error } = await (supabase as any)
       .from('user_profiles')
-      .update({
+      .upsert({
+        id: authUserId,
         preferences: {
           migration_completed: true,
           migration_date: new Date().toISOString(),
         },
-      })
-      .eq('id', authUserId);
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'id' });
 
     if (error) {
       console.error('Error marking migration complete:', error);
@@ -217,18 +218,19 @@ const migratePreferences = async (newAuthUserId: string): Promise<number> => {
     const themeValue = StorageManager.getUntyped('aura-theme');
     const theme = themeValue ? String(themeValue) : 'auto';
 
-    // Update user_profiles with preferences
+    // Upsert user_profiles — create row if not yet exists (new user)
     const { error } = await (supabase as any)
       .from('user_profiles')
-      .update({
+      .upsert({
+        id: newAuthUserId,
         preferences: {
           migration_completed: true,
           migration_date: new Date().toISOString(),
           practice_stack: practiceStack.map((p: any) => p.id),
           theme,
         },
-      })
-      .eq('id', newAuthUserId);
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'id' });
 
     if (error) {
       console.error('Error migrating preferences:', error);
