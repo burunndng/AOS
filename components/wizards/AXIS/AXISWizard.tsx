@@ -1,10 +1,12 @@
 /**
  * AXIS Wizard
  * State machine managing the full session lifecycle
+ *
+ * Design: stone-950 base · Violet secondary accent · Shadow/depth identity
  */
 
-import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, Crosshair, History as HistoryIcon, Compass, MessageSquare, BookOpen, CheckCircle, Layers, Eye } from 'lucide-react';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief, AXISContextData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
@@ -26,6 +28,21 @@ import AXISMetaSynthesisView from './views/AXISMetaSynthesis';
 // Logic steps for the wizard state machine
 type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis';
 
+const STEP_LABELS: Record<Step, { label: string; icon: React.ElementType }> = {
+  'dashboard': { label: 'Dashboard', icon: Compass },
+  'anchor-create': { label: 'Anchor', icon: Crosshair },
+  'framing': { label: 'Framing', icon: BookOpen },
+  'mode-picker': { label: 'Mode', icon: Layers },
+  'bridge': { label: 'Bridge', icon: MessageSquare },
+  'live-session': { label: 'Session', icon: MessageSquare },
+  'synthesis': { label: 'Synthesis', icon: Eye },
+  'waiting': { label: 'Waiting', icon: Compass },
+  'reflection': { label: 'Reflection', icon: BookOpen },
+  'closure': { label: 'Closure', icon: CheckCircle },
+  'history': { label: 'History', icon: HistoryIcon },
+  'meta-synthesis': { label: 'Trajectory', icon: Eye },
+};
+
 interface AXISWizardProps {
   userId: string;
   authUserId?: string;
@@ -42,6 +59,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [preparationHistory, setPreparationHistory] = useState<AXISConversationMessage[]>([]);
   const [conversationHistory, setConversationHistory] = useState<AXISConversationMessage[]>([]);
   const [previousSynthesis, setPreviousSynthesis] = useState<AXISSynthesisBrief | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   // Data hooks
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
@@ -65,6 +83,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     const idToLoad = authUserId || userId;
     loadPreviousSynthesis(idToLoad).then(setPreviousSynthesis).catch(console.error);
   }, [authUserId, userId]);
+
+  // Scroll to top on step change
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [currentStep]);
 
   // Transition Handlers
   const handleStartFraming = () => {
@@ -144,9 +167,6 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       setCurrentStep('anchor-create');
       return;
     }
-    // We used to route first-time users to 'preparation' here, 
-    // but the framing screen now collects enough context.
-    // Go straight to live session.
     if (currentSession) {
       setCurrentSession({ ...currentSession, refinedIntention: currentSession.intention });
     }
@@ -193,156 +213,232 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     }
   };
 
+  const closedSessionCount = sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length;
+  const stepInfo = STEP_LABELS[currentStep];
+  const StepIcon = stepInfo.icon;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4 md:p-6" style={{ height: '100dvh' }}>
-      <div className="bg-slate-900 border-x border-slate-800 sm:border w-full max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[90vh] rounded-none sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-stretch bg-stone-950/95 backdrop-blur-md" role="dialog" aria-modal="true">
+      {/* Ambient glow */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-violet-500/[0.03] blur-[120px] rounded-full" />
+        <div className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-amber-800/5 blur-[80px] rounded-full" />
+      </div>
+
+      {/* Sidebar */}
+      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-stone-950 border-r border-stone-800/60 p-5">
+        {/* Identity */}
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-1">
+            <Crosshair size={20} className="text-violet-400/70" />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Shadow Tools</span>
+          </div>
+          <h1 className="text-lg font-serif font-light text-stone-200 leading-tight">
+            AXIS<br />
+            <span className="text-stone-500 text-sm">Session Container</span>
+          </h1>
+        </div>
+
+        {/* Current Phase */}
+        <div className={`flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 mb-4`}>
+          <StepIcon size={16} className="text-amber-400 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold font-serif text-amber-300 truncate">{stepInfo.label}</p>
+          </div>
+        </div>
+
+        {/* Session Stats */}
+        <div className="space-y-3 mb-4">
+          <div className="px-3 py-2 bg-stone-900/40 rounded-lg border border-stone-700/30">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1">Sessions</p>
+            <p className="text-sm font-mono font-bold text-amber-400">{closedSessionCount}</p>
+          </div>
+          {anchor && (
+            <div className="px-3 py-2 bg-stone-900/40 rounded-lg border border-stone-700/30">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1">Anchor Mode</p>
+              <p className="text-xs text-stone-400 capitalize">{anchor.mode?.replace('-', ' ') || 'General'}</p>
+            </div>
+          )}
+        </div>
+
+        {/* Living Marginalia */}
+        <div className="mt-auto pt-4 border-t border-stone-800/50 space-y-3 overflow-y-auto max-h-60">
+          {anchor && (
+            <div>
+              <p className="text-[10px] text-stone-600 uppercase tracking-widest mb-0.5">Anchor</p>
+              <p className="text-xs text-violet-300/80 line-clamp-3 leading-relaxed">{anchor.content}</p>
+            </div>
+          )}
+          {currentSession && (
+            <div>
+              <p className="text-[10px] text-stone-600 uppercase tracking-widest mb-0.5">Current Topic</p>
+              <p className="text-xs text-amber-400/80 truncate">{currentSession.title}</p>
+            </div>
+          )}
+          {previousSynthesis?.sessionFindings?.keyInsight && (
+            <div>
+              <p className="text-[10px] text-stone-600 uppercase tracking-widest mb-0.5">Last Insight</p>
+              <p className="text-xs text-stone-400 italic line-clamp-2">"{previousSynthesis.sessionFindings.keyInsight}"</p>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {/* Main */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Header */}
+        <header className="flex items-center justify-between px-5 py-3 border-b border-stone-800/60 shrink-0">
+          {/* Mobile step indicator */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <StepIcon size={16} className="text-amber-500/60" />
+            <span className="text-xs text-stone-400 font-serif">{stepInfo.label}</span>
+          </div>
+          <div className="hidden lg:flex items-center gap-3">
+            <Crosshair size={16} className="text-violet-400/60" />
+            <span className="text-sm font-serif font-light text-stone-300">AXIS</span>
+            <span className="text-stone-700">·</span>
+            <span className="text-xs text-stone-500">{stepInfo.label}</span>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-lg text-stone-500 hover:text-stone-200 hover:bg-stone-800/60 transition-all"
+            aria-label="Close AXIS wizard"
+          >
+            <X size={18} />
+          </button>
+        </header>
 
         {/* Accessible label for screen readers */}
         <h2 className="sr-only">AXIS Session Wizard</h2>
 
-        {/* Header */}
-        <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-3 sm:py-4 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-20">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-teal-500/20 flex items-center justify-center shrink-0">
-              <div className="w-3 h-3 sm:w-4 sm:h-4 rounded-full border-2 border-teal-400" />
-            </div>
-            <h1 className="text-base sm:text-xl font-semibold text-slate-100 truncate">AXIS</h1>
-          </div>
-          <button
-            onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-800 rounded-full transition-colors text-slate-400 hover:text-slate-100 shrink-0 -mr-1 sm:mr-0"
-            aria-label="Close AXIS wizard"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
         {/* View Container */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6" style={{ WebkitOverflowScrolling: 'touch' }}>
-          {/* Real-time Practice Lever (RPL) Banner */}
-          {currentStep === 'dashboard' && rplTrigger && dismissedRPL !== rplTrigger && (
-            <div className="mb-6">
-              <AXISRPLBanner
-                trigger={rplTrigger}
-                onDismiss={() => setDismissedRPL(rplTrigger)}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="max-w-2xl mx-auto px-5 py-8">
+            {/* Real-time Practice Lever (RPL) Banner */}
+            {currentStep === 'dashboard' && rplTrigger && dismissedRPL !== rplTrigger && (
+              <div className="mb-6">
+                <AXISRPLBanner
+                  trigger={rplTrigger}
+                  onDismiss={() => setDismissedRPL(rplTrigger)}
+                />
+              </div>
+            )}
+
+            {currentStep === 'dashboard' && (
+              <AXISDashboard
+                anchor={anchor}
+                hasAnchor={hasAnchor}
+                sessionCount={sessions?.length || 0}
+                openSessionCount={(sessions || []).filter(s => s.status !== 'closed').length}
+                previousSynthesis={previousSynthesis}
+                onStartFraming={handleStartFraming}
+                onStartNative={handleStartNative}
+                onStartOffAxis={handleStartOffAxis}
+                onViewHistory={() => setCurrentStep('history')}
+                onCreateAnchor={createAnchor}
+                onEditAnchor={saveAnchor}
               />
-            </div>
-          )}
+            )}
 
-          {currentStep === 'dashboard' && (
-            <AXISDashboard
-              anchor={anchor}
-              hasAnchor={hasAnchor}
-              sessionCount={sessions?.length || 0}
-              openSessionCount={(sessions || []).filter(s => s.status !== 'closed').length}
-              previousSynthesis={previousSynthesis}
-              onStartFraming={handleStartFraming}
-              onStartNative={handleStartNative}
-              onStartOffAxis={handleStartOffAxis}
-              onViewHistory={() => setCurrentStep('history')}
-              onCreateAnchor={createAnchor}
-              onEditAnchor={saveAnchor}
-            />
-          )}
+            {currentStep === 'framing' && (
+              <AXISFraming
+                onComplete={handleFramingComplete}
+                onBack={() => setCurrentStep('dashboard')}
+                previousSynthesis={previousSynthesis}
+              />
+            )}
 
-          {currentStep === 'framing' && (
-            <AXISFraming
-              onComplete={handleFramingComplete}
-              onBack={() => setCurrentStep('dashboard')}
-              previousSynthesis={previousSynthesis}
-            />
-          )}
+            {currentStep === 'bridge' && currentSession && (
+              <AXISBridge
+                session={currentSession}
+                onComplete={handleBridgeComplete}
+                onBack={() => setCurrentStep('framing')}
+                contextData={contextData}
+              />
+            )}
 
-          {currentStep === 'bridge' && currentSession && (
-            <AXISBridge
-              session={currentSession}
-              onComplete={handleBridgeComplete}
-              onBack={() => setCurrentStep('framing')}
-              contextData={contextData}
-            />
-          )}
+            {currentStep === 'mode-picker' && anchor && (
+              <AXISModePicker
+                previousSynthesis={previousSynthesis}
+                onStartNative={handleStartNative}
+                onStartBridge={() => setCurrentStep('bridge')}
+                onBack={() => setCurrentStep('framing')}
+              />
+            )}
 
-          {currentStep === 'mode-picker' && anchor && (
-            <AXISModePicker
-              previousSynthesis={previousSynthesis}
-              onStartNative={handleStartNative}
-              onStartBridge={() => setCurrentStep('bridge')}
-              onBack={() => setCurrentStep('framing')}
-            />
-          )}
+            {currentStep === 'live-session' && currentSession && anchor && (
+              <AXISLiveSession
+                anchor={anchor}
+                intention={refinedIntention || currentSession.intention}
+                successCriteria={currentSession.successCriteria}
+                activityType={currentSession.activityType}
+                previousSynthesis={previousSynthesis}
+                preparationHistory={preparationHistory}
+                contextData={contextData}
+                sessionCount={sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length}
+                lastSessionDate={sessions.filter(s => s.status === 'closed' && !s.isOffAxis).sort((a, b) => new Date(b.closedAt ?? b.createdAt).getTime() - new Date(a.closedAt ?? a.createdAt).getTime())[0]?.closedAt}
+                isOffAxis={currentSession?.isOffAxis}
+                onSessionEnd={handleSessionEnd}
+                onBack={() => setCurrentStep('mode-picker')}
+              />
+            )}
 
-          {currentStep === 'live-session' && currentSession && anchor && (
-            <AXISLiveSession
-              anchor={anchor}
-              intention={refinedIntention || currentSession.intention}
-              successCriteria={currentSession.successCriteria}
-              activityType={currentSession.activityType}
-              previousSynthesis={previousSynthesis}
-              preparationHistory={preparationHistory}
-              contextData={contextData}
-              sessionCount={sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length}
-              lastSessionDate={sessions.filter(s => s.status === 'closed' && !s.isOffAxis).sort((a, b) => new Date(b.closedAt ?? b.createdAt).getTime() - new Date(a.closedAt ?? a.createdAt).getTime())[0]?.closedAt}
-              isOffAxis={currentSession?.isOffAxis}
-              onSessionEnd={handleSessionEnd}
-              onBack={() => setCurrentStep('mode-picker')}
-            />
-          )}
+            {currentStep === 'synthesis' && currentSession && anchor && (
+              <AXISSynthesis
+                session={{ ...currentSession, preparationHistory }}
+                anchor={anchor}
+                conversationHistory={conversationHistory}
+                userId={authUserId || userId}
+                previousSynthesis={previousSynthesis}
+                onComplete={handleSynthesisComplete}
+              />
+            )}
 
-          {currentStep === 'synthesis' && currentSession && anchor && (
-            <AXISSynthesis
-              session={{ ...currentSession, preparationHistory }}
-              anchor={anchor}
-              conversationHistory={conversationHistory}
-              userId={authUserId || userId}
-              previousSynthesis={previousSynthesis}
-              onComplete={handleSynthesisComplete}
-            />
-          )}
+            {currentStep === 'waiting' && currentSession && (
+              <AXISWaiting
+                session={currentSession}
+                onReady={handleReadyToReflect}
+                onBack={() => setCurrentStep(currentSession.activityType === 'ai-conversation' ? 'bridge' : 'framing')}
+                onCancel={() => {
+                  setCurrentStep('dashboard');
+                  setCurrentSession(null);
+                }}
+              />
+            )}
 
-          {currentStep === 'waiting' && currentSession && (
-            <AXISWaiting
-              session={currentSession}
-              onReady={handleReadyToReflect}
-              onBack={() => setCurrentStep(currentSession.activityType === 'ai-conversation' ? 'bridge' : 'framing')}
-              onCancel={() => {
-                setCurrentStep('dashboard');
-                setCurrentSession(null);
-              }}
-            />
-          )}
+            {currentStep === 'reflection' && currentSession && (
+              <AXISReflectionView
+                session={currentSession}
+                anchorMode={anchor?.mode}
+                onComplete={handleReflectionComplete}
+                onBack={() => setCurrentStep('waiting')}
+              />
+            )}
 
-          {currentStep === 'reflection' && currentSession && (
-            <AXISReflectionView
-              session={currentSession}
-              anchorMode={anchor?.mode}
-              onComplete={handleReflectionComplete}
-              onBack={() => setCurrentStep('waiting')}
-            />
-          )}
+            {currentStep === 'closure' && currentSession && (
+              <AXISClosure
+                session={currentSession}
+                onClose={handleCloseSession}
+                onKeepOpen={handleKeepOpen}
+              />
+            )}
 
-          {currentStep === 'closure' && currentSession && (
-            <AXISClosure
-              session={currentSession}
-              onClose={handleCloseSession}
-              onKeepOpen={handleKeepOpen}
-            />
-          )}
+            {currentStep === 'history' && (
+              <AXISHistory
+                sessions={sessions || []}
+                onBack={() => setCurrentStep('dashboard')}
+                onSelectSession={() => setCurrentStep('dashboard')}
+              />
+            )}
 
-          {currentStep === 'history' && (
-            <AXISHistory
-              sessions={sessions || []}
-              onBack={() => setCurrentStep('dashboard')}
-              onSelectSession={() => setCurrentStep('dashboard')}
-            />
-          )}
-
-          {currentStep === 'meta-synthesis' && anchor && (
-            <AXISMetaSynthesisView
-              sessions={sessions || []}
-              anchor={anchor}
-              onComplete={() => setCurrentStep('dashboard')}
-            />
-          )}
+            {currentStep === 'meta-synthesis' && anchor && (
+              <AXISMetaSynthesisView
+                sessions={sessions || []}
+                anchor={anchor}
+                onComplete={() => setCurrentStep('dashboard')}
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>

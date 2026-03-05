@@ -384,7 +384,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
             </div>
             {d.originSynthesis && (
                 <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-3 text-xs text-stone-400 italic">
-                    "{d.originSynthesis.transitionPrompt}"
+                    &ldquo;{d.originSynthesis.transitionPrompt}&rdquo;
                 </div>
             )}
             {d.counterModel && <AiCard text={d.counterModel.strengthenedCounterModel} />}

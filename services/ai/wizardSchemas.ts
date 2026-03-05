@@ -556,25 +556,25 @@ export type MessageRewrite = z.infer<typeof messageRewriteSchema>;
 // ─── Reality Tunnel Flexibility Wizard ───────────────────────────────────────
 
 export const originSynthesisSchema = z.object({
-  reflection: z.string().min(80).max(400),
-  acquisitionSummary: z.string().min(40).max(200),
-  transitionPrompt: z.string().min(40).max(300),
+  reflection: z.string().min(80).max(800),
+  acquisitionSummary: z.string().min(40).max(400),
+  transitionPrompt: z.string().min(40).max(600),
 });
 export type OriginSynthesis = z.infer<typeof originSynthesisSchema>;
 
 export const counterModelSchema = z.object({
-  strengthenedCounterModel: z.string().min(80).max(400),
+  strengthenedCounterModel: z.string().min(80).max(800),
   additionalPerspectives: z.array(z.string().min(20)).min(1).max(3),
-  flexibilityObservation: z.string().min(40).max(200),
+  flexibilityObservation: z.string().min(40).max(400),
 });
 export type CounterModel = z.infer<typeof counterModelSchema>;
 
 export const realityTunnelIntegrationSchema = z.object({
-  beliefHonoring: z.string().min(50).max(300),
-  flexibilityHonoring: z.string().min(50).max(300),
-  processReflection: z.string().min(50).max(300),
-  weeklyPractice: z.string().min(30).max(200),
-  flexibilityInsight: z.string().min(20).max(120),
+  beliefHonoring: z.string().min(50).max(600),
+  flexibilityHonoring: z.string().min(50).max(600),
+  processReflection: z.string().min(50).max(600),
+  weeklyPractice: z.string().min(30).max(400),
+  flexibilityInsight: z.string().min(20).max(240),
   routing: z.object({
     beliefDomain: z.enum(['self-identity', 'relationships', 'worldview', 'capabilities', 'other']),
     originDepth: z.enum(['recent-learning', 'cultural-absorption', 'formative-experience', 'early-childhood']),
