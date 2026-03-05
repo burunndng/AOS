@@ -8,16 +8,16 @@ interface Props {
   disabled?: boolean;
 }
 
-const STATES: { key: PolyvagalStateValue; color: string; ring: string }[] = [
-  { key: 'ventral', color: 'bg-emerald-900/60 border-emerald-600', ring: 'ring-emerald-400' },
-  { key: 'sympathetic', color: 'bg-amber-900/60 border-amber-600', ring: 'ring-amber-400' },
-  { key: 'dorsal', color: 'bg-slate-800/80 border-slate-500', ring: 'ring-slate-300' },
+const STATES: { key: PolyvagalStateValue; color: string; ring: string; focusRing: string }[] = [
+  { key: 'ventral', color: 'bg-emerald-900/60 border-emerald-600', ring: 'ring-emerald-400', focusRing: 'focus:ring-emerald-400' },
+  { key: 'sympathetic', color: 'bg-amber-900/60 border-amber-600', ring: 'ring-amber-400', focusRing: 'focus:ring-amber-400' },
+  { key: 'dorsal', color: 'bg-slate-800/80 border-slate-500', ring: 'ring-slate-300', focusRing: 'focus:ring-slate-300' },
 ];
 
 export function AutonomicLadder({ value, onChange, disabled = false }: Props) {
   return (
     <div className="flex flex-col gap-2 w-full max-w-md mx-auto" role="radiogroup" aria-label="Autonomic nervous system state">
-      {STATES.map(({ key, color, ring }) => {
+      {STATES.map(({ key, color, ring, focusRing }) => {
         const marker = STATE_MARKERS[key];
         const isActive = value === key;
         return (
@@ -31,7 +31,7 @@ export function AutonomicLadder({ value, onChange, disabled = false }: Props) {
             className={`
               ${color} border rounded-lg p-3 sm:p-4 text-left transition-all
               ${isActive ? `ring-2 ${ring}` : 'opacity-70 hover:opacity-100'}
-              disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:${ring}
+              disabled:cursor-not-allowed focus:outline-none focus:ring-2 ${focusRing}
             `}
           >
             <p className="font-serif text-sm sm:text-base text-stone-100 font-semibold">{marker.label}</p>
