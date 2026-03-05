@@ -98,7 +98,11 @@ describe('SchemaReflectionWizard', () => {
   it('shows the Schema Reflection wizard frame title', () => {
     render(<SchemaReflectionWizard {...defaultProps} />);
 
-    expect(screen.getByText('Schema Reflection')).toBeInTheDocument();
+    // Title is split across <br/>: "Schema<br />Reflection" - use flexible matcher
+    const heading = screen.getByText((content, element) => {
+      return element?.tagName.toLowerCase() === 'h1' && content.includes('Schema') && content.includes('Reflection');
+    });
+    expect(heading).toBeInTheDocument();
   });
 
   it('shows Begin Exploration button on intro screen', () => {

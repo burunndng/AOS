@@ -68,9 +68,11 @@ describe('MeditationWizard', () => {
   it('renders without crashing and shows the Meditation Practice Finder heading in the header', () => {
     render(<MeditationWizard {...defaultProps} />);
 
-    // Both h1 (header) and h2 (welcome body) render this text; getAllByText handles multiple matches
-    const headings = screen.getAllByText('Meditation Practice Finder');
-    expect(headings.length).toBeGreaterThanOrEqual(1);
+    // Sidebar has "Meditation<br/>Practice Finder" split across lines; use flexible matcher
+    const heading = screen.getByText((content, element) => {
+      return element?.tagName.toLowerCase() === 'h1' && content.includes('Meditation') && content.includes('Practice Finder');
+    });
+    expect(heading).toBeInTheDocument();
   });
 
   it('calls onClose when the close button is clicked', () => {
