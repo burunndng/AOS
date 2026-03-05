@@ -1,1449 +1,804 @@
-import React, { useReducer, useRef, useEffect } from 'react';
-import {
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { X, ChevronRight, ChevronLeft, Save, AlertTriangle, Info, Loader2, ArrowRight } from 'lucide-react';
+import { v4 as uuidv4 } from 'uuid';
+import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
+import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { z } from 'zod';
+import type {
   MemoryReconsolidationSession,
   ImplicitBelief,
   ContradictionInsight,
   JuxtapositionCycle,
-  IntegrationSelection,
-  GroundingOption,
   SessionCompletionSummary,
-  IntegrationChoiceType,
   IntegratedInsight
-} from '../../types.ts';
-import { X, ArrowRight, Download, Copy, Search, CheckCircle } from 'lucide-react';
-import {
-  extractImplicitBeliefs,
-  type ExtractImplicitBeliefsPayload,
-} from '../../services/memoryReconsolidationService.ts';
-import { GROUNDING_OPTIONS } from '../../constants.ts';
-import { callGrokThenAIJson } from '../../services/ai/aiCore';
-import { z } from 'zod';
-import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
-import SafetyBanner from '../shared/SafetyBanner';
-import { DisclaimerBanner } from '../shared/DisclaimerBanner';
+} from '../../types';
 
-interface MemoryReconsolidationWizardProps {
-  onClose: () => void;
-  onSave: (session: MemoryReconsolidationSession) => void;
-  session: any | null;
-  setDraft: (session: any | null) => void;
-  userId: string;
-  insightContext?: IntegratedInsight | null;
-  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
-}
+// Icons
+import FocusApertureIcon from '../visualizations/SacredGeometryIcons/FocusApertureIcon';
+import UmbraFragmentIcon from '../visualizations/SacredGeometryIcons/UmbraFragmentIcon';
+import ParadoxGateIcon from '../visualizations/SacredGeometryIcons/ParadoxGateIcon';
+import SomaticPillarIcon from '../visualizations/SacredGeometryIcons/SomaticPillarIcon';
+import PatternMandalaIcon from '../visualizations/SacredGeometryIcons/PatternMandalaIcon';
 
-// ============================================================================
-// State Machine & Types
-// ============================================================================
+// ─── Zod Schemas ─────────────────────────────────────────────────────────────
 
-type WizardStep =
-  | 'ONBOARDING'
-  | 'SITUATION_DESCRIPTION'
-  | 'SOMATIC_ACTIVATION'
-  | 'BELIEF_ARTICULATION'
-  | 'CONTRADICTION_DISCOVERY'
-  | 'JUXTAPOSITION'
-  | 'VERIFICATION'
-  | 'INTEGRATION'
-  | 'COMPLETE';
-
-interface WizardState {
-  // Core session data
-  session: MemoryReconsolidationSession;
-
-  // UI state
-  currentStep: WizardStep;
-  isLoading: boolean;
-  error: string | null;
-
-  // Form inputs (scoped by step)
-  situationDescription: string;
-  somaticLocation: string;
-  somaticActivationIntensity: number; // Current body activation BEFORE belief work
-  beliefStatement: string;
-
-  // Contradiction discovery (user-led)
-  userContradictionExamples: string[]; // User writes their own contradictions
-  userGeneratedNewTruths: string[];
-
-  // Juxtaposition state
-  currentJuxtapositionIndex: number;
-  juxSomaticNotes: Record<number, string>;
-  juxVerificationNeeded: boolean;
-
-  // Verification state (NEW)
-  verificationIntensity: number; // Re-activation of old belief
-  verificationNotes: string;
-
-  // AI Synthesis
-  synthesisText: string | null;
-  isGeneratingSynthesis: boolean;
-
-  // Post-work check-in
-  postActivationIntensity: number; // After all work
-  emotionalNotes: string;
-  somaticShiftNotes: string;
-  cognitiveShifts: string;
-
-  // Integration
-  integrationChoice: 'curated' | 'self-guided' | null;
-  selectedPractices: string[];
-  customPlan: string;
-  schedulingCommitment: string;
-  selectedGrounding: string[];
-  searchFilter: string;
-
-  // Completion
-  completionData: any;
-  copied: boolean;
-  linkedInsightId?: string;
-  crisisLevel: CrisisLevel; // Crisis detection
-}
-
-type WizardAction =
-  | { type: 'SET_SITUATION'; payload: string }
-  | { type: 'SET_SOMATIC_LOCATION'; payload: string }
-  | { type: 'SET_SOMATIC_INTENSITY'; payload: number }
-  | { type: 'SET_BELIEF_STATEMENT'; payload: string }
-  | { type: 'ADD_CONTRADICTION'; payload: string }
-  | { type: 'REMOVE_CONTRADICTION'; payload: number }
-  | { type: 'ADD_NEW_TRUTH'; payload: string }
-  | { type: 'REMOVE_NEW_TRUTH'; payload: number }
-  | { type: 'SET_JUXTAPOSITION_INDEX'; payload: number }
-  | { type: 'SET_JUX_SOMATIC_NOTE'; payload: { index: number; notes: string } }
-  | { type: 'SET_VERIFICATION_INTENSITY'; payload: number }
-  | { type: 'SET_VERIFICATION_NOTES'; payload: string }
-  | { type: 'SET_SYNTHESIS_TEXT'; payload: string | null }
-  | { type: 'SET_GENERATING_SYNTHESIS'; payload: boolean }
-  | { type: 'SET_POST_INTENSITY'; payload: number }
-  | { type: 'SET_EMOTIONAL_NOTES'; payload: string }
-  | { type: 'SET_SOMATIC_SHIFT_NOTES'; payload: string }
-  | { type: 'SET_COGNITIVE_SHIFTS'; payload: string }
-  | { type: 'SET_INTEGRATION_CHOICE'; payload: 'curated' | 'self-guided' }
-  | { type: 'TOGGLE_PRACTICE'; payload: string }
-  | { type: 'SET_CUSTOM_PLAN'; payload: string }
-  | { type: 'SET_SCHEDULING'; payload: string }
-  | { type: 'TOGGLE_GROUNDING'; payload: string }
-  | { type: 'SET_SEARCH_FILTER'; payload: string }
-  | { type: 'ADVANCE_STEP'; payload?: { beliefs?: ImplicitBelief[] } }
-  | { type: 'SET_ERROR'; payload: string | null }
-  | { type: 'SET_LOADING'; payload: boolean }
-  | { type: 'SET_COMPLETION_DATA'; payload: any }
-  | { type: 'SET_COPIED'; payload: boolean }
-  | { type: 'SET_CRISIS_LEVEL'; payload: CrisisLevel };
-
-// ============================================================================
-// Reducer
-// ============================================================================
-
-const initialState = (draft: any, insightContext: any): WizardState => ({
-  session: draft || {
-    id: `memrecon-${Date.now()}`,
-    date: new Date().toISOString(),
-    currentStep: 'ONBOARDING',
-    implicitBeliefs: [],
-    contradictionInsights: [],
-    juxtapositionCycles: [],
-    groundingOptions: GROUNDING_OPTIONS,
-    integrationSelections: [],
-    baselineIntensity: 5,
-  },
-  currentStep: draft?.currentStep || 'ONBOARDING',
-  isLoading: false,
-  error: null,
-  situationDescription: draft?.situationDescription || '',
-  somaticLocation: draft?.somaticLocation || '',
-  somaticActivationIntensity: draft?.somaticActivationIntensity || 5,
-  beliefStatement: draft?.beliefStatement || '',
-  userContradictionExamples: draft?.userContradictionExamples || [],
-  userGeneratedNewTruths: draft?.userGeneratedNewTruths || [],
-  currentJuxtapositionIndex: 0,
-  juxSomaticNotes: {},
-  juxVerificationNeeded: false,
-  verificationIntensity: draft?.verificationIntensity || 5,
-  verificationNotes: draft?.verificationNotes || '',
-  synthesisText: draft?.synthesisText || null,
-  isGeneratingSynthesis: false,
-  postActivationIntensity: draft?.postActivationIntensity || 5,
-  emotionalNotes: draft?.emotionalNotes || '',
-  somaticShiftNotes: draft?.somaticShiftNotes || '',
-  cognitiveShifts: draft?.cognitiveShifts || '',
-  integrationChoice: draft?.integrationChoice || null,
-  selectedPractices: draft?.selectedPractices || [],
-  customPlan: draft?.customPlan || '',
-  schedulingCommitment: draft?.schedulingCommitment || '',
-  selectedGrounding: draft?.selectedGrounding || [],
-  searchFilter: '',
-  completionData: null,
-  copied: false,
-  linkedInsightId: draft?.linkedInsightId || insightContext?.id,
-  crisisLevel: 'none' as CrisisLevel,
+const beliefAnalysisSchema = z.object({
+  reflection: z.string(),
+  coreTheme: z.string(),
+  gentleChallenge: z.string(),
 });
 
-function wizardReducer(state: WizardState, action: WizardAction): WizardState {
-  switch (action.type) {
-    case 'SET_SITUATION':
-      return { ...state, situationDescription: action.payload };
-    case 'SET_SOMATIC_LOCATION':
-      return { ...state, somaticLocation: action.payload };
-    case 'SET_SOMATIC_INTENSITY':
-      return { ...state, somaticActivationIntensity: action.payload };
-    case 'SET_BELIEF_STATEMENT':
-      return { ...state, beliefStatement: action.payload };
-    case 'ADD_CONTRADICTION':
-      return {
-        ...state,
-        userContradictionExamples: [...state.userContradictionExamples, action.payload],
-      };
-    case 'REMOVE_CONTRADICTION':
-      return {
-        ...state,
-        userContradictionExamples: state.userContradictionExamples.filter((_, i) => i !== action.payload),
-      };
-    case 'ADD_NEW_TRUTH':
-      return {
-        ...state,
-        userGeneratedNewTruths: [...state.userGeneratedNewTruths, action.payload],
-      };
-    case 'REMOVE_NEW_TRUTH':
-      return {
-        ...state,
-        userGeneratedNewTruths: state.userGeneratedNewTruths.filter((_, i) => i !== action.payload),
-      };
-    case 'SET_JUXTAPOSITION_INDEX':
-      return { ...state, currentJuxtapositionIndex: action.payload };
-    case 'SET_JUX_SOMATIC_NOTE':
-      return {
-        ...state,
-        juxSomaticNotes: {
-          ...state.juxSomaticNotes,
-          [action.payload.index]: action.payload.notes,
-        },
-      };
-    case 'SET_VERIFICATION_INTENSITY':
-      return { ...state, verificationIntensity: action.payload };
-    case 'SET_VERIFICATION_NOTES':
-      return { ...state, verificationNotes: action.payload };
-    case 'SET_SYNTHESIS_TEXT':
-      return { ...state, synthesisText: action.payload };
-    case 'SET_GENERATING_SYNTHESIS':
-      return { ...state, isGeneratingSynthesis: action.payload };
-    case 'SET_POST_INTENSITY':
-      return { ...state, postActivationIntensity: action.payload };
-    case 'SET_EMOTIONAL_NOTES':
-      return { ...state, emotionalNotes: action.payload };
-    case 'SET_SOMATIC_SHIFT_NOTES':
-      return { ...state, somaticShiftNotes: action.payload };
-    case 'SET_COGNITIVE_SHIFTS':
-      return { ...state, cognitiveShifts: action.payload };
-    case 'SET_INTEGRATION_CHOICE':
-      return { ...state, integrationChoice: action.payload };
-    case 'TOGGLE_PRACTICE':
-      return {
-        ...state,
-        selectedPractices: state.selectedPractices.includes(action.payload)
-          ? state.selectedPractices.filter(p => p !== action.payload)
-          : [...state.selectedPractices, action.payload],
-      };
-    case 'SET_CUSTOM_PLAN':
-      return { ...state, customPlan: action.payload };
-    case 'SET_SCHEDULING':
-      return { ...state, schedulingCommitment: action.payload };
-    case 'TOGGLE_GROUNDING':
-      return {
-        ...state,
-        selectedGrounding: state.selectedGrounding.includes(action.payload)
-          ? state.selectedGrounding.filter(g => g !== action.payload)
-          : [...state.selectedGrounding, action.payload],
-      };
-    case 'SET_SEARCH_FILTER':
-      return { ...state, searchFilter: action.payload };
-    case 'SET_ERROR':
-      return { ...state, error: action.payload };
-    case 'SET_LOADING':
-      return { ...state, isLoading: action.payload };
-    case 'SET_COMPLETION_DATA':
-      return { ...state, completionData: action.payload };
-    case 'SET_COPIED':
-      return { ...state, copied: action.payload };
-    case 'SET_CRISIS_LEVEL':
-      return { ...state, crisisLevel: action.payload };
-    case 'ADVANCE_STEP': {
-      const stepSequence: WizardStep[] = [
-        'ONBOARDING',
-        'SITUATION_DESCRIPTION',
-        'SOMATIC_ACTIVATION',
-        'BELIEF_ARTICULATION',
-        'CONTRADICTION_DISCOVERY',
-        'JUXTAPOSITION',
-        'VERIFICATION',
-        'INTEGRATION',
-        'COMPLETE',
-      ];
-      const currentIndex = stepSequence.indexOf(state.currentStep);
-      const nextStep = currentIndex < stepSequence.length - 1
-        ? stepSequence[currentIndex + 1]
-        : state.currentStep;
+const contradictionStrengtheningSchema = z.object({
+  amplifiedTruth: z.string(),
+  somaticCue: z.string(),
+  flexibilityObservation: z.string(),
+});
 
-      const updatedSession = { ...state.session };
-      updatedSession.currentStep = nextStep as any;
-      if (action.payload?.beliefs) {
-        updatedSession.implicitBeliefs = action.payload.beliefs;
-        updatedSession.baselineIntensity = state.somaticActivationIntensity;
-      }
+const reconsolidationSynthesisSchema = z.object({
+  shiftAnalysis: z.string(),
+  contradictionInsight: z.string(),
+  processReflection: z.string(),
+  weeklyPractice: z.string(),
+  routing: z.object({
+    domain: z.string(),
+    intensity: z.string(),
+  })
+});
 
-      return {
-        ...state,
-        currentStep: nextStep,
-        session: updatedSession,
-      };
-    }
-    default:
-      return state;
-  }
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface MemoryReconsolidationWizardProps {
+  isOpen?: boolean;
+  onClose: () => void;
+  onSave: (session: MemoryReconsolidationSession) => void;
+  session?: any | null; // using session to act as draft to align with existing props
+  setDraft?: (session: any | null) => void;
+  userId: string;
+  insightContext?: IntegratedInsight | null;
+  markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-// ============================================================================
-// Guiding Questions (AI prompts to help user discover contradictions)
-// ============================================================================
+type ConservationFlag = 'none' | 'persistent-charge' | 'high-distress';
 
-const getContradictionGuidingQuestions = (belief: string): string[] => [
-  `Can you remember a specific time when "${belief}" was NOT true about you?`,
-  `Think of someone in your life who sees you differently than this belief suggests. What do they see in you?`,
-  `When have you surprised yourself by doing something that contradicts this belief?`,
-  `What evidence from your actual lived experience challenges this belief?`,
-  `If someone who loves you heard you say this belief, how would they respond with their own counter-examples?`,
+// Internal Draft State (flattens complex session state for the UI)
+interface DraftState {
+  situation: string;
+  bodyLocation: string;
+  baselineIntensity: number;
+
+  belief: string;
+  beliefDuration: string;
+  beliefAnalysis: z.infer<typeof beliefAnalysisSchema> | null;
+
+  contradiction: string;
+  newTruth: string;
+  contradictionStrengthened: z.infer<typeof contradictionStrengtheningSchema> | null;
+
+  juxtapositionNotes: string;
+  currentIntensity: number;
+  conservationFlag: ConservationFlag;
+
+  surpriseReflection: string;
+  relationshipShift: string;
+
+  synthesis: z.infer<typeof reconsolidationSynthesisSchema> | null;
+}
+
+const BODY_AREAS = ['Head & Throat', 'Chest & Heart', 'Belly & Gut', 'Hips & Pelvis', 'Limbs', 'Whole Body'];
+
+const STEP_META = [
+  { label: 'The Pattern', icon: FocusApertureIcon, desc: 'Name the situation and somatic charge' },
+  { label: 'Core Belief', icon: UmbraFragmentIcon, desc: 'Articulate what lies beneath' },
+  { label: 'Contradiction', icon: ParadoxGateIcon, desc: 'Find your lived counter-evidence' },
+  { label: 'Juxtaposition', icon: SomaticPillarIcon, desc: 'Hold both realities simultaneously' },
+  { label: 'Synthesis', icon: FocusApertureIcon, desc: 'Reflect on the shift' },
+  { label: 'Artifact', icon: PatternMandalaIcon, desc: 'Your reconsolidation map' },
 ];
 
-// ============================================================================
-// Component
-// ============================================================================
+const ROUTING_SUGGESTIONS: Record<string, { wizard: string; label: string; slug: string }> = {
+  'self-identity': { wizard: 'IFS', label: 'IFS Session', slug: 'ifs' },
+  'shadow': { wizard: 'Shadow Journaling', label: 'Shadow Journaling', slug: 'shadow-journal' },
+  'high-intensity': { wizard: 'Polyvagal Trainer', label: 'Polyvagal Trainer', slug: 'polyvagal-trainer' },
+};
 
-function MemoryReconsolidationWizard({
-  onClose,
-  onSave,
-  session: draft,
-  setDraft,
-  userId,
-  insightContext,
-  markInsightAsAddressed
-}: MemoryReconsolidationWizardProps) {
-  const [state, dispatch] = useReducer(wizardReducer, initialState(draft, insightContext));
-  const prefersReducedMotionRef = useRef(false);
+const SYSTEM_PROMPT = `You are a Memory Reconsolidation Guide — precise, somatic, and deeply respectful of the nervous system. You help users surface implicit beliefs, find lived contradictory evidence, and hold them in juxtaposition to allow neurobiological updating. You never force a shift; you only facilitate the conditions for it. Always respond with valid JSON matching the requested schema.`;
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function buildEmptyDraft(): DraftState {
+  return {
+    situation: '',
+    bodyLocation: '',
+    baselineIntensity: 7,
+    belief: '',
+    beliefDuration: '',
+    beliefAnalysis: null,
+    contradiction: '',
+    newTruth: '',
+    contradictionStrengthened: null,
+    juxtapositionNotes: '',
+    currentIntensity: 7,
+    conservationFlag: 'none',
+    surpriseReflection: '',
+    relationshipShift: '',
+    synthesis: null,
+  };
+}
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+function StepRail({ current, total }: { current: number; total: number }) {
+  return (
+    <div className="flex flex-col gap-1 py-2">
+      {STEP_META.map((meta, i) => {
+        const Icon = meta.icon;
+        const done = i < current;
+        const active = i === current;
+        return (
+          <div key={i} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 ${active ? 'bg-amber-500/10 border border-amber-500/20' : done ? 'opacity-60' : 'opacity-30'}`}>
+            <div className={`shrink-0 ${active ? 'text-amber-400' : done ? 'text-amber-600' : 'text-stone-600'}`}>
+              <Icon size={18} />
+            </div>
+            <div className="min-w-0">
+              <p className={`text-xs font-semibold font-serif truncate ${active ? 'text-amber-300' : done ? 'text-stone-400' : 'text-stone-600'}`}>
+                {meta.label}
+              </p>
+              {active && <p className="text-[10px] text-stone-500 leading-tight mt-0.5">{meta.desc}</p>}
+            </div>
+            {done && <div className="ml-auto shrink-0 w-1.5 h-1.5 rounded-full bg-amber-600" />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ChipSelect({ options, selected, onToggle, single = false }: {
+  options: string[]; selected: string[]; onToggle: (v: string) => void; single?: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map(opt => {
+        const active = selected.includes(opt);
+        return (
+          <button key={opt} type="button" onClick={() => onToggle(opt)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-150 ${active
+              ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+              : 'bg-stone-900/60 border-stone-700/40 text-stone-400 hover:border-stone-600'
+              }`}>
+            {opt}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function IntensitySlider({ value, onChange, label, highIntensityColor = 'text-red-400' }: { value: number; onChange: (v: number) => void; label: string; highIntensityColor?: string }) {
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-1.5">
+        <label className="text-xs text-stone-400">{label}</label>
+        <span className={`text-xs font-mono font-bold ${value >= 7 ? highIntensityColor : 'text-amber-400'}`}>{value}/10</span>
+      </div>
+      <input type="range" min={1} max={10} value={value} onChange={e => onChange(Number(e.target.value))}
+        className="w-full h-1.5 bg-stone-800 rounded-full accent-amber-500 cursor-pointer" />
+    </div>
+  );
+}
+
+function AiThinking({ label }: { label: string }) {
+  return (
+    <div className="flex items-center gap-3 p-4 bg-stone-900/60 border border-amber-500/10 rounded-xl">
+      <Loader2 size={16} className="text-amber-500 animate-spin shrink-0" />
+      <p className="text-xs text-stone-400 italic">{label}</p>
+    </div>
+  );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">{children}</p>;
+}
+
+function FieldTextarea({ label, value, onChange, placeholder, rows = 3, disabled = false }: {
+  label?: string; value: string; onChange: (v: string) => void; placeholder: string; rows?: number; disabled?: boolean;
+}) {
+  return (
+    <div>
+      {label && <SectionLabel>{label}</SectionLabel>}
+      <textarea
+        value={value} onChange={e => onChange(e.target.value)}
+        placeholder={placeholder} rows={rows} disabled={disabled}
+        className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition-all disabled:opacity-40"
+      />
+    </div>
+  );
+}
+
+function AiCard({ text, label = "Guide", className = '' }: { text: string; label?: string; className?: string }) {
+  return (
+    <div className={`bg-gradient-to-br from-amber-950/20 to-stone-900/60 border border-amber-500/15 rounded-xl px-4 py-3 text-sm text-stone-300 leading-relaxed ${className}`}>
+      <span className="text-amber-500/60 text-xs font-bold uppercase tracking-widest block mb-1">{label}</span>
+      {text}
+    </div>
+  );
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+
+export default function MemoryReconsolidationWizard({ isOpen = true, onClose, onSave, session, setDraft, userId }: MemoryReconsolidationWizardProps) {
+  const [step, setStep] = useState(0);
+  // Initialize from session if available (mapping back would be complex, just use basic draft if nothing clean matches)
+  const [d, setD] = useState<DraftState>(buildEmptyDraft());
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
+  const [userStuck, setUserStuck] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    prefersReducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }, []);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [step]);
 
-  const handleSaveDraftAndClose = () => {
-    setDraft({
-      ...state.session,
-      currentStep: state.currentStep,
-      situationDescription: state.situationDescription,
-      somaticLocation: state.somaticLocation,
-      somaticActivationIntensity: state.somaticActivationIntensity,
-      beliefStatement: state.beliefStatement,
-      userContradictionExamples: state.userContradictionExamples,
-      userGeneratedNewTruths: state.userGeneratedNewTruths,
-      verificationIntensity: state.verificationIntensity,
-      verificationNotes: state.verificationNotes,
-      synthesisText: state.synthesisText,
-      postActivationIntensity: state.postActivationIntensity,
-      emotionalNotes: state.emotionalNotes,
-      somaticShiftNotes: state.somaticShiftNotes,
-      cognitiveShifts: state.cognitiveShifts,
-      integrationChoice: state.integrationChoice,
-      selectedPractices: state.selectedPractices,
-      customPlan: state.customPlan,
-      schedulingCommitment: state.schedulingCommitment,
-      selectedGrounding: state.selectedGrounding,
+  // Crisis detection debounced
+  const crisisFields = [d.situation, d.belief, d.contradiction, d.surpriseReflection].join(' ');
+  useEffect(() => {
+    const t = setTimeout(() => setCrisisLevel(detectCrisisLevel(crisisFields)), 400);
+    return () => clearTimeout(t);
+  }, [crisisFields]);
+
+  const upd = useCallback((patch: Partial<DraftState>) => {
+    setD(prev => {
+      const next = { ...prev, ...patch };
+      if (setDraft) setDraft(next); // Fire sync with parent
+      return next;
     });
-    onClose();
-  };
+  }, [setDraft]);
 
-  const handleExtractBeliefs = async () => {
-    if (state.beliefStatement.trim().length < 20) {
-      dispatch({ type: 'SET_ERROR', payload: 'Please provide a clear belief statement' });
-      return;
-    }
+  if (!isOpen) return null;
 
-    // Crisis detection on belief statement
-    const beliefCrisisLevel = detectCrisisLevel(state.beliefStatement);
-    dispatch({ type: 'SET_CRISIS_LEVEL', payload: beliefCrisisLevel });
-    if (beliefCrisisLevel === 'high') {
-      dispatch({ type: 'SET_ERROR', payload: 'It sounds like you may be in significant distress. Please reach out to a crisis support line before continuing.' });
-      return;
-    }
-
-    dispatch({ type: 'SET_LOADING', payload: true });
-    dispatch({ type: 'SET_ERROR', payload: null });
-
+  // ─── AI Call 1: Belief Analysis (Step 1 → 2) ─────────────────────────────
+  const runBeliefAnalysis = async () => {
+    setAiLoading(true); setAiError(null);
     try {
-      // Create a belief from user's statement
-      const belief: ImplicitBelief = {
-        id: `belief-${Date.now()}`,
-        belief: state.beliefStatement,
-        category: 'identity',
-        emotionalCharge: state.somaticActivationIntensity,
-        affectTone: 'shame',
-        bodyLocation: state.somaticLocation || undefined,
-        depth: 'moderate',
-      };
-
-      dispatch({
-        type: 'ADVANCE_STEP',
-        payload: { beliefs: [belief] },
-      });
-    } catch (err) {
-      dispatch({
-        type: 'SET_ERROR',
-        payload: err instanceof Error ? err.message : 'Failed to process belief',
-      });
-    } finally {
-      dispatch({ type: 'SET_LOADING', payload: false });
-    }
-  };
-
-  const handleCreateJuxtapositionCycles = () => {
-    if (state.userContradictionExamples.length === 0 || state.userGeneratedNewTruths.length === 0) {
-      dispatch({
-        type: 'SET_ERROR',
-        payload: 'Please add at least one contradiction and new truth',
-      });
-      return;
-    }
-
-    const belief = state.session.implicitBeliefs[0];
-    const cycles: JuxtapositionCycle[] = state.userGeneratedNewTruths.slice(0, 3).map((newTruth, idx) => ({
-      id: `cycle-${idx}`,
-      beliefId: belief?.id || '',
-      cycleNumber: idx + 1,
-      steps: [
-        {
-          stepNumber: 1,
-          prompt: `Hold the old belief: "${belief?.belief}"`,
-          timestamp: new Date().toISOString(),
-        },
-        {
-          stepNumber: 2,
-          prompt: `Hold the lived contradiction: "${state.userContradictionExamples[idx] || state.userContradictionExamples[0]}"`,
-          timestamp: new Date().toISOString(),
-        },
-        {
-          stepNumber: 3,
-          prompt: `Experience both simultaneously. Feel the mismatch.`,
-          timestamp: new Date().toISOString(),
-        },
-      ],
-      intensity: {
-        baselineIntensity: state.somaticActivationIntensity,
-      },
-      notes: `New truth: ${newTruth}`,
-    }));
-
-    const updatedSession = { ...state.session };
-    updatedSession.juxtapositionCycles = cycles;
-
-    dispatch({ type: 'ADVANCE_STEP' });
-  };
-
-  const handleGenerateSynthesis = async () => {
-    dispatch({ type: 'SET_GENERATING_SYNTHESIS', payload: true });
-    dispatch({ type: 'SET_ERROR', payload: null });
-
-    try {
-      const synthesisSchema = z.object({
-        shiftAnalysis: z.string(),
-        contradictionInsight: z.string(),
-        maintenanceTips: z.array(z.string()),
-        encouragement: z.string(),
-      });
-
-      const belief = state.session.implicitBeliefs[0];
-      const intensityShift = state.somaticActivationIntensity - state.verificationIntensity;
-      const shiftPercentage = Math.round((intensityShift / state.somaticActivationIntensity) * 100);
-
-      const prompt = `You are analyzing a Memory Reconsolidation session. Provide a thoughtful synthesis in JSON format.
-
-Belief addressed: "${belief?.belief}"
-
-Contradictions found:
-${state.userContradictionExamples.map((c, i) => `${i + 1}. ${c}`).join('\n')}
-
-New truths discovered:
-${state.userGeneratedNewTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}
-
-Intensity shift: ${state.somaticActivationIntensity}/10 (before) → ${state.verificationIntensity}/10 (after) = ${shiftPercentage}% reduction
-
-Verification notes: ${state.verificationNotes}
-
-Provide a JSON response with:
-{
-  "shiftAnalysis": "Brief analysis of the belief transformation and intensity shift (2-3 sentences)",
-  "contradictionInsight": "Key insight about what the contradictions revealed (2-3 sentences)",
-  "maintenanceTips": ["Tip 1", "Tip 2", "Tip 3"] (3-4 concrete tips for maintaining this shift),
-  "encouragement": "Warm, supportive closing message (1-2 sentences)"
-}`;
-
-      const synthesis = await callGrokThenAIJson(
-        'MemoryReconsolidation.synthesis',
-        prompt,
-        'qwen/qwen3-30b-a3b-instruct-2507',
-        synthesisSchema
-      );
-
-      const synthesisText = JSON.stringify(synthesis, null, 2);
-      dispatch({ type: 'SET_SYNTHESIS_TEXT', payload: synthesisText });
-    } catch (error) {
-      console.error('AI synthesis failed:', error);
-      dispatch({
-        type: 'SET_SYNTHESIS_TEXT',
-        payload: JSON.stringify({
-          shiftAnalysis: 'Synthesis unavailable. Your work is still valuable—the shift you experienced speaks for itself.',
-          contradictionInsight: 'The contradictions you found are powerful evidence against the old belief.',
-          maintenanceTips: [
-            'Review your contradictions regularly',
-            'Notice when the old pattern tries to reassert itself',
-            'Return to the new truths you discovered',
-          ],
-          encouragement: 'Trust the process. Memory reconsolidation works at the neurobiological level.',
-        }, null, 2),
-      });
-    } finally {
-      dispatch({ type: 'SET_GENERATING_SYNTHESIS', payload: false });
-    }
-  };
-
-  const handleDownloadReport = () => {
-    const belief = state.session.implicitBeliefs[0];
-    const intensityShift = state.somaticActivationIntensity - state.verificationIntensity;
-    const shiftPercentage = Math.round((intensityShift / state.somaticActivationIntensity) * 100);
-
-    let synthesis = null;
-    try {
-      if (state.synthesisText) {
-        synthesis = JSON.parse(state.synthesisText);
-      }
-    } catch (e) {
-      console.error('Failed to parse synthesis:', e);
-    }
-
-    const report = `
-═══════════════════════════════════════════════════════════════
-MEMORY RECONSOLIDATION SESSION REPORT
-═══════════════════════════════════════════════════════════════
-
-Session ID: ${state.session.id}
-Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}
-
-───────────────────────────────────────────────────────────────
-BELIEF ADDRESSED
-───────────────────────────────────────────────────────────────
-${belief?.belief || 'Not specified'}
-
-───────────────────────────────────────────────────────────────
-SOMATIC ACTIVATION
-───────────────────────────────────────────────────────────────
-Location: ${state.somaticLocation}
-Baseline Intensity: ${state.somaticActivationIntensity}/10
-Post-Verification: ${state.verificationIntensity}/10
-Intensity Reduction: ${shiftPercentage}%
-
-───────────────────────────────────────────────────────────────
-CONTRADICTIONS FOUND
-───────────────────────────────────────────────────────────────
-${state.userContradictionExamples.map((c, i) => `${i + 1}. ${c}`).join('\n')}
-
-───────────────────────────────────────────────────────────────
-NEW TRUTHS DISCOVERED
-───────────────────────────────────────────────────────────────
-${state.userGeneratedNewTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}
-
-───────────────────────────────────────────────────────────────
-JUXTAPOSITION NOTES
-───────────────────────────────────────────────────────────────
-${Object.entries(state.juxSomaticNotes)
-        .map(([idx, notes]) => `Cycle ${parseInt(idx) + 1}: ${notes}`)
-        .join('\n\n')}
-
-───────────────────────────────────────────────────────────────
-VERIFICATION RESULTS
-───────────────────────────────────────────────────────────────
-${state.verificationNotes}
-
-${synthesis ? `───────────────────────────────────────────────────────────────
-AI SYNTHESIS
-───────────────────────────────────────────────────────────────
-
-SHIFT ANALYSIS:
-${synthesis.shiftAnalysis}
-
-CONTRADICTION INSIGHT:
-${synthesis.contradictionInsight}
-
-MAINTENANCE TIPS:
-${synthesis.maintenanceTips.map((tip: string, i: number) => `${i + 1}. ${tip}`).join('\n')}
-
-ENCOURAGEMENT:
-${synthesis.encouragement}
-` : ''}
-───────────────────────────────────────────────────────────────
-INTEGRATION PLAN
-───────────────────────────────────────────────────────────────
-Approach: ${state.integrationChoice === 'curated' ? 'Curated Practices' : 'Self-Guided Plan'}
-
-${state.integrationChoice === 'curated' ? `Selected Practices: ${state.selectedPractices.join(', ')}` : `Custom Plan:\n${state.customPlan}`}
-
-Scheduling Commitment:
-${state.schedulingCommitment}
-
-Nervous System Support:
-${state.selectedGrounding.map(g => `- ${g}`).join('\n')}
-
-═══════════════════════════════════════════════════════════════
-Generated by Aura OS - Memory Reconsolidation Wizard
-═══════════════════════════════════════════════════════════════
-`;
-
-    const blob = new Blob([report], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `memory-reconsolidation-${state.session.id}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
-  const canProceed = (): boolean => {
-    switch (state.currentStep) {
-      case 'SITUATION_DESCRIPTION':
-        return state.situationDescription.trim().length > 50;
-      case 'SOMATIC_ACTIVATION':
-        return state.somaticActivationIntensity > 0 && state.somaticLocation.trim().length > 0;
-      case 'BELIEF_ARTICULATION':
-        return state.beliefStatement.trim().length > 20;
-      case 'CONTRADICTION_DISCOVERY':
-        return state.userContradictionExamples.length > 0 && state.userGeneratedNewTruths.length > 0;
-      case 'JUXTAPOSITION':
-        return Object.keys(state.juxSomaticNotes).length === state.session.juxtapositionCycles.length;
-      case 'VERIFICATION':
-        return state.verificationNotes.trim().length > 0;
-      case 'INTEGRATION':
-        return (
-          state.integrationChoice &&
-          ((state.integrationChoice === 'curated' && state.selectedPractices.length > 0) ||
-            (state.integrationChoice === 'self-guided' && state.customPlan.trim().length > 20)) &&
-          state.schedulingCommitment.trim().length > 0 &&
-          state.selectedGrounding.length > 0
-        );
-      default:
-        return true;
-    }
-  };
-
-  // Render steps
-  const renderStep = () => {
-    switch (state.currentStep) {
-      case 'ONBOARDING':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold font-mono text-slate-100">Welcome to Memory Reconsolidation</h3>
-
-            <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4 space-y-4">
-              <p className="text-purple-100 font-medium">What You're About to Do:</p>
-              <p className="text-slate-300 text-sm leading-relaxed">
-                Memory reconsolidation is a neurobiological process where beliefs are opened for updating. This protocol
-                requires specific conditions: your nervous system must feel the belief activated, experience real contradictions
-                from your own life, and hold both realities simultaneously until the shift occurs.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <p className="text-slate-200 font-medium">The process has 8 steps:</p>
-              <ul className="space-y-2 text-slate-300 text-sm">
-                <li className="flex items-start gap-3">
-                  <span className="text-purple-400 font-bold mt-0.5">1.</span>
-                  <span><strong>Situation Description</strong> — Describe the pattern you want to shift</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-purple-400 font-bold mt-0.5">2.</span>
-                  <span><strong>Somatic Activation</strong> — Feel where it lives in your body right now</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-purple-400 font-bold mt-0.5">3.</span>
-                  <span><strong>Belief Articulation</strong> — Name the deep belief underneath</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-purple-400 font-bold mt-0.5">4.</span>
-                  <span><strong>Contradiction Discovery</strong> — Find your OWN evidence that contradicts it</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-purple-400 font-bold mt-0.5">5.</span>
-                  <span><strong>Juxtaposition</strong> — Hold both truths at once (the mechanism of change)</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-purple-400 font-bold mt-0.5">6.</span>
-                  <span><strong>Verification</strong> — Test if the old belief still has charge</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-purple-400 font-bold mt-0.5">7.</span>
-                  <span><strong>Integration</strong> — Anchor the shift with practices</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4">
-              <p className="text-amber-200 text-sm font-medium mb-2">⏱️ Time & Readiness:</p>
-              <p className="text-amber-100 text-sm">
-                Set aside 45-60 minutes of uninterrupted time. This process works best when you're emotionally resourced and
-                not in crisis.
-              </p>
-            </div>
-          </div>
-        );
-
-      case 'SITUATION_DESCRIPTION':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold font-mono text-slate-100">Step 1: Describe the Situation</h3>
-
-            <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
-              <p className="text-purple-100 font-medium mb-2">What You're Doing:</p>
-              <p className="text-slate-300 text-sm leading-relaxed">
-                Describe a specific situation or recurring pattern you'd like to shift. Be vivid and specific—include details
-                about what happens, how you react, and what you feel. This is the ground truth from your life.
-              </p>
-            </div>
-
-            <label className="block">
-              <span className="text-slate-200 font-medium mb-2 block">Describe the situation or pattern:</span>
-              <textarea
-                value={state.situationDescription}
-                onChange={e => {
-                  dispatch({ type: 'SET_SITUATION', payload: e.target.value });
-                  // Detect crisis on every change (debounce via React rendering)
-                  if (e.target.value.length > 30) {
-                    dispatch({ type: 'SET_CRISIS_LEVEL', payload: detectCrisisLevel(e.target.value) });
-                  }
-                }}
-                rows={8}
-                placeholder="Example: 'Whenever I'm in a meeting and have an idea, I feel my chest tighten and convince myself it's not important enough to share. I stay quiet, and afterward I'm frustrated with myself...'"
-                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-              />
-            </label>
-            <div className="text-sm text-slate-400">
-              Minimum 50 characters • {state.situationDescription.length}/50
-            </div>
-            {state.crisisLevel !== 'none' && (
-              <SafetyBanner crisisLevel={state.crisisLevel} />
-            )}
-          </div>
-        );
-
-      case 'SOMATIC_ACTIVATION':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold font-mono text-slate-100">Step 2: Feel It in Your Body</h3>
-
-            <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
-              <p className="text-purple-100 font-medium mb-2">What You're Doing:</p>
-              <p className="text-slate-300 text-sm leading-relaxed">
-                As you re-read what you wrote, the belief becomes active in your nervous system. Where do you feel it? Tightness
-                in your chest? Heaviness in your belly? Constriction in your throat? This is where the nervous system holds the
-                pattern—and where reconsolidation happens.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <label className="block">
-                <span className="text-slate-200 font-medium mb-2 block">Where do you feel this in your body?</span>
-                <input
-                  type="text"
-                  value={state.somaticLocation}
-                  onChange={e => dispatch({ type: 'SET_SOMATIC_LOCATION', payload: e.target.value })}
-                  placeholder="E.g., 'Chest tightness', 'Throat constriction', 'Stomach heaviness'"
-                  className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                />
-              </label>
-
-              <label className="block">
-                <span className="text-slate-200 font-medium mb-2 block">How activated are you right now? (1-10)</span>
-                <div className="flex items-center gap-4">
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    value={state.somaticActivationIntensity}
-                    onChange={e => dispatch({ type: 'SET_SOMATIC_INTENSITY', payload: parseInt(e.target.value) })}
-                    className="flex-1"
-                  />
-                  <span className="text-xl font-bold text-amber-300 w-12 text-center">{state.somaticActivationIntensity}</span>
-                </div>
-                <p className="text-sm text-slate-400 mt-2">This is your baseline: how activated the belief is RIGHT NOW in your nervous system.</p>
-              </label>
-            </div>
-          </div>
-        );
-
-      case 'BELIEF_ARTICULATION':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold font-mono text-slate-100">Step 3: Name the Belief</h3>
-
-            <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
-              <p className="text-purple-100 font-medium mb-2">What You're Doing:</p>
-              <p className="text-slate-300 text-sm leading-relaxed">
-                Deep down beneath the pattern, what do you believe to be true about yourself, others, or the world? Complete
-                this sentence: "Deep down, I believe that I am..." or "...that people are..." or "...that the world is..."
-              </p>
-            </div>
-
-            <label className="block">
-              <span className="text-slate-200 font-medium mb-2 block">Complete the sentence:</span>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400 font-medium">Deep down, I believe that I am...</span>
-              </div>
-              <input
-                type="text"
-                value={state.beliefStatement}
-                onChange={e => dispatch({ type: 'SET_BELIEF_STATEMENT', payload: e.target.value })}
-                placeholder="E.g., 'not good enough', 'not worth listening to', 'fundamentally flawed'"
-                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400 mt-2"
-              />
-            </label>
-
-            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-4 text-sm text-emerald-100">
-              ✓ This belief is now active in your system at intensity <strong>{state.somaticActivationIntensity}/10</strong>.
-              Next, we'll find real evidence that contradicts it.
-            </div>
-          </div>
-        );
-
-      case 'CONTRADICTION_DISCOVERY':
-        const guidingQuestions = getContradictionGuidingQuestions(state.beliefStatement);
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold font-mono text-slate-100">Step 4: Find Contradictions</h3>
-
-            <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
-              <p className="text-purple-100 font-medium mb-2">What You're Doing:</p>
-              <p className="text-slate-300 text-sm leading-relaxed">
-                Memory reconsolidation requires contradictory evidence that disconfirms the old belief. This must come from
-                YOUR life experience. Below are guiding questions to help you discover your own contradictions.
-              </p>
-            </div>
-
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 space-y-2">
-              <p className="text-amber-100 font-medium text-sm">💡 Guiding Questions:</p>
-              <ul className="space-y-2 text-amber-100 text-sm">
-                {guidingQuestions.map((q, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="text-amber-400 flex-shrink-0 mt-0.5">•</span>
-                    <span>{q}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block mb-2">
-                  <span className="text-slate-200 font-medium">Contradictions (Add specific examples from your life):</span>
-                </label>
-                <div className="space-y-2 mb-3">
-                  {state.userContradictionExamples.map((contradiction, idx) => (
-                    <div key={idx} className="flex items-start gap-3 bg-neutral-800/50 border border-neutral-700 rounded-lg p-3">
-                      <span className="text-emerald-400 flex-shrink-0 mt-0.5">✓</span>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-slate-200 text-sm break-words">{contradiction}</p>
-                      </div>
-                      <button
-                        onClick={() => dispatch({ type: 'REMOVE_CONTRADICTION', payload: idx })}
-                        className="text-slate-500 hover:text-red-400 flex-shrink-0 text-xs"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    id="contradictionInput"
-                    placeholder="Type a real example, then press Enter..."
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') {
-                        const input = e.currentTarget;
-                        if (input.value.trim()) {
-                          dispatch({ type: 'ADD_CONTRADICTION', payload: input.value.trim() });
-                          input.value = '';
-                        }
-                      }
-                    }}
-                    className="flex-1 bg-neutral-900/50 border border-neutral-700 rounded-lg p-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block mb-2">
-                  <span className="text-slate-200 font-medium">New Truths (What do your contradictions reveal?):</span>
-                </label>
-                <div className="space-y-2 mb-3">
-                  {state.userGeneratedNewTruths.map((truth, idx) => (
-                    <div key={idx} className="flex items-start gap-3 bg-neutral-800/50 border border-neutral-700 rounded-lg p-3">
-                      <span className="text-purple-400 flex-shrink-0 mt-0.5">→</span>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-slate-200 text-sm break-words">{truth}</p>
-                      </div>
-                      <button
-                        onClick={() => dispatch({ type: 'REMOVE_NEW_TRUTH', payload: idx })}
-                        className="text-slate-500 hover:text-red-400 flex-shrink-0 text-xs"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    id="newTruthInput"
-                    placeholder="What new truth emerges from these contradictions? Press Enter..."
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') {
-                        const input = e.currentTarget;
-                        if (input.value.trim()) {
-                          dispatch({ type: 'ADD_NEW_TRUTH', payload: input.value.trim() });
-                          input.value = '';
-                        }
-                      }
-                    }}
-                    className="flex-1 bg-neutral-900/50 border border-neutral-700 rounded-lg p-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-
-      case 'JUXTAPOSITION':
-        const currentCycle = state.session.juxtapositionCycles[state.currentJuxtapositionIndex];
-        const totalCycles = state.session.juxtapositionCycles.length;
-        const belief = state.session.implicitBeliefs[0];
-
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-2xl font-bold font-mono text-slate-100">Step 5: Juxtaposition (Hold Both)</h3>
-              <div className="text-slate-400 text-sm">Cycle {state.currentJuxtapositionIndex + 1} of {totalCycles}</div>
-            </div>
-
-            <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
-              <p className="text-purple-100 font-medium mb-2">What You're Doing:</p>
-              <p className="text-slate-300 text-sm leading-relaxed">
-                This is the core mechanism: hold both truths in awareness AT THE SAME TIME. Not switching between them—feeling
-                both simultaneously. Let your nervous system notice the mismatch. This is where reconsolidation happens.
-              </p>
-            </div>
-
-            {currentCycle && (
-              <div className="space-y-4">
-                {/* Simultaneous Display (BOTH visible) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Old Truth */}
-                  <div className="bg-gradient-to-br from-red-950/30 to-red-900/20 border-2 border-red-500/40 rounded-xl p-6 space-y-3">
-                    <div className="text-sm font-semibold text-red-300 uppercase tracking-wide">Old Truth</div>
-                    <div className="text-lg text-slate-100 leading-relaxed font-medium">
-                      {belief?.belief}
-                    </div>
-                    <p className="text-xs text-red-200 italic">Feel this in your body...</p>
-                  </div>
-
-                  {/* New Truth */}
-                  <div className="bg-gradient-to-br from-emerald-950/30 to-emerald-900/20 border-2 border-emerald-500/40 rounded-xl p-6 space-y-3">
-                    <div className="text-sm font-semibold text-emerald-300 uppercase tracking-wide">Your Contradiction</div>
-                    <div className="text-lg text-slate-100 leading-relaxed font-medium">
-                      {state.userContradictionExamples[state.currentJuxtapositionIndex] || state.userContradictionExamples[0]}
-                    </div>
-                    <p className="text-xs text-emerald-200 italic">Remember this moment...</p>
-                  </div>
-                </div>
-
-                {/* Guidance */}
-                <div className="bg-purple-950/30 border border-purple-500/30 rounded-lg p-4 text-center">
-                  <p className="text-purple-100 text-sm">
-                    Hold both at once. Feel the mismatch. What happens in your body when both are true?
-                  </p>
-                </div>
-
-                {/* Somatic Check-in */}
-                <label className="block">
-                  <span className="text-slate-200 font-medium mb-2 block">What do you notice? (Sensations, emotions, insights)</span>
-                  <textarea
-                    value={state.juxSomaticNotes[state.currentJuxtapositionIndex] || ''}
-                    onChange={e =>
-                      dispatch({
-                        type: 'SET_JUX_SOMATIC_NOTE',
-                        payload: { index: state.currentJuxtapositionIndex, notes: e.target.value },
-                      })
-                    }
-                    rows={4}
-                    placeholder="Write what you experience..."
-                    className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                  />
-                </label>
-
-                {/* Navigation */}
-                <div className="flex gap-3 pt-4 border-t border-neutral-700">
-                  {state.currentJuxtapositionIndex < totalCycles - 1 ? (
-                    <button
-                      onClick={() =>
-                        dispatch({ type: 'SET_JUXTAPOSITION_INDEX', payload: state.currentJuxtapositionIndex + 1 })
-                      }
-                      className="btn-luminous px-6 py-2 rounded-lg font-semibold w-full"
-                    >
-                      Next Cycle
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => dispatch({ type: 'ADVANCE_STEP' })}
-                      className="btn-luminous px-6 py-2 rounded-lg font-semibold w-full"
-                    >
-                      All Cycles Complete →
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        );
-
-      case 'VERIFICATION':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold font-mono text-slate-100">Step 6: Verification</h3>
-
-            <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
-              <p className="text-purple-100 font-medium mb-2">What You're Doing:</p>
-              <p className="text-slate-300 text-sm leading-relaxed">
-                Now we test whether the reconsolidation worked. Try to re-invoke the old belief. Does it still feel true?
-                Does it have the same emotional charge? This is how you know if the shift actually occurred.
-              </p>
-            </div>
-
-            <div className="bg-purple-950/30 border border-purple-500/30 rounded-lg p-4">
-              <p className="text-purple-100 text-sm font-medium mb-3">Test the Old Belief:</p>
-              <p className="text-purple-100 text-sm leading-relaxed mb-4">
-                Try to believe again: <em>"{state.session.implicitBeliefs[0]?.belief}"</em>
-              </p>
-              <p className="text-purple-200 text-sm">Really try. Can you feel it with the same intensity as before?</p>
-            </div>
-
-            <div className="space-y-4">
-              <label className="block">
-                <span className="text-slate-200 font-medium mb-2 block">How true does the old belief feel NOW? (1-10)</span>
-                <div className="flex items-center gap-4">
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    value={state.verificationIntensity}
-                    onChange={e => dispatch({ type: 'SET_VERIFICATION_INTENSITY', payload: parseInt(e.target.value) })}
-                    className="flex-1"
-                  />
-                  <span className="text-xl font-bold text-emerald-300 w-12 text-center">{state.verificationIntensity}</span>
-                </div>
-              </label>
-
-              <label className="block">
-                <span className="text-slate-200 font-medium mb-2 block">What did you notice?</span>
-                <textarea
-                  value={state.verificationNotes}
-                  onChange={e => dispatch({ type: 'SET_VERIFICATION_NOTES', payload: e.target.value })}
-                  rows={4}
-                  placeholder="Did the belief feel different? More distant? Hollow? What changed?"
-                  className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                />
-              </label>
-
-              {state.verificationIntensity < state.somaticActivationIntensity && (
-                <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-lg p-4">
-                  <p className="text-emerald-100 text-sm">
-                    ✓ The old belief has lost charge ({state.verificationIntensity}/10 vs {state.somaticActivationIntensity}/10 at start).
-                    This suggests reconsolidation is occurring.
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        );
-
-      case 'INTEGRATION':
-        const integrationOptions = [
-          { practiceId: 'meditation', practiceName: 'Daily Meditation', description: 'Mindful awareness practice', bestFor: ['grounding', 'awareness'] },
-          { practiceId: 'expressive-writing', practiceName: 'Expressive Writing', description: 'Process emotions through writing', bestFor: ['emotional-regulation', 'integration'] },
-          { practiceId: 'loving-kindness', practiceName: 'Loving-Kindness Meditation', description: 'Cultivate self-compassion', bestFor: ['compassion', 'self-acceptance'] },
-          { practiceId: 'coherent-breathing', practiceName: 'Coherent Breathing', description: 'Regulate nervous system through breath', bestFor: ['regulation', 'grounding'] },
-        ];
-
-        const filteredPractices = integrationOptions.filter(p =>
-          p.practiceName.toLowerCase().includes(state.searchFilter.toLowerCase())
-        );
-
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold font-mono text-slate-100">Step 7: Integration</h3>
-
-            <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4">
-              <p className="text-purple-100 font-medium mb-2">What You're Doing:</p>
-              <p className="text-slate-300 text-sm leading-relaxed">
-                Reconsolidation opens the window—integration cements the new pattern. You'll select practices, schedule them
-                concretely, and choose nervous system support over the coming weeks.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <button
-                onClick={() => dispatch({ type: 'SET_INTEGRATION_CHOICE', payload: 'curated' })}
-                className={`p-4 rounded-lg border-2 transition ${state.integrationChoice === 'curated'
-                  ? 'bg-purple-900/30 border-purple-500'
-                  : 'bg-neutral-800/30 border-neutral-700 hover:border-neutral-600'
-                  }`}
-              >
-                <div className="font-semibold text-slate-100">Curated Practices</div>
-                <div className="text-sm text-slate-400 mt-1">Evidence-based options</div>
-              </button>
-              <button
-                onClick={() => dispatch({ type: 'SET_INTEGRATION_CHOICE', payload: 'self-guided' })}
-                className={`p-4 rounded-lg border-2 transition ${state.integrationChoice === 'self-guided'
-                  ? 'bg-purple-900/30 border-purple-500'
-                  : 'bg-neutral-800/30 border-neutral-700 hover:border-neutral-600'
-                  }`}
-              >
-                <div className="font-semibold text-slate-100">Self-Guided Plan</div>
-                <div className="text-sm text-slate-400 mt-1">Your own approach</div>
-              </button>
-            </div>
-
-            {state.integrationChoice === 'curated' && (
-              <div className="space-y-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-3 text-slate-400" size={18} />
-                  <input
-                    type="text"
-                    value={state.searchFilter}
-                    onChange={e => dispatch({ type: 'SET_SEARCH_FILTER', payload: e.target.value })}
-                    placeholder="Search practices..."
-                    className="w-full pl-10 pr-4 py-2 bg-neutral-900/50 border border-neutral-700 rounded-lg text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                  />
-                </div>
-                <div className="space-y-2">
-                  {filteredPractices.map(practice => (
-                    <div
-                      key={practice.practiceId}
-                      onClick={() => dispatch({ type: 'TOGGLE_PRACTICE', payload: practice.practiceId })}
-                      className={`p-4 rounded-lg border cursor-pointer transition ${state.selectedPractices.includes(practice.practiceId)
-                        ? 'bg-purple-900/30 border-purple-500'
-                        : 'bg-neutral-800/30 border-neutral-700 hover:border-neutral-600'
-                        }`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="font-medium text-slate-100">{practice.practiceName}</div>
-                          <div className="text-sm text-slate-400 mt-1">{practice.description}</div>
-                        </div>
-                        {state.selectedPractices.includes(practice.practiceId) && (
-                          <CheckCircle className="text-purple-400 flex-shrink-0 ml-2" size={20} />
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {state.integrationChoice === 'self-guided' && (
-              <textarea
-                value={state.customPlan}
-                onChange={e => dispatch({ type: 'SET_CUSTOM_PLAN', payload: e.target.value })}
-                placeholder="Describe your self-guided integration plan... (minimum 20 characters)"
-                rows={6}
-                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-4 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-              />
-            )}
-
-            <div className="space-y-4 pt-4 border-t border-neutral-700">
-              <label className="block">
-                <span className="text-slate-300 font-medium mb-2 block">Scheduling Commitment:</span>
-                <textarea
-                  value={state.schedulingCommitment}
-                  onChange={e => dispatch({ type: 'SET_SCHEDULING', payload: e.target.value })}
-                  placeholder="When and how? Be specific: 'Morning meditation for 10 minutes before work, 5 days/week'"
-                  rows={3}
-                  className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                />
-              </label>
-
-              <div>
-                <span className="text-slate-300 font-medium mb-3 block">Nervous System Support:</span>
-                <div className="space-y-2">
-                  {(state.session.groundingOptions || []).slice(0, 5).map(grounding => (
-                    <div
-                      key={grounding.id}
-                      onClick={() => dispatch({ type: 'TOGGLE_GROUNDING', payload: grounding.id })}
-                      className={`p-3 rounded-lg border cursor-pointer transition ${state.selectedGrounding.includes(grounding.id)
-                        ? 'bg-purple-900/30 border-purple-500'
-                        : 'bg-neutral-800/30 border-neutral-700 hover:border-neutral-600'
-                        }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <div className="font-medium text-slate-100 text-sm">{grounding.name}</div>
-                          <div className="text-xs text-slate-400 mt-1">{grounding.description}</div>
-                        </div>
-                        {state.selectedGrounding.includes(grounding.id) && (
-                          <CheckCircle className="text-purple-400 flex-shrink-0 ml-2" size={18} />
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-
-      case 'COMPLETE':
-        const beliefForSummary = state.session.implicitBeliefs[0];
-        const shiftPercentage = Math.round(
-          ((state.somaticActivationIntensity - state.verificationIntensity) / state.somaticActivationIntensity) * 100
-        );
-
-        let parsedSynthesis = null;
-        try {
-          if (state.synthesisText) {
-            parsedSynthesis = JSON.parse(state.synthesisText);
-          }
-        } catch (e) {
-          console.error('Failed to parse synthesis:', e);
+      const prompt = `${SYSTEM_PROMPT}\n\nSituation: "${d.situation}"\nBody Location: ${d.bodyLocation}\nBelief: "${d.belief}"\n\nWrite a warm, deeply attuned reflection on this belief. Validate how it might have once been protective, but gently invite the possibility that the nervous system is updating. Provide a core theme and a gentle challenge.\n\nReturn JSON: reflection (80-250 chars), coreTheme (20-60 chars), gentleChallenge (40-150 chars, ending in a question).`;
+      const result = await callGrokThenAIJson('MemoryRecon.BeliefAnalysis', prompt, undefined, beliefAnalysisSchema);
+      upd({ beliefAnalysis: result });
+      setStep(2);
+    } catch {
+      upd({
+        beliefAnalysis: {
+          reflection: `This belief — "${d.belief}" — lives in your ${d.bodyLocation || 'body'}. It likely formed to protect you, but we can now test if it's still entirely true.`,
+          coreTheme: 'Protective Adaptation',
+          gentleChallenge: 'Is there any space where this absolute rule might have an exception?',
         }
-
-        return (
-          <div className="space-y-6">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="text-white" size={32} />
-              </div>
-              <h3 className="text-2xl font-bold font-mono text-slate-100">Session Complete</h3>
-              <p className="text-slate-300 mt-2">Your memory reconsolidation work has been processed.</p>
-            </div>
-
-            <div className="bg-gradient-to-br from-slate-800/60 to-slate-900/60 border border-purple-500/30 rounded-xl p-6 space-y-4">
-              <div>
-                <div className="text-sm text-slate-400 mb-1">Belief Addressed</div>
-                <div className="text-lg font-medium text-slate-100">{beliefForSummary?.belief}</div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="text-sm text-slate-400 mb-1">Activation Shift</div>
-                  <div className="text-2xl font-bold text-emerald-300">{shiftPercentage}%</div>
-                </div>
-                <div>
-                  <div className="text-sm text-slate-400 mb-1">Baseline → Current</div>
-                  <div className="text-lg text-slate-300">{state.somaticActivationIntensity} → {state.verificationIntensity}</div>
-                </div>
-              </div>
-            </div>
-
-            {parsedSynthesis && (
-              <div className="bg-gradient-to-br from-purple-950/30 to-emerald-950/30 border-2 border-purple-500/40 rounded-xl p-6 space-y-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
-                  <h4 className="text-lg font-bold text-purple-100">AI Synthesis</h4>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <div className="text-xs uppercase tracking-wider text-purple-300 font-semibold mb-2">Shift Analysis</div>
-                    <p className="text-slate-200 text-sm leading-relaxed">{parsedSynthesis.shiftAnalysis}</p>
-                  </div>
-
-                  <div>
-                    <div className="text-xs uppercase tracking-wider text-emerald-300 font-semibold mb-2">Contradiction Insight</div>
-                    <p className="text-slate-200 text-sm leading-relaxed">{parsedSynthesis.contradictionInsight}</p>
-                  </div>
-
-                  <div>
-                    <div className="text-xs uppercase tracking-wider text-purple-300 font-semibold mb-2">Maintenance Tips</div>
-                    <ul className="space-y-2">
-                      {parsedSynthesis.maintenanceTips.map((tip: string, i: number) => (
-                        <li key={i} className="flex items-start gap-2 text-slate-200 text-sm">
-                          <span className="text-emerald-400 flex-shrink-0 mt-0.5">•</span>
-                          <span>{tip}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="pt-4 border-t border-purple-500/20">
-                    <p className="text-purple-100 text-sm italic leading-relaxed">{parsedSynthesis.encouragement}</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <button
-              onClick={handleDownloadReport}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-stone-800 hover:bg-stone-700 text-slate-100 rounded-lg text-sm font-semibold transition-all border border-stone-700"
-            >
-              <Download size={18} />
-              Download Session Report
-            </button>
-          </div>
-        );
-
-      default:
-        return null;
+      });
+      setStep(2);
+    } finally {
+      setAiLoading(false);
     }
   };
 
-  const stepSequence: WizardStep[] = [
-    'ONBOARDING',
-    'SITUATION_DESCRIPTION',
-    'SOMATIC_ACTIVATION',
-    'BELIEF_ARTICULATION',
-    'CONTRADICTION_DISCOVERY',
-    'JUXTAPOSITION',
-    'VERIFICATION',
-    'INTEGRATION',
-    'COMPLETE',
-  ];
-  const currentStepIndex = stepSequence.indexOf(state.currentStep);
-  const progress = ((currentStepIndex + 1) / stepSequence.length) * 100;
+  // ─── AI Call 2: Contradiction Strengthening (Step 2 → 3) ─────────────────
+  const runContradictionStrengthening = async () => {
+    setAiLoading(true); setAiError(null);
+    const isStuck = userStuck || d.contradiction === 'USER_STUCK';
+    try {
+      const prompt = `${SYSTEM_PROMPT}\n\nBelief: "${d.belief}".\nContradiction: "${d.contradiction}".\nNew Truth: "${d.newTruth}".\n${isStuck
+        ? `The person cannot find a contradiction. Provide a gentle, universal example of how this belief might have natural exceptions in human experience, and offer a plausible "New Truth" that creates space.`
+        : `Strengthen the felt sense of this contradiction. Emphasize how this lived experience disconfirms the old belief.`
+        }\n\nReturn JSON: amplifiedTruth (80-250 chars), somaticCue (a grounding cue, 40-100 chars), flexibilityObservation (40-150 chars reflection).`;
 
-  return (
-    <div className="fixed inset-0 bg-stone-950/80 backdrop-blur-xl animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4">
-      <div className="bg-stone-900 border-x border-stone-800 sm:border rounded-none sm:rounded-3xl shadow-2xl w-full max-w-4xl flex flex-col h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] overflow-hidden">
-        {/* Header */}
-        <header className="p-5 border-b border-stone-800/60 flex justify-between items-center bg-stone-900/90 backdrop-blur-md">
-          <div className="flex-1">
-            <h2 className="text-xl sm:text-2xl font-bold text-stone-100 font-serif italic">Memory Reconsolidation</h2>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-[10px] uppercase tracking-widest text-stone-500 font-bold">
-                Step {currentStepIndex + 1} of {stepSequence.length}: {state.currentStep.replace(/_/g, ' ')}
-              </span>
+      const result = await callGrokThenAIJson('MemoryRecon.Contradiction', prompt, undefined, contradictionStrengtheningSchema);
+      upd({
+        contradictionStrengthened: result,
+        contradiction: isStuck ? "I am open to the possibility of an exception." : d.contradiction,
+        newTruth: isStuck ? result.amplifiedTruth : d.newTruth
+      });
+      setStep(3);
+    } catch {
+      upd({
+        contradictionStrengthened: {
+          amplifiedTruth: isStuck ? "Small moments of exception exist, even if they are hard to see right now." : d.newTruth,
+          somaticCue: 'Notice your breath arriving in your chest.',
+          flexibilityObservation: 'Holding space for an exception begins the process of untangling.',
+        }
+      });
+      setStep(3);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  // ─── AI Call 3: Final Synthesis (Step 4 → 5) ──────────────────────────────
+  const runSynthesis = async () => {
+    setAiLoading(true); setAiError(null);
+    try {
+      const prompt = `${SYSTEM_PROMPT}\n\nOld Belief: "${d.belief}" (Intensity: ${d.baselineIntensity}/10)\nNew Truth: "${d.newTruth}"\nJuxtaposition Experience: "${d.juxtapositionNotes}"\nPost-Intensity: ${d.currentIntensity}/10\nSurprise Reflection: "${d.surpriseReflection}"\n\nSynthesize this memory reconsolidation cycle. The intensity shifted from ${d.baselineIntensity} to ${d.currentIntensity}. Write a shift analysis, an insight about the contradiction, and a weekly somatic practice to anchor the new truth.\n\nReturn JSON matching the schema.`;
+      const result = await callGrokThenAIJson('MemoryRecon.Synthesis', prompt, undefined, reconsolidationSynthesisSchema);
+      upd({ synthesis: result });
+      setStep(5);
+    } catch {
+      upd({
+        synthesis: {
+          shiftAnalysis: `Your nervous system shifted the intensity from ${d.baselineIntensity} to ${d.currentIntensity}. This marks the opening of the memory window.`,
+          contradictionInsight: `The new truth offers a pathway your body can now recognize.`,
+          processReflection: 'You held the paradox, and your biology responded.',
+          weeklyPractice: 'Each day, recall the new truth and take three slow, grounded breaths, noticing the physical sensation of that truth.',
+          routing: { domain: 'shadow', intensity: d.baselineIntensity > 7 ? 'high-intensity' : 'moderate' }
+        }
+      });
+      setStep(5);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  // ─── Save ─────────────────────────────────────────────────────────────────
+  const handleSave = async () => {
+    if (!d.synthesis) return;
+    setSaving(true);
+
+    // Map DraftState to MemoryReconsolidationSession
+    const sessionPayload: MemoryReconsolidationSession = {
+      id: uuidv4(),
+      date: new Date().toISOString(),
+      currentStep: 'COMPLETE',
+      implicitBeliefs: [{
+        id: uuidv4(),
+        belief: d.belief,
+        emotionalCharge: d.baselineIntensity,
+        category: 'identity',
+        affectTone: 'mixed',
+        bodyLocation: d.bodyLocation,
+        depth: 'deep'
+      }],
+      contradictionInsights: [{
+        beliefId: '1',
+        anchors: [d.contradiction],
+        newTruths: [d.newTruth],
+        regulationCues: [d.contradictionStrengthened?.somaticCue || ''],
+        juxtapositionPrompts: [],
+        dateIdentified: new Date().toISOString()
+      }],
+      juxtapositionCycles: [{
+        id: uuidv4(),
+        beliefId: '1',
+        cycleNumber: 1,
+        steps: [],
+        intensity: { baselineIntensity: d.baselineIntensity, postIntensity: d.currentIntensity },
+        notes: d.juxtapositionNotes
+      }],
+      groundingOptions: [],
+      integrationSelections: [],
+      baselineIntensity: d.baselineIntensity,
+      completionSummary: {
+        intensityShift: (d.currentIntensity - d.baselineIntensity),
+        integrationChoice: 'practice-stack',
+        selectedPractices: [],
+        notes: d.synthesis.processReflection
+      }
+    };
+
+    try {
+      await onSave(sessionPayload);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ─── Step renderers ───────────────────────────────────────────────────────
+
+  // Step 0: Identify Pattern and somatic base
+  const renderStep0 = () => (
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <div className="inline-block text-amber-400/60 mb-3"><FocusApertureIcon size={44} /></div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">The Activated Pattern</h2>
+        <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">Memory reconsolidation requires starting with a live echo. We must trace a specific emotional reaction down into the body.</p>
+      </div>
+      <div className="space-y-5">
+        <FieldTextarea
+          label="Describe the situation or pattern"
+          value={d.situation}
+          onChange={v => upd({ situation: v })}
+          placeholder="e.g. When someone criticizes my work, I completely shut down and feel small..."
+          rows={4}
+        />
+
+        <div className="bg-indigo-950/20 border border-indigo-500/20 rounded-xl p-4 space-y-4">
+          <div className="flex items-center gap-2 mb-2">
+            <SomaticPillarIcon size={16} className="text-indigo-400/70" />
+            <span className="text-xs font-bold text-indigo-400/70 uppercase tracking-widest">Somatic Anchor</span>
+          </div>
+          <div>
+            <SectionLabel>Where do you feel this in your body?</SectionLabel>
+            <ChipSelect options={BODY_AREAS} selected={d.bodyLocation ? [d.bodyLocation] : []} onToggle={v => upd({ bodyLocation: v })} single />
+          </div>
+          <IntensitySlider value={d.baselineIntensity} onChange={v => upd({ baselineIntensity: v })} label="Current physiological activation" highIntensityColor="text-indigo-400" />
+        </div>
+      </div>
+    </div>
+  );
+
+  // Step 1: Core belief articulation
+  const renderStep1 = () => (
+    <div className="space-y-5">
+      <div className="text-center mb-4">
+        <div className="inline-block text-amber-400/60 mb-2"><UmbraFragmentIcon size={40} /></div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">The Core Belief</h2>
+        <p className="text-sm text-stone-400 max-w-md mx-auto">Sensations often arise from implicit rules we formulated long ago.</p>
+      </div>
+
+      <div className="space-y-4">
+        <FieldTextarea
+          label="What is the deepest belief driving this?"
+          value={d.belief}
+          onChange={v => upd({ belief: v })}
+          placeholder="Deep down, I believe that..."
+        />
+
+        <div>
+          <SectionLabel>How long have you carried this rule?</SectionLabel>
+          <ChipSelect
+            options={['Recent', 'A few years', 'Since childhood', 'I cannot remember not having it']}
+            selected={d.beliefDuration ? [d.beliefDuration] : []}
+            onToggle={v => upd({ beliefDuration: v })}
+            single
+          />
+        </div>
+      </div>
+      {aiLoading && <AiThinking label="Listening to the belief structure…" />}
+    </div>
+  );
+
+  // Step 2: Contradictory Evidence
+  const renderStep2 = () => (
+    <div className="space-y-5">
+      <div className="text-center mb-4">
+        <div className="inline-block text-amber-400/60 mb-2"><ParadoxGateIcon size={40} /></div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">The Disconfirming Truth</h2>
+        <p className="text-sm text-stone-400 max-w-md mx-auto">To update a memory, the nervous system must encounter lived evidence that contradicts the old rule.</p>
+      </div>
+
+      {d.beliefAnalysis && <AiCard label="Mirror" text={d.beliefAnalysis.reflection} className="border-indigo-500/15 from-indigo-950/20" />}
+
+      {!userStuck ? (
+        <>
+          <FieldTextarea
+            label="Lived counter-evidence"
+            value={d.contradiction}
+            onChange={v => upd({ contradiction: v })}
+            placeholder="Name a real memory or fact from your life that absolutely contradicts the old belief..."
+            rows={3}
+          />
+          <FieldTextarea
+            label="The New Truth"
+            value={d.newTruth}
+            onChange={v => upd({ newTruth: v })}
+            placeholder="Because of this evidence, the new truth must be..."
+            rows={2}
+          />
+          <button type="button" onClick={() => { setUserStuck(true); upd({ contradiction: 'USER_STUCK' }); }} className="text-xs text-stone-500 hover:text-amber-400 underline transition-colors">
+            I can't think of one right now — let the guide facilitate
+          </button>
+        </>
+      ) : (
+        <div className="bg-amber-950/20 border border-amber-500/15 rounded-xl p-3 text-sm text-stone-400 italic">
+          The guide will help construct a bridge based on universal human experience. Your task is only to receive it with a grounded body.
+        </div>
+      )}
+
+      {aiLoading && <AiThinking label="Amplifying the contradiction…" />}
+    </div>
+  );
+
+  // Step 3: Juxtaposition - Holding both
+  const renderStep3 = () => (
+    <div className="space-y-5">
+      <div className="text-center mb-4">
+        <div className="inline-block text-amber-400/60 mb-2"><SomaticPillarIcon size={40} /></div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Juxtaposition</h2>
+        <p className="text-sm text-stone-400 max-w-md mx-auto">Hold both truths in your awareness at the exact same time.</p>
+      </div>
+
+      {d.contradictionStrengthened && (
+        <AiCard label="Somatic Cue" text={d.contradictionStrengthened.somaticCue} className="border-indigo-500/15" />
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-stone-900/40 border border-stone-800/80 rounded-xl p-4">
+          <p className="text-[10px] font-bold text-stone-500 uppercase tracking-widest mb-2">The Old Map</p>
+          <p className="text-sm text-stone-300 italic">"{d.belief}"</p>
+        </div>
+        <div className="bg-indigo-950/20 border border-indigo-500/20 rounded-xl p-4">
+          <p className="text-[10px] font-bold text-indigo-400/70 uppercase tracking-widest mb-2">The Lived Exception</p>
+          <p className="text-sm text-indigo-200 italic">"{d.newTruth}"</p>
+        </div>
+      </div>
+
+      <div className="bg-stone-950/80 p-4 rounded-xl border border-stone-700/50">
+        <IntensitySlider value={d.currentIntensity} onChange={v => upd({ currentIntensity: v })} label="Check the activation intensity now" />
+        <div className="mt-4">
+          <FieldTextarea
+            label="What do you notice happening in your body as you hold both?"
+            value={d.juxtapositionNotes}
+            onChange={v => upd({ juxtapositionNotes: v })}
+            placeholder="Notice any shifts, relaxing, confusion, or neutral sensations..."
+            rows={3}
+          />
+        </div>
+      </div>
+
+      {/* Conservation flag */}
+      {d.currentIntensity >= 8 && d.baselineIntensity < 8 && (
+        <div className="bg-red-950/30 border border-red-500/30 rounded-xl p-3 flex items-start gap-2">
+          <AlertTriangle size={14} className="text-red-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-red-300 leading-relaxed">Your activation has actually increased. This is a sign the nervous system is guarding. It is strongly recommended to pause the exercise here and return to grounding.</p>
+        </div>
+      )}
+      {d.currentIntensity >= d.baselineIntensity && d.currentIntensity < 8 && (
+        <div className="bg-amber-950/20 border border-amber-500/20 rounded-xl p-3 flex items-start gap-2">
+          <Info size={14} className="text-amber-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-amber-200/80 leading-relaxed">The intensity hasn't dropped yet. That's entirely okay. Memory updates happen on their own timeline. Don't force a shift; just witness the tension.</p>
+        </div>
+      )}
+    </div>
+  );
+
+  // Step 4: Flexibility Reflection
+  const renderStep4 = () => (
+    <div className="space-y-5">
+      <div className="text-center mb-4">
+        <div className="inline-block text-amber-400/60 mb-2"><FocusApertureIcon size={40} /></div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Process Reflection</h2>
+        <p className="text-sm text-stone-400 max-w-md mx-auto">Acknowledge whatever movement occurred, no matter how subtle.</p>
+      </div>
+
+      {d.contradictionStrengthened && <AiCard text={d.contradictionStrengthened.flexibilityObservation} />}
+
+      <FieldTextarea
+        label="Did anything surprise you?"
+        value={d.surpriseReflection}
+        onChange={v => upd({ surpriseReflection: v })}
+        placeholder="What emerged in the space between the two beliefs?"
+        rows={4}
+      />
+
+      <div>
+        <SectionLabel>Your conviction in the old belief feels…</SectionLabel>
+        <ChipSelect
+          options={['Identical', 'Slightly loosened', 'Significantly disrupted', 'Like an old memory']}
+          selected={d.relationshipShift ? [d.relationshipShift] : []}
+          onToggle={v => upd({ relationshipShift: v })}
+          single
+        />
+      </div>
+
+      {aiLoading && <AiThinking label="Synthesising the reconsolidation cycle…" />}
+    </div>
+  );
+
+  // Step 5: Artifact
+  const renderStep5 = () => {
+    if (!d.synthesis) return <AiThinking label="Preparing your artifact…" />;
+    const { synthesis: syn } = d;
+
+    const suggestions = [
+      syn.routing.domain === 'shadow' && ROUTING_SUGGESTIONS['shadow'],
+      syn.routing.intensity === 'high-intensity' && ROUTING_SUGGESTIONS['high-intensity'],
+      syn.routing.domain === 'self-identity' && ROUTING_SUGGESTIONS['self-identity'],
+    ].filter(Boolean) as Array<{ label: string; slug: string }>;
+
+    return (
+      <div className="space-y-5">
+        <div className="text-center mb-4">
+          <div className="inline-block text-amber-400/60 mb-2"><PatternMandalaIcon size={44} /></div>
+          <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Reconsolidation Map</h2>
+          <p className="text-xs font-mono text-indigo-400 mt-1">Activation Shift: {d.baselineIntensity} → {d.currentIntensity}</p>
+        </div>
+
+        <div className="space-y-3">
+          <div className="bg-gradient-to-br from-stone-900 to-stone-950 border border-indigo-500/15 rounded-2xl p-5 space-y-4">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400/60 mb-1.5">The Pattern Unpacked</p>
+              <p className="text-sm text-stone-300 leading-relaxed">You initiated this because of: <em>"{d.situation.slice(0, 100)}..."</em> which lived in your {d.bodyLocation}.</p>
+            </div>
+            <div className="h-px bg-stone-800" />
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400/60 mb-1.5">Process Analysis</p>
+              <p className="text-sm text-stone-300 leading-relaxed">{syn.shiftAnalysis}</p>
+            </div>
+            <div className="h-px bg-stone-800" />
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400/60 mb-1.5">Contradiction Insight</p>
+              <p className="text-sm text-stone-300 leading-relaxed">{syn.contradictionInsight}</p>
             </div>
           </div>
-          <button
-            onClick={handleSaveDraftAndClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-100 transition-colors rounded-full hover:bg-stone-800"
-            aria-label="Save and Exit"
-          >
-            <X size={24} />
+
+          <div className="bg-indigo-950/20 border border-indigo-500/20 rounded-xl p-4">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400/70 mb-2">Integration Practice</p>
+            <p className="text-sm text-stone-300 leading-relaxed">{syn.weeklyPractice}</p>
+          </div>
+
+          <div className="bg-stone-900/60 border border-stone-700/30 rounded-xl p-4 text-center">
+            <p className="text-xs text-stone-500 mb-1 italic">Somatic Grounding Note</p>
+            <p className="text-base font-serif text-amber-300">"{syn.processReflection}"</p>
+          </div>
+
+          <div className="text-center py-2">
+            <p className="text-xs text-stone-600 italic">"The body's truth updates on its own schedule when safety is established."</p>
+          </div>
+
+          {suggestions.length > 0 && (
+            <div className="space-y-2 mt-4">
+              <SectionLabel>Invitations to deepen</SectionLabel>
+              {suggestions.slice(0, 2).map((s, i) => (
+                <div key={i} className="flex items-center gap-3 bg-stone-900/40 border border-stone-700/30 rounded-xl px-4 py-3">
+                  <ArrowRight size={14} className="text-indigo-400 shrink-0" />
+                  <p className="text-sm text-stone-300 flex-1">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // ─── Navigation logic ─────────────────────────────────────────────────────
+  const canAdvance = () => {
+    if (step === 0) return d.situation.trim().length > 10 && d.bodyLocation.length > 2;
+    if (step === 1) return d.belief.trim().length > 10 && d.beliefDuration.length > 2;
+    if (step === 2) return (d.contradiction.trim().length > 10 || userStuck) && (d.newTruth.trim().length > 10 || userStuck);
+    if (step === 3) return d.juxtapositionNotes.trim().length > 5;
+    if (step === 4) return d.surpriseReflection.trim().length > 5 && d.relationshipShift.length > 2;
+    return false;
+  };
+
+  const handleNext = async () => {
+    if (step === 0) { setStep(1); return; }
+    if (step === 1) { await runBeliefAnalysis(); return; }
+    if (step === 2) { await runContradictionStrengthening(); return; }
+    if (step === 3) { setStep(4); return; }
+    if (step === 4) { await runSynthesis(); return; }
+  };
+
+  const stepContent = [renderStep0, renderStep1, renderStep2, renderStep3, renderStep4, renderStep5];
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+  return (
+    <div className="fixed inset-0 z-50 flex items-stretch bg-stone-950/95 backdrop-blur-md" role="dialog" aria-modal="true">
+      {/* Ambient glow - utilizing indigo as secondary accent */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-amber-500/4 blur-[120px] rounded-full" />
+        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-indigo-500/5 blur-[100px] rounded-full" />
+      </div>
+
+      {/* Sidebar */}
+      <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-stone-950 border-r border-stone-800/60 p-5">
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-1">
+            <div className="text-amber-500/70"><SomaticPillarIcon size={20} /></div>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Reconsolidation</span>
+          </div>
+          <h1 className="text-lg font-serif font-light text-stone-200 leading-tight">Memory<br />Updating Protocol</h1>
+        </div>
+
+        <StepRail current={step} total={6} />
+
+        {/* Marginalia */}
+        {(d.belief || step > 2) && (
+          <div className="mt-auto pt-4 border-t border-stone-800/50 space-y-3">
+            {d.bodyLocation && (
+              <div>
+                <p className="text-[10px] text-stone-600 uppercase tracking-widest mb-0.5">Somatic Anchor</p>
+                <p className="text-xs text-indigo-400 truncate">{d.bodyLocation}</p>
+              </div>
+            )}
+            {d.baselineIntensity > 0 && (
+              <div className="flex items-center gap-3 text-xs">
+                <span className="text-stone-500">Intensity:</span>
+                <span className={d.baselineIntensity >= 7 ? "text-red-400" : "text-amber-400"}>{d.baselineIntensity}</span>
+                {step >= 3 && (
+                  <>
+                    <span className="text-stone-600">→</span>
+                    <span className={d.currentIntensity < d.baselineIntensity ? "text-emerald-400" : "text-stone-400"}>{d.currentIntensity}</span>
+                  </>
+                )}
+              </div>
+            )}
+            {d.belief && (
+              <div>
+                <p className="text-[10px] text-stone-600 uppercase tracking-widest mb-0.5">Core Schema</p>
+                <p className="text-xs text-stone-400 italic line-clamp-2">"{d.belief}"</p>
+              </div>
+            )}
+            {d.newTruth && !userStuck && step >= 3 && (
+              <div>
+                <p className="text-[10px] text-stone-600 uppercase tracking-widest mb-0.5">New Truth</p>
+                <p className="text-xs text-indigo-300 italic line-clamp-2">"{d.newTruth}"</p>
+              </div>
+            )}
+          </div>
+        )}
+      </aside>
+
+      {/* Main */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
+        {/* Header */}
+        <header className="flex items-center justify-between px-5 py-3 border-b border-stone-800/60 shrink-0">
+          <div className="flex items-center gap-2 lg:hidden">
+            <div className="text-amber-500/60">
+              {React.createElement(STEP_META[step].icon, { size: 16 })}
+            </div>
+            <span className="text-xs text-stone-400 font-serif">{STEP_META[step].label}</span>
+          </div>
+          <div className="hidden lg:flex items-center gap-2">
+            <span className="text-xs text-stone-500">Step {step + 1} of 6</span>
+            <div className="flex gap-1">
+              {Array.from({ length: 6 }, (_, i) => (
+                <div key={i} className={`h-0.5 w-6 rounded-full transition-all ${i <= step ? 'bg-amber-500' : 'bg-stone-800'}`} />
+              ))}
+            </div>
+          </div>
+          <button onClick={onClose} className="p-2 rounded-lg text-stone-500 hover:text-stone-200 hover:bg-stone-800/60 transition-all" aria-label="Close">
+            <X size={18} />
           </button>
         </header>
 
-        {/* Progress Bar */}
-        <div className="h-1 w-full bg-stone-950">
-          <div
-            className="h-full bg-gradient-to-r from-emerald-600 to-purple-600 transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-
-        {/* Main content */}
-        <main className="flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-stone-800 flex flex-col">
-          <div className="p-6 sm:p-8 max-w-3xl mx-auto w-full">
-            {state.error && (
-              <div className="mb-6 bg-rose-900/20 border border-rose-500/30 rounded-xl p-4 animate-shake">
-                <div className="flex items-center gap-2 mb-2 text-rose-400 font-bold text-xs uppercase tracking-widest">
-                  <X size={14} /> Error
+        {/* Content */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto">
+          <div className="max-w-2xl mx-auto px-5 py-8">
+            {crisisLevel !== 'none' && (
+              <div className="mb-5 bg-red-950/40 border border-red-600/30 rounded-xl p-3 flex items-start gap-2">
+                <AlertTriangle size={14} className="text-red-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-red-300 mb-1">High stress load detected</p>
+                  <p className="text-xs text-red-200/70">If you are feeling overwhelmed safely exit this session and focus on immediate physical grounding.</p>
                 </div>
-                <div className="text-rose-200 text-sm">{state.error}</div>
-                <button
-                  onClick={() => dispatch({ type: 'SET_ERROR', payload: null })}
-                  className="mt-3 px-4 py-1.5 bg-stone-800 hover:bg-stone-700 rounded-lg text-rose-200 text-xs font-bold transition uppercase"
-                >
-                  Clear
-                </button>
               </div>
             )}
-
-            {renderStep()}
+            {aiError && (
+              <div className="mb-4 bg-red-950/30 border border-red-700/30 rounded-xl p-3 text-xs text-red-300">{aiError}</div>
+            )}
+            {stepContent[step]?.()}
           </div>
-        </main>
+        </div>
 
         {/* Footer */}
-        <footer className="p-5 border-t border-stone-800/60 flex justify-between items-center bg-stone-900/90 backdrop-blur-md">
+        <footer className="shrink-0 border-t border-stone-800/60 px-5 py-3 flex items-center justify-between bg-stone-950/80">
           <button
-            onClick={handleSaveDraftAndClose}
-            className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-500 hover:text-stone-200 transition-colors flex items-center gap-2"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-stone-700" />
-            Save Draft
+            onClick={() => step > 0 && setStep(s => s - 1)}
+            disabled={step === 0 || aiLoading}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+            <ChevronLeft size={16} /> Back
           </button>
 
-          {state.currentStep !== 'COMPLETE' && (
-            <button
-              onClick={() => {
-                if (state.currentStep === 'BELIEF_ARTICULATION') {
-                  handleExtractBeliefs();
-                } else if (state.currentStep === 'CONTRADICTION_DISCOVERY') {
-                  handleCreateJuxtapositionCycles();
-                } else if (state.currentStep === 'VERIFICATION') {
-                  // Generate synthesis before advancing to INTEGRATION
-                  handleGenerateSynthesis();
-                  dispatch({ type: 'ADVANCE_STEP' });
-                } else {
-                  dispatch({ type: 'ADVANCE_STEP' });
-                }
-              }}
-              disabled={!canProceed() || state.isLoading || state.isGeneratingSynthesis}
-              className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-stone-950 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-emerald-900/10 disabled:opacity-20 disabled:grayscale"
-            >
-              {(state.isLoading || state.isGeneratingSynthesis) ? (
-                <>
-                  <div className="animate-spin w-3 h-3 border-2 border-stone-950 border-t-transparent rounded-full"></div>
-                  {state.isGeneratingSynthesis ? 'Generating Synthesis...' : 'Processing...'}
-                </>
-              ) : (
-                <>
-                  Continue
-                  <ArrowRight size={16} />
-                </>
-              )}
-            </button>
-          )}
-
-          {state.currentStep === 'COMPLETE' && (
-            <button
-              onClick={() => {
-                const finalSession = {
-                  ...state.session,
-                  completedAt: new Date().toISOString(),
-                  linkedInsightId: state.linkedInsightId,
-                  baselineIntensity: state.somaticActivationIntensity,
-                };
-                onSave(finalSession);
-                if (state.linkedInsightId) {
-                  markInsightAsAddressed(state.linkedInsightId, 'Memory Reconsolidation', state.session.id);
-                }
-                setDraft(null);
-              }}
-              className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-stone-950 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-emerald-900/10"
-            >
-              Save & Close
-              <CheckCircle size={16} />
-            </button>
-          )}
+          <div className="flex items-center gap-3">
+            {step === 5 ? (
+              <button
+                onClick={handleSave}
+                disabled={saving || !d.synthesis}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/30">
+                {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                Save session
+              </button>
+            ) : (
+              <button
+                onClick={handleNext}
+                disabled={!canAdvance() || aiLoading}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20">
+                {aiLoading ? <Loader2 size={16} className="animate-spin" /> : (step === 1 || step === 2 || step === 4) ? 'Synthesise' : 'Continue'}
+                {!aiLoading && <ChevronRight size={16} />}
+              </button>
+            )}
+          </div>
         </footer>
       </div>
     </div>
   );
 }
-
-export default React.memo(MemoryReconsolidationWizard);

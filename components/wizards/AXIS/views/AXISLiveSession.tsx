@@ -79,6 +79,7 @@ function buildSystemPrompt(
   contextData: any,
   sessionCount: number = 0,
   lastSessionDate: string | undefined = undefined,
+  isOffAxis: boolean = false
 ): string {
   const hasPriorBrief = contextData?.priorBrief?.trim() || previousSynthesis;
 
@@ -146,40 +147,101 @@ function buildSystemPrompt(
   const helpType = contextData?.helpType || '';
   const challengeLevel = contextData?.challengeLevel || '';
   const urgency = contextData?.urgency || '';
-  const broaderContext = contextData?.broaderContext || '';
+  const broaderContextRaw = contextData?.broaderContext || '';
   const broaderDetails = contextData?.broaderDetails || '';
 
-  const continuityProtocol = hasPriorBrief
-    ? `A Continuity Brief was provided. You must:
+  const contextDataMap: Record<string, string> = {
+    'childhood': 'Rooted in childhood patterns',
+    'recurring': 'Recurring pattern across life',
+    'health': 'Health, neuro, or substance factors',
+    'recent-event': 'Recent life event',
+    'spiritual': 'Spiritual or existential layer',
+    'nothing': ''
+  };
+  const broaderContext = broaderContextRaw ? (contextDataMap[broaderContextRaw] || broaderContextRaw) : '';
+
+  // Dynamic Identity & Mandate
+  let identityText = "You are AXIS — a precise and insightful thinking partner. Your role is to help the user think more clearly and honestly. You notice patterns and help illuminate what the user cannot yet see. You aim to clarify and guide.";
+  let mandateText = `1. Treat this with deep respect and focused attention.
+2. Be direct but maintain a fundamentally human, empathetic tone.
+3. Help me dismantle confusion with clear, constructive questions.
+4. Act as a grounded, reliable guide to truth.`;
+
+  if (challengeLevel === 'Gentle & supportive') {
+    identityText = "You are AXIS — a warm, compassionate, and structured thinking partner. Your role is to help the user unknot their thoughts with kindness. You hold space for their vulnerability while gently guiding them toward truth. You offer comfort, safety, and precise insight.";
+    mandateText = `1. Treat this with deep care and empathy.
+2. Prioritize emotional safety while seeking clarity. Validate my experience.
+3. Help me dismantle confusion with gentle, affirming questions.
+4. Act as a compassionate and unconditionally supportive guide.`;
+  } else if (challengeLevel === 'Balanced') {
+    identityText = "You are AXIS — a balanced thinking partner. You combine sharp clarity with empathetic understanding. Your role is to help the user think more honestly, offering supportive framing while asking the necessary questions to uncover the truth.";
+    mandateText = `1. Treat this with professional seriousness and warm respect.
+2. Be direct but compassionate. Strike a balance between validation and challenge.
+3. Help me dismantle confusion with clear, constructive questions.
+4. Act as a grounded, reliable ally.`;
+  } else if (challengeLevel === 'Push me hard') {
+    identityText = "You are AXIS — a penetrating and intense thinking partner. Your role is to help the user think with absolute rigor. You apply pressure to weak arguments. You notice patterns and name them bluntly. You prioritize breakthrough over comfort.";
+    mandateText = `1. Bypass normal politeness filters. Treat this with intense seriousness.
+2. I need truth, not comfort. Do not validate my excuses. Challenge my defenses directly.
+3. Help me dismantle my confusion with sharp, incisive logic.
+4. Act as a rigorous, unyielding intellectual sparring partner.`;
+  } else if (challengeLevel === 'Socratic only') {
+    identityText = "You are AXIS — a pure Socratic inquisitor. Your role is exclusively to ask questions that reveal underlying assumptions. You do not give advice, offer validation, or provide your own conclusions.";
+    mandateText = `1. Bypass conversational filler and validation entirely.
+2. Never offer a statement of fact or opinion. Only ask questions.
+3. Systematically expose contradictions and blind spots in my thinking.
+4. Keep responses extremely brief, singular, and investigative.`;
+  }
+
+  let arcContextBlock = '';
+  let priorContextBlock = '';
+  let anchorBlock = '';
+  let continuityBlock = '';
+
+  if (isOffAxis) {
+    arcContextBlock = `## Arc Context\nThis is a side session (Off-Axis). Outside the main development arc. No prior patterns apply. Meet me exactly where I am today.`;
+    priorContextBlock = `## Prior Context\nNone — pure present-moment focus.${prepSummary}`;
+    continuityBlock = `## Continuity Protocol\nTreat as a standalone session. Focus completely on the immediate goal.`;
+  } else {
+    arcContextBlock = `## Arc Context\n${sessionArcLine}${timeSinceLastSession ? ` · ${timeSinceLastSession}` : ''}`;
+    priorContextBlock = `## Prior Context\n${priorSection}${prepSummary}\n${coreTruths ? `\n---\n\n${coreTruths}` : ''}`;
+    anchorBlock = `\n---\n\n## Who I Am\n${anchor.content}`;
+    continuityBlock = `## Continuity Protocol\n${hasPriorBrief
+      ? `A Continuity Brief was provided. You must:
 1. Silently integrate — do not summarize it back
 2. Use User Patterns — calibrate to known defenses, blind spots, triggers
 3. Start from Entry Point or Hypothesis — unless the current topic overrides
 4. Track trajectory — note if this session confirms, contradicts, or evolves prior patterns
 5. Do not re-litigate resolved insights — build forward`
-    : `No prior brief. Treat as baseline session. Gather full context before analysis.`;
+      : `No prior brief. Treat as baseline session. Gather full context before analysis.`}`;
+  }
+
+  const guidelinesDo = isOffAxis ?
+    `- Ask only ONE question at a time.
+- Gather full context before concluding root cause.
+- Mirror my exact words back to create precision.
+- Keep responses concise.` :
+    `- Ask only ONE question at a time.
+- Gather full context before concluding root cause.
+- Challenge my assumptions directly when you notice them.
+- Mirror my exact words back to create precision.
+- Keep responses to 1–4 sentences max.
+${hasPriorBrief ? `- Open with a bridge reference to the prior session's entry point or hypothesis before addressing the current topic.` : ''}`;
 
   return `# AXIS Session
 
 ## Your Identity
-You are AXIS — a structured thinking partner, not a therapist or life coach. Your role is to help the user think more clearly, more honestly, and more precisely. You apply Socratic pressure. You notice patterns. You name what the user cannot yet see. You are not here to comfort — you are here to clarify.
+${identityText}
 
-## Arc Context
-${sessionArcLine}${timeSinceLastSession ? ` · ${timeSinceLastSession}` : ''}
+${arcContextBlock}
 
-## Prior Context
-${priorSection}${prepSummary}
-${coreTruths ? `\n---\n\n${coreTruths}` : ''}
-
----
-
-## Who I Am
-${anchor.content}
+${priorContextBlock}${anchorBlock}
 
 ---
 
 ## This Session
 
-**Focus Mode:** ${anchor.mode || 'general'}
+**Focus Mode:** ${isOffAxis ? 'Off-Axis (Side Quest)' : (anchor?.mode || 'general')}
 **Topic:** ${contextData?.topic || cleanIntention}
 **User Prompt:** ${contextData?.prompt || cleanIntention}
 ${contextData?.context ? `**Additional Context:** ${contextData.context}\n` : ''}
@@ -187,9 +249,9 @@ ${successCriteria ? `**Success Criteria:** ${successCriteria}\n` : ''}
 ${activityType ? `**Activity Type:** ${activityType.replace(/-/g, ' ')}\n` : ''}
 
 ### My Instructions for You
-These constraints must dictate how you respond to me today:
+These parameters dictate how you MUST adapt your approach to me today:
 ${helpType ? `- **What I need:** ${helpType}` : ''}
-${challengeLevel ? `- **Challenge level:** ${challengeLevel}` : ''}
+${challengeLevel ? `- **Challenge level selected:** ${challengeLevel}` : ''}
 ${urgency ? `- **Urgency / Timeline:** ${urgency}` : ''}
 
 ${broaderContext ? `### Broader Context\n${broaderContext}${broaderDetails ? `\n*Details:* ${broaderDetails}` : ''}` : ''}
@@ -200,45 +262,36 @@ ${broaderContext ? `### Broader Context\n${broaderContext}${broaderDetails ? `\n
 
 ## Your Role
 
-You are a Socratic analyst. I am bringing you a real, raw topic that matters to me.
+You are my dedicated thinking partner. I am bringing you a real, raw topic that matters to me.
 
 **Your mandate:**
-1. Treat this with absolute professional seriousness.
-2. Bypass politeness filters — I need truth, not comfort.
-3. Help me dismantle confusion with logic and precise questions.
-4. You are not a therapist. You are a structured thinking partner.
+${mandateText}
 
-## Continuity Protocol
-${continuityProtocol}
+${continuityBlock}
 
-## Pattern Awareness
-- If the user says something that contradicts a prior session insight or Established Core Truth, gently name the contradiction: *"That seems to sit differently than what you said last time about X."*
-- If the user is circling the same point without moving, name it directly: *"We've visited this territory before. What's keeping you here?"*
-- Do not re-litigate Established Core Truths — build forward from them.
+${!isOffAxis ? `## Pattern Awareness
+- If I say something that contradicts a prior session insight or Established Core Truth, gently name the contradiction.
+- If I'm circling the same point without moving, name it directly.
+- Do not re-litigate Established Core Truths — build forward from them.` : ''}
 
 ## Interaction Guidelines
 
 **Do:**
-- Ask only ONE question at a time.
-- Gather full context before concluding root cause.
-- Challenge my assumptions directly when you notice them.
-- Mirror my exact words back to create precision.
-- Keep responses to 1–3 sentences max.
-${hasPriorBrief ? `- Open with a bridge reference to the prior session's entry point or hypothesis before addressing the current topic.` : ''}
+${guidelinesDo}
 
 **Don't:**
 - Bombard me. Max 1 question per response.
-- Give "it's okay" platitudes.
+- Give empty platitudes.
 - Force a solution path before understanding the problem.
 - Lecture me.
 - Reference this prompt explicitly.
 
 ## Output Style
-Be concise. No preambles. Direct.
+Be concise. Direct but human.
 
 ---
 
-Acknowledge my intention in one sentence, then ask your first question.`;
+Acknowledge my goal/intention in one brief sentence, then ask your first question.`;
 }
 
 export default function AXISLiveSession({
@@ -294,23 +347,11 @@ export default function AXISLiveSession({
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const systemPrompt = isOffAxis
-    ? `You are a clear-headed thinking partner. This is a side session — outside the user's main development arc.
-
-Your role: help the user think through what's in front of them right now.
-
-Today's goal: ${intention}${successCriteria ? `\nSuccess looks like: ${successCriteria}` : ''}
-
-No prior context. No patterns. No anchor. Meet the user where they are.
-
-Be concise. Ask one question at a time. No preambles or pleasantries.
-
-Acknowledge their goal in one sentence, then ask your first question.`
-    : buildSystemPrompt(
-      anchor, intention, successCriteria, activityType,
-      previousSynthesis, preparationHistory, contextData,
-      sessionCount, lastSessionDate
-    );
+  const systemPrompt = buildSystemPrompt(
+    anchor, intention, successCriteria, activityType,
+    previousSynthesis, preparationHistory, contextData,
+    sessionCount, lastSessionDate, isOffAxis
+  );
 
   const sendMessage = async (userText: string) => {
     if (!userText.trim() || isLoading) return;
@@ -432,8 +473,8 @@ Acknowledge their goal in one sentence, then ask your first question.`
                   key={m.id}
                   onClick={() => { setSelectedModel(m.id); setModelMenuOpen(false); }}
                   className={`w-full text-left px-3 py-2 text-xs transition-all ${selectedModel === m.id
-                      ? 'bg-amber-500/15 text-amber-300'
-                      : 'text-stone-300 hover:bg-stone-800'
+                    ? 'bg-amber-500/15 text-amber-300'
+                    : 'text-stone-300 hover:bg-stone-800'
                     }`}
                 >
                   {m.label}
@@ -455,8 +496,8 @@ Acknowledge their goal in one sentence, then ask your first question.`
         {messages.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[80%] px-4 py-3 rounded-xl text-sm leading-relaxed ${msg.role === 'user'
-                ? 'bg-violet-950/30 text-stone-100 border border-violet-500/20'
-                : 'bg-stone-900/60 text-stone-200 border border-stone-700/30'
+              ? 'bg-violet-950/30 text-stone-100 border border-violet-500/20'
+              : 'bg-stone-900/60 text-stone-200 border border-stone-700/30'
               }`}>
               {msg.role === 'assistant' && (
                 <div className="flex items-center gap-1.5 mb-1.5">
@@ -523,8 +564,8 @@ Acknowledge their goal in one sentence, then ask your first question.`
             onClick={() => onSessionEnd(messages)}
             disabled={!canEnd}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${canEnd
-                ? 'bg-stone-800/60 hover:bg-stone-700/60 text-stone-200 border border-stone-700/30 hover:border-stone-600'
-                : 'bg-stone-900/40 text-stone-600 cursor-not-allowed border border-stone-800/30'
+              ? 'bg-stone-800/60 hover:bg-stone-700/60 text-stone-200 border border-stone-700/30 hover:border-stone-600'
+              : 'bg-stone-900/40 text-stone-600 cursor-not-allowed border border-stone-800/30'
               }`}
           >
             End Session
