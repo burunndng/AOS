@@ -1,10 +1,12 @@
 /**
  * AXIS Dashboard
  * Entry point with identity anchor and activity selection
+ *
+ * Design: stone-950 base · Violet secondary accent
  */
 
 import React, { useState, useRef } from 'react';
-import { ChevronRight, Edit2, Download, Upload } from 'lucide-react';
+import { ChevronRight, Edit2, Download, Upload, Crosshair, Compass, Zap, History as HistoryIcon } from 'lucide-react';
 import type { AXISAnchor, AXISActivityType, AXISSynthesisBrief } from '../../../../types';
 import AXISAnchorEditor from '../components/AXISAnchorEditor';
 import AXISActivityPicker from '../components/AXISActivityPicker';
@@ -84,10 +86,12 @@ export default function AXISDashboard({
   }
 
   return (
-    <div className="space-y-8 max-w-2xl">
-      {/* Header with meta-practice description */}
-      <div className="text-center">
-        <p className="text-xs text-slate-400 leading-relaxed">
+    <div className="space-y-8">
+      {/* Chapter heading */}
+      <div className="text-center mb-2">
+        <div className="inline-block text-violet-400/60 mb-3"><Crosshair size={44} /></div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">AXIS Dashboard</h2>
+        <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
           A longitudinal practice container — integrates Mind, Shadow, and Spirit dimensions across your sessions.
         </p>
       </div>
@@ -95,13 +99,13 @@ export default function AXISDashboard({
       {/* Your Anchor */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-amber-200 uppercase tracking-wider">Your Anchor</h3>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Your Anchor</p>
           {hasAnchor && (
             <button
               onClick={() => setIsEditingAnchor(true)}
-              className="p-1 hover:bg-slate-800 rounded transition-colors text-slate-400 hover:text-slate-300"
+              className="p-1.5 hover:bg-stone-800/60 rounded-lg transition-all text-stone-500 hover:text-stone-300"
             >
-              <Edit2 size={16} />
+              <Edit2 size={14} />
             </button>
           )}
         </div>
@@ -117,40 +121,45 @@ export default function AXISDashboard({
             isCreating={false}
           />
         ) : (
-          <div className="bg-slate-900/50 border border-slate-700 rounded-lg p-4">
-            <p className="text-slate-300 leading-relaxed mb-3">{anchor?.content}</p>
-            {anchor?.updatedAt && (
-              <p className="text-xs text-slate-500">
-                Last updated: {new Date(anchor.updatedAt).toLocaleDateString()}
-              </p>
-            )}
+          <div className="bg-stone-900/40 border border-violet-500/15 rounded-xl p-4">
+            <p className="text-sm text-stone-300 leading-relaxed mb-3">{anchor?.content}</p>
+            <div className="flex items-center justify-between">
+              {anchor?.mode && (
+                <span className="text-[10px] font-bold uppercase tracking-widest text-violet-400/70">{anchor.mode.replace('-', ' ')}</span>
+              )}
+              {anchor?.updatedAt && (
+                <p className="text-xs text-stone-600 ml-auto">
+                  Updated {new Date(anchor.updatedAt).toLocaleDateString()}
+                </p>
+              )}
+            </div>
           </div>
         )}
       </div>
 
       {/* Action Edge Check-in — surfaces prior hypothesis before new session */}
       {previousSynthesis?.nextSession?.hypothesisToTest && (
-        <div className="rounded-lg border border-amber-700/40 bg-amber-950/20 px-4 py-3">
-          <p className="text-xs uppercase tracking-widest text-amber-500 mb-1">From last session</p>
-          <p className="text-amber-200/90 text-sm italic">"{previousSynthesis.nextSession.hypothesisToTest}"</p>
-          <p className="text-amber-400/60 text-xs mt-1.5">Did you get a chance to explore this?</p>
+        <div className="rounded-xl border border-amber-500/20 bg-amber-950/20 px-4 py-3">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-1.5">From Last Session</p>
+          <p className="text-sm text-amber-200/90 font-serif italic leading-relaxed">"{previousSynthesis.nextSession.hypothesisToTest}"</p>
+          <p className="text-xs text-stone-500 mt-2">Did you get a chance to explore this?</p>
         </div>
       )}
 
       {/* Divider */}
-      <div className="border-t border-slate-700" />
+      <div className="h-px bg-stone-800" />
 
       {/* Activity Selection */}
       <div>
-        <h3 className="text-sm font-semibold text-amber-200 mb-4 uppercase tracking-wider">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-4">
           What Are You About to Do?
-        </h3>
+        </p>
         <AXISActivityPicker onSelect={handleActivitySelect} />
       </div>
 
       {/* Help Text */}
-      <div className="bg-slate-900/30 border border-slate-800 rounded-lg p-4">
-        <p className="text-sm text-slate-400 leading-relaxed">
+      <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4">
+        <p className="text-sm text-stone-400 leading-relaxed">
           AXIS bookends any reflective experience with intention before and meaning capture after.
           Frame your session, do your thing, and return to harvest what mattered.
         </p>
@@ -158,15 +167,16 @@ export default function AXISDashboard({
 
       {/* Off-Axis (Side Quest) */}
       {onStartOffAxis && hasAnchor && (
-        <div className="rounded-lg border border-slate-700/50 bg-slate-900/30 px-4 py-3">
-          <p className="text-xs text-slate-500 mb-2 uppercase tracking-wider">Side Quest</p>
-          <p className="text-xs text-slate-400 mb-3 leading-relaxed">
+        <div className="rounded-xl border border-stone-700/30 bg-stone-900/40 px-4 py-3">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-2">Side Quest</p>
+          <p className="text-xs text-stone-400 mb-3 leading-relaxed">
             Need to work through something unrelated to your anchor? Start an off-axis session — it won't affect your main synthesis chain.
           </p>
           <button
             onClick={onStartOffAxis}
-            className="px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/50 hover:bg-slate-800 rounded border border-slate-700 hover:border-slate-600 transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 text-xs text-stone-400 hover:text-stone-200 bg-stone-950/60 hover:bg-stone-800/60 rounded-lg border border-stone-700/40 hover:border-stone-600 transition-all"
           >
+            <Zap size={12} />
             Start Off-Axis Session
           </button>
         </div>
@@ -175,20 +185,19 @@ export default function AXISDashboard({
       {/* History Section */}
       {sessionCount > 0 && (
         <>
-          <div className="border-t border-slate-700" />
+          <div className="h-px bg-stone-800" />
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-amber-200 mb-2 uppercase tracking-wider">
-                Sessions
-              </h3>
-              <p className="text-xs text-slate-500">
-                {sessionCount} total {openSessionCount > 0 && `• ${openSessionCount} open`}
+              <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-1">Sessions</p>
+              <p className="text-xs text-stone-600">
+                <span className="font-mono font-bold text-amber-400">{sessionCount}</span> total {openSessionCount > 0 && <>· <span className="text-amber-500/80">{openSessionCount} open</span></>}
               </p>
             </div>
             <button
               onClick={onViewHistory}
-              className="px-4 py-2 text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 text-sm bg-stone-900/60 hover:bg-stone-800/60 text-stone-300 rounded-xl border border-stone-700/30 hover:border-stone-600 transition-all"
             >
+              <HistoryIcon size={14} />
               View History
             </button>
           </div>
@@ -196,34 +205,33 @@ export default function AXISDashboard({
       )}
 
       {/* Data Export / Import */}
-      <div className="border-t border-slate-700 pt-4">
-        <div className="flex gap-2 items-center">
-          <button
-            onClick={handleExport}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/50 hover:bg-slate-800 rounded transition-colors"
-          >
-            <Download size={12} />
-            Export data
-          </button>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/50 hover:bg-slate-800 rounded transition-colors"
-          >
-            <Upload size={12} />
-            Import
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            className="hidden"
-            onChange={handleImportFile}
-          />
-        </div>
-        {importError && (
-          <p className="text-xs text-red-400 mt-1">{importError}</p>
-        )}
+      <div className="h-px bg-stone-800" />
+      <div className="flex gap-2 items-center">
+        <button
+          onClick={handleExport}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-stone-500 hover:text-stone-300 bg-stone-900/40 hover:bg-stone-800/60 rounded-lg border border-stone-700/30 transition-all"
+        >
+          <Download size={12} />
+          Export data
+        </button>
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-stone-500 hover:text-stone-300 bg-stone-900/40 hover:bg-stone-800/60 rounded-lg border border-stone-700/30 transition-all"
+        >
+          <Upload size={12} />
+          Import
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          className="hidden"
+          onChange={handleImportFile}
+        />
       </div>
+      {importError && (
+        <p className="text-xs text-red-400 mt-1">{importError}</p>
+      )}
     </div>
   );
 }
