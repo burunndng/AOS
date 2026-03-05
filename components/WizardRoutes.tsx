@@ -53,7 +53,9 @@ const CulturalShadowExcavator = lazy(() => import('./wizards/CulturalShadowExcav
 const FourQuadrantCatalystWizard = lazy(() => import('./wizards/FourQuadrantCatalystWizard.tsx'));
 const ChronobiologyProtocolWizard = lazy(() => import('./wizards/ChronobiologyProtocolWizard.tsx'));
 const RelationalBlueprintWizard = lazy(() => import('./wizards/RelationalBlueprintWizard.tsx'));
-const PolyvagalWizard = lazy(() => import('./wizards/PolyvagalWizard.tsx'));
+const PolyvagalWizard = lazy(() => import('./wizards/PolyvagalWizard'));
+const RealityTunnelWizard = lazy(() => import('./wizards/RealityTunnelWizard.tsx'));
+const RelationalPatternTracker = lazy(() => import('./wizards/RelationalPatternTracker.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -586,6 +588,13 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   onClose={() => navigateBack()}
                 />
               );
+            case 'relational':
+              return (
+                <RelationalPatternTracker
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                />
+              );
             case 'relational-blueprint':
               return (
                 <RelationalBlueprintWizard
@@ -598,6 +607,16 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <PolyvagalWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
+                  userId={userId}
+                />
+              );
+            case 'reality-tunnel':
+              return (
+                <RealityTunnelWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  draft={drafts.draftRealityTunnel ?? null}
+                  onSave={handlers.handleSaveRealityTunnelSession}
                   userId={userId}
                 />
               );
