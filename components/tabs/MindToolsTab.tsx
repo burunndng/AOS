@@ -253,6 +253,13 @@ export default function MindToolsTab({
         {/* Start Here — core 6 tools */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <ToolCard
+            icon={React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 20 })}
+            title="Daily Integration Check-in"
+            description="5-minute daily practice. What did you notice? What did you enact? Close the insight→action loop."
+            color="amber"
+            onStart={() => setActiveWizard('daily-checkin')}
+          />
+          <ToolCard
             icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 20 })}
             title="Decision Wizard"
             description="Navigate complex life decisions through structured reflection."
