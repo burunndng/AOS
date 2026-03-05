@@ -165,8 +165,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     };
     if (userId) {
       await wizardSessionService.saveSession({
-        sessionId: session.id,
-        userId,
+        session_id: session.id,
+        user_id: userId,
         type: 'Polyvagal Trainer',
         content: session,
       });
@@ -183,6 +183,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       currentStep={STEP_ORDER.indexOf(step) + 1}
       totalSteps={STEP_ORDER.length}
       onClose={onClose}
+      onBack={() => setStep(prev => { const idx = STEP_ORDER.indexOf(prev); return STEP_ORDER[Math.max(0, idx - 1)] ?? prev; })}
+      onNext={goNext}
       accentColor="emerald"
     >
       <SafetyBanner crisisLevel={crisisLevel} />
@@ -254,11 +256,10 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
                 <button
                   key={iv.id}
                   onClick={() => { updateDraft({ interventionId: iv.id }); goNext(); }}
-                  className={`w-full text-left border rounded-xl p-3.5 transition-all ${
-                    draft.interventionId === iv.id
-                      ? 'border-emerald-500/60 bg-emerald-900/30 shadow-lg shadow-emerald-500/20'
-                      : 'border-stone-700/40 bg-stone-800/40 hover:border-stone-600/60 hover:bg-stone-800/60'
-                  }`}
+                  className={`w-full text-left border rounded-xl p-3.5 transition-all ${draft.interventionId === iv.id
+                    ? 'border-emerald-500/60 bg-emerald-900/30 shadow-lg shadow-emerald-500/20'
+                    : 'border-stone-700/40 bg-stone-800/40 hover:border-stone-600/60 hover:bg-stone-800/60'
+                    }`}
                 >
                   <p className="text-sm font-semibold text-stone-100">{iv.name}</p>
                   <p className="text-xs text-stone-400 mt-1">{iv.duration} · {iv.description}</p>
