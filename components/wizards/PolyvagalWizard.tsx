@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { PolyvagalDraft, PolyvagalSession } from '../../types';
 import type { NervousSystemState } from '../../data/polyvagalInterventions';
 import {
-  INTERVENTIONS_BY_STATE, STATE_MARKERS,
+  INTERVENTIONS_BY_STATE,
   DORSAL_INTERVENTIONS, SYMPATHETIC_INTERVENTIONS, VENTRAL_ANCHORS,
 } from '../../data/polyvagalInterventions';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
