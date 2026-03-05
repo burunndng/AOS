@@ -67,6 +67,7 @@ function isBodyModality(mindToolType: string | undefined | null): boolean {
     'Chronobiology',
     'Attachment',
     'Life Architecture',
+    'Polyvagal',
   ];
   return bodyKeywords.some(keyword => mindToolType.includes(keyword));
 }
