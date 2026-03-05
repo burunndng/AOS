@@ -1,9 +1,11 @@
 /**
  * Schema Reflection Wizard - Questions Step
- * Progressive disclosure of 18 structured multiple-choice questions
+ * Progressive disclosure of structured multiple-choice questions.
+ * Design: stone-950 system, violet secondary, amber interactions.
  */
 
 import React, { useState, useEffect } from 'react';
+import { Eye } from 'lucide-react';
 import { SchemaDefinition } from './schemaContent';
 import { QuestionResponse } from '../../../services/schemaReflectionService';
 
@@ -28,7 +30,7 @@ export default function SchemaQuestions({
   const [saveIndicator, setSaveIndicator] = useState(false);
 
   if (questions.length === 0 || currentIndex >= questions.length) {
-    return <div className="text-slate-400">No questions available</div>;
+    return <div className="text-stone-500 text-sm">No questions available</div>;
   }
 
   const question = questions[currentIndex];
@@ -49,19 +51,12 @@ export default function SchemaQuestions({
         setTimeout(() => setSaveIndicator(false), 500);
       }
     }, 300);
-
     return () => clearTimeout(timer);
   }, [currentResponse, question.questionId, question.response, onResponseChange]);
-
-  // Handle choice selection
-  const handleChoiceClick = (choice: string) => {
-    setCurrentResponse(choice);
-  };
 
   // Auto-advance to next question after selection
   const handleSelectAndAdvance = (choice: string) => {
     setCurrentResponse(choice);
-    // Give time for state to update before advancing
     setTimeout(() => {
       onResponseChange(question.questionId, choice);
       if (!isLastQuestion) {
@@ -70,124 +65,119 @@ export default function SchemaQuestions({
     }, 100);
   };
 
-  // Category color mapping
-  const getCategoryColor = (category?: string): string => {
-    const colorMap: Record<string, string> = {
-      'Origins & Development': 'bg-rose-900/40 text-rose-200 border-rose-800',
-      'How It Shows Up': 'bg-amber-900/40 text-amber-200 border-amber-800',
-      'Impact on Life': 'bg-red-900/40 text-red-200 border-red-800',
-      'Coping Strategies': 'bg-emerald-900/40 text-emerald-200 border-emerald-800',
-      'Self-Awareness': 'bg-teal-900/40 text-teal-200 border-teal-800',
-      'Moving Forward': 'bg-violet-900/40 text-violet-200 border-violet-800'
+  // Category styling
+  const getCategoryStyle = (category?: string): string => {
+    const map: Record<string, string> = {
+      'Origins & Development': 'bg-violet-950/30 text-violet-300 border-violet-500/20',
+      'How It Shows Up': 'bg-amber-950/30 text-amber-300 border-amber-500/20',
+      'Impact on Life': 'bg-red-950/30 text-red-300 border-red-500/20',
+      'Coping Strategies': 'bg-emerald-950/30 text-emerald-300 border-emerald-500/20',
+      'Self-Awareness': 'bg-indigo-950/30 text-indigo-300 border-indigo-500/20',
+      'Moving Forward': 'bg-teal-950/30 text-teal-300 border-teal-500/20',
     };
-    return colorMap[category || ''] || 'bg-slate-800 text-slate-200 border-slate-700';
+    return map[category || ''] || 'bg-stone-900/40 text-stone-400 border-stone-700/30';
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      {/* Header with Schema Name */}
-      <div>
-        <h3 className="text-2xl font-serif text-amber-50 mb-2">
+    <div className="space-y-6">
+      {/* Chapter framing */}
+      <div className="text-center mb-4">
+        <div className="inline-block text-amber-400/60 mb-2">
+          <Eye size={40} />
+        </div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">
           {schema.plain_name}
-        </h3>
-        <p className="text-slate-400 text-sm">
-          Let's explore this pattern with some focused questions. Select the option that resonates most.
+        </h2>
+        <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
+          Select the option that resonates most with your experience.
         </p>
       </div>
 
-      {/* Progress Bar */}
+      {/* Progress */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-stone-500">
             Question {currentIndex + 1} of {questions.length}
           </span>
-          <span className="text-xs text-amber-400 font-semibold">{progress}%</span>
+          <span className="text-xs font-mono font-bold text-amber-400">{progress}%</span>
         </div>
-        <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+        <div className="w-full bg-stone-800 rounded-full h-1 overflow-hidden">
           <div
-            className="bg-gradient-to-r from-amber-500 to-amber-600 h-full transition-all duration-300"
+            className="bg-amber-500 h-full transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
       {/* Progress Dots */}
-      <div className="flex gap-1 justify-start">
+      <div className="flex gap-1 justify-start flex-wrap">
         {questions.map((_, i) => (
           <div
             key={i}
-            className={`h-2 w-2 rounded-full transition-colors ${
-              i < currentIndex ? 'bg-amber-500' : i === currentIndex ? 'bg-amber-400' : 'bg-slate-700'
-            }`}
+            className={`h-1.5 w-1.5 rounded-full transition-colors ${i < currentIndex ? 'bg-amber-500' : i === currentIndex ? 'bg-amber-400' : 'bg-stone-800'
+              }`}
           />
         ))}
       </div>
 
       {/* Category Badge */}
       {question.category && (
-        <div className={`inline-block px-3 py-1 rounded-full border text-xs font-medium ${getCategoryColor(question.category)}`}>
+        <div className={`inline-block px-3 py-1.5 rounded-lg border text-[10px] font-bold uppercase tracking-widest ${getCategoryStyle(question.category)}`}>
           {question.category}
         </div>
       )}
 
       {/* Question Text */}
-      <div>
-        <p className="text-lg leading-relaxed text-amber-50 font-serif">
-          {question.question}
-        </p>
-      </div>
+      <p className="text-base font-serif text-stone-100 leading-relaxed">
+        {question.question}
+      </p>
 
       {/* Multiple Choice Options */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {question.choices && question.choices.length > 0 ? (
-          question.choices.map((choice, idx) => (
-            <button
-              key={idx}
-              onClick={() => handleSelectAndAdvance(choice)}
-              className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all transform hover:scale-102 ${
-                currentResponse === choice
-                  ? 'bg-amber-600/30 border-amber-500 text-amber-50 shadow-lg'
-                  : 'bg-slate-800/50 border-slate-700 text-slate-300 hover:border-amber-400 hover:bg-slate-800/80'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 transition-all ${
-                  currentResponse === choice
-                    ? 'bg-amber-500 border-amber-500'
-                    : 'border-slate-600'
-                }`} />
-                <span className="text-sm font-medium">{choice}</span>
-              </div>
-            </button>
-          ))
+          question.choices.map((choice, idx) => {
+            const active = currentResponse === choice;
+            return (
+              <button
+                key={idx}
+                onClick={() => handleSelectAndAdvance(choice)}
+                className={`w-full text-left px-4 py-3 rounded-xl border transition-all duration-150 ${active
+                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-200'
+                    : 'bg-stone-900/60 border-stone-700/40 text-stone-300 hover:border-stone-600'
+                  }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`w-3 h-3 rounded-full border-2 shrink-0 transition-all ${active ? 'bg-amber-500 border-amber-500' : 'border-stone-600'
+                    }`} />
+                  <span className="text-sm leading-relaxed">{choice}</span>
+                </div>
+              </button>
+            );
+          })
         ) : (
-          <div className="text-slate-400 text-sm">No options available</div>
+          <div className="text-stone-500 text-sm">No options available</div>
         )}
       </div>
 
       {/* Save Indicator */}
       {currentResponse && (
-        <div className="flex items-center justify-center">
+        <div className="text-center">
           {saveIndicator ? (
-            <div className="text-xs text-emerald-400 font-medium">
-              ✓ Saved
-            </div>
+            <p className="text-xs text-emerald-400 font-medium">✓ Saved</p>
           ) : (
-            <div className="text-xs text-slate-500">
-              {isLastQuestion ? 'Selected. Click Next to analyze.' : 'Auto-advancing to next question...'}
-            </div>
+            <p className="text-xs text-stone-600">
+              {isLastQuestion ? 'Selected. Click Next to analyse.' : 'Auto-advancing to next question…'}
+            </p>
           )}
         </div>
       )}
 
-      {/* Navigation Info */}
-      <div className="text-xs text-slate-500 text-center">
-        {currentIndex === 0 ? (
-          <span>You can go back to adjust any previous response after completing all questions.</span>
-        ) : (
-          <span>Click Back to return to the previous question.</span>
-        )}
-      </div>
+      {/* Navigation hint */}
+      <p className="text-xs text-stone-600 italic text-center">
+        {currentIndex === 0
+          ? 'You can go back to adjust any previous response after completing all questions.'
+          : 'Click Back to return to the previous question.'}
+      </p>
     </div>
   );
 }

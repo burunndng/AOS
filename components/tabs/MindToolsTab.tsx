@@ -320,6 +320,13 @@ export default function MindToolsTab({
             color="amber"
             onStart={() => setActiveWizard('moral-reasoning')}
           />
+          <ToolCard
+            icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 20 })}
+            title="Reality Tunnel Flexibility"
+            description="Hold your beliefs as models rather than truth. Explore the map that became the territory — and find room to breathe."
+            color="amber"
+            onStart={() => setActiveWizard('reality-tunnel')}
+          />
           <button
             onClick={() => setShowCrisisTools(true)}
             className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg"

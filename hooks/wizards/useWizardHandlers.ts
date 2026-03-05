@@ -52,6 +52,7 @@ export function useWizardHandlers(
     immunityToChangeHistory = [],
     contextAIHistory = [],
     decisionWizardHistory = [],
+    realityTunnelHistory = [],
   } = history;
 
   const {
@@ -66,7 +67,8 @@ export function useWizardHandlers(
     setDraftPM, setDraftKegan, setDraftAttachment, setDraftRoleAlignment,
     setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftAdaptiveCycle, setDraftBioenergetics, setDraftMeditation,
     setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftMemoryRecon,
-    setLifeArchHistory, setDraftLifeArch
+    setLifeArchHistory, setDraftLifeArch,
+    setRealityTunnelHistory, setDraftRealityTunnel,
   } = setters;
 
   // --- Session Handlers ---
@@ -1631,6 +1633,64 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     navigateBack();
   }, [navigateBack]);
 
+  const handleSaveRealityTunnelSession = useCallback(async (session: coreTypes.RealityTunnelSession) => {
+    setRealityTunnelHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftRealityTunnel(null);
+    navigateBack();
+
+    if (userId) {
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'reality_tunnel',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Reality Tunnel] Failed to save session:', error);
+      }
+    }
+
+    const report = [
+      `# Reality Tunnel Flexibility Session`,
+      `- Tunnel: ${session.tunnelName}`,
+      `- Counter-tunnel: ${session.counterTunnelName}`,
+      `- Belief: ${session.belief}`,
+      `- Certainty shift: ${session.certaintyBefore} → ${session.certaintyAfter}`,
+      `- Relationship shift: ${session.relationshipShift}`,
+      `- Somatic flag: ${session.conservationFlag}`,
+      `- Weekly practice: ${session.weeklyPractice}`,
+      `- Flexibility insight: ${session.flexibilityInsight}`,
+      `- Routing: ${JSON.stringify(session.routing)}`,
+    ].join('\n');
+
+    const summary = `Reality Tunnel explored: "${session.tunnelName}" → certainty ${session.certaintyBefore}→${session.certaintyAfter}. Insight: ${session.flexibilityInsight}`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Reality Tunnel',
+        sessionId: session.id,
+        sessionName: session.tunnelName,
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile,
+        dataContext: {
+          totalSessions: realityTunnelHistory.length,
+          sessionsInLastWeek: realityTunnelHistory.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        },
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Reality Tunnel] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setRealityTunnelHistory, setDraftRealityTunnel, setIntegratedInsights, realityTunnelHistory, integratedInsights]);
+
   return {
     handleSaveBiasSession, handleSaveBiasFinderSession, handleSaveSOSession, handleSavePSSession,
     handleSavePMSession, handleSaveKeganSession, handleSaveAttachmentAssessment,
@@ -1640,6 +1700,7 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     handleSaveSchemaSession, handleSaveBioenergetics, handleSaveMeditationWizard, handleSaveImmunityToChange,
     handleSaveContextAIRootCause, handleSaveDecisionSession, handleSaveExaminingCoreBelief, handleSavePsychedelicJourneySession,
     handleSaveCoherenceAuditSession, handleSaveLifeArchSession, handleSaveRelationalFieldSession, handleSaveCulturalShadowSession,
-    handleSaveStatesTrainingSession, handleLaunchYangPractice, handleLaunchYinPractice
+    handleSaveStatesTrainingSession, handleLaunchYangPractice, handleLaunchYinPractice,
+    handleSaveRealityTunnelSession,
   };
 }
