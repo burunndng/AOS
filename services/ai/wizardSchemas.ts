@@ -346,9 +346,9 @@ export type LanguageLabOutput = z.infer<typeof LanguageLabOutputSchema>;
 
 export const relationshipEntrySchema = z.object({
   name: z.string(),
-  type: z.enum(['family','romantic','friendship','work','community']),
+  type: z.enum(['family', 'romantic', 'friendship', 'work', 'community']),
   connectionQuality: z.number().min(1).max(10),
-  conflictFrequency: z.enum(['rarely','monthly','weekly','daily']),
+  conflictFrequency: z.enum(['rarely', 'monthly', 'weekly', 'daily']),
   feltSense: z.string(),
   roleYouPlay: z.string(),
 });
@@ -358,9 +358,9 @@ export const relationalFieldSchema = z.object({
   dominantRole: z.string(),
   projectionTargets: z.array(z.string()),
   shadowHypothesis: z.string(),
-  attachmentPattern: z.enum(['secure','anxious','avoidant','disorganized']),
+  attachmentPattern: z.enum(['secure', 'anxious', 'avoidant', 'disorganized']),
   developmentalEdge: z.string(),
-  recommendedWizard: z.enum(['ifs','321','golden-shadow','attachment-practice','relational-blueprint']),
+  recommendedWizard: z.enum(['ifs', '321', 'golden-shadow', 'attachment-practice', 'relational-blueprint']),
   practicePerStrain: z.array(z.object({ relationship: z.string(), practice: z.string() })),
 });
 export type RelationalFieldAnalysis = z.infer<typeof relationalFieldSchema>;
@@ -375,8 +375,8 @@ export type RelationalFieldSynthesis = z.infer<typeof relationalFieldSynthesisSc
 export const relationalFieldShadowSchema = z.object({
   projectionTargets: z.array(z.string()),
   shadowHypothesis: z.string(),
-  attachmentPattern: z.enum(['secure','anxious','avoidant','disorganized']),
-  recommendedWizard: z.enum(['ifs','321','golden-shadow','attachment-practice','relational-blueprint']),
+  attachmentPattern: z.enum(['secure', 'anxious', 'avoidant', 'disorganized']),
+  recommendedWizard: z.enum(['ifs', '321', 'golden-shadow', 'attachment-practice', 'relational-blueprint']),
   practicePerStrain: z.array(z.object({ relationship: z.string(), practice: z.string() })),
 });
 export type RelationalFieldShadow = z.infer<typeof relationalFieldShadowSchema>;
@@ -419,9 +419,9 @@ export const culturalShadowSchema = z.object({
   collectiveShadowThemes: z.array(z.string()),
   personalAlignment: z.string(),
   inheritedBeliefs: z.array(z.string()),
-  altitudeEstimate: z.enum(['amber','orange','green','teal','turquoise']),
+  altitudeEstimate: z.enum(['amber', 'orange', 'green', 'teal', 'turquoise']),
   liberationMoves: z.array(z.object({ pattern: z.string(), practice: z.string() })),
-  recommendedWizard: z.enum(['321','golden-shadow','kegan','contemplative-inquiry']),
+  recommendedWizard: z.enum(['321', 'golden-shadow', 'kegan', 'contemplative-inquiry']),
 });
 export type CulturalShadowAnalysis = z.infer<typeof culturalShadowSchema>;
 
@@ -492,9 +492,9 @@ export type TextRefinementResult = z.infer<typeof textRefinementSchema>;
 
 export const chronobiologyWindowsSchema = z.object({
   windows: z.array(z.object({
-    windowType: z.enum(['peak-cognitive','secondary-cognitive','physical','social-relational','low-demand','creative-associative']),
+    windowType: z.enum(['peak-cognitive', 'secondary-cognitive', 'physical', 'social-relational', 'low-demand', 'creative-associative']),
     timeRange: z.string().min(3).max(60),
-    confidenceLevel: z.enum(['high','medium','low']),
+    confidenceLevel: z.enum(['high', 'medium', 'low']),
     evidenceSummary: z.string().min(10).max(200),
   })).length(6),
   dataQualityWarnings: z.array(z.string()),
@@ -505,7 +505,7 @@ export type ChronobiologyWindows = z.infer<typeof chronobiologyWindowsSchema>;
 export const chronobiologyMismatchSchema = z.object({
   findings: z.array(z.object({
     activity: z.string(),
-    status: z.enum(['aligned','mismatched','unscheduled']),
+    status: z.enum(['aligned', 'mismatched', 'unscheduled']),
     explanation: z.string().min(10).max(200),
     suggestedWindow: z.string().optional(),
   })),
@@ -552,3 +552,33 @@ export const messageRewriteSchema = z.object({
 });
 
 export type MessageRewrite = z.infer<typeof messageRewriteSchema>;
+
+// ─── Reality Tunnel Flexibility Wizard ───────────────────────────────────────
+
+export const originSynthesisSchema = z.object({
+  reflection: z.string().min(80).max(400),
+  acquisitionSummary: z.string().min(40).max(200),
+  transitionPrompt: z.string().min(40).max(300),
+});
+export type OriginSynthesis = z.infer<typeof originSynthesisSchema>;
+
+export const counterModelSchema = z.object({
+  strengthenedCounterModel: z.string().min(80).max(400),
+  additionalPerspectives: z.array(z.string().min(20)).min(1).max(3),
+  flexibilityObservation: z.string().min(40).max(200),
+});
+export type CounterModel = z.infer<typeof counterModelSchema>;
+
+export const realityTunnelIntegrationSchema = z.object({
+  beliefHonoring: z.string().min(50).max(300),
+  flexibilityHonoring: z.string().min(50).max(300),
+  processReflection: z.string().min(50).max(300),
+  weeklyPractice: z.string().min(30).max(200),
+  flexibilityInsight: z.string().min(20).max(120),
+  routing: z.object({
+    beliefDomain: z.enum(['self-identity', 'relationships', 'worldview', 'capabilities', 'other']),
+    originDepth: z.enum(['recent-learning', 'cultural-absorption', 'formative-experience', 'early-childhood']),
+    somaticSignificance: z.enum(['low', 'moderate', 'high']),
+  }),
+});
+export type RealityTunnelIntegration = z.infer<typeof realityTunnelIntegrationSchema>;
