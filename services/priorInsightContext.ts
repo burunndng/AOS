@@ -95,6 +95,8 @@ function isMindModality(mindToolType: string | undefined | null): boolean {
     'Coherence Audit',
     '4-Quadrant',
     'Reality Tunnel',
+    'cbm',
+    'interpretation'
   ];
   return mindKeywords.some(keyword => mindToolType.includes(keyword));
 }

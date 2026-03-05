@@ -48,6 +48,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Moral Reasoning',
     'Interoception',
     'Ultimate Concern',
+    'cbm-interpretation-lens',
     'Practice Designer',
     'Coherence Audit',
     'Relational Field Mapper',
@@ -519,6 +520,26 @@ export const practices: PracticesData = {
     },
   ],
   mind: [
+    {
+      id: 'cbm-interpretation-lens',
+      name: 'Interpretation Lens (CBM-I)',
+      description: 'Rapid conditioning drill to train your brain away from threat-based interpretations toward neutral or growth-based ones.',
+      why: 'Cognitive Bias Modification for Interpretation (CBM-I) works through conditioning, not cognitive restructuring. Fast trials and immediate reinforcement bypass conscious defenses.',
+      evidence: 'MacLeod & Mathews (2012) on Cognitive Bias Modification; Hertel & Mathews (2011)',
+      timePerWeek: 0.5, // 4 sessions x 5-7 mins
+      roi: 'VERY HIGH',
+      difficulty: 'Low',
+      affectsSystem: ['cognition', 'emotional-reactivity', 'anxiety'],
+      wizardKey: 'cbm-interpretation-lens',
+      how: [
+        'Open the Interpretation Lens tool.',
+        'Read the brief scenario provided.',
+        'Choose the interpretation that feels most constructive or neutral.',
+        'Complete the rapid-fire drill (14 scenarios) without overthinking.',
+        'Review your flexibility score at the end of the week.'
+      ],
+      customizationQuestion: 'Are there specific domains (e.g., relationships, work) where you feel easily threatened?'
+    },
     {
       id: 'deep-learning',
       name: 'Deep Learning & Focused Reading',
