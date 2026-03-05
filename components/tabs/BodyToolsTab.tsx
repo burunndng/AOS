@@ -108,7 +108,7 @@ export default function BodyToolsTab({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <BodyToolCard
-            icon={React.createElement(getIconComponent('NeuroVortex') || getIconComponent('VesselFrame') || 'div', { size: 28, className: 'text-teal-400' })}
+            icon={React.createElement(getIconComponent('VesselFrame') || 'div', { size: 28, className: 'text-teal-400' })}
             title="Nervous System State Check-In"
             description="Before cognitive or shadow work — locate your polyvagal state (Ventral/Sympathetic/Dorsal) and return to nervous system safety through somatic co-regulation and state-appropriate interventions."
             onStart={() => setActiveWizard('polyvagal-trainer')}
@@ -407,8 +407,8 @@ function WorkoutReportCard({
                   <div className="flex items-center gap-2 mb-2">
                     <h6 className="font-medium text-slate-100">{workout.name}</h6>
                     <span className={`text-xs px-2 py-0.5 rounded border ${workout.intensity === 'light' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
-                        workout.intensity === 'moderate' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
-                          'bg-red-500/20 text-red-300 border-red-500/30'
+                      workout.intensity === 'moderate' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
+                        'bg-red-500/20 text-red-300 border-red-500/30'
                       }`}>
                       {workout.intensity}
                     </span>

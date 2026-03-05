@@ -1,6 +1,8 @@
 /**
  * AXIS RPL Banner
  * Pattern detection banner - dismissible
+ *
+ * Design: stone-950 base · Semantic colors per trigger type
  */
 
 import React, { useState } from 'react';
@@ -27,35 +29,35 @@ export default function AXISRPLBanner({ trigger, onDismiss }: AXISRPLBannerProps
   const getBgColor = (type: RPLTrigger['type']) => {
     switch (type) {
       case 'anchor-review':
-        return 'bg-amber-950/40 border-amber-900/50';
+        return 'bg-amber-950/30 border-amber-500/20';
       case 'title-repetition':
-        return 'bg-orange-950/40 border-orange-900/50';
+        return 'bg-amber-950/20 border-amber-600/20';
       case 'high-frequency':
-        return 'bg-rose-950/40 border-rose-900/50';
+        return 'bg-red-950/20 border-red-500/20';
       case 'open-accumulation':
-        return 'bg-violet-950/40 border-violet-900/50';
+        return 'bg-violet-950/20 border-violet-500/20';
       default:
-        return 'bg-slate-900/40 border-slate-800/50';
+        return 'bg-stone-900/40 border-stone-700/30';
     }
   };
 
   const getTextColor = (type: RPLTrigger['type']) => {
     switch (type) {
       case 'anchor-review':
-        return 'text-amber-200';
+        return 'text-amber-300';
       case 'title-repetition':
-        return 'text-orange-200';
+        return 'text-amber-200';
       case 'high-frequency':
-        return 'text-rose-200';
+        return 'text-red-300';
       case 'open-accumulation':
-        return 'text-violet-200';
+        return 'text-violet-300';
       default:
-        return 'text-slate-300';
+        return 'text-stone-300';
     }
   };
 
   return (
-    <div className={`border rounded-lg p-4 ${getBgColor(trigger.type)}`}>
+    <div className={`border rounded-xl p-4 ${getBgColor(trigger.type)}`}>
       <div className="flex gap-3">
         <AlertCircle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${getTextColor(trigger.type)}`} />
         <div className="flex-1">
@@ -68,7 +70,7 @@ export default function AXISRPLBanner({ trigger, onDismiss }: AXISRPLBannerProps
         </div>
         <button
           onClick={handleDismiss}
-          className={`flex-shrink-0 ${getTextColor(trigger.type)} opacity-60 hover:opacity-100 transition-opacity`}
+          className={`flex-shrink-0 ${getTextColor(trigger.type)} opacity-60 hover:opacity-100 transition-all`}
         >
           <X size={18} />
         </button>
