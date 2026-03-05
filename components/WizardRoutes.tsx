@@ -56,6 +56,7 @@ const RelationalBlueprintWizard = lazy(() => import('./wizards/RelationalBluepri
 const PolyvagalWizard = lazy(() => import('./wizards/PolyvagalWizard'));
 const RealityTunnelWizard = lazy(() => import('./wizards/RealityTunnelWizard.tsx'));
 const RelationalPatternTracker = lazy(() => import('./wizards/RelationalPatternTracker.tsx'));
+const InterpretationLensWizard = lazy(() => import('./wizards/InterpretationLensWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -523,6 +524,12 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   isOpen={true}
                   onClose={() => navigateBack()}
                   userId={userId}
+                />
+              );
+            case 'cbm-interpretation-lens':
+              return (
+                <InterpretationLensWizard
+                  onClose={() => navigateBack()}
                 />
               );
             case 'coherence-audit':
