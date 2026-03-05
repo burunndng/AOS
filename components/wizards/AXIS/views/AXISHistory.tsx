@@ -1,10 +1,12 @@
 /**
  * AXIS History
  * Session history with filtering and session cards
+ *
+ * Design: stone-950 base · Violet secondary
  */
 
 import React, { useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, History as HistoryIcon } from 'lucide-react';
 import type { AXISSession } from '../../../../types';
 import AXISSessionCard from '../components/AXISSessionCard';
 
@@ -40,41 +42,43 @@ export default function AXISHistory({ sessions, onBack, onSelectSession }: AXISH
   ];
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      {/* Header */}
-      <div>
-        <button
-          onClick={onBack}
-          className="flex items-center gap-2 text-slate-400 hover:text-slate-300 transition-colors mb-4"
-        >
-          <ChevronLeft size={18} />
-          <span className="text-sm">Back</span>
-        </button>
-        <h2 className="text-2xl font-serif text-amber-50 mb-1">Session History</h2>
-        <p className="text-slate-400 text-sm">Review your past reflections and open sessions</p>
+    <div className="space-y-6">
+      {/* Chapter heading */}
+      <div className="text-center mb-2">
+        <div className="inline-block text-violet-400/60 mb-3"><HistoryIcon size={44} /></div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Session History</h2>
+        <p className="text-sm text-stone-400">Review your past reflections and open sessions</p>
       </div>
 
+      {/* Back */}
+      <button
+        onClick={onBack}
+        className="flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-all"
+      >
+        <ChevronLeft size={16} />
+        <span className="text-sm">Back</span>
+      </button>
+
       {/* Filter Tabs */}
-      <div className="flex gap-2">
+      <div className="flex gap-2 flex-wrap">
         {tabs.map(tab => (
           <button
             key={tab.value}
             onClick={() => setFilterTab(tab.value)}
-            className={`px-3 py-1 text-sm rounded-lg transition-colors ${
-              filterTab === tab.value
-                ? 'bg-amber-600 text-amber-50'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`}
+            className={`px-3 py-1.5 text-xs font-medium rounded-xl border transition-all duration-150 ${filterTab === tab.value
+                ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                : 'bg-stone-900/60 border-stone-700/40 text-stone-400 hover:border-stone-600'
+              }`}
           >
-            {tab.label} <span className="text-xs opacity-70">({tab.count})</span>
+            {tab.label} <span className="opacity-60">({tab.count})</span>
           </button>
         ))}
       </div>
 
       {/* Sessions List */}
       {filteredSessions.length === 0 ? (
-        <div className="text-center py-8">
-          <p className="text-slate-400 text-sm">
+        <div className="text-center py-12">
+          <p className="text-sm text-stone-500">
             {filterTab === 'main' && 'No sessions yet. Start one to begin.'}
             {filterTab === 'open' && 'No open sessions.'}
             {filterTab === 'closed' && 'No closed sessions yet.'}

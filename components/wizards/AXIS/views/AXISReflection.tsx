@@ -1,11 +1,14 @@
 /**
  * AXIS Reflection
  * Capture what stood out, what changed, what remains open
+ *
+ * Design: stone-950 base · Violet secondary
  */
 
 import React, { useState, useEffect } from 'react';
+import { ChevronLeft, BookOpen } from 'lucide-react';
 import type { AXISSession, AXISReflection, AXISAnchorMode } from '../../../../types';
-import { StorageManager } from '../../../../.claude/lib/storageManager.ts';
+
 
 const MAX_REFLECTION_LENGTH = 2000;
 const DRAFT_STORAGE_PREFIX = 'aura-AXIS-reflection-draft-';
@@ -56,7 +59,8 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
 
   // Load draft on mount
   useEffect(() => {
-    const raw = StorageManager.getUntyped(draftKey);
+    const rawStr = localStorage.getItem(draftKey);
+    const raw = rawStr ? JSON.parse(rawStr) : null;
     if (raw) {
       try {
         const draft = raw as any;
@@ -74,7 +78,7 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
   useEffect(() => {
     const draft = { salience, delta, residue, selfNoticing };
     try {
-      StorageManager.setUntyped(draftKey, draft);
+      localStorage.setItem(draftKey, JSON.stringify(draft));
     } catch (e) {
       console.error('[AXIS] Failed to save reflection draft:', e);
     }
@@ -85,7 +89,7 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
   const handleContinue = () => {
     if (canContinue) {
       // Clear draft on success
-      StorageManager.delete(draftKey);
+      localStorage.removeItem(draftKey);
       onComplete({
         salience: salience.trim(),
         delta: delta.trim() || undefined,
@@ -95,96 +99,79 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
     }
   };
 
+  const FieldBlock = ({ label, required, value, onChange, placeholder, rows = 3 }: {
+    label: string; required?: boolean; value: string; onChange: (v: string) => void; placeholder: string; rows?: number;
+  }) => (
+    <div>
+      <div className="flex items-center justify-between mb-2">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500">
+          {label}{required && ' *'}
+        </p>
+        <span className="text-xs text-stone-600">{value.length} / {MAX_REFLECTION_LENGTH}</span>
+      </div>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
+        placeholder={placeholder}
+        rows={rows}
+        className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition-all"
+      />
+    </div>
+  );
+
   return (
-    <div className="space-y-6 max-w-2xl">
-      {/* Header */}
-      <div>
-        <h2 className="text-2xl font-serif text-amber-50 mb-1">{session.title}</h2>
-        <p className="text-slate-400 text-sm">Capture what mattered</p>
+    <div className="space-y-6">
+      {/* Chapter heading */}
+      <div className="text-center mb-2">
+        <div className="inline-block text-violet-400/60 mb-3"><BookOpen size={44} /></div>
+        <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">{session.title}</h2>
+        <p className="text-sm text-stone-400">Capture what mattered</p>
       </div>
 
-      {/* What stood out */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
-            Reflection *
-          </label>
-          <span className="text-xs text-slate-500">{salience.length} / {MAX_REFLECTION_LENGTH}</span>
-        </div>
-        <textarea
-          value={salience}
-          onChange={(e) => setSalience(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
-          placeholder={prompts.salience}
-          rows={4}
-          className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
-        />
-      </div>
+      <FieldBlock
+        label="Reflection"
+        required
+        value={salience}
+        onChange={setSalience}
+        placeholder={prompts.salience}
+        rows={4}
+      />
 
-      {/* What changed */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
-            What changed, if anything?
-          </label>
-          <span className="text-xs text-slate-500">{delta.length} / {MAX_REFLECTION_LENGTH}</span>
-        </div>
-        <textarea
-          value={delta}
-          onChange={(e) => setDelta(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
-          placeholder={prompts.delta}
-          rows={3}
-          className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
-        />
-      </div>
+      <FieldBlock
+        label="What changed, if anything?"
+        value={delta}
+        onChange={setDelta}
+        placeholder={prompts.delta}
+      />
 
-      {/* What remains open */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
-            What remains open?
-          </label>
-          <span className="text-xs text-slate-500">{residue.length} / {MAX_REFLECTION_LENGTH}</span>
-        </div>
-        <textarea
-          value={residue}
-          onChange={(e) => setResidue(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
-          placeholder={prompts.residue}
-          rows={3}
-          className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
-        />
-      </div>
+      <FieldBlock
+        label="What remains open?"
+        value={residue}
+        onChange={setResidue}
+        placeholder={prompts.residue}
+      />
 
-      {/* Self-noticing (obsolescence scaffolding) */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-semibold text-amber-200 uppercase tracking-wider">
-            Self-noticing (optional)
-          </label>
-          <span className="text-xs text-slate-500">{selfNoticing.length} / {MAX_REFLECTION_LENGTH}</span>
-        </div>
-        <textarea
-          value={selfNoticing}
-          onChange={(e) => setSelfNoticing(e.target.value.slice(0, MAX_REFLECTION_LENGTH))}
-          placeholder="What are you now noticing on your own that AXIS used to surface for you?"
-          rows={3}
-          className="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-600 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-colors resize-none"
-        />
-      </div>
+      <FieldBlock
+        label="Self-noticing (optional)"
+        value={selfNoticing}
+        onChange={setSelfNoticing}
+        placeholder="What are you now noticing on your own that AXIS used to surface for you?"
+      />
 
-      {/* Buttons */}
-      <div className="space-y-2">
+      {/* Footer */}
+      <div className="flex items-center justify-between pt-4 border-t border-stone-800/60">
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all"
+        >
+          <ChevronLeft size={16} /> Back
+        </button>
         <button
           onClick={handleContinue}
           disabled={!canContinue}
-          className="w-full px-4 py-3 bg-amber-600 text-amber-50 rounded-lg hover:bg-amber-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20"
         >
           Save Reflection
-        </button>
-        <button
-          onClick={onBack}
-          className="w-full px-4 py-3 bg-slate-800 text-slate-100 rounded-lg hover:bg-slate-700 transition-colors font-medium"
-        >
-          Back
         </button>
       </div>
     </div>
