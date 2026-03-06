@@ -299,7 +299,7 @@ export default function AdvaitaMasterCoach({ onClose, userId }: AdvaitaMasterCoa
       timestamp: new Date().toISOString(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    updateDraft((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
 
@@ -333,13 +333,13 @@ Respond directly to the user's message with the teaching transmission. Keep it c
           content: assistantResponse.trim(),
           timestamp: new Date().toISOString(),
         };
-        setMessages((prev) => [...prev, assistantMessage]);
+        updateDraft((prev) => [...prev, assistantMessage]);
       }
     } catch (error) {
       console.error('Error getting response:', error);
       // Fallback response if API fails — deduplicate to avoid stacking
       const FALLBACK_TEXT = 'The connection to the teaching is temporarily interrupted. Please check your API credits or try again shortly.';
-      setMessages((prev) => {
+      updateDraft((prev) => {
         const lastMsg = prev[prev.length - 1];
         // Don't stack identical fallback messages
         if (lastMsg?.role === 'assistant' && lastMsg.content === FALLBACK_TEXT) {
