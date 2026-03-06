@@ -386,25 +386,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </div>
         </section>
 
-        <SectionDivider />
-
-        <section className="space-y-4 pb-4">
-          <div>
-            <h2 className="text-2xl font-bold font-serif text-amber-300 mb-1">The Spirit in Integral Theory</h2>
-            <p className="text-sm text-slate-400">How the spiritual dimension maps across the Integral framework — states of consciousness, contemplative stages, and the vertical depth of the AQAL model.</p>
-          </div>
-          <figure className="relative bg-slate-950/60 border border-amber-500/20 rounded-lg overflow-hidden">
-            <img
-              src="https://files.catbox.moe/jaue90.png"
-              alt="The Spirit in Integral Theory — a map of spiritual dimensions across AQAL quadrants"
-              className="w-full"
-              loading="lazy"
-            />
-            <figcaption className="px-4 py-2 text-xs text-slate-500 border-t border-amber-500/10 italic">
-              Integral framework map: spiritual dimensions, states of consciousness, and contemplative stages across the four quadrants.
-            </figcaption>
-          </figure>
-        </section>
       </div>
     </div>
   );
