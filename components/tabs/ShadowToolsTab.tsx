@@ -156,7 +156,7 @@ export default function ShadowToolsTab({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
             <ShadowToolCard
-              icon={<WorldEngineIcon size={32} strokeWidth={1} />}
+              icon={<WorldEngineIcon size={32} />}
               title="Internal Family Systems"
               description="A systematic dialogue protocol to unblend from protective psychology, interface with exiled components, and restore core Self-leadership."
               onStart={onStartIFS}
@@ -164,7 +164,7 @@ export default function ShadowToolsTab({
               onResume={() => onResumeIFS(draftIFSSession?.linkedInsightId)}
             />
             <ShadowToolCard
-              icon={<UmbraFragmentIcon size={32} strokeWidth={1} />}
+              icon={<UmbraFragmentIcon size={32} />}
               title="3-2-1 Shadow Process"
               description="An alchemical technique to integrate fractured psyche elements projected onto others. Move the pattern from 'them' to 'you'."
               onStart={onStart321}
@@ -172,13 +172,13 @@ export default function ShadowToolsTab({
               onResume={() => onResume321(draft321Session?.linkedInsightId)}
             />
             <ShadowToolCard
-              icon={<VoidEclipseIcon size={32} strokeWidth={1} />}
+              icon={<VoidEclipseIcon size={32} />}
               title="Memory Reconsolidation"
               description="Unwind implicit emotional beliefs by juxtaposing historic truths with lived contradictory experiences. Rewire reactive roots."
               onStart={onStartMemoryRecon}
             />
             <ShadowToolCard
-              icon={<EngramArchiveIcon size={32} strokeWidth={1} />}
+              icon={<EngramArchiveIcon size={32} />}
               title="Shadow Journal"
               description="A sequence of six structured inquiries designed to archaeologically mine triggers, recurring dreams, and persistent emotional loops."
               onStart={onStartShadowJournal}
@@ -198,7 +198,7 @@ export default function ShadowToolsTab({
               <div className="lg:w-5/12">
                 <div className="flex items-center gap-5 mb-8">
                   <div className="text-purple-400/90 group-hover:text-purple-400 transition-colors duration-500">
-                    <RelationalWebIcon size={36} strokeWidth={1} />
+                    <RelationalWebIcon size={36} />
                   </div>
                   <h3 className="text-3xl sm:text-4xl font-normal tracking-tight font-serif text-neutral-100">Relational Architecture</h3>
                 </div>
@@ -234,8 +234,8 @@ export default function ShadowToolsTab({
                           key={style}
                           onClick={() => setSelectedAttachmentStyle(style)}
                           className={`min-h-[44px] px-5 sm:px-6 rounded-xl font-mono text-[10px] uppercase tracking-[0.2em] transition-all duration-300 border ${selectedAttachmentStyle === style
-                              ? 'bg-neutral-800 border-neutral-600 text-white shadow-inner'
-                              : 'bg-neutral-950/60 border-neutral-900 text-neutral-500 hover:text-neutral-300 hover:border-neutral-700'
+                            ? 'bg-neutral-800 border-neutral-600 text-white shadow-inner'
+                            : 'bg-neutral-950/60 border-neutral-900 text-neutral-500 hover:text-neutral-300 hover:border-neutral-700'
                             }`}
                         >
                           {style}
@@ -294,10 +294,10 @@ export default function ShadowToolsTab({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {[
-              { id: 'golden-shadow', title: 'Golden Shadow', desc: 'Identify and reclaim the profound positive qualities you obsessively project onto revered figures.', icon: <SeedOfLifeIcon size={24} strokeWidth={1.5} /> },
-              { id: 'schema-detective', title: 'Schema Detective', desc: 'Isolate the specific Early Maladaptive Schemas fundamentally dictating your emotional reactions.', icon: <TransformativeArcIcon size={24} strokeWidth={1} /> },
-              { id: 'schema-reflection', title: 'Schema Reflection', desc: 'Systematically explore emotional blueprints via targeted self-rating and free journaling.', icon: <FocusApertureIcon size={24} strokeWidth={1} /> },
-              { id: 'attachment-practice', title: 'Attachment Rewiring', desc: 'Deliberate exposure practices to shift avoiding or anxious patterns toward secure baseline.', icon: <DyadBridgeIcon size={24} strokeWidth={1} /> },
+              { id: 'golden-shadow', title: 'Golden Shadow', desc: 'Identify and reclaim the profound positive qualities you obsessively project onto revered figures.', icon: <SeedOfLifeIcon size={24} /> },
+              { id: 'schema-detective', title: 'Schema Detective', desc: 'Isolate the specific Early Maladaptive Schemas fundamentally dictating your emotional reactions.', icon: <TransformativeArcIcon size={24} /> },
+              { id: 'schema-reflection', title: 'Schema Reflection', desc: 'Systematically explore emotional blueprints via targeted self-rating and free journaling.', icon: <FocusApertureIcon size={24} /> },
+              { id: 'attachment-practice', title: 'Attachment Rewiring', desc: 'Deliberate exposure practices to shift avoiding or anxious patterns toward secure baseline.', icon: <DyadBridgeIcon size={24} /> },
             ].map(tool => (
               <button
                 key={tool.id}
@@ -333,12 +333,12 @@ export default function ShadowToolsTab({
           {showAdvancedTools && (
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 animate-fade-in pt-12">
               {[
-                { id: 'psychedelic', title: 'Entheogenic Protocol', desc: 'Precision framework for the preparation and subsequent integration of profound psychedelic journeys.', action: onOpenPsychedelicHub, icon: <HermeticVesselIcon size={20} strokeWidth={1} /> },
-                { id: 'axis', title: 'AXIS Frame', desc: 'Configure unyielding, adversarial AI for deep, uncomfortable analytical sessions.', icon: <ThirdEyeIcon size={20} strokeWidth={1} /> },
-                { id: 'relational', title: 'Pattern Matrix', desc: 'Identify reactive cycle loops occurring across your entire social environment.', icon: <SynapseNetworkIcon size={20} strokeWidth={1} /> },
-                { id: 'dbt-coach', title: 'DBT Automaton', desc: 'Drill critical Dialectical Behavior Therapy skills locally via deterministic logic.', icon: <DBTCoachMandalaIcon size={20} strokeWidth={1} /> },
-                { id: 'therapy-style', title: 'Modality Mapping', desc: 'Quantitatively align your neurobiological wiring with the optimal psychotherapeutic approach.', icon: <MoralCompassIcon size={20} strokeWidth={1} /> },
-                { id: 'cultural-shadow', title: 'Cultural Unwinding', desc: 'Excavate and inspect the deeply conditioned scripts your culture successfully installed in you.', icon: <StructuralLatticeIcon size={20} strokeWidth={1} /> },
+                { id: 'psychedelic', title: 'Entheogenic Protocol', desc: 'Precision framework for the preparation and subsequent integration of profound psychedelic journeys.', action: onOpenPsychedelicHub, icon: <HermeticVesselIcon size={20} /> },
+                { id: 'axis', title: 'AXIS Frame', desc: 'Configure unyielding, adversarial AI for deep, uncomfortable analytical sessions.', icon: <ThirdEyeIcon size={20} /> },
+                { id: 'relational', title: 'Pattern Matrix', desc: 'Identify reactive cycle loops occurring across your entire social environment.', icon: <SynapseNetworkIcon size={20} /> },
+                { id: 'dbt-coach', title: 'DBT Automaton', desc: 'Drill critical Dialectical Behavior Therapy skills locally via deterministic logic.', icon: <DBTCoachMandalaIcon size={20} /> },
+                { id: 'therapy-style', title: 'Modality Mapping', desc: 'Quantitatively align your neurobiological wiring with the optimal psychotherapeutic approach.', icon: <MoralCompassIcon size={20} /> },
+                { id: 'cultural-shadow', title: 'Cultural Unwinding', desc: 'Excavate and inspect the deeply conditioned scripts your culture successfully installed in you.', icon: <StructuralLatticeIcon size={20} /> },
               ].map(tool => (
                 <button
                   key={tool.id}
