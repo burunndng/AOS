@@ -64,7 +64,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
             <div className="p-2 bg-slate-800 rounded-lg border border-slate-700">
               <MerkabaIcon className="text-slate-300" size={28} />
             </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-mono text-slate-100 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif font-light italic text-stone-100" style={{ letterSpacing: '0.01em' }}>
               Tool Guide Hub
             </h1>
           </div>
