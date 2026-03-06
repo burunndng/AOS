@@ -1,4 +1,4 @@
-import React, { useReducer, useEffect } from 'react';
+import React, { useReducer, useEffect, useState } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../shared/ToastContext';
@@ -130,6 +130,7 @@ function reducer(state: State, action: Action): State {
 export default function InterpretationLensWizard({ onClose, onSave }: WizardProps) {
   const { user } = useAuth();
   const { addToast } = useToast();
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [state, dispatch] = useReducer(reducer, {
     status: 'IDLE',
     profile: null,
@@ -194,7 +195,14 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
     dispatch({ type: 'START_ONBOARDING', scenarios: getOnboardingScenarios() });
   };
 
-  const handleChoice = async (type: 'threat' | 'neutral' | 'growth') => {
+  const handleChoice = (type: 'threat' | 'neutral' | 'growth') => {
+    if (selectedAnswer) return; // already committed
+    setSelectedAnswer(type);
+    setTimeout(() => doAdvance(type), 400);
+  };
+
+  const doAdvance = async (type: 'threat' | 'neutral' | 'growth') => {
+    setSelectedAnswer(null);
     if (!user) return;
     const scenario = state.scenarios[state.currentScenarioIndex];
     const responseTime = Date.now() - state.startTime;
@@ -260,6 +268,11 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
       }
     }
   };
+
+  // Reset selection whenever the scenario changes
+  useEffect(() => {
+    setSelectedAnswer(null);
+  }, [state.currentScenarioIndex]);
 
   useEffect(() => {
     if (state.feedbackMsg) {
@@ -416,7 +429,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             SCENARIO {state.currentScenarioIndex + 1} OF {state.scenarios.length}
           </div>
           <div className="w-full max-w-md mx-auto h-0.5 bg-stone-800 rounded-full mt-2">
-            <div 
+            <div
               className="h-full bg-amber-500/70 rounded-full transition-all duration-300"
               style={{ width: `${((state.currentScenarioIndex + 1) / state.scenarios.length) * 100}%` }}
             />
@@ -428,15 +441,27 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
         </h3>
 
         <div className="w-full max-w-lg space-y-2.5">
-          {drillOptions.map((opt, i) => (
-            <button
-              key={i}
-              onClick={() => handleChoice(opt.type)}
-              className="w-full p-4 text-left rounded-xl bg-stone-900/50 border border-stone-700/30 text-stone-300 text-sm leading-relaxed hover:border-amber-500/40 hover:bg-stone-900/70 active:bg-amber-500/10 active:border-amber-500/40 transition-colors duration-150"
-            >
-              {opt.text}
-            </button>
-          ))}
+          {drillOptions.map((opt, i) => {
+            const isSelected = selectedAnswer === opt.type;
+            const isDisabled = selectedAnswer !== null;
+            return (
+              <button
+                key={i}
+                onClick={() => handleChoice(opt.type)}
+                disabled={isDisabled}
+                className={[
+                  'w-full p-4 text-left rounded-xl text-sm leading-relaxed transition-all duration-200',
+                  isSelected
+                    ? 'bg-amber-500/20 border border-amber-500/60 text-amber-100 scale-[0.99]'
+                    : isDisabled
+                      ? 'bg-stone-900/30 border border-stone-800/20 text-stone-500 cursor-not-allowed'
+                      : 'bg-stone-900/50 border border-stone-700/30 text-stone-300 hover:border-amber-500/40 hover:bg-stone-900/70 active:bg-amber-500/10 active:border-amber-500/40 cursor-pointer'
+                ].join(' ')}
+              >
+                {opt.text}
+              </button>
+            );
+          })}
         </div>
 
         <div className="h-8 mt-4 w-full flex items-center justify-center">
@@ -489,9 +514,9 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             <FocusApertureIcon className="size-12 text-amber-400/60" />
             <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2">INTERPRETATION LENS</div>
             <h2 className="text-2xl font-serif font-light text-stone-100 mt-2 mb-4">Calibrate Your Lens</h2>
-            
+
             <p className="text-sm text-stone-400 max-w-lg mx-auto leading-relaxed text-center mb-6">
-              This module trains your mind to break habitual threat responses by rapidly conditioning neutral and growth-oriented interpretations. 
+              This module trains your mind to break habitual threat responses by rapidly conditioning neutral and growth-oriented interpretations.
               First, we establish your baseline assessment (takes about 3 minutes). Don't overthink. Speed reveals pattern.
             </p>
 
@@ -515,11 +540,11 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             <FocusApertureIcon className="size-12 text-amber-400/60" />
             <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2">SESSION {state.profile.sessionCount + 1}</div>
             <h2 className="text-2xl font-serif font-light text-stone-100 mt-2 mb-4">Ready to Train</h2>
-            
+
             <p className="text-sm text-stone-400 text-center max-w-lg mx-auto mb-6">
               14 rapid scenarios. Choose the healthiest interpretation. Speed matters — your first instinct is the data.
             </p>
-            
+
             {isBlocked ? (
               <div className="bg-stone-900/30 border border-stone-700/20 rounded-xl p-5 max-w-md w-full flex flex-col items-center text-center mt-4">
                 <Clock className="size-8 text-stone-500 mb-4" />
@@ -567,7 +592,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             <PatternMandalaIcon className="size-12 text-amber-400/60" />
             <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2">BASELINE COMPLETE</div>
             <h2 className="text-2xl font-serif font-light text-stone-100 text-center mb-4">Your Bias Fingerprint</h2>
-            
+
             <p className="text-sm text-stone-400 text-center max-w-lg mx-auto mb-6">
               Your initial pattern has been mapped across four domains. Training will focus on your areas of highest threat bias.
             </p>
@@ -616,7 +641,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             <TransformativeArcIcon className="size-10 text-amber-400/60" />
             <div className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-2">POST-SESSION</div>
             <h2 className="text-2xl font-serif font-light text-stone-100 text-center mb-4">Brief Reflection</h2>
-            
+
             <p className="text-sm text-stone-400 text-center max-w-lg mx-auto mb-2">
               Before we log this session, a moment to notice. What patterns did you catch yourself in?
             </p>
@@ -629,7 +654,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
               <div className="flex flex-col items-center">
                 <span className="text-[10px] text-stone-500 uppercase font-bold tracking-widest mb-1">Avg Speed</span>
                 <span className="font-mono text-amber-400/80 text-sm">
-                  {state.trials.length > 0 
+                  {state.trials.length > 0
                     ? Math.round(state.trials.reduce((acc, t) => acc + t.responseTimeMs, 0) / state.trials.length)
                     : 0}ms
                 </span>
@@ -647,14 +672,14 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             </div>
 
             <div className="flex flex-col items-center gap-4">
-              <button 
-                onClick={() => submitSession(state.reflectionText)} 
+              <button
+                onClick={() => submitSession(state.reflectionText)}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/20 duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25"
               >
                 <span>Save Session</span>
                 <Save className="size-4" />
               </button>
-              <button 
+              <button
                 onClick={() => submitSession('')}
                 className="text-xs text-stone-500 hover:text-stone-400 underline cursor-pointer focus:outline-none bg-transparent border-none p-0"
               >
@@ -709,7 +734,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
                 <h2 className="text-2xl font-serif font-light text-stone-100 text-center mb-1">Flexibility Report</h2>
                 <p className="text-xs text-stone-500 text-center">Week {state.weeklyReviewData.weekNumber} · {state.weeklyReviewData.sessionsCompleted} sessions</p>
               </div>
-              
+
               <div className="h-px bg-stone-800 mx-6" />
 
               <div className="px-6 py-5">
@@ -759,7 +784,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
               <div className="px-6 py-6 text-center bg-black/20">
                 <div className="text-base font-serif text-amber-300 italic">"We do not see the world as it is. We see it as we are."</div>
-                <div className="mt-3 text-xs text-stone-600 italic">This review interprets your interpretations — a lens examining lenses.<br/>The flexibility it measures is itself a constructed metric.</div>
+                <div className="mt-3 text-xs text-stone-600 italic">This review interprets your interpretations — a lens examining lenses.<br />The flexibility it measures is itself a constructed metric.</div>
               </div>
             </div>
 

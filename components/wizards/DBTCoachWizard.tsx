@@ -84,10 +84,10 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
 
   // Diary state
   const [diaryStep, setDiaryStep] = useState<DiaryStep>('emotions');
-  const [diaryEmotions, setDiaryEmotions] = useState<Array<{ name: string; intensity: 1|2|3|4|5 }>>([]);
+  const [diaryEmotions, setDiaryEmotions] = useState<Array<{ name: string; intensity: 1 | 2 | 3 | 4 | 5 }>>([]);
   const [diaryUrges, setDiaryUrges] = useState<Array<{ description: string; acted: boolean }>>([]);
   const [diarySkills, setDiarySkills] = useState<DBTSkill[]>([]);
-  const [diaryEffectiveness, setDiaryEffectiveness] = useState<1|2|3|4|5>(3);
+  const [diaryEffectiveness, setDiaryEffectiveness] = useState<1 | 2 | 3 | 4 | 5>(3);
   const [diaryNotes, setDiaryNotes] = useState('');
   const [customEmotion, setCustomEmotion] = useState('');
   const [newUrge, setNewUrge] = useState('');
@@ -97,6 +97,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
   const [urgeRating, setUrgeRating] = useState(7);
   const [urgeHistory, setUrgeHistory] = useState<Array<{ rating: number; time: string }>>([]);
   const [urgeStarted, setUrgeStarted] = useState(false);
+  const [showUrgeCompleteBridge, setShowUrgeCompleteBridge] = useState(false);
 
   // Wallet UI
   const [showWalletSave, setShowWalletSave] = useState<string | null>(null);
@@ -175,6 +176,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
       setUrgeStarted(false);
       setUrgeHistory([]);
       setUrgeRating(7);
+      setShowUrgeCompleteBridge(false);
       setPhase('urge-surf');
     } else {
       setShowSudsBefore(true);
@@ -711,16 +713,14 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                   {state.currentSession.messages.map((msg) => (
                     <div
                       key={msg.id}
-                      className={`p-3.5 rounded-xl group ${
-                        msg.role === 'user'
+                      className={`p-3.5 rounded-xl group ${msg.role === 'user'
                           ? 'bg-purple-900/30 ml-6 sm:ml-12 border border-purple-500/20'
                           : 'bg-stone-800/50 mr-6 sm:mr-12 border border-stone-700/30'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className={`text-[10px] font-medium uppercase tracking-wider ${
-                          msg.role === 'user' ? 'text-purple-400' : 'text-stone-500'
-                        }`}>
+                        <span className={`text-[10px] font-medium uppercase tracking-wider ${msg.role === 'user' ? 'text-purple-400' : 'text-stone-500'
+                          }`}>
                           {msg.role === 'user' ? 'You' : inRoleplay ? 'Them' : 'Coach'}
                         </span>
                         {msg.role === 'assistant' && (
@@ -979,12 +979,38 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                     Check in
                   </button>
                   <button
-                    onClick={() => setPhase('complete')}
+                    onClick={() => setShowUrgeCompleteBridge(true)}
                     className="flex-1 py-3 bg-emerald-700/60 hover:bg-emerald-600/60 text-emerald-200 rounded-xl text-sm font-medium transition-all min-h-[44px]"
                   >
                     I'm through it
                   </button>
                 </div>
+
+                {showUrgeCompleteBridge && (
+                  <div className="p-4 bg-teal-950/30 border border-teal-700/30 rounded-xl space-y-3 mt-4">
+                    <p className="text-sm text-teal-200 font-medium">The urge passed. 🌊</p>
+                    <p className="text-xs text-stone-400">
+                      There's often an emotion underneath. Want to sit with it for a moment?
+                    </p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          setShowUrgeCompleteBridge(false);
+                          handleModeSelect('learn'); // opens chat in learn mode, AI will offer MoCE
+                        }}
+                        className="flex-1 py-2 bg-teal-700/60 hover:bg-teal-600/60 text-teal-200 rounded-lg text-sm transition-all min-h-[44px]"
+                      >
+                        Yes, sit with it
+                      </button>
+                      <button
+                        onClick={() => setPhase('complete')}
+                        className="flex-1 py-2 bg-stone-800/60 text-stone-400 rounded-lg text-sm transition-all min-h-[44px]"
+                      >
+                        I'm done
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1006,10 +1032,9 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
             {/* Progress */}
             <div className="flex items-center gap-2">
               {(['emotions', 'urges', 'skills', 'effectiveness', 'notes', 'review'] as DiaryStep[]).map((step, i) => (
-                <div key={step} className={`flex-1 h-1 rounded-full transition-colors ${
-                  ['emotions', 'urges', 'skills', 'effectiveness', 'notes', 'review'].indexOf(diaryStep) >= i
+                <div key={step} className={`flex-1 h-1 rounded-full transition-colors ${['emotions', 'urges', 'skills', 'effectiveness', 'notes', 'review'].indexOf(diaryStep) >= i
                     ? 'bg-purple-500' : 'bg-stone-700'
-                }`} />
+                  }`} />
               ))}
             </div>
 
@@ -1028,11 +1053,10 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                           setDiaryEmotions(prev => [...prev, { name: e, intensity: 3 }]);
                         }
                       }}
-                      className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
-                        diaryEmotions.find(d => d.name === e)
+                      className={`px-3 py-1.5 rounded-full text-sm border transition-all ${diaryEmotions.find(d => d.name === e)
                           ? 'bg-purple-700/60 border-purple-500/60 text-purple-200'
                           : 'bg-stone-800/60 border-stone-700/40 text-stone-400 hover:border-purple-500/40'
-                      }`}
+                        }`}
                     >
                       {e}
                     </button>
@@ -1071,13 +1095,12 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                       <div key={i} className="flex items-center gap-3">
                         <span className="text-sm text-stone-300 w-24 truncate capitalize">{e.name}</span>
                         <div className="flex gap-1 flex-1">
-                          {([1,2,3,4,5] as const).map(n => (
+                          {([1, 2, 3, 4, 5] as const).map(n => (
                             <button
                               key={n}
                               onClick={() => setDiaryEmotions(prev => prev.map((d, j) => j === i ? { ...d, intensity: n } : d))}
-                              className={`flex-1 py-1.5 rounded text-xs font-medium transition-all ${
-                                e.intensity >= n ? 'bg-purple-600 text-white' : 'bg-stone-800 text-stone-500'
-                              }`}
+                              className={`flex-1 py-1.5 rounded text-xs font-medium transition-all ${e.intensity >= n ? 'bg-purple-600 text-white' : 'bg-stone-800 text-stone-500'
+                                }`}
                             >
                               {n}
                             </button>
@@ -1169,11 +1192,10 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                       onClick={() => setDiarySkills(prev =>
                         prev.includes(skill) ? prev.filter(s => s !== skill) : [...prev, skill]
                       )}
-                      className={`p-2.5 rounded-xl text-left text-xs border transition-all ${
-                        diarySkills.includes(skill)
+                      className={`p-2.5 rounded-xl text-left text-xs border transition-all ${diarySkills.includes(skill)
                           ? 'bg-purple-700/60 border-purple-500/60 text-purple-200'
                           : 'bg-stone-800/60 border-stone-700/40 text-stone-400 hover:border-purple-500/40'
-                      }`}
+                        }`}
                     >
                       {DBT_SKILLS_METADATA[skill].name}
                     </button>
@@ -1193,17 +1215,16 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                   <p className="text-sm text-stone-500">How effective were your coping skills today?</p>
                 </div>
                 <div className="flex gap-2">
-                  {([1,2,3,4,5] as const).map(n => (
+                  {([1, 2, 3, 4, 5] as const).map(n => (
                     <button
                       key={n}
                       onClick={() => setDiaryEffectiveness(n)}
-                      className={`flex-1 py-4 rounded-xl text-lg font-bold transition-all ${
-                        diaryEffectiveness === n
+                      className={`flex-1 py-4 rounded-xl text-lg font-bold transition-all ${diaryEffectiveness === n
                           ? 'bg-purple-600 text-white'
                           : 'bg-stone-800/60 text-stone-500 hover:bg-stone-700/60'
-                      }`}
+                        }`}
                     >
-                      {'★'.repeat(n)}{'☆'.repeat(5-n)}
+                      {'★'.repeat(n)}{'☆'.repeat(5 - n)}
                     </button>
                   ))}
                 </div>
@@ -1267,7 +1288,7 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
                   </div>
                   <div>
                     <span className="text-stone-500 text-xs uppercase tracking-wider">Effectiveness</span>
-                    <p className="text-stone-300 mt-1">{'★'.repeat(diaryEffectiveness)}{'☆'.repeat(5-diaryEffectiveness)}</p>
+                    <p className="text-stone-300 mt-1">{'★'.repeat(diaryEffectiveness)}{'☆'.repeat(5 - diaryEffectiveness)}</p>
                   </div>
                   {diaryNotes && (
                     <div>
@@ -1356,22 +1377,45 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
             <h2 className="font-serif text-xl text-purple-300">What's Next</h2>
             <p className="text-sm text-stone-400">Practices that deepen what you've started:</p>
             <div className="grid grid-cols-1 gap-2">
-              {[
-                { label: 'IFS — Explore the part that needed coping', wizard: 'ifs' },
-                { label: 'Shadow Journaling — Write what arose', wizard: 'shadow-journaling' },
-                { label: 'Somatic Generator — Ground the body', wizard: 'somatic-generator' },
-                { label: 'Interoception — Body check-in', wizard: 'interoception' },
-              ].map(({ label, wizard }) => (
-                <button
-                  key={wizard}
-                  className="text-left p-3 bg-stone-900 border border-stone-700 rounded-lg text-sm text-stone-300 hover:border-purple-700 min-h-[44px] transition-all"
-                  onClick={() => {
-                    onClose?.();
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
+              {(() => {
+                const practicedSkillsSet = new Set<DBTSkill>([
+                  ...(state?.currentSession?.messages
+                    .filter(m => m.metadata?.skillTaught)
+                    .map(m => m.metadata!.skillTaught!) ?? []),
+                  ...diarySkills,
+                ]);
+
+                const HANDOFF_OPTIONS: { label: string; wizard: string; condition?: boolean }[] = [
+                  { label: 'IFS — Explore the part that needed coping', wizard: 'ifs' },
+                  { label: 'Shadow Journaling — Write what arose', wizard: 'shadow-journaling' },
+                  {
+                    label: 'Somatic Generator — Ground what you felt in the body',
+                    wizard: 'somatic-generator',
+                    condition: ['tipp', 'abc_please', 'build_mastery', 'radical_acceptance',
+                      'mindfulness_of_current_emotion'].some(s => practicedSkillsSet.has(s as DBTSkill)),
+                  },
+                  {
+                    label: 'Interoception — Body check-in after sitting with emotion',
+                    wizard: 'interoception',
+                    condition: ['observe', 'describe', 'wise_mind', 'mindfulness_of_current_emotion',
+                      'nonjudgmental'].some(s => practicedSkillsSet.has(s as DBTSkill)),
+                  },
+                ];
+
+                const handoffItems = HANDOFF_OPTIONS.filter(o => o.condition === undefined || o.condition);
+
+                return handoffItems.map(({ label, wizard }) => (
+                  <button
+                    key={wizard}
+                    className="text-left p-3 bg-stone-900 border border-stone-700 rounded-lg text-sm text-stone-300 hover:border-purple-700 min-h-[44px] transition-all"
+                    onClick={() => {
+                      onClose?.();
+                    }}
+                  >
+                    {label}
+                  </button>
+                ));
+              })()}
             </div>
             <button
               className="w-full py-3 mt-2 bg-stone-800 text-stone-400 rounded-lg text-sm min-h-[44px] transition-all hover:bg-stone-700"
