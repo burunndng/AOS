@@ -90,7 +90,7 @@ export default function RelationalPatternTracker({ isOpen, onClose }: Props) {
                 maxTokens: 1000,
                 temperature: 0.7,
             });
-            const assistantMessage = result.content;
+            const assistantMessage = result.text;
             if (!assistantMessage) throw new Error('Empty response from API');
 
             setMessages([...updatedMessages, { role: 'assistant', content: assistantMessage }]);
@@ -197,8 +197,8 @@ export default function RelationalPatternTracker({ isOpen, onClose }: Props) {
                         {messages.map((msg, idx) => (
                             <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                                 <div className={`max-w-sm lg:max-w-lg px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${msg.role === 'user'
-                                        ? 'bg-rose-600/20 text-stone-100 border border-rose-500/30 rounded-br-md'
-                                        : 'bg-stone-900/80 text-stone-300 border border-stone-700/40 rounded-bl-md'
+                                    ? 'bg-rose-600/20 text-stone-100 border border-rose-500/30 rounded-br-md'
+                                    : 'bg-stone-900/80 text-stone-300 border border-stone-700/40 rounded-bl-md'
                                     }`}>
                                     {msg.role === 'assistant' && (
                                         <span className="text-rose-500/50 text-[10px] font-bold uppercase tracking-widest block mb-1">Guide</span>
