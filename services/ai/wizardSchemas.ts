@@ -595,3 +595,23 @@ export const cbmWeeklyReviewSchema = z.object({
   growingEdge: z.string().min(10).max(200),
 });
 
+// ============================================================================
+// Defusion Lab Wizard Schemas (ACT Cognitive Defusion)
+// ============================================================================
+
+export const defusionExternalizationSchema = z.object({
+  externalizedReflection: z.string().min(30).max(400)
+    .describe('A brief externalized reflection that mirrors the thought back without evaluating its truth or falsity. Use the user\'s own words. Must NOT contain phrases like "this thought is irrational" or "this isn\'t true."'),
+});
+export type DefusionExternalization = z.infer<typeof defusionExternalizationSchema>;
+
+export const defusionPatternObservationSchema = z.object({
+  recurringStory: z.string().min(20).max(200)
+    .describe('The recurring narrative pattern across sessions, named descriptively (e.g. "The Not-Good-Enough Story").'),
+  mostEffectiveExperiments: z.array(z.string()).min(1).max(4)
+    .describe('Which experiment types have been most effective for this user.'),
+  observation: z.string().min(30).max(300)
+    .describe('A brief, non-evaluative observation about how the user\'s relationship with sticky thoughts is evolving.'),
+});
+export type DefusionPatternObservation = z.infer<typeof defusionPatternObservationSchema>;
+
