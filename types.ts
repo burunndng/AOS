@@ -3451,7 +3451,7 @@ export type DBTModule =
 export type DBTSkill =
   | 'wise_mind' | 'observe' | 'describe' | 'participate' | 'nonjudgmental' | 'one_mindfully' | 'effectiveness'
   | 'tipp' | 'stop' | 'pros_cons' | 'radical_acceptance' | 'distract_accepts' | 'self_soothe' | 'improve_moment'
-  | 'check_the_facts' | 'opposite_action' | 'problem_solving' | 'abc_please' | 'build_mastery' | 'cope_ahead'
+  | 'check_the_facts' | 'opposite_action' | 'problem_solving' | 'abc_please' | 'build_mastery' | 'cope_ahead' | 'mindfulness_of_current_emotion'
   | 'dearman' | 'give' | 'fast' | 'dialectics';
 
 export type DBTRiskLevel = 'LOW' | 'MODERATE' | 'HIGH' | 'CRISIS';
