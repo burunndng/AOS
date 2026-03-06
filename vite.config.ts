@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['pwa-64x64.svg', 'robots.txt', '404.html'],
+        includeAssets: ['pwa-64x64.png', 'robots.txt', '404.html'],
         manifest: {
           name: 'Aura OS — Integral Life Practice',
           short_name: 'AuraOS',
@@ -43,25 +43,25 @@ export default defineConfig(({ mode }) => {
           start_url: base,
           icons: [
             {
-              src: `${base}pwa-64x64.svg`,
+              src: `${base}pwa-64x64.png`,
               sizes: '64x64',
-              type: 'image/svg+xml'
+              type: 'image/png'
             },
             {
-              src: `${base}pwa-192x192.svg`,
+              src: `${base}pwa-192x192.png`,
               sizes: '192x192',
-              type: 'image/svg+xml'
+              type: 'image/png'
             },
             {
-              src: `${base}pwa-512x512.svg`,
+              src: `${base}pwa-512x512.png`,
               sizes: '512x512',
-              type: 'image/svg+xml',
+              type: 'image/png',
               purpose: 'any'
             },
             {
-              src: `${base}maskable-icon-512x512.svg`,
+              src: `${base}maskable-icon-512x512.png`,
               sizes: '512x512',
-              type: 'image/svg+xml',
+              type: 'image/png',
               purpose: 'maskable'
             }
           ]
