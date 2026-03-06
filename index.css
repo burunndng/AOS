@@ -3,6 +3,7 @@
 @theme {
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --font-serif: 'Cormorant Garamond', serif;
+  --font-display: 'Cormorant Garamond', serif;
   --font-mono: 'JetBrains Mono', monospace;
   --color-accent: #c084fc;
 }
@@ -342,11 +343,16 @@ body {
   letter-spacing: -0.01em;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4, h5, h6, .font-display {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 300;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   line-height: 1.2;
+}
+
+.font-display {
+  letter-spacing: -0.015em;
+  font-variant-ligatures: common-ligatures;
 }
 
 code, pre, .font-mono {
