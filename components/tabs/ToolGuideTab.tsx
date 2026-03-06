@@ -187,22 +187,12 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
               edges and transformation goals across mind, shadow, body, and spirit.
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
-              <div className="space-y-1">
-                <p className="text-teal-400 font-semibold">Mind</p>
-                <p className="text-slate-500 text-sm">12 tools</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-purple-400 font-semibold">Shadow</p>
-                <p className="text-slate-500 text-sm">4 tools</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-emerald-400 font-semibold">Body</p>
-                <p className="text-slate-500 text-sm">4 tools</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-amber-400 font-semibold">Spirit</p>
-                <p className="text-slate-500 text-sm">5 tools</p>
-              </div>
+              {modules.map(m => (
+                <div key={m.id} className="space-y-1">
+                  <p className={`font-semibold ${m.color === 'teal' ? 'text-teal-400' : m.color === 'purple' ? 'text-purple-400' : m.color === 'emerald' ? 'text-emerald-400' : 'text-amber-400'}`}>{m.label.replace(' Tools', '')}</p>
+                  <p className="text-slate-500 text-sm">{m.tools.length} tools</p>
+                </div>
+              ))}
             </div>
           </motion.div>
         )}
