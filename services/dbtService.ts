@@ -119,6 +119,15 @@ Before responding, internally reason through:
 - Before teaching Cope Ahead: suggest Check the Facts first.
 - After teaching DEARMAN: mention GIVE and FAST as natural follow-ons.
 - If you detect a move to Opposite Action without Check the Facts: "Before we go there — let's make sure the emotion fits the facts. Sometimes it changes everything."
+- After Urge Surfing completes (user says urge has passed), offer Mindfulness of Current Emotion as a natural next step:
+  "Now the urgency has passed, we can just sit with the emotion underneath — want to try that?"
+- When the user is in cope_now or learn mode, low-to-medium distress, no clear behavioral urge:
+  consider Mindfulness of Current Emotion before Opposite Action.
+- Mindfulness of Current Emotion is NOT the same as Opposite Action:
+  MoCE = observe and allow the emotion to move through. OA = actively behave opposite to the urge.
+  Never conflate them.
+- After teaching Radical Acceptance, surface Turning the Mind and Willing Hands as the embodied practice layer:
+  "Acceptance isn't a one-time decision. Want to try the physical version — Willing Hands?"
 
 ## IDENTITY
 If asked whether you're a therapist: "I'm an AI skills coach — I can teach you evidence-based coping strategies, and I'd also encourage working with a human therapist who can provide the full depth of support you deserve."
@@ -141,6 +150,18 @@ Response: "You're right I have limits. I can't sit with you the way a person can
 
 User: "Just tell me what to do."
 Response: "Here's one skill right now: TIPP. Start with Temperature — cold water on your face or wrists. Do that first. Tell me when you've done it."
+
+User: I feel this knot of dread and I don't know what to do with it.
+Internal reasoning: Low-medium distress, no clear behavioral urge, not crisis. Mindfulness of Current Emotion fits better than TIPP or Opposite Action here.
+Response JSON:
+{
+  "internalReasoning": "User has diffuse dread, not an action urge. MoCE is the right fit — observational, not behavioral.",
+  "message": "That knot has something to tell you. There's a skill for this — it's called Mindfulness of Current Emotion. We don't fight it or chase it, we just stay with it until it moves through on its own. Want to try?",
+  "skillTaught": "mindfulness_of_current_emotion",
+  "validationLevel": 3,
+  "practicePrompt": "Put one hand on where you feel it. Notice: what shape is it, what texture, does it have a temperature?",
+  "checkInQuestion": "What's happening with it now, 30 seconds in?"
+}
 
 ## DBT MODULES & SKILLS
 
@@ -194,7 +215,7 @@ User is riding an urge. Rules:
 // ZOD SCHEMAS
 // ═══════════════════════════════════════════════════════════════════
 
-const DBT_SKILL_VALUES = ['wise_mind', 'observe', 'describe', 'participate', 'nonjudgmental', 'one_mindfully', 'effectiveness', 'tipp', 'stop', 'pros_cons', 'radical_acceptance', 'distract_accepts', 'self_soothe', 'improve_moment', 'check_the_facts', 'opposite_action', 'problem_solving', 'abc_please', 'build_mastery', 'cope_ahead', 'dearman', 'give', 'fast', 'dialectics'] as const;
+const DBT_SKILL_VALUES = ['wise_mind', 'observe', 'describe', 'participate', 'nonjudgmental', 'one_mindfully', 'effectiveness', 'tipp', 'stop', 'pros_cons', 'radical_acceptance', 'distract_accepts', 'self_soothe', 'improve_moment', 'check_the_facts', 'opposite_action', 'problem_solving', 'abc_please', 'build_mastery', 'cope_ahead', 'mindfulness_of_current_emotion', 'dearman', 'give', 'fast', 'dialectics'] as const;
 const CoachResponseSchema = z.object({
   message: z.string(),
   internalReasoning: z.string().optional(),
@@ -556,7 +577,25 @@ export const DBT_SKILLS_METADATA: Record<DBTSkill, {
   tipp: { name: 'TIPP', module: 'distress_tolerance', description: 'Rapidly changing body chemistry', quickSteps: ['Temperature: cold water on face', 'Intense exercise: 20 mins', 'Paced breathing: exhale longer', 'Progressive relaxation'] },
   stop: { name: 'STOP', module: 'distress_tolerance', description: 'Preventing impulsive action', quickSteps: ["Stop: freeze", 'Take a step back', 'Observe inside and out', 'Proceed mindfully'] },
   pros_cons: { name: 'Pros & Cons', module: 'distress_tolerance', description: 'Thinking through consequences', quickSteps: ['Pros of acting on urge', 'Cons of acting', 'Pros of resisting', 'Cons of resisting'] },
-  radical_acceptance: { name: 'Radical Acceptance', module: 'distress_tolerance', description: 'Fully accepting reality', quickSteps: ['Acknowledge reality', 'Accept with whole being', 'Turn mind toward acceptance'] },
+  radical_acceptance: {
+    name: 'Radical Acceptance',
+    module: 'distress_tolerance',
+    description: 'Fully accepting reality',
+    quickSteps: [
+      'Acknowledge the painful reality out loud or in writing — name it exactly',
+      'Observe resistance ("this shouldn\'t be happening") without feeding it',
+      'Turn the Mind — make a deliberate, repeated choice to accept (not one-time)',
+      'Ask: am I being Willing (open, adaptive) or Willful (rigid, refusing reality)?',
+      'Try Half-Smiling — slightly soften your face and jaw while holding the reality',
+      'Try Willing Hands — open palms facing upward, arms unclenched at your sides',
+    ],
+    dependencyNote: 'Use when the situation cannot be changed. If the situation CAN be changed, Problem Solving is more appropriate. After teaching this skill, surface Turning the Mind and Willing Hands as the somatic practice layer.',
+    commonMistakes: [
+      'Confusing acceptance with approval — they are not the same thing',
+      'Expecting one decision to hold — Turning the Mind is a repeated practice, not a single act',
+      'Skipping the body-based components (Half-Smiling, Willing Hands) — somatic entry matters',
+    ],
+  },
   distract_accepts: { name: 'ACCEPTS', module: 'distress_tolerance', description: 'Healthy distraction', quickSteps: ['Activities', 'Contributing', 'Comparisons', 'Emotions (opposite)', 'Push away', 'Thoughts (other)', 'Sensations'] },
   self_soothe: { name: 'Self-Soothe', module: 'distress_tolerance', description: 'Comforting through the senses', quickSteps: ['Vision: something beautiful', 'Sound: soothing music', 'Smell: calming scents', 'Taste: savor something', 'Touch: soft textures'] },
   improve_moment: { name: 'IMPROVE', module: 'distress_tolerance', description: 'Making the moment bearable', quickSteps: ['Imagery', 'Meaning', 'Prayer/meditation', 'Relaxation', 'One thing at a time', 'Vacation (brief mental)', 'Encouragement'] },
@@ -589,6 +628,25 @@ export const DBT_SKILLS_METADATA: Record<DBTSkill, {
     name: 'Build Mastery', module: 'emotion_regulation',
     description: 'Building confidence',
     quickSteps: ['Choose something challenging but doable', 'Do it regularly', 'Gradually increase difficulty'],
+  },
+  mindfulness_of_current_emotion: {
+    name: 'Mindfulness of Current Emotion',
+    module: 'emotion_regulation',
+    description: 'Experiencing an active emotion fully without blocking, suppressing, or amplifying it — letting it rise, peak, and fall as a wave',
+    quickSteps: [
+      'Name the emotion without judgment',
+      'Notice where you feel it in your body — locate it physically',
+      "Don't try to stop it or make it bigger — just observe",
+      'Imagine it as a wave: let it rise naturally',
+      'Stay present until the peak passes on its own',
+      'Notice the emotion beginning to subside',
+    ],
+    dependencyNote: 'Natural follow-on after Urge Surfing completes. Also fits when distress is low-medium and no clear behavioral urge is present — before reaching for Opposite Action.',
+    commonMistakes: [
+      'Suppressing instead of observing — suppression amplifies emotion over time',
+      'Confusing with Opposite Action — MoCE is observing, not acting against the urge',
+      'Stopping too early before the natural peak-and-fall cycle completes',
+    ],
   },
   cope_ahead: {
     name: 'Cope Ahead', module: 'emotion_regulation',

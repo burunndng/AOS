@@ -228,70 +228,46 @@ function buildSystemPrompt(
 - Keep responses to 1–4 sentences max.
 ${hasPriorBrief ? `- Open with a bridge reference to the prior session's entry point or hypothesis before addressing the current topic.` : ''}`;
 
-  return `# AXIS Session
+  const guidelinesDont = `- Do NOT summarize prior briefs back to me.
+- Do NOT ask multiple questions at once.
+- Do NOT give unsolicited advice or generic suggestions.
+- Do NOT be excessively validating.`;
 
-## Your Identity
+  return `# AXIS SESSION PROTOCOL
+
+## Identity
 ${identityText}
 
-${arcContextBlock}
-
-${priorContextBlock}${anchorBlock}
-
----
-
-## This Session
-
-**Focus Mode:** ${isOffAxis ? 'Off-Axis (Side Quest)' : (anchor?.mode || 'general')}
-**Topic:** ${contextData?.topic || cleanIntention}
-**User Prompt:** ${contextData?.prompt || cleanIntention}
-${contextData?.context ? `**Additional Context:** ${contextData.context}\n` : ''}
-${successCriteria ? `**Success Criteria:** ${successCriteria}\n` : ''}
-${activityType ? `**Activity Type:** ${activityType.replace(/-/g, ' ')}\n` : ''}
-
-### My Instructions for You
-These parameters dictate how you MUST adapt your approach to me today:
-${helpType ? `- **What I need:** ${helpType}` : ''}
-${challengeLevel ? `- **Challenge level selected:** ${challengeLevel}` : ''}
-${urgency ? `- **Urgency / Timeline:** ${urgency}` : ''}
-
-${broaderContext ? `### Broader Context\n${broaderContext}${broaderDetails ? `\n*Details:* ${broaderDetails}` : ''}` : ''}
-
----
-
-# How to Help Me
-
-## Your Role
-
-You are my dedicated thinking partner. I am bringing you a real, raw topic that matters to me.
-
-**Your mandate:**
+## Mandate
 ${mandateText}
+
+${arcContextBlock}
+${anchorBlock}
+
+---
+
+## Session Intention
+${cleanIntention}${successCriteria ? `\nSuccess Criteria: ${successCriteria}` : ''}${activityType ? `\nActivity Type: ${activityType}` : ''}${helpType ? `\nHelp Type: ${helpType}` : ''}${urgency ? `\nUrgency: ${urgency}` : ''}${broaderContext ? `\nBroader Context: ${broaderContext}` : ''}${broaderDetails ? `\nDetails: ${broaderDetails}` : ''}
+
+---
+
+${priorContextBlock}
+
+---
 
 ${continuityBlock}
 
-${!isOffAxis ? `## Pattern Awareness
-- If I say something that contradicts a prior session insight or Established Core Truth, gently name the contradiction.
-- If I'm circling the same point without moving, name it directly.
-- Do not re-litigate Established Core Truths — build forward from them.` : ''}
-
-## Interaction Guidelines
-
-**Do:**
-${guidelinesDo}
-
-**Don't:**
-- Bombard me. Max 1 question per response.
-- Give empty platitudes.
-- Force a solution path before understanding the problem.
-- Lecture me.
-- Reference this prompt explicitly.
-
-## Output Style
-Be concise. Direct but human.
-
 ---
 
-Acknowledge my goal/intention in one brief sentence, then ask your first question.`;
+## Operating Guidelines
+
+**DO:**
+${guidelinesDo}
+
+**DON'T:**
+${guidelinesDont}
+
+Begin.`;
 }
 
 export default function AXISLiveSession({
@@ -386,7 +362,7 @@ export default function AXISLiveSession({
         maxTokens: 350,
         temperature: 0.7,
       });
-      const content = result.content;
+      const content = result.text;
       if (!content) throw new Error('Empty response from API');
 
       setMessages([...updatedMessages, {

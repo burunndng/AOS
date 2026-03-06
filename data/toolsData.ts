@@ -94,6 +94,17 @@ export type IconName =
   | 'Sushumna'
   | 'Nigredo'
   | 'Resonator'
+  // Semantic Precision Icons (SET 18 — resolving reuse)
+  | 'PolarityScale'
+  | 'MoralCompass'
+  | 'IdentityPrism'
+  | 'DecisionFork'
+  | 'SomaThread'
+  | 'StackArchitect'
+  | 'PhaseWheel'
+  | 'DefusionPrism'
+  | 'RelationalWeb'
+  | 'NonDualEye'
   // Additional Sacred Icons
   | 'CircadianWave'
   | 'FlowerOfLife'
@@ -174,36 +185,6 @@ export const mindTools: Tool[] = [
     iconName: 'VectorGate'
   },
   {
-    id: 'schema-detective',
-    name: 'Schema Detective',
-    description: 'Identify Early Maladaptive Schemas—deep emotional patterns from childhood that dictate your reactions and relationships',
-    whenToUse: [
-      'Experiencing recurring emotional triggers',
-      'Want to understand deep relationship patterns',
-      'Seeking to identify childhood emotional blueprints'
-    ],
-    timeEstimate: '45 mins',
-    depth: 'Deep Work',
-    wizardId: 'schema-detective',
-    module: 'mind',
-    iconName: 'EngramArchive'
-  },
-  {
-    id: 'schema-reflection',
-    name: 'Schema Reflection',
-    description: 'Explore emotional blueprints through curated schemas. Self-rate resonance and journal about patterns that shape your life',
-    whenToUse: [
-      'After Schema Detective, want to go deeper',
-      'Exploring one specific emotional pattern',
-      'Seeking therapeutic insight into a schema'
-    ],
-    timeEstimate: '30-45 mins',
-    depth: 'Deep Work',
-    wizardId: 'schema-reflection',
-    module: 'mind',
-    iconName: 'CrystalLattice'
-  },
-  {
     id: 'bias-finder',
     name: 'Bias Finder',
     description: 'AI-guided Socratic inquiry to identify cognitive biases in your thinking',
@@ -246,7 +227,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'pm',
     module: 'mind',
-    iconName: 'Crucible'
+    iconName: 'PolarityScale'
   },
   {
     id: 'subject-object',
@@ -276,7 +257,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'role-alignment',
     module: 'mind',
-    iconName: 'FocusAperture'
+    iconName: 'IdentityPrism'
   },
   {
     id: 'eight-zones',
@@ -306,7 +287,7 @@ export const mindTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'adaptive-cycle',
     module: 'mind',
-    iconName: 'Chronolith'
+    iconName: 'PhaseWheel'
   },
   {
     id: 'decision-wizard',
@@ -321,7 +302,7 @@ export const mindTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'decision-wizard',
     module: 'mind',
-    iconName: 'VectorGate'
+    iconName: 'DecisionFork'
   },
   {
     id: 'moral-reasoning',
@@ -336,7 +317,7 @@ export const mindTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'moral-reasoning',
     module: 'mind',
-    iconName: 'Crucible'
+    iconName: 'MoralCompass'
   },
   {
     id: 'integral-practice-designer',
@@ -351,7 +332,7 @@ export const mindTools: Tool[] = [
     depth: 'Assessment',
     wizardId: 'integral-practice-designer',
     module: 'mind',
-    iconName: 'HyperTesseract'
+    iconName: 'StackArchitect'
   }
 ];
 
@@ -523,8 +504,38 @@ export const shadowTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'relational',
     module: 'shadow',
-    iconName: 'VectorGate'
-  }
+    iconName: 'RelationalWeb'
+  },
+  {
+    id: 'schema-detective',
+    name: 'Schema Detective',
+    description: 'Identify Early Maladaptive Schemas—deep emotional patterns from childhood that dictate your reactions and relationships',
+    whenToUse: [
+      'Experiencing recurring emotional triggers',
+      'Want to understand deep relationship patterns',
+      'Seeking to identify childhood emotional blueprints'
+    ],
+    timeEstimate: '45 mins',
+    depth: 'Deep Work',
+    wizardId: 'schema-detective',
+    module: 'shadow',
+    iconName: 'EngramArchive'
+  },
+  {
+    id: 'schema-reflection',
+    name: 'Schema Reflection',
+    description: 'Explore emotional blueprints through curated schemas. Self-rate resonance and journal about patterns that shape your life',
+    whenToUse: [
+      'After Schema Detective, want to go deeper',
+      'Exploring one specific emotional pattern',
+      'Seeking therapeutic insight into a schema'
+    ],
+    timeEstimate: '30-45 mins',
+    depth: 'Deep Work',
+    wizardId: 'schema-reflection',
+    module: 'shadow',
+    iconName: 'CrystalLattice'
+  },
 ];
 
 // ============================================================================
@@ -620,7 +631,7 @@ export const bodyTools: Tool[] = [
     depth: 'Practice',
     wizardId: 'interoception',
     module: 'body',
-    iconName: 'SomaticPillar'
+    iconName: 'SomaThread'
   }
 ];
 
@@ -732,7 +743,7 @@ export const spiritTools: Tool[] = [
     depth: 'Deep Work',
     wizardId: 'advaita',
     module: 'spirit',
-    iconName: 'Merkaba'
+    iconName: 'NonDualEye'
   },
   {
     id: 'states-training',

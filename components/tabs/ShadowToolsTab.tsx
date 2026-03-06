@@ -1,8 +1,12 @@
-import React from 'react';
-import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult, RelationalBlueprintDraft } from '../../types.ts';
-import { SectionDivider } from '../shared/SectionDivider.tsx';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
+import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult, RelationalBlueprintDraft, AttachmentAssessmentSession, Practice } from '../../types.ts';
+import { AttachmentStyle } from '../../data/attachmentMappings.ts';
+import AttachmentRecommendations from '../shared/AttachmentRecommendations.tsx';
+import AttachmentAssessmentWizard from '../wizards/AttachmentAssessmentWizard.tsx';
 import SacredHexagon from '../icons/SacredHexagon.tsx';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
+import { useToast } from '../shared/ToastContext.tsx';
 
 interface ShadowToolsTabProps {
   onStart321: () => void;
@@ -29,102 +33,65 @@ interface ShadowToolsTabProps {
   markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
   onOpenEnergyWorkGuide: () => void;
   draftRelationalBlueprint?: RelationalBlueprintDraft | null;
+  attachmentAssessment?: AttachmentAssessmentSession;
+  onCompleteAttachmentAssessment?: (session: AttachmentAssessmentSession) => void;
+  addToStack?: (practice: Practice) => void;
+  practiceStack?: any[];
+  userId?: string;
 }
 
-const ShadowToolCard = ({ icon, title, description, onStart, onResume, hasDraft, draftLinkedInsightId, ariaLabel, extraPadding, thickBorder }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, onResume: (linkedInsightId?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, ariaLabel?: string, extraPadding?: boolean, thickBorder?: boolean }) => (
-  <div className={`group relative bg-stone-950/80 ${thickBorder ? 'border-purple-500/40' : 'border-purple-500/30'} border rounded-lg ${extraPadding ? 'p-7 sm:p-8' : 'p-6'} flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10`} role="article" aria-label={ariaLabel}>
-    <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-    <div className="relative z-10">
-      <div className="flex items-center gap-4 mb-3">
+// Brutalist Main Protocol Card
+const MainProtocolBlock = ({ title, description, onStart, onResume, hasDraft, draftLinkedInsightId, icon }: { title: string, description: string, onStart: () => void, onResume: (id?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, icon: React.ReactNode }) => (
+  <div className="flex flex-col border-t border-zinc-800 py-10 sm:py-16 group">
+    <div className="flex items-center justify-between mb-8">
+      <div className="text-zinc-500 group-hover:text-zinc-300 transition-colors duration-500">
         {icon}
-        <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">{title}</h2>
       </div>
-      <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">{description}</p>
-      <div className="flex gap-4">
-        <button onClick={() => onStart()} className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Start new ${title} session`}>
-          Start New
+      {hasDraft && (
+        <span className="text-xs font-mono uppercase tracking-widest text-zinc-500 bg-zinc-900 px-3 py-1">
+          Draft Available
+        </span>
+      )}
+    </div>
+    <h3 className="text-4xl sm:text-5xl font-serif font-light text-zinc-100 tracking-tight mb-6 group-hover:text-white transition-colors">
+      {title}
+    </h3>
+    <p className="text-zinc-400 text-lg max-w-xl font-light leading-relaxed mb-10 flex-grow">
+      {description}
+    </p>
+    <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
+      <button
+        onClick={() => onStart()}
+        className="text-zinc-950 bg-zinc-100 hover:bg-white px-8 py-4 font-mono text-sm uppercase tracking-widest transition-colors flex items-center justify-center gap-2"
+      >
+        <span>Initialize</span>
+        <ArrowRight size={16} />
+      </button>
+      {hasDraft && (
+        <button
+          onClick={() => onResume(draftLinkedInsightId)}
+          className="text-zinc-100 bg-transparent border border-zinc-700 hover:border-zinc-500 px-8 py-4 font-mono text-sm uppercase tracking-widest transition-colors"
+        >
+          Resume Draft
         </button>
-        {hasDraft && (
-          <button onClick={() => onResume(draftLinkedInsightId)} className="bg-stone-900 hover:bg-stone-800 border border-purple-500/30 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400" aria-label={`Resume ${title} draft session`}>
-            Resume Draft
-          </button>
-        )}
-      </div>
+      )}
     </div>
   </div>
 );
 
-const SpiralWebPattern = () => (
-  <svg className="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <pattern id="shadow-spiral" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
-        <path
-          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
-          fill="none"
-          stroke="rgba(168, 85, 247, 0.06)"
-          strokeWidth="0.5"
-          transform="rotate(0, 100, 100)"
-        />
-        <path
-          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
-          fill="none"
-          stroke="rgba(99, 102, 241, 0.05)"
-          strokeWidth="0.5"
-          transform="rotate(45, 100, 100)"
-        />
-        <path
-          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
-          fill="none"
-          stroke="rgba(168, 85, 247, 0.04)"
-          strokeWidth="0.5"
-          transform="rotate(90, 100, 100)"
-        />
-        <path
-          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
-          fill="none"
-          stroke="rgba(99, 102, 241, 0.03)"
-          strokeWidth="0.5"
-          transform="rotate(135, 100, 100)"
-        />
-        <path
-          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
-          fill="none"
-          stroke="rgba(168, 85, 247, 0.04)"
-          strokeWidth="0.5"
-          transform="rotate(180, 100, 100)"
-        />
-        <path
-          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
-          fill="none"
-          stroke="rgba(99, 102, 241, 0.03)"
-          strokeWidth="0.5"
-          transform="rotate(225, 100, 100)"
-        />
-        <path
-          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
-          fill="none"
-          stroke="rgba(168, 85, 247, 0.04)"
-          strokeWidth="0.5"
-          transform="rotate(270, 100, 100)"
-        />
-        <path
-          d="M100 100 Q110 90, 120 100 T140 100 T160 100 T180 100"
-          fill="none"
-          stroke="rgba(99, 102, 241, 0.03)"
-          strokeWidth="0.5"
-          transform="rotate(315, 100, 100)"
-        />
-        <circle cx="100" cy="100" r="3" fill="rgba(168, 85, 247, 0.08)" />
-      </pattern>
-      <radialGradient id="shadow-glow" cx="50%" cy="0%" r="80%" fx="50%" fy="0%">
-        <stop offset="0%" stopColor="rgba(168, 85, 247, 0.06)" />
-        <stop offset="50%" stopColor="rgba(99, 102, 241, 0.03)" />
-        <stop offset="100%" stopColor="rgba(168, 85, 247, 0)" />
-      </radialGradient>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#shadow-spiral)" />
-    <rect width="100%" height="100%" fill="url(#shadow-glow)" />
-  </svg>
+// Index List Item for Core Practices
+const IndexItem = ({ title, description, onClick }: { title: string, description: string, onClick: () => void }) => (
+  <button
+    onClick={onClick}
+    className="w-full group flex flex-col sm:flex-row sm:items-baseline sm:justify-between py-5 border-b border-zinc-900 hover:border-zinc-700 transition-colors text-left"
+  >
+    <h4 className="text-xl font-serif text-zinc-300 group-hover:text-white transition-colors mb-2 sm:mb-0 sm:w-1/3 pr-4">
+      {title}
+    </h4>
+    <p className="text-sm font-light text-zinc-500 group-hover:text-zinc-400 transition-colors sm:w-2/3">
+      {description}
+    </p>
+  </button>
 );
 
 export default function ShadowToolsTab({
@@ -147,447 +114,317 @@ export default function ShadowToolsTab({
   draftMemoryRecon,
   draftPsychedelicJourney,
   onOpenEnergyWorkGuide,
+  attachmentAssessment,
+  onCompleteAttachmentAssessment,
+  addToStack,
+  practiceStack = [],
+  userId = '',
 }: ShadowToolsTabProps) {
+  const { addToast } = useToast();
+  const [showSupportTools, setShowSupportTools] = useState(false);
+  const [showAttachmentWizard, setShowAttachmentWizard] = useState(false);
+  const [selectedAttachmentStyle, setSelectedAttachmentStyle] = useState<AttachmentStyle>(attachmentAssessment?.style || 'secure');
+
   return (
-    <div className="relative min-h-[100dvh]">
-      {/* Background Pattern Layer */}
-      <div className="absolute inset-0 overflow-hidden rounded-xl">
-        <SpiralWebPattern />
-      </div>
+    <div className="relative min-h-[100dvh] bg-black selection:bg-zinc-800">
 
       {/* Content */}
-      <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-32 lg:pb-8">
-        <header className="relative">
-          <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-purple-400 via-purple-500 to-purple-600 rounded-full" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-purple-300 tracking-tight pl-4">Shadow Tools</h1>
-          <p className="text-sm sm:text-base text-slate-300 mt-2 pl-4">Guided processes to uncover, understand, and integrate unconscious patterns.</p>
+      <div className="relative z-10 pt-12 pb-32 lg:pb-16 px-4 sm:px-8 md:px-12 max-w-6xl mx-auto">
+
+        {/* Brutalist Header */}
+        <header className="mb-24">
+          <div className="font-mono text-[10px] tracking-widest text-zinc-600 uppercase mb-8">
+            02 // Unconscious Integration
+          </div>
+          <h1 className="text-5xl sm:text-7xl md:text-8xl font-serif font-light text-zinc-100 tracking-tighter leading-none mb-8">
+            Shadow Tools
+          </h1>
+          <p className="text-zinc-400 text-xl font-light max-w-2xl leading-relaxed">
+            Guided processes to uncover, understand, and integrate the unconscious material dictating your reality.
+          </p>
         </header>
 
-        <SectionDivider />
-
-        <div className="flex justify-center my-6">
-          <img src="https://files.catbox.moe/sjd9bx.gif" alt="Shadow Tools" className="w-full max-w-2xl rounded-lg border border-purple-500/20" />
-        </div>
-
-        {/* Tier 1 — Foundational Practices */}
-        <p className="text-xs uppercase tracking-widest text-purple-500/60 font-medium mb-4">Foundational Practices</p>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <ShadowToolCard
-            icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 28, className: 'text-purple-400' })}
-            title="Internal Family Systems"
-            description="Connect with your internal 'parts' with curiosity and compassion to understand their positive intent."
-            onStart={() => onStartIFS()}
-            onResume={(linkedInsightId) => onResumeIFS(linkedInsightId)}
-            hasDraft={!!draftIFSSession}
-            draftLinkedInsightId={draftIFSSession?.linkedInsightId}
-            ariaLabel="Internal Family Systems (IFS) tool"
-            extraPadding
-            thickBorder
-          />
-          <ShadowToolCard
-            icon={React.createElement(getIconComponent('UmbraFragment') || 'div', { size: 28, className: 'text-purple-400' })}
-            title="3-2-1 Process"
-            description="Integrate parts of yourself you've projected onto others by facing them, talking to them, and being them."
-            onStart={() => onStart321()}
-            onResume={(linkedInsightId) => onResume321(linkedInsightId)}
-            hasDraft={!!draft321Session}
-            draftLinkedInsightId={draft321Session?.linkedInsightId}
-            ariaLabel="3-2-1 Shadow Process tool"
-            extraPadding
-            thickBorder
-          />
-        </div>
-
-        {/* Tier 2 — Core Practices */}
-        <p className="text-xs uppercase tracking-widest text-purple-500/60 font-medium mb-4">Core Practices</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <ShadowToolCard
-            icon={React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 28, className: 'text-purple-400' })}
-            title="Memory Reconsolidation"
-            description="Unwind implicit beliefs by juxtaposing old truths with lived contradictions, then anchor the shift."
-            onStart={() => onStartMemoryRecon()}
-            onResume={(linkedInsightId) => onResumeMemoryRecon(linkedInsightId)}
-            hasDraft={!!draftMemoryRecon}
-            draftLinkedInsightId={draftMemoryRecon?.linkedInsightId}
-            ariaLabel="Memory Reconsolidation tool"
-          />
-
-          {/* Golden Shadow Reclamation */}
-          <div
-            onClick={() => setActiveWizard('golden-shadow')}
-            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
-            role="button"
-            aria-label="Open Golden Shadow Reclamation"
-            tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('golden-shadow'); } }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 28, className: 'text-purple-400' })}
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Golden Shadow Reclamation</h2>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Reclaim your projected positive qualities from admired figures.</p>
-              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
-                Start New
-              </button>
-            </div>
+        {/* ═══════════════════════════════════════════════════════
+            TIER 1 — Main Protocols (IFS + 3-2-1)
+        ═══════════════════════════════════════════════════════ */}
+        <section className="mb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
+            <MainProtocolBlock
+              title="Internal Family Systems"
+              description="Map and dialogue with your internal multiplicity. Understand the protective intent behind your most destructive behaviors."
+              onStart={() => onStartIFS()}
+              onResume={(linkedInsightId) => onResumeIFS(linkedInsightId)}
+              hasDraft={!!draftIFSSession}
+              draftLinkedInsightId={draftIFSSession?.linkedInsightId}
+              icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 32, strokeWidth: 1 })}
+            />
+            <MainProtocolBlock
+              title="3-2-1 Process"
+              description="Integrate the material you have projected onto others. Face them, talk to them, and eventually become them."
+              onStart={() => onStart321()}
+              onResume={(linkedInsightId) => onResume321(linkedInsightId)}
+              hasDraft={!!draft321Session}
+              draftLinkedInsightId={draft321Session?.linkedInsightId}
+              icon={React.createElement(getIconComponent('UmbraFragment') || 'div', { size: 32, strokeWidth: 1 })}
+            />
           </div>
-
-          {/* Attachment Practice */}
-          <div
-            onClick={() => setActiveWizard('attachment-practice')}
-            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
-            role="button"
-            aria-label="Open Attachment Practice"
-            tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('attachment-practice'); } }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('DyadBridge') || getIconComponent('InfiniteBridge') || 'div', { size: 28, className: 'text-purple-400' })}
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Attachment Practice</h2>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Rewire relational patterns through targeted attachment style work.</p>
-              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
-                Start New
-              </button>
-            </div>
-          </div>
-
-          {/* Relational Field Mapper */}
-          <div
-            onClick={() => setActiveWizard('relational-field')}
-            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
-            role="button"
-            aria-label="Open Relational Field Mapper"
-            tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('relational-field'); } }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('PatternMandala') || 'div', { size: 28, className: 'text-purple-400' })}
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Relational Field Mapper</h2>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Map your relational web to detect projections, patterns, and growth edges across significant relationships.</p>
-              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
-                Start New
-              </button>
-            </div>
-          </div>
-
-          {/* Relational Blueprint */}
-          <div
-            onClick={() => setActiveWizard('relational-blueprint')}
-            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
-            role="button"
-            aria-label="Open Relational Blueprint"
-            tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('relational-blueprint'); } }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('TriangleInversion') || getIconComponent('SeedOfLife') || 'div', { size: 28, className: 'text-purple-400' })}
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Relational Blueprint</h2>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Triangulate your relational pattern across three relationships to surface the recurring dynamic and discover your unconscious role.</p>
-              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
-                Start New
-              </button>
-            </div>
-          </div>
-
-          {/* Cultural Shadow Excavator */}
-          <div
-            onClick={() => setActiveWizard('cultural-shadow')}
-            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
-            role="button"
-            aria-label="Open Cultural Shadow Excavator"
-            tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWizard('cultural-shadow'); } }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('VectorGate') || 'div', { size: 28, className: 'text-purple-400' })}
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Cultural Shadow Excavator</h2>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Excavate the collective conditioning your culture installed — inherited beliefs, collective shadow, and worldview.</p>
-              <button className="bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 min-h-[44px] rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-purple-500/25">
-                Start New
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Tier 3 — Support Tools */}
-        <p className="text-xs uppercase tracking-widest text-purple-500/60 font-medium mb-4">Support Tools</p>
-        <div className="space-y-6">
-          {/* DBT Skills Coach */}
-          <div
-            onClick={() => setActiveWizard('dbt-coach')}
-            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
-            role="button"
-            aria-label="Open DBT Skills Coach"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveWizard('dbt-coach');
-              }
-            }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('PatternMandala') || 'div', { size: 28, className: 'text-purple-400' })}
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">DBT Skills Coach</h2>
-                <span className="ml-auto text-xs bg-purple-500/20 border border-purple-500/40 text-purple-300 px-2 py-1 rounded">AI-Powered</span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5">
-                Learn and practice Dialectical Behavior Therapy (DBT) skills for managing emotions, distress tolerance, and interpersonal effectiveness. Privacy-first: all data stays in your browser.
-              </p>
-            </div>
-          </div>
-
-          {/* Psychedelic Journeys - Unified Entry Point */}
-          <div
-            onClick={onOpenPsychedelicHub}
-            className="group relative bg-purple-950/50 border-2 border-purple-500/40 hover:border-purple-400/60 rounded-lg p-6 flex flex-col transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20 cursor-pointer"
-            role="button"
-            aria-label="Open Psychedelic Journeys hub"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onOpenPsychedelicHub();
-              }
-            }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                <div className="flex gap-2">
-                  {React.createElement(getIconComponent('Merkaba') || 'div', { size: 28, className: 'text-purple-400' })}
-                  {React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 28, className: 'text-purple-400' })}
-                </div>
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Psychedelic Journeys</h2>
-                {draftPsychedelicJourney && (
-                  <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">
-                    In Progress
-                  </span>
-                )}
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">
-                Comprehensive support for psychedelic experiences: preparation with intention-setting and safety planning,
-                plus integration with narrative processing and meaning-making.
-              </p>
-              <div className="flex items-center gap-6 text-xs sm:text-sm">
-                <div className="flex items-center gap-2">
-                  {React.createElement(getIconComponent('Merkaba') || 'div', { size: 16, className: 'text-purple-400' })}
-                  <span className="text-slate-300">Preparation</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 16, className: 'text-purple-400' })}
-                  <span className="text-slate-300">Integration</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Psychotherapy Style Assessment */}
-          <div
-            onClick={() => setActiveWizard('therapy-style')}
-            className="group relative bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-purple-400/60 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer"
-            role="button"
-            aria-label="Open Psychotherapy Style Assessment"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setActiveWizard('therapy-style');
-              }
-            }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-purple-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('AstralCompass') || 'div', { size: 28, className: 'text-purple-400' })}
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Therapy Style Assessment</h2>
-                <span className="ml-auto text-xs bg-purple-500/20 border border-purple-500/40 text-purple-300 px-2 py-1 rounded">Educational</span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5">
-                Discover which psychotherapy approaches align with your situation, goals, and preferences. Personalized recommendations based on 10 modalities: CBT, DBT, ACT, Psychodynamic, EMDR, IFS, Somatic, Narrative, SFBT, and EFT.
-              </p>
-            </div>
-          </div>
-
-          <div className="group relative bg-rose-950/40 border border-rose-700/40 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-rose-600/60 hover:shadow-lg hover:shadow-rose-700/10 shadow-[0_0_25px_rgba(80,20,40,0.5)]" role="article" aria-label="AXIS AI Prompt Generator tool">
-            <div className="absolute inset-0 bg-gradient-to-br from-rose-600/5 to-red-600/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                <div className="p-2 bg-rose-700/20 rounded-lg">
-                  <SacredHexagon size={28} className="text-rose-400" />
-                </div>
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">AXIS</h2>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">Turn AI into a focused analyst. Frame your session, go deep, generate a brief to continue next time.</p>
-              <button onClick={() => setActiveWizard('axis')} className="bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-xs sm:text-sm shadow-md hover:shadow-rose-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400" aria-label="Start new AXIS prompt generation session">
-                Start New
-              </button>
-            </div>
-          </div>
-
-          {/* Shadow Journaling - Full Width Card */}
-          <div className="relative bg-purple-950/50 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-purple-500/5" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 32, className: 'text-purple-400' })}
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Shadow Journaling</h2>
-                <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">Structured Exercises + AI Reflection</span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">
-                Work with 6 structured shadow journaling exercises (Projection Inventory, Golden Shadow, Trigger Tracking, Shame Archaeology, Letter to Shadow, Integration Statement).
-                Complete guided prompts and receive an AI reflection that acknowledges, mirrors, inquires, and returns agency.
-              </p>
-              <button
-                onClick={() => onStartShadowJournal()}
-                className="bg-purple-700 hover:bg-purple-600 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-xs sm:text-sm self-start shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
-                aria-label="Start new Shadow Journaling session"
-              >
-                Start Shadow Journaling
-              </button>
-            </div>
-          </div>
-
-          {/* Relational Pattern Tracker - Full Width Card */}
-          <div className="relative bg-purple-950/50 border-2 border-purple-500/40 rounded-lg p-6 flex flex-col overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-transparent to-purple-500/5" />
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-3">
-                {React.createElement(getIconComponent('VectorGate') || 'div', { size: 32, className: 'text-purple-400' })}
-                <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-slate-100">Relational Pattern Tracker</h2>
-                <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">AI Chatbot</span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mb-5 flex-grow">
-                Explore how you show up in different relationships through an interactive conversation.
-                Identify reactive patterns across romantic, family, work, and social contexts. Uncover the unconscious
-                fears and needs driving your automatic behaviors.
-              </p>
-              <button
-                onClick={() => setActiveWizard('relational')}
-                className="bg-purple-700 hover:bg-purple-600 text-white px-6 py-2 rounded-md font-semibold transition-all duration-200 text-xs sm:text-sm self-start shadow-md hover:shadow-purple-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
-                aria-label="Start Relational Pattern Tracker conversation"
-              >
-                Start Conversation
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Recent Shadow Sessions */}
-        <div className="bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg sm:text-xl font-serif font-semibold text-slate-100 flex items-center gap-2">
-              {React.createElement(getIconComponent('VoidEclipse') || 'div', { size: 20, className: 'text-purple-400' })} Recent Shadow Sessions
-            </h3>
-            <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full font-semibold border border-purple-500/30">
-              Local Only
-            </span>
-          </div>
-          {shadowSessionHistory.length === 0 ? (
-            <p className="text-xs sm:text-sm text-slate-300">No shadow journaling sessions yet. Your most recent sessions will appear here.</p>
-          ) : (
-            <div className="space-y-3">
-              {shadowSessionHistory.slice(-5).reverse().map(session => (
-                <div
-                  key={session.id}
-                  className="bg-stone-900/50 border border-purple-500/20 rounded-lg p-4 flex flex-col gap-1 transition-all duration-300 hover:border-purple-400/40"
-                >
-                  <div className="flex items-center justify-between text-sm text-slate-300">
-                    <span>{new Date(session.createdAt).toLocaleDateString()}</span>
-                    <span className="capitalize bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full text-xs border border-purple-500/30">{session.exercisePhase}</span>
-                  </div>
-                  <div className="text-slate-100 font-semibold">{session.exerciseName}</div>
-                  {session.crisisLevel !== 'none' && (
-                    <div className="text-amber-300 text-xs flex items-center gap-1 mt-1">
-                      <span>⚠️</span> Support resources shown
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between mt-3 text-sm">
-                    <span className="text-slate-300">
-                      {session.wordToCarry ? `Word: ${session.wordToCarry}` : 'View entry & reflection'}
-                    </span>
-                    <button
-                      onClick={() => onViewShadowSession(session)}
-                      className="text-purple-400 hover:text-purple-300 font-semibold text-xs transition-colors focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-purple-300"
-                      aria-label={`View ${session.exerciseName} session from ${new Date(session.createdAt).toLocaleDateString()}`}
-                    >
-                      Open
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Memory Reconsolidation History */}
-        {memoryReconHistory.length > 0 && (
-          <div className="bg-stone-950/80 border border-purple-500/30 rounded-lg p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg sm:text-xl font-serif font-semibold text-slate-100">Recent Memory Reconsolidation Sessions</h3>
-              <span className="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded-full font-semibold border border-emerald-500/30">Shift Metrics</span>
-            </div>
-            <div className="grid gap-3">
-              {memoryReconHistory.slice(-3).reverse().map(session => {
-                const belief = session.implicitBeliefs?.[0]?.belief || 'Unnamed belief';
-                const baseline = session.baselineIntensity || 1;
-                const shiftRaw = session.completionSummary?.intensityShift ?? 0;
-                const shiftPercent = baseline ? Math.round((shiftRaw / baseline) * 100) : 0;
-                const completion = session.completedAt ? new Date(session.completedAt).toLocaleDateString() : new Date(session.date).toLocaleDateString();
-                return (
-                  <div key={session.id} className="bg-stone-900/50 border border-purple-500/20 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-all duration-300 hover:border-purple-400/40">
-                    <div>
-                      <div className="text-sm text-slate-300 uppercase tracking-wide">{completion}</div>
-                      <div className="text-lg font-semibold text-slate-100">{belief}</div>
-                      <div className="text-xs text-slate-300 mt-1">
-                        Integration: {session.completionSummary?.selectedPractices?.map(p => p.practiceName).join(', ') || '—'}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-6">
-                      <div>
-                        <div className="text-xs text-slate-300">Baseline</div>
-                        <div className="text-lg font-semibold text-amber-400">{baseline}/10</div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-slate-300">Shift</div>
-                        <div className={`text-lg font-semibold ${shiftPercent >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                          {shiftPercent >= 0 ? `-${shiftPercent}%` : `+${Math.abs(shiftPercent)}%`}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        <SectionDivider />
-
-        <section className="space-y-4 py-8">
-          <img
-            src="https://files.catbox.moe/xxid3e.png"
-            alt="Shadow Integration Map"
-            className="w-full rounded-lg shadow-lg border border-purple-500/20"
-          />
         </section>
+
+        {/* ═══════════════════════════════════════════════════════
+            TIER 2 — Core Practices (Index view)
+        ═══════════════════════════════════════════════════════ */}
+        <section className="mb-24">
+          <h3 className="font-mono text-xs tracking-widest text-zinc-500 uppercase mb-12 border-l pl-4 border-zinc-800">
+            Core Practices Index
+          </h3>
+          <div className="border-t border-zinc-900">
+            <IndexItem
+              title="Memory Reconsolidation"
+              description="Unwind implicit beliefs by juxtaposing old truths with lived contradictions."
+              onClick={() => setActiveWizard('memory-reconsolidation')} // Uses default active wizard, standardizing
+            />
+            <IndexItem
+              title="Golden Shadow"
+              description="Reclaim your projected positive qualities from admired figures."
+              onClick={() => setActiveWizard('golden-shadow')}
+            />
+            <IndexItem
+              title="Schema Detective"
+              description="Identify Early Maladaptive Schemas dictating your emotional reactions."
+              onClick={() => setActiveWizard('schema-detective')}
+            />
+            <IndexItem
+              title="Schema Reflection"
+              description="Explore emotional blueprints through curated schemas."
+              onClick={() => setActiveWizard('schema-reflection')}
+            />
+            <IndexItem
+              title="Attachment Practice"
+              description="Rewire relational patterns through targeted attachment style work."
+              onClick={() => setActiveWizard('attachment-practice')}
+            />
+            <IndexItem
+              title="Relational Field Mapper"
+              description="Map your relational web to detect projections and growth edges."
+              onClick={() => setActiveWizard('relational-field')}
+            />
+            <IndexItem
+              title="Relational Blueprint"
+              description="Triangulate patterns across three relationships to surface the recurring dynamic."
+              onClick={() => setActiveWizard('relational-blueprint')}
+            />
+            <IndexItem
+              title="Cultural Shadow"
+              description="Excavate the collective conditioning your culture installed."
+              onClick={() => setActiveWizard('cultural-shadow')}
+            />
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════
+            Attachment Assessment Section (Brutalist Typographic)
+        ═══════════════════════════════════════════════════════ */}
+        <section className="mb-24 border border-zinc-900 p-8 sm:p-12">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-12">
+            <div className="md:w-1/2">
+              <h3 className="text-3xl font-serif text-zinc-200 mb-6">Relational Blueprint</h3>
+              <p className="text-zinc-400 font-light leading-relaxed mb-8">
+                Understand your attachment adaptations and heal chronic relational wounds. This is not a personality test; it is an x-ray of your intimacy strategies.
+              </p>
+              {!attachmentAssessment && (
+                <button
+                  onClick={() => setShowAttachmentWizard(true)}
+                  className="text-zinc-950 bg-zinc-200 hover:bg-white px-6 py-3 font-mono text-xs uppercase tracking-widest transition-colors flex items-center gap-2"
+                >
+                  Initiate Audit
+                  <ArrowRight size={14} />
+                </button>
+              )}
+            </div>
+
+            {attachmentAssessment ? (
+              <div className="md:w-1/2 flex flex-col">
+                <div className="flex items-center justify-between border-b border-zinc-800 pb-4 mb-8">
+                  <div>
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">Dominant Adaptation</div>
+                    <div className="text-2xl font-serif text-white capitalize">
+                      {attachmentAssessment.style}
+                    </div>
+                  </div>
+                  <button onClick={() => setShowAttachmentWizard(true)} className="text-xs font-mono text-zinc-500 hover:text-zinc-300 transition-colors uppercase">
+                    [ Retake ]
+                  </button>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="flex flex-wrap gap-2">
+                    {(['secure', 'anxious', 'avoidant', 'fearful'] as AttachmentStyle[]).map(style => (
+                      <button
+                        key={style}
+                        onClick={() => setSelectedAttachmentStyle(style)}
+                        className={`px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${selectedAttachmentStyle === style
+                          ? 'bg-zinc-800 text-white'
+                          : 'bg-transparent text-zinc-500 hover:text-zinc-300'
+                          }`}
+                      >
+                        {style}
+                      </button>
+                    ))}
+                  </div>
+
+                  <AttachmentRecommendations
+                    attachmentStyle={selectedAttachmentStyle}
+                    anxietyScore={attachmentAssessment?.scores.anxiety || 3.5}
+                    avoidanceScore={attachmentAssessment?.scores.avoidance || 3.5}
+                    practiceStack={practiceStack}
+                    onPracticeClick={(practice) => {
+                      addToStack?.(practice);
+                      addToast(`${practice.name} added to your stack`, 'success');
+                    }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="md:w-1/2 flex flex-col justify-center border-l border-zinc-900 pl-8">
+                <div className="space-y-6">
+                  <div>
+                    <div className="text-zinc-300 font-mono text-sm mb-1">01. Audit</div>
+                    <div className="text-zinc-600 text-sm font-light">Determine your primary strategies regarding anxiety and avoidance.</div>
+                  </div>
+                  <div>
+                    <div className="text-zinc-300 font-mono text-sm mb-1">02. Protocol</div>
+                    <div className="text-zinc-600 text-sm font-light">Receive targeted interventions to move toward secure functioning.</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════
+            TIER 3 — Support & Exploration 
+        ═══════════════════════════════════════════════════════ */}
+        <section className="mb-24">
+          <div className="border-t border-zinc-900 pt-8">
+            <button
+              onClick={() => setShowSupportTools(v => !v)}
+              className="flex items-center gap-4 text-zinc-500 hover:text-zinc-300 transition-colors group"
+              aria-expanded={showSupportTools}
+            >
+              <div className="w-8 h-8 flex items-center justify-center border border-zinc-800 group-hover:border-zinc-500 transition-colors">
+                {showSupportTools ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </div>
+              <span className="font-mono tracking-widest uppercase text-xs">
+                {showSupportTools ? 'Collapse Ancillary Tools' : 'Expand Ancillary Tools [06]'}
+              </span>
+            </button>
+
+            {showSupportTools && (
+              <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16 animate-fade-in border-t border-zinc-900 pt-8">
+
+                {/* Psychedelic Journeys */}
+                <div
+                  onClick={onOpenPsychedelicHub}
+                  className="group cursor-pointer flex flex-col"
+                >
+                  <div className="flex items-center gap-4 mb-4">
+                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">Psychedelic Protocol</h4>
+                    {draftPsychedelicJourney && (
+                      <span className="text-[10px] font-mono tracking-widest uppercase text-zinc-950 bg-zinc-300 px-2 py-1">Active</span>
+                    )}
+                  </div>
+                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
+                    Structured preparation, safety framing, and post-journey integration for entheogenic work.
+                  </p>
+                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
+                    Access Hub →
+                  </div>
+                </div>
+
+                {/* AXIS */}
+                <div className="group cursor-pointer flex flex-col" onClick={() => setActiveWizard('axis')}>
+                  <div className="flex items-center gap-4 mb-4">
+                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">AXIS Frame</h4>
+                  </div>
+                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
+                    Configure AI into a focused, unyielding analyst. Frame your session, delve deep, and capture the artifact.
+                  </p>
+                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
+                    Initialize →
+                  </div>
+                </div>
+
+                {/* Shadow Journaling */}
+                <div className="group flex flex-col cursor-pointer" onClick={() => onStartShadowJournal()}>
+                  <div className="flex items-center gap-4 mb-4">
+                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">Shadow Journal</h4>
+                  </div>
+                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
+                    Six structured exercises (Projection Inventory, Shame Archaeology, etc.) with AI reflection.
+                  </p>
+                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
+                    Begin Entry →
+                  </div>
+                </div>
+
+                {/* Relational Pattern Tracker */}
+                <div className="group flex flex-col cursor-pointer" onClick={() => setActiveWizard('relational')}>
+                  <div className="flex items-center gap-4 mb-4">
+                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">Pattern Tracker</h4>
+                  </div>
+                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
+                    Interactive conversational guide identifying reactive cycles across your social matrix.
+                  </p>
+                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
+                    Start Dialogue →
+                  </div>
+                </div>
+
+                {/* DBT Skills Coach */}
+                <div className="group flex flex-col cursor-pointer" onClick={() => setActiveWizard('dbt-coach')}>
+                  <div className="flex items-center gap-4 mb-4">
+                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">DBT Automaton</h4>
+                  </div>
+                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
+                    Learn and practice Dialectical Behavior Therapy skills for distress tolerance. 100% local processing.
+                  </p>
+                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
+                    Access System →
+                  </div>
+                </div>
+
+                {/* Therapy Style Assessment */}
+                <div className="group flex flex-col cursor-pointer" onClick={() => setActiveWizard('therapy-style')}>
+                  <div className="flex items-center gap-4 mb-4">
+                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">Modality Matching</h4>
+                  </div>
+                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
+                    Determine which of 10 psychotherapeutic approaches align with your cognitive wiring and current friction.
+                  </p>
+                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
+                    Calculate Match →
+                  </div>
+                </div>
+
+              </div>
+            )}
+          </div>
+        </section>
+
       </div>
+
+      {/* Modals */}
+      {showAttachmentWizard && (
+        <AttachmentAssessmentWizard
+          onClose={() => setShowAttachmentWizard(false)}
+          onComplete={(session) => {
+            onCompleteAttachmentAssessment?.(session);
+            setSelectedAttachmentStyle(session.style);
+            setShowAttachmentWizard(false);
+          }}
+          userId={userId}
+        />
+      )}
     </div>
   );
 }

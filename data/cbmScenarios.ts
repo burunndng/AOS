@@ -1151,5 +1151,24 @@ export const CBM_SCENARIOS: CbmBankScenario[] = [
 ];
 
 export function getOnboardingScenarios(): CbmBankScenario[] {
-  return CBM_SCENARIOS.filter(s => s.onboardingEligible);
+  const QUADRANTS: Array<'UL' | 'UR' | 'LL' | 'LR'> = ['UL', 'UR', 'LL', 'LR'];
+  const PER_QUADRANT = 4; // 16 total — enough to map the bias fingerprint
+
+  const result: CbmBankScenario[] = [];
+  for (const q of QUADRANTS) {
+    const eligible = CBM_SCENARIOS.filter(s => s.onboardingEligible && s.quadrant === q);
+    // Shuffle deterministically per session using Math.random (seeded per page load)
+    const shuffled = eligible.slice().sort(() => Math.random() - 0.5);
+    result.push(...shuffled.slice(0, PER_QUADRANT));
+  }
+
+  // Interleave quadrants so the user doesn't get all UL then all UR etc.
+  const interleaved: CbmBankScenario[] = [];
+  for (let i = 0; i < PER_QUADRANT; i++) {
+    for (let qi = 0; qi < QUADRANTS.length; qi++) {
+      const item = result[qi * PER_QUADRANT + i];
+      if (item) interleaved.push(item);
+    }
+  }
+  return interleaved;
 }
