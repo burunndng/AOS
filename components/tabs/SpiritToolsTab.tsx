@@ -386,25 +386,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </div>
         </section>
 
-        <SectionDivider />
-
-        <section className="space-y-4 pb-4">
-          <div>
-            <h2 className="text-2xl font-bold font-serif text-amber-300 mb-1">Mind in Integral Theory</h2>
-            <p className="text-sm text-slate-400">How the cognitive and contemplative dimensions map across the Integral framework — states, stages, lines, and types in relation to mind.</p>
-          </div>
-          <figure className="relative bg-slate-950/60 border border-amber-500/20 rounded-lg overflow-hidden">
-            <img
-              src="https://files.catbox.moe/jaue90.png"
-              alt="Mind in Integral Theory — a map of cognitive and contemplative dimensions across AQAL quadrants"
-              className="w-full"
-              loading="lazy"
-            />
-            <figcaption className="px-4 py-2 text-xs text-slate-500 border-t border-amber-500/10 italic">
-              Integral framework map: cognitive and contemplative dimensions across the four quadrants and developmental lines.
-            </figcaption>
-          </figure>
-        </section>
       </div>
     </div>
   );
