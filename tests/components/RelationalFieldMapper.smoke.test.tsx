@@ -91,7 +91,8 @@ describe('RelationalFieldMapper', () => {
 
   it('renders intro screen when isOpen is true', () => {
     render(<RelationalFieldMapper {...defaultProps} />);
-    expect(screen.getByText(/Relational Field Mapper/i)).toBeInTheDocument();
+    // Sidebar is hidden on mobile; check for main intro text instead
+    expect(screen.getByText(/Your Relational Field/i)).toBeInTheDocument();
   });
 
   it('renders intro step with hedging language about attachment in the description', () => {
@@ -103,13 +104,13 @@ describe('RelationalFieldMapper', () => {
   it('safe array access: intro screen renders without crashing even with no relationships', () => {
     // Verifies component doesn't crash when analysis arrays are empty/undefined
     render(<RelationalFieldMapper {...defaultProps} />);
-    expect(screen.getByText(/Relational Field Mapper/i)).toBeInTheDocument();
+    expect(screen.getByText(/Your Relational Field/i)).toBeInTheDocument();
     // No crash = safe array access guards work (crash would cause test failure)
   });
 
   it('shows SafetyBanner area in the component tree', () => {
     render(<RelationalFieldMapper {...defaultProps} />);
     // SafetyBanner renders nothing at crisisLevel='none' — just ensure no crash
-    expect(screen.getByText(/Relational Field Mapper/i)).toBeInTheDocument();
+    expect(screen.getByText(/Your Relational Field/i)).toBeInTheDocument();
   });
 });

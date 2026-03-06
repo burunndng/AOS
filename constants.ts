@@ -57,6 +57,7 @@ export const WIZARD_INSIGHT_POLICY = {
     '4-Quadrant Catalyst',
     'Chronobiology Protocol',
     'Relational Blueprint',
+    'Daily Integration Check-in',
     'Psychedelic Journey',
     'Polyvagal Trainer',
     'Reality Tunnel',
@@ -468,6 +469,7 @@ export const practices: PracticesData = {
       roi: 'HIGH',
       difficulty: 'Low-Medium',
       affectsSystem: ['interoception', 'emotional-intelligence', 'body-awareness', 'decision-making'],
+      wizardKey: 'interoception',
       how: [
         '═══ BASIC PROTOCOL ═══',
         '1. Ground (2 min): Feel your feet, hands, and contact points.',
@@ -605,6 +607,7 @@ export const practices: PracticesData = {
       roi: 'HIGH',
       difficulty: 'Very Low',
       affectsSystem: ['perspective', 'awareness', 'metacognition'],
+      wizardKey: 'aqal',
       how: [
         'Feel your "I-space": your individual awareness, thoughts, and feelings right now.',
         'Feel your "We-space": your connection to others, shared understanding, and relationships (even imagined).',
@@ -619,6 +622,7 @@ export const practices: PracticesData = {
       why: 'Develops cognitive, moral, and interpersonal lines of development. Reduces egocentrism and allows for more compassionate and effective solutions to complex problems.',
       evidence: "Robert Kegan's stages of adult development, developmental psychology research.",
       timePerWeek: 0.5,
+      wizardKey: 'ps',
       roi: 'VERY HIGH',
       difficulty: 'Medium',
       affectsSystem: ['cognition', 'empathy', 'moral-development', 'interpersonal'],
@@ -1431,6 +1435,7 @@ export const practices: PracticesData = {
       roi: 'VERY HIGH',
       difficulty: 'Medium',
       affectsSystem: ['awareness', 'reactivity', 'compassion', 'integration'],
+      wizardKey: '3-2-1',
       how: [
         '═══ SETUP ═══',
         'Choose a person/situation that triggers an emotional charge.',
@@ -1495,6 +1500,7 @@ export const practices: PracticesData = {
       roi: 'HIGH',
       difficulty: 'Low',
       affectsSystem: ['awareness', 'integration', 'self-knowledge'],
+      wizardKey: 'shadow-journaling',
       how: ['Use prompts like: "What part of myself do I dislike or hide?" or "What feedback do I consistently ignore?"', 'Free write for 10-15 min without filtering or editing.', 'Keep it private to ensure complete honesty.']
     },
     {
@@ -1647,6 +1653,7 @@ export const practices: PracticesData = {
       roi: 'VERY HIGH',
       difficulty: 'Medium',
       affectsSystem: ['relationships', 'attachment', 'awareness', 'emotional-regulation'],
+      wizardKey: 'relational',
       how: [
         '═══ NOTICE ═══',
         'Identify a relationship pattern that keeps repeating.',

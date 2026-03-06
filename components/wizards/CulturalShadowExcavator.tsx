@@ -6,6 +6,7 @@ import { culturalShadowSchema, type CulturalShadowAnalysis } from '../../service
 import { practices } from '../../constants';
 import { CulturalShadowSession } from '../../types';
 import { useInsightsContext } from '../../contexts/InsightsContext';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 
 interface Props {
   isOpen: boolean;
@@ -89,14 +90,18 @@ const CulturalShadowExcavator = memo(({
   userId
 }: Props) => {
   const { setIntegratedInsights } = useInsightsContext();
-  const [session, setSession] = useState<CulturalShadowSession>(() => draft ?? newSession());
+
+  // Auto-save draft
+  const [session, updateDraft] = useWizardDraft<CulturalShadowSession>('cultural-shadow', draft ?? newSession());
+
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    if (draft) setSession(draft);
-  }, [draft]);
+  const setSession = (updater: CulturalShadowSession | ((prev: CulturalShadowSession) => CulturalShadowSession)) => {
+    const newSession = typeof updater === 'function' ? updater(session) : updater;
+    updateDraft(newSession);
+  };
 
   if (!isOpen) return null;
 

@@ -3,6 +3,7 @@ import { X, ChevronRight, ChevronLeft, Save, AlertTriangle, Info, Loader2, Arrow
 import { v4 as uuidv4 } from 'uuid';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import {
     originSynthesisSchema, counterModelSchema, realityTunnelIntegrationSchema,
     type OriginSynthesis, type CounterModel, type RealityTunnelIntegration
@@ -194,7 +195,10 @@ function CertaintySlider({ value, onChange, label }: { value: number; onChange: 
 
 const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClose, onSave, draft, userId }) => {
     const [step, setStep] = useState(0);
-    const [d, setD] = useState<RealityTunnelDraft>(draft ?? buildEmptyDraft());
+
+    // Auto-save draft
+    const [d, updateDraft] = useWizardDraft<RealityTunnelDraft>('reality-tunnel', draft ?? buildEmptyDraft());
+
     const [aiLoading, setAiLoading] = useState(false);
     const [aiError, setAiError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
@@ -214,7 +218,10 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
         return () => clearTimeout(t);
     }, [crisisFields]);
 
-    const upd = useCallback((patch: Partial<RealityTunnelDraft>) => setD(prev => ({ ...prev, ...patch })), []);
+    const upd = useCallback((patch: Partial<RealityTunnelDraft>) => {
+        const newDraft = { ...d, ...patch };
+        updateDraft(newDraft);
+    }, [d, updateDraft]);
 
     if (!isOpen) return null;
 

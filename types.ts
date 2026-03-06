@@ -4031,3 +4031,18 @@ export interface CbmWeeklyReviewAI {
   growingEdge: string;
 }
 
+export interface DailyCheckinSession {
+  id: string;
+  date: string;
+  energy: number;
+  clarity: number;
+  openness: number;
+  whatIsPresent: string;
+  enactmentSince: string;
+  relatedPractice: string;
+  patternsNoticed: string;
+  growingEdge: string;
+  todayIntention: string;
+  aiReflection: string;
+}
+

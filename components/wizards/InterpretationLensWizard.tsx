@@ -147,6 +147,29 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
   const isBlocked = state.profile ? isSessionBlockedToday(state.profile.lastSessionAt) : false;
 
+  // Compute scenario at top level (always, not conditionally in renderDrill)
+  const scenario = state.scenarios[state.currentScenarioIndex];
+
+  // Memoize drill options at top level to avoid conditional hook calls
+  const drillOptions = React.useMemo(() => {
+    if (!scenario) return [];
+    const str = scenario.id + state.currentScenarioIndex;
+    let seed = 0;
+    for (let i = 0; i < str.length; i++) {
+      seed = ((seed << 5) - seed) + str.charCodeAt(i);
+      seed |= 0;
+    }
+    const pseudoRandom = () => {
+      const x = Math.sin(seed++) * 10000;
+      return x - Math.floor(x);
+    };
+    return [
+      { text: scenario.completions.threat, type: 'threat' as const },
+      { text: scenario.completions.neutral, type: 'neutral' as const },
+      { text: scenario.completions.growth, type: 'growth' as const }
+    ].sort(() => pseudoRandom() - 0.5);
+  }, [scenario?.id, state.currentScenarioIndex, scenario?.completions]);
+
   useEffect(() => {
     async function loadData() {
       try {
@@ -381,27 +404,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
   };
 
   const renderDrill = () => {
-    const scenario = state.scenarios[state.currentScenarioIndex];
     if (!scenario) return null;
-
-    const options = React.useMemo(() => {
-        const str = scenario.id + state.currentScenarioIndex;
-        let seed = 0;
-        for (let i = 0; i < str.length; i++) {
-            seed = ((seed << 5) - seed) + str.charCodeAt(i);
-            seed |= 0; 
-        }
-        const pseudoRandom = () => {
-            const x = Math.sin(seed++) * 10000;
-            return x - Math.floor(x);
-        };
-
-        return [
-            { text: scenario.completions.threat, type: 'threat' as const },
-            { text: scenario.completions.neutral, type: 'neutral' as const },
-            { text: scenario.completions.growth, type: 'growth' as const }
-        ].sort(() => pseudoRandom() - 0.5);
-    }, [scenario.id, state.currentScenarioIndex, scenario.completions]);
 
     return (
       <div className="flex flex-col items-center justify-center min-h-[55dvh] w-full max-w-2xl mx-auto">
@@ -425,7 +428,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
         </h3>
 
         <div className="w-full max-w-lg space-y-2.5">
-          {options.map((opt, i) => (
+          {drillOptions.map((opt, i) => (
             <button
               key={i}
               onClick={() => handleChoice(opt.type)}
