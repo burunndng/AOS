@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Info, ArrowRight } from 'lucide-react';
+import { Info, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
@@ -103,6 +103,7 @@ export default function MindToolsTab({
   const [showAttachmentWizard, setShowAttachmentWizard] = useState(false);
   const [selectedAttachmentStyle, setSelectedAttachmentStyle] = useState<AttachmentStyle>(attachmentAssessment?.style || 'secure');
   const [showCrisisTools, setShowCrisisTools] = useState(false);
+  const [showAdvancedTools, setShowAdvancedTools] = useState(false);
 
   return (
     <div className="relative min-h-[100dvh] space-y-12 pb-32 lg:pb-8">
@@ -249,20 +250,21 @@ export default function MindToolsTab({
           <h2>Rapid Cognitive Tools</h2>
         </div>
 
+        {/* Start Here — core 6 tools */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <ToolCard
+            icon={React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 20 })}
+            title="Daily Integration Check-in"
+            description="5-minute daily practice. What did you notice? What did you enact? Close the insight→action loop."
+            color="amber"
+            onStart={() => setActiveWizard('daily-checkin')}
+          />
           <ToolCard
             icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 20 })}
             title="Decision Wizard"
             description="Navigate complex life decisions through structured reflection."
             color="teal"
             onStart={() => setActiveWizard('decision-wizard')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
-            title="Bias Finder"
-            description="AI-guided Socratic inquiry to identify cognitive biases."
-            color="emerald"
-            onStart={() => setActiveWizard('biasfinder')}
           />
           <ToolCard
             icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
@@ -286,46 +288,11 @@ export default function MindToolsTab({
             onStart={() => setActiveWizard('so')}
           />
           <ToolCard
-            icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 20 })}
-            title="Role Alignment"
-            description="Align your roles with deeper values."
-            color="teal"
-            onStart={() => setActiveWizard('role-alignment')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 20 })}
-            title="8 Zones of Knowing"
-            description="Integral methodological pluralism framework."
-            color="emerald"
-            onStart={() => setActiveWizard('eight-zones')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
-            title="Adaptive Cycle"
-            description="Map your system across growth and renewal."
-            color="amber"
-            onStart={() => setActiveWizard('adaptive-cycle')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 20 })}
-            title="CoBi4s – Cognitive Biases Explorer"
-            description="Interactive guide to cognitive biases and logical fallacies."
-            color="purple"
-            onStart={() => window.open('https://burunndng.github.io/CoBi4s/', '_blank')}
-          />
-          <ToolCard
             icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
-            title="Moral Reasoning Workshop"
-            description="Explore ethical dilemmas and discover your moral reasoning structure."
-            color="amber"
-            onStart={() => setActiveWizard('moral-reasoning')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 20 })}
-            title="Reality Tunnel Flexibility"
-            description="Hold your beliefs as models rather than truth. Explore the map that became the territory — and find room to breathe."
-            color="amber"
-            onStart={() => setActiveWizard('reality-tunnel')}
+            title="Bias Finder"
+            description="AI-guided Socratic inquiry to identify cognitive biases."
+            color="emerald"
+            onStart={() => setActiveWizard('biasfinder')}
           />
           <ToolCard
             icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
@@ -334,9 +301,102 @@ export default function MindToolsTab({
             color="emerald"
             onStart={() => setActiveWizard('cbm-interpretation-lens')}
           />
+        </div>
+
+        {/* Advanced Tools — collapsed by default */}
+        <div className="mt-4">
+          <button
+            onClick={() => setShowAdvancedTools(v => !v)}
+            className="flex items-center gap-2 text-sm text-slate-400 hover:text-slate-200 transition-colors duration-200 group"
+            aria-expanded={showAdvancedTools}
+          >
+            {showAdvancedTools ? <ChevronUp size={16} className="text-amber-500" /> : <ChevronDown size={16} className="text-amber-500" />}
+            <span className="font-mono tracking-wide uppercase text-xs">
+              {showAdvancedTools ? 'Hide advanced tools' : `Show ${10} advanced tools`}
+            </span>
+          </button>
+
+          {showAdvancedTools && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+              <ToolCard
+                icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 20 })}
+                title="Role Alignment"
+                description="Align your roles with deeper values."
+                color="teal"
+                onStart={() => setActiveWizard('role-alignment')}
+              />
+              <ToolCard
+                icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 20 })}
+                title="8 Zones of Knowing"
+                description="Integral methodological pluralism framework."
+                color="emerald"
+                onStart={() => setActiveWizard('eight-zones')}
+              />
+              <ToolCard
+                icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
+                title="Adaptive Cycle"
+                description="Map your system across growth and renewal."
+                color="amber"
+                onStart={() => setActiveWizard('adaptive-cycle')}
+              />
+              <ToolCard
+                icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
+                title="Moral Reasoning Workshop"
+                description="Explore ethical dilemmas and discover your moral reasoning structure."
+                color="amber"
+                onStart={() => setActiveWizard('moral-reasoning')}
+              />
+              <ToolCard
+                icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 20 })}
+                title="Reality Tunnel Flexibility"
+                description="Hold your beliefs as models rather than truth. Find room to breathe."
+                color="amber"
+                onStart={() => setActiveWizard('reality-tunnel')}
+              />
+              <ToolCard
+                icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
+                title="Bias Detective"
+                description="Diagnose which cognitive biases shaped a recent decision."
+                color="amber"
+                onStart={() => setActiveWizard('bias')}
+              />
+              <ToolCard
+                icon={React.createElement(getIconComponent('EngramArchive') || 'div', { size: 20 })}
+                title="Examining Core Belief"
+                description="Deep dive into limiting beliefs using CBT and Stoic inquiry."
+                color="amber"
+                onStart={() => setActiveWizard('examining-core-belief')}
+              />
+              <ToolCard
+                icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 20 })}
+                title="AXIS"
+                description="Synthesize insight across all four AQAL quadrants and map how understanding moves into action."
+                color="teal"
+                onStart={() => setActiveWizard('axis')}
+              />
+              <ToolCard
+                icon={React.createElement(getIconComponent('HyperTesseract') || 'div', { size: 20 })}
+                title="Four Quadrant Catalyst"
+                description="Explore how a challenge manifests across interior/exterior and individual/collective dimensions."
+                color="purple"
+                onStart={() => setActiveWizard('4-quadrant-catalyst')}
+              />
+              <ToolCard
+                icon={React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 20 })}
+                title="CoBi4s – Cognitive Biases Explorer"
+                description="Interactive guide to cognitive biases and logical fallacies."
+                color="purple"
+                onStart={() => window.open('https://burunndng.github.io/CoBi4s/', '_blank')}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Crisis Switchboard */}
+        <div className="mt-4">
           <button
             onClick={() => setShowCrisisTools(true)}
-            className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg"
+            className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg w-full"
           >
             <div className="flex items-start gap-4">
               <div className="p-3 rounded-lg bg-red-500/10 text-red-400 transition-colors">

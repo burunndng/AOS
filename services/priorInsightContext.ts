@@ -96,7 +96,9 @@ function isMindModality(mindToolType: string | undefined | null): boolean {
     '4-Quadrant',
     'Reality Tunnel',
     'cbm',
-    'interpretation'
+    'interpretation',
+    'Examining Core Belief',
+    'Core Belief'
   ];
   return mindKeywords.some(keyword => mindToolType.includes(keyword));
 }
@@ -115,6 +117,8 @@ function isSpiritModality(mindToolType: string | undefined | null): boolean {
     'States Training',
     'Advaita',
     'Practice Designer',
+    'Therapy Style',
+    'Sexology',
   ];
   return spiritKeywords.some(keyword => mindToolType.includes(keyword));
 }

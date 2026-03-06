@@ -61,6 +61,7 @@ export function useWizardState() {
   const [psychedelicJourneyHistory, setPsychedelicJourneyHistory] = useLocalStorage<coreTypes.PsychedelicJourneySession[]>('psychedelicJourneyHistory', []);
   const [lifeArchHistory, setLifeArchHistory] = useLocalStorage<coreTypes.LifeArchSession[]>('lifeArchHistory', []);
   const [realityTunnelHistory, setRealityTunnelHistory] = useLocalStorage<coreTypes.RealityTunnelSession[]>('aura-reality-tunnel-history', []);
+  const [dailyCheckinHistory, setDailyCheckinHistory] = useLocalStorage<coreTypes.DailyCheckinSession[]>('aura-history-daily-checkin', []);
 
 
   return {
@@ -87,6 +88,7 @@ export function useWizardState() {
       examiningCoreBeliefHistory, psychedelicJourneyHistory, immunityToChangeHistory, contextAIHistory,
       lifeArchHistory,
       realityTunnelHistory,
+      dailyCheckinHistory,
     },
     setters: {
       setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -101,6 +103,7 @@ export function useWizardState() {
       setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftAdaptiveCycle, setDraftBioenergetics, setDraftMeditation,
       setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftLifeArch,
       setDraftRealityTunnel, setRealityTunnelHistory,
+      setDailyCheckinHistory,
     }
   };
 }
