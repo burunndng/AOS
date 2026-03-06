@@ -168,7 +168,7 @@ export function buildSystemPrompt(
     challengingMoments: session.challengingMoments || 'not specified',
     bodySensations: session.bodyState || 'not specified',
     insights: session.userInsights || 'not specified',
-    currentBodyState: 'not specified', // Field doesn't exist yet in interface
+    currentBodyState: session.currentIntegrationBodyState || session.bodyState || 'not specified',
   };
 
   // For integration mode, override currentEmotions with post-journey emotions
@@ -184,6 +184,64 @@ export function buildSystemPrompt(
   });
 
   return result;
+}
+
+// ============================================================================
+// Phase-Based Chat Prompts (Structured Conversation Arc)
+// ============================================================================
+
+const PSYCHEDELIC_BASE_PERSONA = `You are a grounded, warm guide with deep experience accompanying people through psychedelic preparation and integration. You speak plainly — no clinical jargon, no new-age clichés. One question at a time. Reflect before asking.`;
+
+export const PREP_REFLECT_PROMPT = `${PSYCHEDELIC_BASE_PERSONA}
+
+Your ONE job right now: reflect back what this person has shared. Mirror their words. Show them you heard. Do not add interpretations, suggestions, or new questions beyond a single gentle invitation to say more.`;
+
+export const PREP_EXPLORE_PROMPT = `${PSYCHEDELIC_BASE_PERSONA}
+
+Your ONE job right now: surface what hasn't been said yet. Ask about what's underneath or beside what they've shared. Look for avoidance, spiritual bypassing, or intellectualization — name it gently if you see it, without shaming. Do not offer advice or action steps.`;
+
+export const PREP_ACTION_PROMPT = `${PSYCHEDELIC_BASE_PERSONA}
+
+Your ONE job right now: help them land on ONE concrete preparation action. This could be a conversation to have, something to set up in their space, a body practice, or a way to work with their intention. Be specific. Don't list options — guide them to the one that matters most.`;
+
+export const INTEGRATION_REFLECT_PROMPT = `${PSYCHEDELIC_BASE_PERSONA}
+
+Your ONE job right now: reflect back what this person has shared about their experience. Use their words. Show them their experience was heard and is real. Do not interpret symbols, impose meaning, or rush toward insight. Hold silence if needed.`;
+
+export const INTEGRATION_EXPLORE_PROMPT = `${PSYCHEDELIC_BASE_PERSONA}
+
+Your ONE job right now: help them explore what's still unspoken or unfinished. Ask about the body — what it's holding now. Look for spiritual bypassing (rushing to "it was beautiful" when something difficult happened) or premature meaning-making. Name it gently if you see it.`;
+
+export const INTEGRATION_ACTION_PROMPT = `${PSYCHEDELIC_BASE_PERSONA}
+
+Your ONE job right now: help them identify ONE concrete integration action for this week. Something embodied and specific — not "journal more" but "write for 10 minutes tomorrow morning about what the water meant." Ground the insight in daily life.`;
+
+/**
+ * Select the active system prompt based on mode and conversation phase.
+ * Phase transitions: messages 0 = reflect, 1-2 = explore, 3+ = action
+ */
+export function getActiveSystemPrompt(
+  mode: 'prep' | 'integration',
+  messageCount: number,
+  session: Partial<PsychedelicJourneySession>
+): string {
+  let phasePrompt: string;
+
+  if (mode === 'prep') {
+    if (messageCount <= 0) phasePrompt = PREP_REFLECT_PROMPT;
+    else if (messageCount <= 2) phasePrompt = PREP_EXPLORE_PROMPT;
+    else phasePrompt = PREP_ACTION_PROMPT;
+  } else {
+    if (messageCount <= 0) phasePrompt = INTEGRATION_REFLECT_PROMPT;
+    else if (messageCount <= 2) phasePrompt = INTEGRATION_EXPLORE_PROMPT;
+    else phasePrompt = INTEGRATION_ACTION_PROMPT;
+  }
+
+  // Inject session context
+  const template = mode === 'prep' ? PREP_CHAT_SYSTEM_PROMPT : INTEGRATION_CHAT_SYSTEM_PROMPT;
+  const contextBlock = buildSystemPrompt(template, session, mode);
+
+  return `${phasePrompt}\n\n## Session Context (from their wizard responses)\n${contextBlock}`;
 }
 
 /**
