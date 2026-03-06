@@ -490,10 +490,10 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                 />
                             </div>
                             <div>
-                                <span className="font-display text-2xl font-semibold tracking-tight text-purple-300 block">
+                                <span className="font-display text-2xl font-bold tracking-widest text-purple-300 block uppercase">
                                     Aura OS
                                 </span>
-                                <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
+                                <p className="text-[10px] text-neutral-500 mt-0.5 font-sans tracking-[0.2em] uppercase opacity-70">Integral Life Practice</p>
                             </div>
                         </div>
                         <button
@@ -625,10 +625,10 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     />
                 </div>
                 <div>
-                    <span className="font-display text-3xl font-semibold tracking-tight text-purple-300 block" style={{ filter: 'drop-shadow(0 0 8px rgba(192, 132, 252, 0.3))' }}>
+                    <span className="font-display text-3xl font-bold tracking-[0.2em] text-purple-300 block uppercase" style={{ filter: 'drop-shadow(0 0 12px rgba(192, 132, 252, 0.4))' }}>
                         Aura OS
                     </span>
-                    <p className="text-xs text-neutral-500 mt-0.5 font-sans tracking-wide">Integral Life Practice</p>
+                    <p className="text-[10px] text-neutral-500 mt-1 font-sans tracking-[0.25em] uppercase opacity-70">Integral Life Practice</p>
                 </div>
             </div>
             <nav className="flex flex-col gap-1 mt-6 flex-grow overflow-y-auto pr-2 -mr-2">
