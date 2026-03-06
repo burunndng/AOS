@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Info, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
-import { SectionDivider } from '../shared/SectionDivider.tsx';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { Practice } from '../../types.ts';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
@@ -12,78 +11,50 @@ interface MindToolsTabProps {
   practiceStack?: any[];
 }
 
-// Specialized Card Components for distinct visual identity
-const AssessmentCard = ({ icon, title, description, onStart, meta }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, meta: string }) => (
-  <div className="group relative bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col transition-all duration-300 hover:border-teal-500/30 hover:shadow-xl hover:-translate-y-1 overflow-hidden">
-    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+// Editorial Layout for Deep Analysis (Main Protocols)
+const EditorialProtocol = ({ title, description, meta, onStart, align = "left", icon }: { title: string, description: string, meta: string, onStart: () => void, align?: "left" | "right", icon: React.ReactNode }) => (
+  <div className={`flex flex-col ${align === 'right' ? 'md:items-end md:text-right' : 'md:items-start'} py-12 border-b border-teal-900/30 group`}>
+    <div className="text-teal-500/40 mb-6 group-hover:text-teal-400/60 transition-colors duration-500">
       {icon}
     </div>
-    <div className="relative z-10 flex flex-col h-full">
-      <div className="flex items-start justify-between mb-4">
-        <div className="bg-teal-500/10 p-3 rounded-xl border border-teal-500/20 text-teal-400 group-hover:text-teal-300 transition-colors duration-200">
-          {icon}
-        </div>
-      </div>
-
-      <h3 className="text-xl font-bold text-slate-100 mb-2 group-hover:text-white transition-colors">{title}</h3>
-      <p className="text-sm text-slate-300 mb-6 flex-grow leading-relaxed">{description}</p>
-
-      <div className="mt-auto">
-        <div className="flex items-center gap-2 text-xs text-slate-500 mb-4 font-mono">
-          <Info size={12} />
-          <span>{meta}</span>
-        </div>
-        <button
-          onClick={onStart}
-          className="w-full bg-teal-900/40 hover:bg-teal-700 border border-teal-700/50 text-teal-200 hover:text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-colors duration-200"
-        >
-          <span>Start Assessment</span>
-          <ArrowRight size={16} />
-        </button>
-      </div>
+    <div className="font-mono text-xs tracking-widest text-teal-600/60 uppercase mb-4">
+      {meta}
     </div>
+    <h3 className="text-3xl sm:text-4xl md:text-5xl font-serif font-light text-slate-200 mb-6 tracking-tight group-hover:text-white transition-colors">
+      {title}
+    </h3>
+    <p className="text-slate-400 text-lg sm:text-xl max-w-xl font-light leading-relaxed mb-8">
+      {description}
+    </p>
+    <button
+      onClick={onStart}
+      className="group/btn flex items-center gap-4 text-teal-400 hover:text-teal-300 font-serif text-xl italic transition-colors"
+    >
+      <span className="border-b border-transparent group-hover/btn:border-teal-400 transition-colors pb-1">Begin Assessment</span>
+      <ArrowRight size={24} className="transform group-hover/btn:translate-x-2 transition-transform duration-300" />
+    </button>
   </div>
 );
 
-const ToolCard = ({ icon, title, description, onStart, color = "teal" }: { icon: React.ReactNode, title: string, description: string, onStart: () => void, color?: "teal" | "emerald" | "amber" | "purple" }) => {
-  const colors = {
-    teal: "text-teal-400 bg-teal-500/10 border-teal-500/20 hover:border-teal-500/40",
-    emerald: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20 hover:border-emerald-500/40",
-    amber: "text-amber-400 bg-amber-500/10 border-amber-500/20 hover:border-amber-500/40",
-    purple: "text-purple-400 bg-purple-500/10 border-purple-500/20 hover:border-purple-500/40"
-  };
-
-  const btnColors = {
-    teal: "hover:bg-teal-600",
-    emerald: "hover:bg-emerald-600",
-    amber: "hover:bg-amber-600",
-    purple: "hover:bg-purple-600"
-  };
-
-  return (
-    <button
-      onClick={onStart}
-      className={`group text-left relative bg-slate-800/40 border rounded-xl p-5 transition-colors duration-200 hover:bg-slate-800 hover:shadow-md cursor-pointer ${colors[color].replace('text-', 'border-').split(' ')[2]}`}
-    >
-      <div className="flex items-start gap-4">
-        <div className={`p-3 rounded-lg ${colors[color]} transition-colors duration-200`}>
-          {icon}
-        </div>
-        <div>
-          <h3 className="font-bold text-slate-100 group-hover:text-white transition-colors flex items-center gap-2">
-            {title}
-          </h3>
-          <p className="text-sm text-slate-300 mt-1 leading-relaxed group-hover:text-slate-300 transition-colors">
-            {description}
-          </p>
-        </div>
-      </div>
-      <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0">
-        <ArrowRight size={18} className="text-slate-300" />
-      </div>
-    </button>
-  );
-};
+// Typographic List Item for Rapid Tools
+const TypographicToolItem = ({ title, description, onStart, highlight = false }: { title: string, description: string, onStart: () => void, highlight?: boolean }) => (
+  <button
+    onClick={onStart}
+    className="w-full text-left group flex flex-col sm:flex-row sm:items-center justify-between py-6 border-b border-slate-800/60 hover:border-teal-800/60 transition-colors"
+  >
+    <div className="flex-1 pr-8">
+      <h4 className={`text-lg sm:text-xl font-medium mb-1 transition-colors ${highlight ? 'text-teal-200 group-hover:text-teal-100' : 'text-slate-300 group-hover:text-white'}`}>
+        {title}
+      </h4>
+      <p className="text-sm text-slate-500 group-hover:text-slate-400 transition-colors leading-relaxed">
+        {description}
+      </p>
+    </div>
+    <div className="hidden sm:block opacity-0 group-hover:opacity-100 transform -translate-x-4 group-hover:translate-x-0 transition-all duration-300">
+      <ArrowRight className={highlight ? "text-teal-400" : "text-slate-400"} />
+    </div>
+  </button>
+);
 
 export default function MindToolsTab({
   setActiveWizard,
@@ -91,268 +62,178 @@ export default function MindToolsTab({
   practiceStack = [],
 }: MindToolsTabProps) {
   const { addToast } = useToast();
-  const [showCrisisTools, setShowCrisisTools] = useState(false);
   const [showAdvancedTools, setShowAdvancedTools] = useState(false);
+  const [showCrisisTools, setShowCrisisTools] = useState(false);
 
   return (
-    <div className="relative min-h-[100dvh] space-y-12 pb-32 lg:pb-8">
+    <div className="relative min-h-[100dvh] bg-slate-950 pb-32 lg:pb-16 selection:bg-teal-900/50">
 
-      {/* Header */}
-      <header className="relative">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-teal-500/10 rounded-lg border border-teal-500/20 text-teal-400">
-            {React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 24 })}
+      {/* Editorial Header */}
+      <header className="pt-8 pb-16 px-4 sm:px-8 md:px-12 border-b border-teal-900/20">
+        <div className="max-w-4xl mx-auto">
+          <div className="font-mono text-xs tracking-widest text-teal-500/50 uppercase mb-8">
+            Cognitive Laboratory
           </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-light font-serif text-slate-100 tracking-tight">Mind Lab</h1>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif font-light text-slate-100 tracking-tighter mb-6">
+            Mind Lab.
+          </h1>
+          <p className="text-slate-400 text-xl md:text-2xl font-light leading-relaxed max-w-2xl">
+            Precision protocols to map your psyche, reveal cognitive blind spots, and accelerate structural development.
+          </p>
         </div>
-        <p className="text-slate-300 max-w-2xl text-lg leading-relaxed">
-          Advanced protocols to map your psyche, reveal blind spots, and accelerate cognitive development.
-        </p>
       </header>
 
-      {/* Deep Analysis Section - Premium Cards */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg border-b border-slate-800 pb-2">
-          <div className="text-accent">{React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}</div>
-          <h2>Deep Analysis Protocols</h2>
-        </div>
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 md:px-12">
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <AssessmentCard
-            icon={React.createElement(getIconComponent('Chronolith') || 'div', { size: 32 })}
+        {/* Deep Analysis - Editorial Asymmetric Layout */}
+        <section className="py-12">
+          <div className="font-mono text-xs tracking-widest text-slate-500 uppercase mb-4 border-l pl-4 border-slate-800">
+            Deep Analysis Protocols
+          </div>
+
+          <EditorialProtocol
             title="Kegan Stage Assessment"
-            description="Determine your center of gravity across Kegan's stages of adult development (Socialized, Self-Authoring, Self-Transforming)."
-            meta="20 mins • Research Validated"
+            description="Determine your center of gravity across Kegan's stages of adult development (Socialized, Self-Authoring, Self-Transforming). A robust map of how your meaning-making structure operates."
+            meta="20 Mins • Research Validated"
+            icon={React.createElement(getIconComponent('Chronolith') || 'div', { size: 48, strokeWidth: 1 })}
             onStart={() => setActiveWizard('kegan')}
+            align="left"
           />
 
-          <AssessmentCard
-            icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 32 })}
+          <EditorialProtocol
             title="Immunity to Change"
-            description="Uncover hidden competing commitments that sabotage your goals. Reveal the unconscious 'immune system' protecting you from change."
-            meta="15 mins • Kegan & Lahey"
+            description="Uncover the hidden competing commitments that sabotage your articulated goals. Reveal the unconscious 'immune system' protecting you from the very change you seek."
+            meta="15 Mins • Kegan & Lahey Protocol"
+            icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 48, strokeWidth: 1 })}
             onStart={() => setActiveWizard('immunity-to-change')}
+            align="right"
           />
-        </div>
-      </section>
+        </section>
 
+        {/* Rapid Cognitive Tools - Minimalist List */}
+        <section className="py-12">
+          <div className="font-mono text-xs tracking-widest text-slate-500 uppercase mb-8 border-l pl-4 border-slate-800">
+            Rapid Interventions
+          </div>
 
+          <div className="flex flex-col border-t border-slate-800/60">
+            <TypographicToolItem
+              title="Daily Integration Check-in"
+              description="Close the insight-to-action loop. What did you notice? What did you enact?"
+              highlight={true}
+              onStart={() => setActiveWizard('daily-checkin')}
+            />
+            <TypographicToolItem
+              title="Interpretation Lens (CBM-I)"
+              description="Condition your mind to favor growth interpretations over habitual threat responses."
+              highlight={true}
+              onStart={() => setActiveWizard('cbm-interpretation-lens')}
+            />
+            <TypographicToolItem
+              title="Defusion Lab"
+              description="Change your relationship with sticky thoughts using ACT-based defusion experiments."
+              onStart={() => setActiveWizard('defusion-lab')}
+            />
+            <TypographicToolItem
+              title="Decision Wizard"
+              description="Navigate complex life decisions through structured, friction-reducing reflection."
+              onStart={() => setActiveWizard('decision-wizard')}
+            />
+            <TypographicToolItem
+              title="Perspective Shifter"
+              description="Systematically adopt 1st, 2nd, and 3rd person conceptual views."
+              onStart={() => setActiveWizard('ps')}
+            />
+            <TypographicToolItem
+              title="Polarity Mapper"
+              description="Map and manage complex 'both/and' tensions effectively."
+              onStart={() => setActiveWizard('pm')}
+            />
+            <TypographicToolItem
+              title="Subject-Object Move"
+              description="Move unconscious patterns from subject (what you are) to object (what you hold)."
+              onStart={() => setActiveWizard('so')}
+            />
+            <TypographicToolItem
+              title="Bias Finder"
+              description="AI-guided Socratic inquiry to identify cognitive biases actively distorting your thought."
+              onStart={() => setActiveWizard('biasfinder')}
+            />
+          </div>
 
-      {/* Utility Tools Grid */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg border-b border-slate-800 pb-2">
-          <div className="text-yellow-400">{React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 20 })}</div>
-          <h2>Rapid Cognitive Tools</h2>
-        </div>
-
-        {/* Start Here — core 6 tools */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <ToolCard
-            icon={React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 20 })}
-            title="Daily Integration Check-in"
-            description="5-minute daily practice. What did you notice? What did you enact? Close the insight→action loop."
-            color="amber"
-            onStart={() => setActiveWizard('daily-checkin')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('DecisionFork') || 'div', { size: 20 })}
-            title="Decision Wizard"
-            description="Navigate complex life decisions through structured reflection."
-            color="teal"
-            onStart={() => setActiveWizard('decision-wizard')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
-            title="Perspective Shifter"
-            description="Systematically adopt 1st, 2nd, and 3rd person views."
-            color="amber"
-            onStart={() => setActiveWizard('ps')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('PolarityScale') || 'div', { size: 20 })}
-            title="Polarity Mapper"
-            description="Manage complex 'both/and' tensions effectively."
-            color="teal"
-            onStart={() => setActiveWizard('pm')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('EngramArchive') || 'div', { size: 20 })}
-            title="Subject-Object"
-            description="Move unconscious patterns from subject to object."
-            color="purple"
-            onStart={() => setActiveWizard('so')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
-            title="Bias Finder"
-            description="AI-guided Socratic inquiry to identify cognitive biases."
-            color="emerald"
-            onStart={() => setActiveWizard('biasfinder')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
-            title="Interpretation Lens (CBM-I)"
-            description="Condition your mind to favor growth and neutral interpretations over habitual threat responses."
-            color="emerald"
-            onStart={() => setActiveWizard('cbm-interpretation-lens')}
-          />
-          <ToolCard
-            icon={React.createElement(getIconComponent('DefusionPrism') || 'div', { size: 20 })}
-            title="Defusion Lab"
-            description="Change your relationship with sticky thoughts using ACT-based defusion experiments."
-            color="amber"
-            onStart={() => setActiveWizard('defusion-lab')}
-          />
-        </div>
-
-        {/* Advanced Tools — collapsed by default */}
-        <div className="mt-4">
-          <button
-            onClick={() => setShowAdvancedTools(v => !v)}
-            className="flex items-center gap-2 text-sm text-slate-400 hover:text-slate-200 transition-colors duration-200 group"
-            aria-expanded={showAdvancedTools}
-          >
-            {showAdvancedTools ? <ChevronUp size={16} className="text-amber-500" /> : <ChevronDown size={16} className="text-amber-500" />}
-            <span className="font-mono tracking-wide uppercase text-xs">
-              {showAdvancedTools ? 'Hide advanced tools' : `Show ${9} advanced tools`}
-            </span>
-          </button>
+          {/* Advanced Tools Toggle */}
+          <div className="pt-8 text-center sm:text-left">
+            <button
+              onClick={() => setShowAdvancedTools(!showAdvancedTools)}
+              className="inline-flex items-center gap-3 text-slate-500 hover:text-slate-300 transition-colors font-mono text-xs uppercase tracking-widest"
+            >
+              <span className="w-8 h-[1px] bg-slate-700"></span>
+              {showAdvancedTools ? 'Hide Extended Diagnostics' : 'View Extended Diagnostics (9)'}
+              <span className="w-8 h-[1px] bg-slate-700"></span>
+            </button>
+          </div>
 
           {showAdvancedTools && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-              <ToolCard
-                icon={React.createElement(getIconComponent('IdentityPrism') || 'div', { size: 20 })}
-                title="Role Alignment"
-                description="Align your roles with deeper values."
-                color="teal"
-                onStart={() => setActiveWizard('role-alignment')}
-              />
-              <ToolCard
-                icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 20 })}
-                title="8 Zones of Knowing"
-                description="Integral methodological pluralism framework."
-                color="emerald"
-                onStart={() => setActiveWizard('eight-zones')}
-              />
-              <ToolCard
-                icon={React.createElement(getIconComponent('PhaseWheel') || 'div', { size: 20 })}
-                title="Adaptive Cycle"
-                description="Map your system across growth and renewal."
-                color="amber"
-                onStart={() => setActiveWizard('adaptive-cycle')}
-              />
-              <ToolCard
-                icon={React.createElement(getIconComponent('MoralCompass') || 'div', { size: 20 })}
-                title="Moral Reasoning Workshop"
-                description="Explore ethical dilemmas and discover your moral reasoning structure."
-                color="amber"
-                onStart={() => setActiveWizard('moral-reasoning')}
-              />
-              <ToolCard
-                icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 20 })}
-                title="Reality Tunnel Flexibility"
-                description="Hold your beliefs as models rather than truth. Find room to breathe."
-                color="amber"
-                onStart={() => setActiveWizard('reality-tunnel')}
-              />
-              <ToolCard
-                icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
-                title="Bias Detective"
-                description="Diagnose which cognitive biases shaped a recent decision."
-                color="amber"
-                onStart={() => setActiveWizard('bias')}
-              />
-              <ToolCard
-                icon={React.createElement(getIconComponent('EngramArchive') || 'div', { size: 20 })}
-                title="Examining Core Belief"
-                description="Deep dive into limiting beliefs using CBT and Stoic inquiry."
-                color="amber"
-                onStart={() => setActiveWizard('examining-core-belief')}
-              />
-
-              <ToolCard
-                icon={React.createElement(getIconComponent('HyperTesseract') || 'div', { size: 20 })}
-                title="Four Quadrant Catalyst"
-                description="Explore how a challenge manifests across interior/exterior and individual/collective dimensions."
-                color="purple"
-                onStart={() => setActiveWizard('4-quadrant-catalyst')}
-              />
-              <ToolCard
-                icon={React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 20 })}
-                title="CoBi4s – Cognitive Biases Explorer"
-                description="Interactive guide to cognitive biases and logical fallacies."
-                color="purple"
-                onStart={() => window.open('https://burunndng.github.io/CoBi4s/', '_blank')}
-              />
+            <div className="flex flex-col border-t border-slate-800/60 mt-8 animate-fade-in">
+              <TypographicToolItem title="Role Alignment" description="Audit and align your functional roles with deeper operative values." onStart={() => setActiveWizard('role-alignment')} />
+              <TypographicToolItem title="8 Zones of Knowing" description="Integral methodological pluralism framework application." onStart={() => setActiveWizard('eight-zones')} />
+              <TypographicToolItem title="Adaptive Cycle" description="Map your current systemic phase across growth, conservation, release, and reorganization." onStart={() => setActiveWizard('adaptive-cycle')} />
+              <TypographicToolItem title="Moral Reasoning" description="Stress-test ethical dilemmas to reveal your moral reasoning structure." onStart={() => setActiveWizard('moral-reasoning')} />
+              <TypographicToolItem title="Reality Tunnel Flexibility" description="Hold your epistemic beliefs as models rather than unassailable truths." onStart={() => setActiveWizard('reality-tunnel')} />
+              <TypographicToolItem title="Bias Detective" description="Diagnose which specific cognitive biases shaped a recent suboptimal decision." onStart={() => setActiveWizard('bias')} />
+              <TypographicToolItem title="Examining Core Belief" description="Deep dive into limiting beliefs using Cognitive Behavioral and Stoic inquiry." onStart={() => setActiveWizard('examining-core-belief')} />
+              <TypographicToolItem title="Four Quadrant Catalyst" description="Explore how a persistent challenge manifests across the four primary dimensions of reality." onStart={() => setActiveWizard('4-quadrant-catalyst')} />
+              <TypographicToolItem title="CoBi4s Database" description="Interactive referential guide to cognitive biases and logical fallacies." onStart={() => window.open('https://burunndng.github.io/CoBi4s/', '_blank')} />
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Crisis Switchboard */}
-        <div className="mt-4">
+        {/* Structural & Values Systems */}
+        <section className="py-12 border-t border-slate-900">
+          <div className="font-mono text-xs tracking-widest text-slate-500 uppercase mb-8 border-l pl-4 border-slate-800">
+            Systems & Design
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-4 lg:gap-8">
+            <div
+              className="group cursor-pointer"
+              onClick={() => setActiveWizard('integral-practice-designer')}
+            >
+              <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-300 transition-colors mb-2">Practice Designer</h4>
+              <p className="text-sm text-slate-500 leading-relaxed">Architect a cross-quadrant, balanced evolutionary regimen.</p>
+            </div>
+
+            <div
+              className="group cursor-pointer"
+              onClick={() => setActiveWizard('coherence-audit')}
+            >
+              <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-300 transition-colors mb-2">Coherence Audit</h4>
+              <p className="text-sm text-slate-500 leading-relaxed">Stress-test espoused values against operative behaviors.</p>
+            </div>
+
+            <div
+              className="group cursor-pointer"
+              onClick={() => setActiveWizard('life-arch')}
+            >
+              <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-300 transition-colors mb-2">Life Architecture</h4>
+              <p className="text-sm text-slate-500 leading-relaxed">Audit the environmental container that dictates your frequency.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Crisis Toggle (Minimal) */}
+        <section className="pt-8 pb-16">
           <button
             onClick={() => setShowCrisisTools(true)}
-            className="group text-left relative bg-red-950/20 border border-red-500/20 rounded-xl p-5 transition-all duration-300 hover:bg-red-900/20 hover:border-red-500/40 hover:shadow-lg w-full"
+            className="text-xs font-mono uppercase tracking-widest text-slate-600 hover:text-red-400/80 transition-colors flex items-center gap-2"
           >
-            <div className="flex items-start gap-4">
-              <div className="p-3 rounded-lg bg-red-500/10 text-red-400 transition-colors">
-                {React.createElement(getIconComponent('Aegis') || 'div', { size: 20 })}
-              </div>
-              <div>
-                <h3 className="font-bold text-red-100 group-hover:text-red-50 transition-colors">Crisis Switchboard</h3>
-                <p className="text-sm text-red-200/50 mt-1">Specialist agents for panic, cravings, and loops.</p>
-              </div>
-            </div>
+            <span>Emergency Operations Hub</span>
+            <ArrowRight size={12} />
           </button>
-        </div>
-      </section>
+        </section>
 
-      {/* Integral Practice Designer */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg border-b border-slate-800 pb-2">
-          <div className="text-amber-400">{React.createElement(getIconComponent('EvolutionaryUnfolding') || 'div', { size: 20 })}</div>
-          <h2>Integral Practice Design</h2>
-        </div>
-        <ToolCard
-          icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 20 })}
-          title="Integral Practice Designer"
-          description="Design your personalized Body-Mind-Spirit-Shadow practice stack with AI-guided integral assessment."
-          color="amber"
-          onStart={() => setActiveWizard('integral-practice-designer')}
-        />
-      </section>
+      </div>
 
-      {/* Values & Authenticity */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg border-b border-slate-800 pb-2">
-          <div className="text-amber-400">{React.createElement(getIconComponent('EnsoTriunity') || 'div', { size: 20 })}</div>
-          <h2>Values & Authenticity</h2>
-        </div>
-        <ToolCard
-          icon={React.createElement(getIconComponent('SeedOfLife') || 'div', { size: 20 })}
-          title="Coherence Audit"
-          description="Stress-test espoused vs operative values using your behavioral history. Reframe gaps as misaligned loyalty."
-          color="teal"
-          onStart={() => setActiveWizard('coherence-audit')}
-        />
-      </section>
-
-      {/* Structural Alignment (AQAL Its Quadrant) */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2 text-stone-300 font-bold font-serif text-lg border-l-2 border-amber-600/50 pl-3">
-          <div className="text-amber-400">{React.createElement(getIconComponent('FlowerOfLife') || 'div', { size: 20 })}</div>
-          <h2>Structural Alignment</h2>
-        </div>
-        <ToolCard
-          icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 20 })}
-          title="Life Architecture Wizard"
-          description="Audit the structural conditions — environment, habits, roles, energy — that support or undermine your growth."
-          color="amber"
-          onStart={() => setActiveWizard('life-arch')}
-        />
-      </section>
-
-      {/* Modals */}
       {showCrisisTools && (
         <SpecialistAgentSwitchboard onClose={() => setShowCrisisTools(false)} />
       )}
