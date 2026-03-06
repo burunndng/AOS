@@ -57,6 +57,6 @@ describe('RelationalFieldMapper', () => {
         <RelationalFieldMapper {...defaultProps} />
       </AuthProvider>
     );
-    expect(screen.getByText(/We Quadrant/i)).toBeInTheDocument();
+    expect(screen.getByText(/relational.*we.*quadrants/i)).toBeInTheDocument();
   });
 });
