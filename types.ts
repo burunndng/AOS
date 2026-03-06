@@ -1933,6 +1933,11 @@ export interface PsychedelicJourneySession {
   followUpDate?: string;  // ISO string
   completedAt?: string;  // ISO string
 
+  // ===== ADDITIONAL FIELDS =====
+  currentIntegrationBodyState?: string;  // Body check-in during integration welcome-back
+  surrenderReflection?: string;  // Surrender exercise journal entry (prep phase)
+  chatSummary?: string;  // AI-generated summary of chat conversation
+
   // ===== CHAT CONVERSATION (Optional Final Step) =====
   chatMessages?: PsychedelicChatMessage[];  // Conversation history
   chatSkipped?: boolean;  // User chose to skip chat
