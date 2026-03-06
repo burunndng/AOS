@@ -8,9 +8,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, Loader2, AlertCircle, ChevronLeft, ChevronDown, Crosshair } from 'lucide-react';
 import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../../../types';
+import { generateOpenRouterResponse, buildMessagesWithSystem } from '../../../../services/openRouterService';
 
 const MIN_EXCHANGES_TO_END = 3;
-const PROXY_URL = '/api/openrouter-proxy';
 
 interface ParsedIntention {
   cleanIntention: string;
@@ -380,27 +380,13 @@ export default function AXISLiveSession({
         truncatedMessages = [...first2, ...last8];
       }
 
-      const response = await fetch(PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: selectedModel,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...truncatedMessages.map(m => ({ role: m.role, content: m.content })),
-          ],
-          temperature: 0.7,
-          max_tokens: 350,
-        }),
+      const orMessages = buildMessagesWithSystem(systemPrompt, truncatedMessages);
+      const result = await generateOpenRouterResponse(orMessages, undefined, {
+        model: selectedModel,
+        maxTokens: 350,
+        temperature: 0.7,
       });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `API error: ${response.status}`);
-      }
-
-      const data = await response.json();
-      const content = data.choices?.[0]?.message?.content;
+      const content = result.content;
       if (!content) throw new Error('Empty response from API');
 
       setMessages([...updatedMessages, {

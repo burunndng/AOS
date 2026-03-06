@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Loader2 } from 'lucide-react';
 import { callOpenRouterGrokPrimary, callOpenRouterQwenFallback } from '../../services/ai/aiCore';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import TwinPillarsIcon from '../visualizations/SacredGeometryIcons/TwinPillarsIcon';
 import { StorageManager } from '../../.claude/lib/storageManager';
 
@@ -218,19 +219,23 @@ Assistant: Who is the one who is free? And who is the one who is stuck? ... Are 
 And if so — who's been watching the whole show?`;
 
 export default function AdvaitaMasterCoach({ onClose, userId }: AdvaitaMasterCoachProps) {
-  const [messages, setMessages] = useState<Message[]>([
+  const initialMessages: Message[] = [
     {
       role: 'assistant',
       content: 'Welcome. What brings you here?',
       timestamp: new Date().toISOString(),
     },
-  ]);
+  ];
+
+  // Auto-save draft
+  const [messages, updateDraft] = useWizardDraft<Message[]>('advaita-master-coach', initialMessages);
+
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const storageKey = `aura-advaitaMaster-messages`;
 
-  // Load messages from localStorage on mount
+  // Load messages from localStorage on mount (backwards compatibility)
   useEffect(() => {
     try {
       const stored = StorageManager.getUntyped(storageKey);
@@ -249,18 +254,14 @@ export default function AdvaitaMasterCoach({ onClose, userId }: AdvaitaMasterCoa
               content: `Welcome back.\n\nLast time we were here: "${snippet}"\n\nWhat is alive right now?`,
               timestamp: new Date().toISOString(),
             };
-            setMessages([...stored, resumptionMessage]);
-          } else {
-            setMessages(stored as Message[]);
+            updateDraft([...stored, resumptionMessage]);
           }
-        } else {
-          setMessages(stored as Message[]);
         }
       }
     } catch (error) {
       console.error('Failed to load messages:', error);
     }
-  }, []);
+  }, [updateDraft]);
 
   // Auto-scroll to latest message
   useEffect(() => {

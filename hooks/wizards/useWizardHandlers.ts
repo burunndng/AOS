@@ -53,6 +53,7 @@ export function useWizardHandlers(
     contextAIHistory = [],
     decisionWizardHistory = [],
     realityTunnelHistory = [],
+    dailyCheckinHistory = [],
   } = history;
 
   const {
@@ -69,6 +70,7 @@ export function useWizardHandlers(
     setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftMemoryRecon,
     setLifeArchHistory, setDraftLifeArch,
     setRealityTunnelHistory, setDraftRealityTunnel,
+    setDailyCheckinHistory,
   } = setters;
 
   // --- Session Handlers ---
@@ -1707,6 +1709,51 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     }
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setRealityTunnelHistory, setDraftRealityTunnel, setIntegratedInsights, realityTunnelHistory, integratedInsights]);
 
+  const handleSaveDailyCheckin = useCallback(async (session: coreTypes.DailyCheckinSession) => {
+    setDailyCheckinHistory(prev => [...prev.filter((s: coreTypes.DailyCheckinSession) => s.id !== session.id), session]);
+    navigateBack();
+
+    const report = [
+      `# Daily Integration Check-in`,
+      `Date: ${session.date}`,
+      `Energy: ${session.energy}/10 | Clarity: ${session.clarity}/10 | Openness: ${session.openness}/10`,
+      `What is present: ${session.whatIsPresent}`,
+      `Since last practice: ${session.enactmentSince}`,
+      `Related practice: ${session.relatedPractice || 'not specified'}`,
+      `Patterns noticed: ${session.patternsNoticed}`,
+      `Growing edge: ${session.growingEdge}`,
+      `Today's intention: ${session.todayIntention}`,
+      `AI reflection: ${session.aiReflection}`,
+    ].join('\n');
+
+    const summary = `Daily check-in: energy ${session.energy}/10, enactment: "${session.enactmentSince.slice(0, 100)}". Growing edge: "${session.growingEdge.slice(0, 80)}". Intention: "${session.todayIntention}".`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Daily Integration Check-in',
+        sessionId: session.id,
+        sessionName: 'Daily Integration Check-in',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile,
+        dataContext: {
+          totalSessions: dailyCheckinHistory.length,
+          sessionsInLastWeek: dailyCheckinHistory.filter((s: coreTypes.DailyCheckinSession) =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        },
+      });
+      if (insight) {
+        setIntegratedInsights(prev => [...prev, insight]);
+      }
+    } catch (err) {
+      console.error('[DailyCheckin] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDailyCheckinHistory, setIntegratedInsights, dailyCheckinHistory, integratedInsights]);
+
   return {
     handleSaveBiasSession, handleSaveBiasFinderSession, handleSaveSOSession, handleSavePSSession,
     handleSavePMSession, handleSaveKeganSession, handleSaveAttachmentAssessment,
@@ -1718,5 +1765,6 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     handleSaveCoherenceAuditSession, handleSaveLifeArchSession, handleSaveRelationalFieldSession, handleSaveCulturalShadowSession,
     handleSaveStatesTrainingSession, handleLaunchYangPractice, handleLaunchYinPractice,
     handleSaveRealityTunnelSession,
+    handleSaveDailyCheckin,
   };
 }

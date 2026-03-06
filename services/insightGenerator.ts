@@ -69,7 +69,8 @@ interface InsightGenerationInput {
   | 'Relational Blueprint'
   | 'Polyvagal Trainer'
   | 'Reality Tunnel'
-  | 'cbm-interpretation-lens';
+  | 'cbm-interpretation-lens'
+  | 'Daily Integration Check-in';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
