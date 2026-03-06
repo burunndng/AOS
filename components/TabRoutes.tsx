@@ -285,7 +285,7 @@ export default function TabRoutes() {
     case 'tool-guide':
       return <ToolGuideTab setActiveWizard={setActiveWizardAndLink} />;
     case 'mind-tools':
-      return <MindToolsTab setActiveWizard={setActiveWizardAndLink} attachmentAssessment={historyAttachment.length > 0 ? historyAttachment[historyAttachment.length - 1] : undefined} onCompleteAttachmentAssessment={handleSaveAttachmentAssessment} addToStack={addToStack} practiceStack={practiceStack} userId={userId} />;
+      return <MindToolsTab setActiveWizard={setActiveWizardAndLink} addToStack={addToStack} practiceStack={practiceStack} />;
     case 'shadow-tools':
       return (
         <ShadowToolsTab
@@ -312,6 +312,11 @@ export default function TabRoutes() {
           partsLibrary={partsLibrary}
           markInsightAsAddressed={markInsightAsAddressed}
           onOpenEnergyWorkGuide={openEnergyWorkGuide}
+          attachmentAssessment={historyAttachment.length > 0 ? historyAttachment[historyAttachment.length - 1] : undefined}
+          onCompleteAttachmentAssessment={handleSaveAttachmentAssessment}
+          addToStack={addToStack}
+          practiceStack={practiceStack}
+          userId={userId}
         />
       );
     case 'body-tools':

@@ -3451,7 +3451,7 @@ export type DBTModule =
 export type DBTSkill =
   | 'wise_mind' | 'observe' | 'describe' | 'participate' | 'nonjudgmental' | 'one_mindfully' | 'effectiveness'
   | 'tipp' | 'stop' | 'pros_cons' | 'radical_acceptance' | 'distract_accepts' | 'self_soothe' | 'improve_moment'
-  | 'check_the_facts' | 'opposite_action' | 'problem_solving' | 'abc_please' | 'build_mastery' | 'cope_ahead'
+  | 'check_the_facts' | 'opposite_action' | 'problem_solving' | 'abc_please' | 'build_mastery' | 'cope_ahead' | 'mindfulness_of_current_emotion'
   | 'dearman' | 'give' | 'fast' | 'dialectics';
 
 export type DBTRiskLevel = 'LOW' | 'MODERATE' | 'HIGH' | 'CRISIS';
@@ -4044,5 +4044,54 @@ export interface DailyCheckinSession {
   growingEdge: string;
   todayIntention: string;
   aiReflection: string;
+}
+
+// ============================================================================
+// Defusion Lab Wizard Types (ACT Cognitive Defusion)
+// ============================================================================
+
+export type DefusionExperimentType = 'i-notice' | 'name-that-story' | 'give-it-a-shape' | 'thank-your-mind';
+
+export interface DefusionExperiment {
+  type: DefusionExperimentType;
+  completedAt: string;
+  /** "I Notice..." — chip selections */
+  noticeChips?: string[];
+  /** "Name That Story" — short label + chips */
+  storyName?: string;
+  storyChips?: string[];
+  /** "Give It a Shape" — structured MCQ */
+  shape?: string;
+  color?: string;
+  weight?: string;
+  temperature?: string;
+  placement?: string;
+  concreteness?: number; // 1-10 slider
+  /** "Thank Your Mind" — chip selections */
+  thankChips?: string[];
+}
+
+export interface DefusionSession {
+  id: string;
+  date: string;
+  /** Beat 1: Catch */
+  thought: string;
+  preFusionRating: number; // 1-10
+  aiExternalization?: string; // AI-generated externalized reflection
+  /** Beat 2: Experiment Hub */
+  experiments: DefusionExperiment[];
+  /** Beat 3: Land */
+  postFusionRating?: number; // 1-10
+  chosenAction?: string;
+  /** Pattern observation (3+ sessions) */
+  patternObservation?: {
+    recurringStory: string;
+    mostEffectiveExperiments: string[];
+    observation: string;
+  };
+  /** Metadata */
+  linkedInsightId?: string;
+  completedAt?: string;
+  crisisLevel?: CrisisLevel;
 }
 

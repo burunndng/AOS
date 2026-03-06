@@ -61,6 +61,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Psychedelic Journey',
     'Polyvagal Trainer',
     'Reality Tunnel',
+    'Defusion Lab',
   ] as const,
 
   /**
