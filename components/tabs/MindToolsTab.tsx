@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { Practice } from '../../types.ts';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
@@ -11,47 +11,93 @@ interface MindToolsTabProps {
   practiceStack?: any[];
 }
 
-// Editorial Layout for Deep Analysis (Main Protocols)
-const EditorialProtocol = ({ title, description, meta, onStart, align = "left", icon }: { title: string, description: string, meta: string, onStart: () => void, align?: "left" | "right", icon: React.ReactNode }) => (
-  <div className={`flex flex-col ${align === 'right' ? 'md:items-end md:text-right' : 'md:items-start'} py-12 border-b border-teal-900/30 group`}>
-    <div className="text-teal-500/40 mb-6 group-hover:text-teal-400/60 transition-colors duration-500">
-      {icon}
+// "Middle Way" Card Component - Delimited but refined
+const MindLabCard = ({
+  title,
+  description,
+  meta,
+  icon,
+  onStart,
+  featured = false
+}: {
+  title: string,
+  description: string,
+  meta?: string,
+  icon: React.ReactNode,
+  onStart: () => void,
+  featured?: boolean
+}) => (
+  <div className={`group relative flex flex-col p-6 rounded-xl border transition-all duration-500 overflow-hidden ${
+    featured
+      ? 'bg-slate-900/80 border-teal-500/40 hover:border-teal-400/60 shadow-lg shadow-teal-500/5'
+      : 'bg-slate-900/40 border-slate-800 hover:border-teal-900/50 hover:bg-slate-900/60'
+  }`}>
+    {/* Subtle Glow Background */}
+    <div className={`absolute -top-12 -right-12 w-32 h-32 blur-3xl rounded-full opacity-0 group-hover:opacity-10 transition-opacity duration-700 ${
+      featured ? 'bg-teal-400' : 'bg-slate-400'
+    }`} />
+
+    <div className="relative z-10 flex flex-col h-full">
+      <div className="flex items-start justify-between mb-4">
+        <div className={`p-3 rounded-lg border transition-colors duration-300 ${
+          featured
+            ? 'bg-teal-500/10 border-teal-500/20 text-teal-400'
+            : 'bg-slate-800 border-slate-700 text-slate-400 group-hover:text-teal-400 group-hover:border-teal-900/50'
+        }`}>
+          {icon}
+        </div>
+        {meta && (
+          <div className="font-mono text-[10px] tracking-widest text-slate-500 uppercase mt-1">
+            {meta}
+          </div>
+        )}
+      </div>
+
+      <h3 className={`text-xl font-serif mb-2 transition-colors ${
+        featured ? 'text-teal-100' : 'text-slate-200 group-hover:text-white'
+      }`}>
+        {title}
+      </h3>
+
+      <p className="text-sm text-slate-400 leading-relaxed mb-6 flex-grow">
+        {description}
+      </p>
+
+      <button
+        onClick={onStart}
+        className={`flex items-center gap-2 text-sm font-medium transition-all group/btn ${
+          featured
+            ? 'text-teal-400 hover:text-teal-300'
+            : 'text-slate-400 hover:text-teal-400'
+        }`}
+      >
+        <span>Begin Protocol</span>
+        <ArrowRight size={16} className="transform group-hover/btn:translate-x-1 transition-transform" />
+      </button>
     </div>
-    <div className="font-mono text-xs tracking-widest text-teal-600/60 uppercase mb-4">
-      {meta}
-    </div>
-    <h3 className="text-3xl sm:text-4xl md:text-5xl font-serif font-light text-slate-200 mb-6 tracking-tight group-hover:text-white transition-colors">
-      {title}
-    </h3>
-    <p className="text-slate-400 text-lg sm:text-xl max-w-xl font-light leading-relaxed mb-8">
-      {description}
-    </p>
-    <button
-      onClick={onStart}
-      className="group/btn flex items-center gap-4 text-teal-400 hover:text-teal-300 font-serif text-xl italic transition-colors"
-    >
-      <span className="border-b border-transparent group-hover/btn:border-teal-400 transition-colors pb-1">Begin Assessment</span>
-      <ArrowRight size={24} className="transform group-hover/btn:translate-x-2 transition-transform duration-300" />
-    </button>
   </div>
 );
 
-// Typographic List Item for Rapid Tools
-const TypographicToolItem = ({ title, description, onStart, highlight = false }: { title: string, description: string, onStart: () => void, highlight?: boolean }) => (
+// Denser Tool Card for Rapid Interventions
+const RapidToolCard = ({ title, description, onStart, highlight = false }: { title: string, description: string, onStart: () => void, highlight?: boolean }) => (
   <button
     onClick={onStart}
-    className="w-full text-left group flex flex-col sm:flex-row sm:items-center justify-between py-6 border-b border-slate-800/60 hover:border-teal-800/60 transition-colors"
+    className={`group text-left p-5 rounded-lg border transition-all duration-300 ${
+      highlight
+        ? 'bg-teal-950/20 border-teal-900/40 hover:border-teal-700/60 hover:bg-teal-950/30'
+        : 'bg-slate-900/30 border-slate-800/60 hover:border-slate-700 hover:bg-slate-900/50'
+    }`}
   >
-    <div className="flex-1 pr-8">
-      <h4 className={`text-lg sm:text-xl font-medium mb-1 transition-colors ${highlight ? 'text-teal-200 group-hover:text-teal-100' : 'text-slate-300 group-hover:text-white'}`}>
-        {title}
-      </h4>
-      <p className="text-sm text-slate-500 group-hover:text-slate-400 transition-colors leading-relaxed">
+    <div className="flex flex-col h-full">
+      <div className="flex items-center justify-between mb-2">
+        <h4 className={`font-medium transition-colors ${highlight ? 'text-teal-300 group-hover:text-teal-200' : 'text-slate-200 group-hover:text-white'}`}>
+          {title}
+        </h4>
+        <ArrowRight size={14} className={`opacity-0 group-hover:opacity-100 transform -translate-x-2 group-hover:translate-x-0 transition-all ${highlight ? 'text-teal-400' : 'text-slate-500'}`} />
+      </div>
+      <p className="text-xs text-slate-500 leading-relaxed group-hover:text-slate-400 transition-colors">
         {description}
       </p>
-    </div>
-    <div className="hidden sm:block opacity-0 group-hover:opacity-100 transform -translate-x-4 group-hover:translate-x-0 transition-all duration-300">
-      <ArrowRight className={highlight ? "text-teal-400" : "text-slate-400"} />
     </div>
   </button>
 );
@@ -66,173 +112,179 @@ export default function MindToolsTab({
   const [showCrisisTools, setShowCrisisTools] = useState(false);
 
   return (
-    <div className="relative min-h-[100dvh] bg-slate-950 pb-32 lg:pb-16 selection:bg-teal-900/50">
+    <div className="relative min-h-[100dvh] bg-slate-950 pb-32 lg:pb-16">
+      {/* Background Subtle Gradient */}
+      <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-teal-950/10 to-transparent pointer-events-none" />
 
       {/* Editorial Header */}
-      <header className="pt-8 pb-16 px-4 sm:px-8 md:px-12 border-b border-teal-900/20">
-        <div className="max-w-4xl mx-auto">
-          <div className="font-mono text-xs tracking-widest text-teal-500/50 uppercase mb-8">
+      <header className="pt-12 pb-16 px-4 sm:px-8 md:px-12 relative z-10">
+        <div className="max-w-6xl mx-auto">
+          <div className="font-mono text-xs tracking-widest text-teal-500/50 uppercase mb-6 flex items-center gap-4">
+            <span className="w-12 h-[1px] bg-teal-900/50"></span>
             Cognitive Laboratory
           </div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif font-light text-slate-100 tracking-tighter mb-6">
-            Mind Lab.
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-light text-slate-100 tracking-tighter mb-6">
+            Mind Lab<span className="text-teal-500">.</span>
           </h1>
-          <p className="text-slate-400 text-xl md:text-2xl font-light leading-relaxed max-w-2xl">
-            Precision protocols to map your psyche, reveal cognitive blind spots, and accelerate structural development.
+          <p className="text-slate-400 text-lg md:text-xl font-light leading-relaxed max-w-2xl border-l border-teal-900/30 pl-6">
+            Structural diagnostics and cognitive protocols designed to reveal operative meaning-making and accelerate development.
           </p>
         </div>
       </header>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-8 md:px-12">
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 md:px-12 space-y-20 relative z-10">
 
-        {/* Deep Analysis - Editorial Asymmetric Layout */}
-        <section className="py-12">
-          <div className="font-mono text-xs tracking-widest text-slate-500 uppercase mb-4 border-l pl-4 border-slate-800">
-            Deep Analysis Protocols
+        {/* Deep Analysis Protocols */}
+        <section>
+          <div className="flex items-center gap-4 mb-8">
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-slate-500">Core Diagnostic Protocols</h2>
+            <div className="flex-grow h-[1px] bg-slate-800/50"></div>
           </div>
 
-          <EditorialProtocol
-            title="Kegan Stage Assessment"
-            description="Determine your center of gravity across Kegan's stages of adult development (Socialized, Self-Authoring, Self-Transforming). A robust map of how your meaning-making structure operates."
-            meta="20 Mins • Research Validated"
-            icon={React.createElement(getIconComponent('Chronolith') || 'div', { size: 48, strokeWidth: 1 })}
-            onStart={() => setActiveWizard('kegan')}
-            align="left"
-          />
-
-          <EditorialProtocol
-            title="Immunity to Change"
-            description="Uncover the hidden competing commitments that sabotage your articulated goals. Reveal the unconscious 'immune system' protecting you from the very change you seek."
-            meta="15 Mins • Kegan & Lahey Protocol"
-            icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 48, strokeWidth: 1 })}
-            onStart={() => setActiveWizard('immunity-to-change')}
-            align="right"
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <MindLabCard
+              title="Kegan Stage Assessment"
+              description="A precision map of your developmental center of gravity. Move from Socialized to Self-Authoring and Self-Transforming stages of adult development."
+              meta="20 Mins • Clinical Map"
+              featured={true}
+              icon={React.createElement(getIconComponent('Chronolith') || 'div', { size: 24 })}
+              onStart={() => setActiveWizard('kegan')}
+            />
+            <MindLabCard
+              title="Immunity to Change"
+              description="Uncover the hidden competing commitments and underlying 'immune system' that actively sabotages your stated goals and intentions."
+              meta="15 Mins • Kegan-Lahey"
+              featured={true}
+              icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 24 })}
+              onStart={() => setActiveWizard('immunity-to-change')}
+            />
+          </div>
         </section>
 
-        {/* Rapid Cognitive Tools - Minimalist List */}
-        <section className="py-12">
-          <div className="font-mono text-xs tracking-widest text-slate-500 uppercase mb-8 border-l pl-4 border-slate-800">
-            Rapid Interventions
+        {/* Rapid Cognitive Interventions */}
+        <section>
+          <div className="flex items-center gap-4 mb-8">
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-slate-500">Rapid Interventions</h2>
+            <div className="flex-grow h-[1px] bg-slate-800/50"></div>
           </div>
 
-          <div className="flex flex-col border-t border-slate-800/60">
-            <TypographicToolItem
-              title="Daily Integration Check-in"
-              description="Close the insight-to-action loop. What did you notice? What did you enact?"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <RapidToolCard
+              title="Daily Integration"
+              description="Close the insight-to-action loop. Audit enactments."
               highlight={true}
               onStart={() => setActiveWizard('daily-checkin')}
             />
-            <TypographicToolItem
-              title="Interpretation Lens (CBM-I)"
-              description="Condition your mind to favor growth interpretations over habitual threat responses."
+            <RapidToolCard
+              title="Interpretation Lens"
+              description="Condition your mind toward growth-oriented interpretations."
               highlight={true}
               onStart={() => setActiveWizard('cbm-interpretation-lens')}
             />
-            <TypographicToolItem
+            <RapidToolCard
               title="Defusion Lab"
-              description="Change your relationship with sticky thoughts using ACT-based defusion experiments."
+              description="Change your relationship with sticky, repetitive thoughts."
               onStart={() => setActiveWizard('defusion-lab')}
             />
-            <TypographicToolItem
+            <RapidToolCard
               title="Decision Wizard"
-              description="Navigate complex life decisions through structured, friction-reducing reflection."
+              description="Navigate complex life decisions through structured reflection."
               onStart={() => setActiveWizard('decision-wizard')}
             />
-            <TypographicToolItem
+            <RapidToolCard
               title="Perspective Shifter"
-              description="Systematically adopt 1st, 2nd, and 3rd person conceptual views."
+              description="Adoption of 1st, 2nd, and 3rd person conceptual views."
               onStart={() => setActiveWizard('ps')}
             />
-            <TypographicToolItem
+            <RapidToolCard
               title="Polarity Mapper"
               description="Map and manage complex 'both/and' tensions effectively."
               onStart={() => setActiveWizard('pm')}
             />
-            <TypographicToolItem
+            <RapidToolCard
               title="Subject-Object Move"
-              description="Move unconscious patterns from subject (what you are) to object (what you hold)."
+              description="Hold unconscious patterns as objects of awareness."
               onStart={() => setActiveWizard('so')}
             />
-            <TypographicToolItem
+            <RapidToolCard
               title="Bias Finder"
-              description="AI-guided Socratic inquiry to identify cognitive biases actively distorting your thought."
+              description="Identify cognitive biases actively distorting your thought."
               onStart={() => setActiveWizard('biasfinder')}
             />
           </div>
 
-          {/* Advanced Tools Toggle */}
-          <div className="pt-8 text-center sm:text-left">
+          {/* Extended Tools Toggle */}
+          <div className="mt-8 flex justify-center">
             <button
               onClick={() => setShowAdvancedTools(!showAdvancedTools)}
-              className="inline-flex items-center gap-3 text-slate-500 hover:text-slate-300 transition-colors font-mono text-xs uppercase tracking-widest"
+              className="px-6 py-2 rounded-full border border-slate-800 text-slate-500 hover:text-teal-400 hover:border-teal-900/50 transition-all font-mono text-[10px] uppercase tracking-widest flex items-center gap-2"
             >
-              <span className="w-8 h-[1px] bg-slate-700"></span>
-              {showAdvancedTools ? 'Hide Extended Diagnostics' : 'View Extended Diagnostics (9)'}
-              <span className="w-8 h-[1px] bg-slate-700"></span>
+              {showAdvancedTools ? 'Hide Diagnostic Archive' : 'Open Diagnostic Archive (9)'}
+              {showAdvancedTools ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
             </button>
           </div>
 
           {showAdvancedTools && (
-            <div className="flex flex-col border-t border-slate-800/60 mt-8 animate-fade-in">
-              <TypographicToolItem title="Role Alignment" description="Audit and align your functional roles with deeper operative values." onStart={() => setActiveWizard('role-alignment')} />
-              <TypographicToolItem title="8 Zones of Knowing" description="Integral methodological pluralism framework application." onStart={() => setActiveWizard('eight-zones')} />
-              <TypographicToolItem title="Adaptive Cycle" description="Map your current systemic phase across growth, conservation, release, and reorganization." onStart={() => setActiveWizard('adaptive-cycle')} />
-              <TypographicToolItem title="Moral Reasoning" description="Stress-test ethical dilemmas to reveal your moral reasoning structure." onStart={() => setActiveWizard('moral-reasoning')} />
-              <TypographicToolItem title="Reality Tunnel Flexibility" description="Hold your epistemic beliefs as models rather than unassailable truths." onStart={() => setActiveWizard('reality-tunnel')} />
-              <TypographicToolItem title="Bias Detective" description="Diagnose which specific cognitive biases shaped a recent suboptimal decision." onStart={() => setActiveWizard('bias')} />
-              <TypographicToolItem title="Examining Core Belief" description="Deep dive into limiting beliefs using Cognitive Behavioral and Stoic inquiry." onStart={() => setActiveWizard('examining-core-belief')} />
-              <TypographicToolItem title="Four Quadrant Catalyst" description="Explore how a persistent challenge manifests across the four primary dimensions of reality." onStart={() => setActiveWizard('4-quadrant-catalyst')} />
-              <TypographicToolItem title="CoBi4s Database" description="Interactive referential guide to cognitive biases and logical fallacies." onStart={() => window.open('https://burunndng.github.io/CoBi4s/', '_blank')} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8 animate-fade-in">
+              <RapidToolCard title="Role Alignment" description="Audit your functional roles against deeper values." onStart={() => setActiveWizard('role-alignment')} />
+              <RapidToolCard title="8 Zones of Knowing" description="Integral methodological pluralism framework application." onStart={() => setActiveWizard('eight-zones')} />
+              <RapidToolCard title="Adaptive Cycle" description="Map your current systemic phase of growth or release." onStart={() => setActiveWizard('adaptive-cycle')} />
+              <RapidToolCard title="Moral Reasoning" description="Reveal your underlying moral reasoning structure." onStart={() => setActiveWizard('moral-reasoning')} />
+              <RapidToolCard title="Reality Tunnel Flexibility" description="Hold epistemic beliefs as models, not truths." onStart={() => setActiveWizard('reality-tunnel')} />
+              <RapidToolCard title="Bias Detective" description="Diagnose bias in specific suboptimal decisions." onStart={() => setActiveWizard('bias')} />
+              <RapidToolCard title="Examining Core Belief" description="Inquiry into limiting beliefs using CBT/Stoicism." onStart={() => setActiveWizard('examining-core-belief')} />
+              <RapidToolCard title="Four Quadrant Catalyst" description="Explore how challenges manifest across dimensions." onStart={() => setActiveWizard('4-quadrant-catalyst')} />
+              <RapidToolCard title="CoBi4s Database" description="Interactive referential guide to cognitive biases." onStart={() => window.open('https://burunndng.github.io/CoBi4s/', '_blank')} />
             </div>
           )}
         </section>
 
-        {/* Structural & Values Systems */}
-        <section className="py-12 border-t border-slate-900">
-          <div className="font-mono text-xs tracking-widest text-slate-500 uppercase mb-8 border-l pl-4 border-slate-800">
-            Systems & Design
+        {/* Systems & Design */}
+        <section className="pb-20">
+          <div className="flex items-center gap-4 mb-8">
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-slate-500">Systemic Architecture</h2>
+            <div className="flex-grow h-[1px] bg-slate-800/50"></div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-4 lg:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div
-              className="group cursor-pointer"
+              className="p-6 rounded-xl border border-slate-800 bg-slate-900/20 hover:border-teal-900/50 group cursor-pointer transition-all"
               onClick={() => setActiveWizard('integral-practice-designer')}
             >
               <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-300 transition-colors mb-2">Practice Designer</h4>
-              <p className="text-sm text-slate-500 leading-relaxed">Architect a cross-quadrant, balanced evolutionary regimen.</p>
+              <p className="text-xs text-slate-500 leading-relaxed">Architect a balanced, cross-quadrant evolutionary regimen.</p>
             </div>
 
             <div
-              className="group cursor-pointer"
+              className="p-6 rounded-xl border border-slate-800 bg-slate-900/20 hover:border-teal-900/50 group cursor-pointer transition-all"
               onClick={() => setActiveWizard('coherence-audit')}
             >
               <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-300 transition-colors mb-2">Coherence Audit</h4>
-              <p className="text-sm text-slate-500 leading-relaxed">Stress-test espoused values against operative behaviors.</p>
+              <p className="text-xs text-slate-500 leading-relaxed">Stress-test espoused values against operative behaviors.</p>
             </div>
 
             <div
-              className="group cursor-pointer"
+              className="p-6 rounded-xl border border-slate-800 bg-slate-900/20 hover:border-teal-900/50 group cursor-pointer transition-all"
               onClick={() => setActiveWizard('life-arch')}
             >
               <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-300 transition-colors mb-2">Life Architecture</h4>
-              <p className="text-sm text-slate-500 leading-relaxed">Audit the environmental container that dictates your frequency.</p>
+              <p className="text-xs text-slate-500 leading-relaxed">Audit the environmental containers dictating your state.</p>
             </div>
           </div>
         </section>
 
-        {/* Crisis Toggle (Minimal) */}
-        <section className="pt-8 pb-16">
+        {/* Crisis Toggle */}
+        <section className="pb-16 flex justify-center">
           <button
             onClick={() => setShowCrisisTools(true)}
-            className="text-xs font-mono uppercase tracking-widest text-slate-600 hover:text-red-400/80 transition-colors flex items-center gap-2"
+            className="px-8 py-3 rounded-full border border-red-900/20 bg-red-950/5 text-slate-600 hover:text-red-400 hover:border-red-900/40 hover:bg-red-950/10 transition-all font-mono text-[10px] uppercase tracking-[0.3em] flex items-center gap-3"
           >
-            <span>Emergency Operations Hub</span>
-            <ArrowRight size={12} />
+            <div className="w-1.5 h-1.5 rounded-full bg-red-900 animate-pulse" />
+            Emergency Operations Hub
           </button>
         </section>
 
-      </div>
+      </main>
 
       {showCrisisTools && (
         <SpecialistAgentSwitchboard onClose={() => setShowCrisisTools(false)} />
