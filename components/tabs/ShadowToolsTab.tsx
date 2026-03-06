@@ -4,35 +4,37 @@ import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, Me
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
 import AttachmentRecommendations from '../shared/AttachmentRecommendations.tsx';
 import AttachmentAssessmentWizard from '../wizards/AttachmentAssessmentWizard.tsx';
-import SacredHexagon from '../icons/SacredHexagon.tsx';
-import { getIconComponent } from '../../.claude/lib/iconMap.ts';
+import { SectionDivider } from '../shared/SectionDivider.tsx';
+import {
+  WorldEngineIcon,
+  UmbraFragmentIcon,
+  VoidEclipseIcon,
+  EngramArchiveIcon,
+  RelationalWebIcon,
+  SeedOfLifeIcon,
+  TransformativeArcIcon,
+  FocusApertureIcon,
+  DyadBridgeIcon,
+  HermeticVesselIcon,
+  ThirdEyeIcon,
+  SynapseNetworkIcon,
+  DBTCoachMandalaIcon,
+  MoralCompassIcon,
+  StructuralLatticeIcon
+} from '../visualizations/SacredGeometryIcons/index.ts';
 import { useToast } from '../shared/ToastContext.tsx';
 
 interface ShadowToolsTabProps {
   onStart321: () => void;
-  onResume321: (linkedInsightId?: string) => void;
   onStartIFS: () => void;
-  onResumeIFS: (linkedInsightId?: string) => void;
   onStartMemoryRecon: () => void;
-  onResumeMemoryRecon: (linkedInsightId?: string) => void;
   onStartShadowJournal: () => void;
   onOpenPsychedelicHub: () => void;
   setActiveWizard: (wizardName: string | null) => void;
-  sessionHistory321: ThreeTwoOneSession[];
-  sessionHistoryIFS: IFSSession[];
-  memoryReconHistory: MemoryReconsolidationSession[];
-  shadowSessionHistory: ShadowSessionResult[];
-  onViewShadowSession: (session: ShadowSessionResult) => void;
-  draft321Session: Partial<ThreeTwoOneSession> | null;
   draftIFSSession: IFSSession | null;
-  draftMemoryRecon: MemoryReconsolidationDraft | null;
-  draftPsychedelicJourney: any | null;
-  setDraft321Session: (draft: Partial<ThreeTwoOneSession> | null) => void;
-  setDraftIFS: (draft: IFSSession | null) => void;
-  partsLibrary: IFSPart[];
-  markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
-  onOpenEnergyWorkGuide: () => void;
-  draftRelationalBlueprint?: RelationalBlueprintDraft | null;
+  draft321Session: Partial<ThreeTwoOneSession> | null;
+  onResumeIFS: (linkedInsightId?: string) => void;
+  onResume321: (linkedInsightId?: string) => void;
   attachmentAssessment?: AttachmentAssessmentSession;
   onCompleteAttachmentAssessment?: (session: AttachmentAssessmentSession) => void;
   addToStack?: (practice: Practice) => void;
@@ -40,80 +42,71 @@ interface ShadowToolsTabProps {
   userId?: string;
 }
 
-// Brutalist Main Protocol Card
-const MainProtocolBlock = ({ title, description, onStart, onResume, hasDraft, draftLinkedInsightId, icon }: { title: string, description: string, onStart: () => void, onResume: (id?: string) => void, hasDraft: boolean, draftLinkedInsightId?: string, icon: React.ReactNode }) => (
-  <div className="flex flex-col border-t border-zinc-800 py-10 sm:py-16 group">
-    <div className="flex items-center justify-between mb-8">
-      <div className="text-zinc-500 group-hover:text-zinc-300 transition-colors duration-500">
-        {icon}
+const ShadowToolCard = ({ icon, title, description, onStart, hasDraft, onResume }: { icon: React.ReactNode; title: string; description: string; onStart: () => void; hasDraft?: boolean; onResume?: () => void }) => (
+  // AOS standard: neutral-900/60 base, subtle border, smooth hover scaling, deep shadows
+  <div className="group relative bg-neutral-900/60 border border-neutral-800 rounded-2xl p-7 sm:p-8 flex flex-col transition-all duration-500 hover:border-purple-500/30 hover:bg-neutral-900/80 hover:shadow-[0_8px_32px_rgba(0,0,0,0.7)] hover:-translate-y-1 overflow-hidden">
+    {/* Subtle Occult Edge Glow */}
+    <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-purple-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+
+    <div className="relative z-10 flex flex-col h-full">
+      <div className="flex flex-col gap-5 mb-5 sm:flex-row sm:items-center">
+        <div className="p-3.5 rounded-xl bg-neutral-950 border border-neutral-800 text-purple-400 group-hover:text-purple-300 group-hover:border-purple-500/20 transition-all duration-500 w-fit shadow-inner">
+          {icon}
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-neutral-100 font-serif group-hover:text-white transition-colors">{title}</h2>
       </div>
-      {hasDraft && (
-        <span className="text-xs font-mono uppercase tracking-widest text-zinc-500 bg-zinc-900 px-3 py-1">
-          Draft Available
-        </span>
-      )}
-    </div>
-    <h3 className="text-4xl sm:text-5xl font-serif font-light text-zinc-100 tracking-tight mb-6 group-hover:text-white transition-colors">
-      {title}
-    </h3>
-    <p className="text-zinc-400 text-lg max-w-xl font-light leading-relaxed mb-10 flex-grow">
-      {description}
-    </p>
-    <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
-      <button
-        onClick={() => onStart()}
-        className="text-zinc-950 bg-zinc-100 hover:bg-white px-8 py-4 font-mono text-sm uppercase tracking-widest transition-colors flex items-center justify-center gap-2"
-      >
-        <span>Initialize</span>
-        <ArrowRight size={16} />
-      </button>
-      {hasDraft && (
-        <button
-          onClick={() => onResume(draftLinkedInsightId)}
-          className="text-zinc-100 bg-transparent border border-zinc-700 hover:border-zinc-500 px-8 py-4 font-mono text-sm uppercase tracking-widest transition-colors"
-        >
-          Resume Draft
+      <p className="text-neutral-400 mb-8 flex-grow leading-relaxed font-light group-hover:text-neutral-300 transition-colors text-lg">{description}</p>
+
+      <div className="flex flex-wrap gap-4 mt-auto">
+        <button onClick={onStart} className="min-h-[44px] bg-neutral-950 text-neutral-200 hover:text-white px-7 rounded-xl font-mono text-xs uppercase tracking-widest transition-all duration-300 self-start border border-neutral-800 hover:border-purple-500/50 flex items-center gap-3 group/btn relative overflow-hidden">
+          <span className="relative z-10">Initiate Ritual</span>
+          <ArrowRight size={14} className="relative z-10 text-purple-500 group-hover/btn:text-purple-400 transform group-hover/btn:translate-x-1 transition-transform" />
+          <div className="absolute inset-0 bg-purple-500/5 opacity-0 group-hover/btn:opacity-100 transition-opacity" />
         </button>
-      )}
+        {hasDraft && onResume && (
+          <button onClick={onResume} className="min-h-[44px] text-neutral-400 hover:text-white px-6 rounded-xl transition-colors font-mono text-xs uppercase tracking-widest border border-transparent hover:border-neutral-700 bg-transparent flex items-center justify-center">
+            Resume
+          </button>
+        )}
+      </div>
     </div>
   </div>
 );
 
-// Index List Item for Core Practices
-const IndexItem = ({ title, description, onClick }: { title: string, description: string, onClick: () => void }) => (
-  <button
-    onClick={onClick}
-    className="w-full group flex flex-col sm:flex-row sm:items-baseline sm:justify-between py-5 border-b border-zinc-900 hover:border-zinc-700 transition-colors text-left"
-  >
-    <h4 className="text-xl font-serif text-zinc-300 group-hover:text-white transition-colors mb-2 sm:mb-0 sm:w-1/3 pr-4">
-      {title}
-    </h4>
-    <p className="text-sm font-light text-zinc-500 group-hover:text-zinc-400 transition-colors sm:w-2/3">
-      {description}
-    </p>
-  </button>
+// Very subtle, deep space background effect - pure void geometry
+const VoidGeometryBackground = () => (
+  <div className="absolute inset-0 w-full h-full pointer-events-none opacity-40 overflow-hidden mix-blend-screen">
+    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_150%,_rgba(192,132,252,0.03)_0%,_transparent_60%)]" />
+    <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="sacred-grid" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+          <path d="M50 0 L50 100 M0 50 L100 50" stroke="rgba(255, 255, 255, 0.02)" strokeWidth="0.5" />
+          <circle cx="50" cy="50" r="1.5" fill="rgba(192, 132, 252, 0.1)" />
+          <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(192, 132, 252, 0.02)" strokeWidth="0.5" />
+        </pattern>
+        <linearGradient id="fade-out" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgba(10,10,10,0)" />
+          <stop offset="20%" stopColor="rgba(10,10,10,0)" />
+          <stop offset="100%" stopColor="rgba(10,10,10,1)" />
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#sacred-grid)" />
+      <rect width="100%" height="100%" fill="url(#fade-out)" />
+    </svg>
+  </div>
 );
 
 export default function ShadowToolsTab({
   onStart321,
-  onResume321,
   onStartIFS,
-  onResumeIFS,
   onStartMemoryRecon,
-  onResumeMemoryRecon,
   onStartShadowJournal,
   onOpenPsychedelicHub,
   setActiveWizard,
-  sessionHistory321,
-  sessionHistoryIFS,
-  memoryReconHistory,
-  shadowSessionHistory,
-  onViewShadowSession,
-  draft321Session,
   draftIFSSession,
-  draftMemoryRecon,
-  draftPsychedelicJourney,
-  onOpenEnergyWorkGuide,
+  draft321Session,
+  onResumeIFS,
+  onResume321,
   attachmentAssessment,
   onCompleteAttachmentAssessment,
   addToStack,
@@ -121,299 +114,252 @@ export default function ShadowToolsTab({
   userId = '',
 }: ShadowToolsTabProps) {
   const { addToast } = useToast();
-  const [showSupportTools, setShowSupportTools] = useState(false);
+  const [showAdvancedTools, setShowAdvancedTools] = useState(false);
   const [showAttachmentWizard, setShowAttachmentWizard] = useState(false);
   const [selectedAttachmentStyle, setSelectedAttachmentStyle] = useState<AttachmentStyle>(attachmentAssessment?.style || 'secure');
 
   return (
-    <div className="relative min-h-[100dvh] bg-black selection:bg-zinc-800">
+    <div className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
+      {/* Structural Void Layer */}
+      <VoidGeometryBackground />
 
-      {/* Content */}
-      <div className="relative z-10 pt-12 pb-32 lg:pb-16 px-4 sm:px-8 md:px-12 max-w-6xl mx-auto">
+      {/* Atmospheric Gradients - Restrained and serious */}
+      <div className="absolute top-0 right-0 w-[800px] h-[600px] bg-purple-900/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/3 left-0 w-[600px] h-[600px] bg-indigo-900/5 rounded-full blur-[100px] pointer-events-none" />
 
-        {/* Brutalist Header */}
-        <header className="mb-24">
-          <div className="font-mono text-[10px] tracking-widest text-zinc-600 uppercase mb-8">
-            02 // Unconscious Integration
+      {/* Main Content Area */}
+      <div className="relative z-10 space-y-12 sm:space-y-16 max-w-6xl mx-auto px-4 sm:px-8 md:px-12 py-16 pb-32">
+
+        {/* Editorial/Occult Header */}
+        <header className="relative mb-20 max-w-3xl">
+          <div className="font-mono text-xs tracking-[0.2em] text-purple-400/80 uppercase mb-8 flex items-center gap-4">
+            <span className="opacity-60">02</span>
+            <span className="w-8 h-px bg-purple-500/30"></span>
+            <span>Module Integration</span>
           </div>
-          <h1 className="text-5xl sm:text-7xl md:text-8xl font-serif font-light text-zinc-100 tracking-tighter leading-none mb-8">
-            Shadow Tools
+          <h1 className="text-5xl sm:text-6xl md:text-7xl font-light font-serif text-neutral-50 tracking-tight mb-8 leading-tight">
+            Shadow Context<span className="text-purple-500 font-normal">.</span>
           </h1>
-          <p className="text-zinc-400 text-xl font-light max-w-2xl leading-relaxed">
-            Guided processes to uncover, understand, and integrate the unconscious material dictating your reality.
+          <p className="text-neutral-400 text-xl font-light leading-relaxed border-l border-neutral-800 pl-6">
+            Precision protocols to uncover, analyze, and metabolize the unconscious psychological material dictating your reality.
           </p>
         </header>
 
         {/* ═══════════════════════════════════════════════════════
-            TIER 1 — Main Protocols (IFS + 3-2-1)
+            CORE PROTOCOLS
         ═══════════════════════════════════════════════════════ */}
-        <section className="mb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
-            <MainProtocolBlock
+        <section>
+          <div className="flex items-center gap-6 mb-10">
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-neutral-500">Core Integrative Operations</h2>
+            <div className="flex-grow h-px bg-neutral-900"></div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            <ShadowToolCard
+              icon={<WorldEngineIcon size={32} strokeWidth={1} />}
               title="Internal Family Systems"
-              description="Map and dialogue with your internal multiplicity. Understand the protective intent behind your most destructive behaviors."
-              onStart={() => onStartIFS()}
-              onResume={(linkedInsightId) => onResumeIFS(linkedInsightId)}
+              description="A systematic dialogue protocol to unblend from protective psychology, interface with exiled components, and restore core Self-leadership."
+              onStart={onStartIFS}
               hasDraft={!!draftIFSSession}
-              draftLinkedInsightId={draftIFSSession?.linkedInsightId}
-              icon={React.createElement(getIconComponent('WorldEngine') || 'div', { size: 32, strokeWidth: 1 })}
+              onResume={() => onResumeIFS(draftIFSSession?.linkedInsightId)}
             />
-            <MainProtocolBlock
-              title="3-2-1 Process"
-              description="Integrate the material you have projected onto others. Face them, talk to them, and eventually become them."
-              onStart={() => onStart321()}
-              onResume={(linkedInsightId) => onResume321(linkedInsightId)}
+            <ShadowToolCard
+              icon={<UmbraFragmentIcon size={32} strokeWidth={1} />}
+              title="3-2-1 Shadow Process"
+              description="An alchemical technique to integrate fractured psyche elements projected onto others. Move the pattern from 'them' to 'you'."
+              onStart={onStart321}
               hasDraft={!!draft321Session}
-              draftLinkedInsightId={draft321Session?.linkedInsightId}
-              icon={React.createElement(getIconComponent('UmbraFragment') || 'div', { size: 32, strokeWidth: 1 })}
+              onResume={() => onResume321(draft321Session?.linkedInsightId)}
             />
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════════
-            TIER 2 — Core Practices (Index view)
-        ═══════════════════════════════════════════════════════ */}
-        <section className="mb-24">
-          <h3 className="font-mono text-xs tracking-widest text-zinc-500 uppercase mb-12 border-l pl-4 border-zinc-800">
-            Core Practices Index
-          </h3>
-          <div className="border-t border-zinc-900">
-            <IndexItem
+            <ShadowToolCard
+              icon={<VoidEclipseIcon size={32} strokeWidth={1} />}
               title="Memory Reconsolidation"
-              description="Unwind implicit beliefs by juxtaposing old truths with lived contradictions."
-              onClick={() => setActiveWizard('memory-reconsolidation')} // Uses default active wizard, standardizing
+              description="Unwind implicit emotional beliefs by juxtaposing historic truths with lived contradictory experiences. Rewire reactive roots."
+              onStart={onStartMemoryRecon}
             />
-            <IndexItem
-              title="Golden Shadow"
-              description="Reclaim your projected positive qualities from admired figures."
-              onClick={() => setActiveWizard('golden-shadow')}
-            />
-            <IndexItem
-              title="Schema Detective"
-              description="Identify Early Maladaptive Schemas dictating your emotional reactions."
-              onClick={() => setActiveWizard('schema-detective')}
-            />
-            <IndexItem
-              title="Schema Reflection"
-              description="Explore emotional blueprints through curated schemas."
-              onClick={() => setActiveWizard('schema-reflection')}
-            />
-            <IndexItem
-              title="Attachment Practice"
-              description="Rewire relational patterns through targeted attachment style work."
-              onClick={() => setActiveWizard('attachment-practice')}
-            />
-            <IndexItem
-              title="Relational Field Mapper"
-              description="Map your relational web to detect projections and growth edges."
-              onClick={() => setActiveWizard('relational-field')}
-            />
-            <IndexItem
-              title="Relational Blueprint"
-              description="Triangulate patterns across three relationships to surface the recurring dynamic."
-              onClick={() => setActiveWizard('relational-blueprint')}
-            />
-            <IndexItem
-              title="Cultural Shadow"
-              description="Excavate the collective conditioning your culture installed."
-              onClick={() => setActiveWizard('cultural-shadow')}
+            <ShadowToolCard
+              icon={<EngramArchiveIcon size={32} strokeWidth={1} />}
+              title="Shadow Journal"
+              description="A sequence of six structured inquiries designed to archaeologically mine triggers, recurring dreams, and persistent emotional loops."
+              onStart={onStartShadowJournal}
             />
           </div>
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-            Attachment Assessment Section (Brutalist Typographic)
+            RELATIONAL DIAGNOSTICS & ATTACHMENT
         ═══════════════════════════════════════════════════════ */}
-        <section className="mb-24 border border-zinc-900 p-8 sm:p-12">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-12">
-            <div className="md:w-1/2">
-              <h3 className="text-3xl font-serif text-zinc-200 mb-6">Relational Blueprint</h3>
-              <p className="text-zinc-400 font-light leading-relaxed mb-8">
-                Understand your attachment adaptations and heal chronic relational wounds. This is not a personality test; it is an x-ray of your intimacy strategies.
-              </p>
-              {!attachmentAssessment && (
-                <button
-                  onClick={() => setShowAttachmentWizard(true)}
-                  className="text-zinc-950 bg-zinc-200 hover:bg-white px-6 py-3 font-mono text-xs uppercase tracking-widest transition-colors flex items-center gap-2"
-                >
-                  Initiate Audit
-                  <ArrowRight size={14} />
-                </button>
-              )}
-            </div>
+        <section className="mt-16 sm:mt-24">
+          <div className="relative overflow-hidden group p-8 sm:p-12 lg:p-16 bg-neutral-900/40 border border-neutral-800/80 rounded-3xl transition-all duration-700 hover:border-purple-500/20">
+            {/* Extremely subtle glass-morphism effect */}
+            <div className="absolute inset-0 bg-gradient-to-br from-neutral-800/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000 blur-2xl pointer-events-none" />
 
-            {attachmentAssessment ? (
-              <div className="md:w-1/2 flex flex-col">
-                <div className="flex items-center justify-between border-b border-zinc-800 pb-4 mb-8">
-                  <div>
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">Dominant Adaptation</div>
-                    <div className="text-2xl font-serif text-white capitalize">
-                      {attachmentAssessment.style}
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-12 lg:gap-16">
+              <div className="lg:w-5/12">
+                <div className="flex items-center gap-5 mb-8">
+                  <div className="text-purple-400/90 group-hover:text-purple-400 transition-colors duration-500">
+                    <RelationalWebIcon size={36} strokeWidth={1} />
+                  </div>
+                  <h3 className="text-3xl sm:text-4xl font-normal tracking-tight font-serif text-neutral-100">Relational Architecture</h3>
+                </div>
+                <p className="text-neutral-400 font-light leading-relaxed mb-10 text-lg">
+                  A structural diagnostic protocol to map your adaptive attachment strategies. Analyze how your nervous system currently modulates distance and intimacy in the relational field.
+                </p>
+                {!attachmentAssessment && (
+                  <button
+                    onClick={() => setShowAttachmentWizard(true)}
+                    className="min-h-[44px] bg-transparent border border-neutral-700 hover:border-purple-500/40 text-neutral-300 hover:text-white px-8 rounded-xl font-mono text-xs uppercase tracking-[0.2em] transition-all duration-300 flex items-center justify-center gap-3 w-fit group/audit shadow-sm"
+                  >
+                    Initiate Diagnostics <ArrowRight size={14} className="text-purple-500 transform group-hover/audit:translate-x-1 transition-transform" />
+                  </button>
+                )}
+              </div>
+
+              {attachmentAssessment ? (
+                <div className="lg:w-7/12 flex flex-col w-full bg-neutral-950/40 rounded-2xl p-6 sm:p-8 border border-neutral-900">
+                  <div className="flex items-center justify-between border-b border-neutral-800 pb-6 mb-8">
+                    <div>
+                      <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-neutral-500 mb-2">Primary Adaptive Strategy</div>
+                      <div className="text-3xl font-serif text-neutral-100 capitalize">{attachmentAssessment.style}</div>
+                    </div>
+                    <button onClick={() => setShowAttachmentWizard(true)} className="text-[10px] bg-neutral-950 px-4 py-2 rounded-lg border border-neutral-800 font-mono text-neutral-400 hover:text-neutral-200 hover:border-neutral-600 transition-colors uppercase tracking-widest min-h-[44px]">
+                      Re-calibrate
+                    </button>
+                  </div>
+
+                  <div className="space-y-8">
+                    <div className="flex flex-wrap gap-3">
+                      {(['secure', 'anxious', 'avoidant', 'fearful'] as AttachmentStyle[]).map(style => (
+                        <button
+                          key={style}
+                          onClick={() => setSelectedAttachmentStyle(style)}
+                          className={`min-h-[44px] px-5 sm:px-6 rounded-xl font-mono text-[10px] uppercase tracking-[0.2em] transition-all duration-300 border ${selectedAttachmentStyle === style
+                              ? 'bg-neutral-800 border-neutral-600 text-white shadow-inner'
+                              : 'bg-neutral-950/60 border-neutral-900 text-neutral-500 hover:text-neutral-300 hover:border-neutral-700'
+                            }`}
+                        >
+                          {style}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="bg-neutral-900/30 rounded-xl p-6 border border-neutral-800/50">
+                      <AttachmentRecommendations
+                        attachmentStyle={selectedAttachmentStyle}
+                        anxietyScore={attachmentAssessment?.scores.anxiety || 3.5}
+                        avoidanceScore={attachmentAssessment?.scores.avoidance || 3.5}
+                        practiceStack={practiceStack}
+                        onPracticeClick={(practice) => {
+                          addToStack?.(practice);
+                          addToast(`${practice.name} added to your stack`, 'success');
+                        }}
+                      />
                     </div>
                   </div>
-                  <button onClick={() => setShowAttachmentWizard(true)} className="text-xs font-mono text-zinc-500 hover:text-zinc-300 transition-colors uppercase">
-                    [ Retake ]
-                  </button>
                 </div>
-
-                <div className="space-y-6">
-                  <div className="flex flex-wrap gap-2">
-                    {(['secure', 'anxious', 'avoidant', 'fearful'] as AttachmentStyle[]).map(style => (
-                      <button
-                        key={style}
-                        onClick={() => setSelectedAttachmentStyle(style)}
-                        className={`px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${selectedAttachmentStyle === style
-                          ? 'bg-zinc-800 text-white'
-                          : 'bg-transparent text-zinc-500 hover:text-zinc-300'
-                          }`}
-                      >
-                        {style}
-                      </button>
-                    ))}
-                  </div>
-
-                  <AttachmentRecommendations
-                    attachmentStyle={selectedAttachmentStyle}
-                    anxietyScore={attachmentAssessment?.scores.anxiety || 3.5}
-                    avoidanceScore={attachmentAssessment?.scores.avoidance || 3.5}
-                    practiceStack={practiceStack}
-                    onPracticeClick={(practice) => {
-                      addToStack?.(practice);
-                      addToast(`${practice.name} added to your stack`, 'success');
-                    }}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="md:w-1/2 flex flex-col justify-center border-l border-zinc-900 pl-8">
-                <div className="space-y-6">
-                  <div>
-                    <div className="text-zinc-300 font-mono text-sm mb-1">01. Audit</div>
-                    <div className="text-zinc-600 text-sm font-light">Determine your primary strategies regarding anxiety and avoidance.</div>
-                  </div>
-                  <div>
-                    <div className="text-zinc-300 font-mono text-sm mb-1">02. Protocol</div>
-                    <div className="text-zinc-600 text-sm font-light">Receive targeted interventions to move toward secure functioning.</div>
+              ) : (
+                <div className="lg:w-6/12 flex flex-col justify-center border-l border-neutral-800/60 pl-8 lg:pl-12 py-4">
+                  <div className="space-y-12">
+                    <div className="group/step">
+                      <div className="text-purple-400/80 font-mono text-xs mb-3 uppercase tracking-[0.2em] flex items-center gap-4">
+                        <span className="w-8 h-[1px] bg-purple-900 group-hover/step:w-12 group-hover/step:bg-purple-500/50 transition-all duration-500"></span>
+                        Phase I: Audit
+                      </div>
+                      <div className="text-neutral-400 text-base font-light pl-12 leading-relaxed transition-colors">Determine the neurological baselines underlying your approach to anxiety and avoidance.</div>
+                    </div>
+                    <div className="group/step">
+                      <div className="text-purple-400/80 font-mono text-xs mb-3 uppercase tracking-[0.2em] flex items-center gap-4">
+                        <span className="w-8 h-[1px] bg-purple-900 group-hover/step:w-12 group-hover/step:bg-purple-500/50 transition-all duration-500"></span>
+                        Phase II: Integration
+                      </div>
+                      <div className="text-neutral-400 text-base font-light pl-12 leading-relaxed transition-colors">Apply targeted somatic and psychological protocols to shift toward severe secure functioning.</div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-            TIER 3 — Support & Exploration 
+            FOCAL PRACTICES
         ═══════════════════════════════════════════════════════ */}
-        <section className="mb-24">
-          <div className="border-t border-zinc-900 pt-8">
-            <button
-              onClick={() => setShowSupportTools(v => !v)}
-              className="flex items-center gap-4 text-zinc-500 hover:text-zinc-300 transition-colors group"
-              aria-expanded={showSupportTools}
-            >
-              <div className="w-8 h-8 flex items-center justify-center border border-zinc-800 group-hover:border-zinc-500 transition-colors">
-                {showSupportTools ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-              </div>
-              <span className="font-mono tracking-widest uppercase text-xs">
-                {showSupportTools ? 'Collapse Ancillary Tools' : 'Expand Ancillary Tools [06]'}
-              </span>
-            </button>
-
-            {showSupportTools && (
-              <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16 animate-fade-in border-t border-zinc-900 pt-8">
-
-                {/* Psychedelic Journeys */}
-                <div
-                  onClick={onOpenPsychedelicHub}
-                  className="group cursor-pointer flex flex-col"
-                >
-                  <div className="flex items-center gap-4 mb-4">
-                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">Psychedelic Protocol</h4>
-                    {draftPsychedelicJourney && (
-                      <span className="text-[10px] font-mono tracking-widest uppercase text-zinc-950 bg-zinc-300 px-2 py-1">Active</span>
-                    )}
-                  </div>
-                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
-                    Structured preparation, safety framing, and post-journey integration for entheogenic work.
-                  </p>
-                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
-                    Access Hub →
-                  </div>
-                </div>
-
-                {/* AXIS */}
-                <div className="group cursor-pointer flex flex-col" onClick={() => setActiveWizard('axis')}>
-                  <div className="flex items-center gap-4 mb-4">
-                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">AXIS Frame</h4>
-                  </div>
-                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
-                    Configure AI into a focused, unyielding analyst. Frame your session, delve deep, and capture the artifact.
-                  </p>
-                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
-                    Initialize →
-                  </div>
-                </div>
-
-                {/* Shadow Journaling */}
-                <div className="group flex flex-col cursor-pointer" onClick={() => onStartShadowJournal()}>
-                  <div className="flex items-center gap-4 mb-4">
-                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">Shadow Journal</h4>
-                  </div>
-                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
-                    Six structured exercises (Projection Inventory, Shame Archaeology, etc.) with AI reflection.
-                  </p>
-                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
-                    Begin Entry →
-                  </div>
-                </div>
-
-                {/* Relational Pattern Tracker */}
-                <div className="group flex flex-col cursor-pointer" onClick={() => setActiveWizard('relational')}>
-                  <div className="flex items-center gap-4 mb-4">
-                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">Pattern Tracker</h4>
-                  </div>
-                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
-                    Interactive conversational guide identifying reactive cycles across your social matrix.
-                  </p>
-                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
-                    Start Dialogue →
-                  </div>
-                </div>
-
-                {/* DBT Skills Coach */}
-                <div className="group flex flex-col cursor-pointer" onClick={() => setActiveWizard('dbt-coach')}>
-                  <div className="flex items-center gap-4 mb-4">
-                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">DBT Automaton</h4>
-                  </div>
-                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
-                    Learn and practice Dialectical Behavior Therapy skills for distress tolerance. 100% local processing.
-                  </p>
-                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
-                    Access System →
-                  </div>
-                </div>
-
-                {/* Therapy Style Assessment */}
-                <div className="group flex flex-col cursor-pointer" onClick={() => setActiveWizard('therapy-style')}>
-                  <div className="flex items-center gap-4 mb-4">
-                    <h4 className="text-2xl font-serif text-zinc-200 group-hover:text-white transition-colors">Modality Matching</h4>
-                  </div>
-                  <p className="text-zinc-500 font-light leading-relaxed mb-6">
-                    Determine which of 10 psychotherapeutic approaches align with your cognitive wiring and current friction.
-                  </p>
-                  <div className="mt-auto text-xs font-mono uppercase tracking-widest text-zinc-600 group-hover:text-zinc-400 transition-colors">
-                    Calculate Match →
-                  </div>
-                </div>
-
-              </div>
-            )}
+        <section className="mt-16 sm:mt-24">
+          <div className="flex items-center gap-6 mb-10">
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-neutral-500 flex items-center gap-4">
+              Tactical Refinement
+            </h2>
+            <div className="flex-grow h-[1px] bg-neutral-900"></div>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {[
+              { id: 'golden-shadow', title: 'Golden Shadow', desc: 'Identify and reclaim the profound positive qualities you obsessively project onto revered figures.', icon: <SeedOfLifeIcon size={24} strokeWidth={1.5} /> },
+              { id: 'schema-detective', title: 'Schema Detective', desc: 'Isolate the specific Early Maladaptive Schemas fundamentally dictating your emotional reactions.', icon: <TransformativeArcIcon size={24} strokeWidth={1} /> },
+              { id: 'schema-reflection', title: 'Schema Reflection', desc: 'Systematically explore emotional blueprints via targeted self-rating and free journaling.', icon: <FocusApertureIcon size={24} strokeWidth={1} /> },
+              { id: 'attachment-practice', title: 'Attachment Rewiring', desc: 'Deliberate exposure practices to shift avoiding or anxious patterns toward secure baseline.', icon: <DyadBridgeIcon size={24} strokeWidth={1} /> },
+            ].map(tool => (
+              <button
+                key={tool.id}
+                onClick={() => setActiveWizard(tool.id)}
+                className="group p-6 bg-neutral-950 border border-neutral-900 rounded-2xl text-left hover:border-purple-500/20 transition-all duration-500 hover:bg-neutral-900/80 hover:shadow-2xl hover:shadow-black hover:-translate-y-1 flex flex-col h-full"
+              >
+                <div className="flex items-center gap-4 mb-5 text-neutral-500 group-hover:text-purple-400 transition-colors duration-500">
+                  {tool.icon}
+                  <h4 className="font-serif text-[1.1rem] text-neutral-200 group-hover:text-white transition-colors">{tool.title}</h4>
+                </div>
+                <p className="text-[13px] text-neutral-500 font-light leading-relaxed group-hover:text-neutral-400 transition-colors flex-grow mb-6">{tool.desc}</p>
+                <div className="flex items-center justify-between mt-auto pt-5 border-t border-neutral-900/60 group-hover:border-neutral-800 transition-colors group/link">
+                  <span className="text-[10px] uppercase font-mono tracking-[0.2em] text-transparent group-hover:text-purple-400 transition-colors">Access</span>
+                  <ArrowRight size={14} className="text-neutral-700 group-hover:text-purple-400 transform group-hover/link:translate-x-1 transition-all" />
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════
+            THE ARCHIVE (Extended Support)
+        ═══════════════════════════════════════════════════════ */}
+        <section className="pt-16 sm:pt-24 flex flex-col items-center">
+          <button
+            onClick={() => setShowAdvancedTools(!showAdvancedTools)}
+            className="group min-h-[44px] flex items-center justify-center gap-3 px-8 py-4 rounded-full border border-neutral-800 bg-neutral-950/50 hover:bg-neutral-900 hover:border-purple-900/60 transition-all duration-500 text-xs font-mono uppercase tracking-[0.2em] text-neutral-500 hover:text-neutral-300"
+          >
+            <span>{showAdvancedTools ? 'Seal Archive' : 'Open System Archive (6)'}</span>
+            {showAdvancedTools ? <ChevronUp size={14} className="group-hover:-translate-y-0.5 transition-transform" /> : <ChevronDown size={14} className="group-hover:translate-y-0.5 transition-transform" />}
+          </button>
+
+          {showAdvancedTools && (
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 animate-fade-in pt-12">
+              {[
+                { id: 'psychedelic', title: 'Entheogenic Protocol', desc: 'Precision framework for the preparation and subsequent integration of profound psychedelic journeys.', action: onOpenPsychedelicHub, icon: <HermeticVesselIcon size={20} strokeWidth={1} /> },
+                { id: 'axis', title: 'AXIS Frame', desc: 'Configure unyielding, adversarial AI for deep, uncomfortable analytical sessions.', icon: <ThirdEyeIcon size={20} strokeWidth={1} /> },
+                { id: 'relational', title: 'Pattern Matrix', desc: 'Identify reactive cycle loops occurring across your entire social environment.', icon: <SynapseNetworkIcon size={20} strokeWidth={1} /> },
+                { id: 'dbt-coach', title: 'DBT Automaton', desc: 'Drill critical Dialectical Behavior Therapy skills locally via deterministic logic.', icon: <DBTCoachMandalaIcon size={20} strokeWidth={1} /> },
+                { id: 'therapy-style', title: 'Modality Mapping', desc: 'Quantitatively align your neurobiological wiring with the optimal psychotherapeutic approach.', icon: <MoralCompassIcon size={20} strokeWidth={1} /> },
+                { id: 'cultural-shadow', title: 'Cultural Unwinding', desc: 'Excavate and inspect the deeply conditioned scripts your culture successfully installed in you.', icon: <StructuralLatticeIcon size={20} strokeWidth={1} /> },
+              ].map(tool => (
+                <button
+                  key={tool.id}
+                  onClick={() => tool.action ? tool.action() : setActiveWizard(tool.id)}
+                  className="group flex gap-4 p-6 bg-neutral-950 border border-neutral-900 hover:border-neutral-800 rounded-xl text-left transition-all duration-300 hover:bg-neutral-900/60 items-start"
+                >
+                  <div className="p-2.5 rounded-lg bg-neutral-900 text-neutral-600 group-hover:text-purple-400 group-hover:bg-purple-500/10 border border-transparent group-hover:border-purple-500/20 transition-all duration-500">
+                    {tool.icon}
+                  </div>
+                  <div className="flex flex-col">
+                    <h4 className="font-serif text-lg text-neutral-300 group-hover:text-purple-100 transition-colors mb-2">{tool.title}</h4>
+                    <p className="text-[13px] font-light text-neutral-500 leading-relaxed group-hover:text-neutral-400 transition-colors">{tool.desc}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
       </div>
 
-      {/* Modals */}
       {showAttachmentWizard && (
         <AttachmentAssessmentWizard
           onClose={() => setShowAttachmentWizard(false)}

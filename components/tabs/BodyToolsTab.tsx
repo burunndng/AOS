@@ -1,9 +1,20 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../../types.ts';
 import { formatIntegralBodyPlanAsText, formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
-import { getIconComponent } from '../../.claude/lib/iconMap.ts';
+import { 
+  VesselFrameIcon, 
+  PulseMatrixIcon, 
+  SenseMandalaIcon, 
+  AetherBreathIcon, 
+  RosaCrucisIcon, 
+  SomaticPillarIcon, 
+  AOSClockIcon,
+  EngramArchiveIcon,
+  VectorGateIcon,
+  ChronolithIcon
+} from '../visualizations/SacredGeometryIcons';
 
 interface BodyToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -28,16 +39,22 @@ interface BodyToolsTabProps {
 }
 
 const BodyToolCard = ({ icon, title, description, onStart }: { icon: React.ReactNode; title: string; description: string; onStart: () => void }) => (
-  <div className="group relative bg-slate-900/60 border border-emerald-500/30 rounded-lg p-6 flex flex-col transition-all duration-300 hover:border-emerald-400/60 hover:shadow-lg hover:shadow-emerald-500/10">
-    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-    <div className="relative z-10">
-      <div className="flex items-center gap-4 mb-3">
-        {icon}
-        <h2 className="text-2xl font-bold tracking-tight text-slate-100">{title}</h2>
+  <div className="group relative bg-slate-900/60 border border-emerald-500/30 rounded-xl p-6 flex flex-col transition-all duration-300 hover:border-emerald-400/60 hover:shadow-lg hover:shadow-emerald-500/10">
+    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+    <div className="relative z-10 flex flex-col h-full">
+      <div className="flex items-center gap-4 mb-4">
+        <div className="p-2.5 bg-emerald-500/10 rounded-lg border border-emerald-500/20 text-emerald-400 group-hover:scale-110 transition-transform duration-300">
+          {icon}
+        </div>
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 font-serif leading-tight">{title}</h2>
       </div>
-      <p className="text-slate-300 mb-5 flex-grow">{description}</p>
-      <button onClick={onStart} className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-4 py-2 rounded-md font-medium transition-all duration-200 text-sm self-start shadow-md hover:shadow-emerald-500/25">
-        Start New Session
+      <p className="text-slate-300 mb-6 flex-grow leading-relaxed">{description}</p>
+      <button 
+        onClick={onStart} 
+        className="group/btn relative overflow-hidden bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-5 py-2.5 rounded-lg font-medium transition-all duration-200 text-sm self-start shadow-md hover:shadow-emerald-500/25 flex items-center gap-2"
+      >
+        <span>Start New Session</span>
+        <ArrowRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />
       </button>
     </div>
   </div>
@@ -98,59 +115,59 @@ export default function BodyToolsTab({
 
       {/* Content */}
       <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-32 lg:pb-8">
-        <header className="relative">
+        <header className="relative pt-4">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 rounded-full" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono bg-gradient-to-r from-emerald-400 via-emerald-300 to-teal-400 bg-clip-text text-transparent tracking-tighter pl-4">Body Tools</h1>
-          <p className="text-slate-300 mt-2 pl-4">Wizards and guided experiences for physical and energetic cultivation.</p>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif bg-gradient-to-r from-emerald-400 via-emerald-300 to-teal-400 bg-clip-text text-transparent tracking-tighter pl-4">Body Tools.</h1>
+          <p className="text-slate-300 mt-2 pl-4 max-w-2xl leading-relaxed">Wizards and guided experiences for physical and energetic cultivation.</p>
         </header>
 
         <SectionDivider />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <BodyToolCard
-            icon={React.createElement(getIconComponent('VesselFrame') || 'div', { size: 28, className: 'text-teal-400' })}
+            icon={<VesselFrameIcon size={28} />}
             title="Nervous System State Check-In"
             description="Before cognitive or shadow work — locate your polyvagal state (Ventral/Sympathetic/Dorsal) and return to nervous system safety through somatic co-regulation and state-appropriate interventions."
             onStart={() => setActiveWizard('polyvagal-trainer')}
           />
           <BodyToolCard
-            icon={React.createElement(getIconComponent('VesselFrame') || 'div', { size: 28, className: 'text-emerald-400' })}
+            icon={<VesselFrameIcon size={28} />}
             title="Integral Body Architect"
             description="Synthesize a 7-day plan that balances Yang programming (training, sleep, nutrition) with Yin cultivation (Qigong, breathing, subtle body work)."
             onStart={() => setActiveWizard('integral-body-architect')}
           />
           <BodyToolCard
-            icon={React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 28, className: 'text-teal-400' })}
+            icon={<PulseMatrixIcon size={28} />}
             title="Dynamic Workout Architect"
             description="Generate personalized, adaptive workout programs tailored to your goals, equipment, experience level, and somatic awareness."
             onStart={() => setActiveWizard('dynamic-workout-architect')}
           />
           <BodyToolCard
-            icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 28, className: 'text-emerald-400' })}
+            icon={<SenseMandalaIcon size={28} />}
             title="Somatic Practice Generator"
             description="Generate precise, spatially-aware guided practices like Qigong or Somatic Movement using an AI trained on human movement."
             onStart={() => setActiveWizard('somatic')}
           />
           <BodyToolCard
-            icon={React.createElement(getIconComponent('Aegis') || 'div', { size: 28, className: 'text-teal-400' })}
+            icon={<AetherBreathIcon size={28} />}
             title="Bioenergetics & Breathing"
             description="Explore Reichian-Lowenian bioenergetics practices: grounding, chest opening, pelvic release, and nervous system discharge techniques."
             onStart={() => setActiveWizard('bioenergetics')}
           />
           <BodyToolCard
-            icon={React.createElement(getIconComponent('RosaCrucis') || 'div', { size: 28, className: 'text-rose-400' })}
+            icon={<RosaCrucisIcon size={28} />}
             title="Scarlett"
             description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Dr. Vex."
             onStart={() => setActiveWizard('sexology-coach')}
           />
           <BodyToolCard
-            icon={React.createElement(getIconComponent('SomaticPillar') || getIconComponent('SenseMandala') || 'div', { size: 28, className: 'text-emerald-400' })}
+            icon={<SomaticPillarIcon size={28} />}
             title="Interoception Training"
             description="Develop sensitivity to internal body signals and somatic wisdom through guided interoceptive awareness practices."
             onStart={() => setActiveWizard('interoception')}
           />
           <BodyToolCard
-            icon={React.createElement(getIconComponent('CircadianWave') || getIconComponent('PulseMatrix') || 'div', { size: 28, className: 'text-teal-400' })}
+            icon={<AOSClockIcon size={28} />}
             title="Chronobiology Protocol"
             description="Map your biological rhythms over 3–5 days, identify peak energy windows, and redesign your weekly schedule for optimal alignment."
             onStart={() => setActiveWizard('chronobiology')}
@@ -162,13 +179,13 @@ export default function BodyToolsTab({
           <>
             <SectionDivider />
             <section className="space-y-6">
-              <h2 className="text-2xl font-bold text-slate-100">Your Saved Reports</h2>
+              <h2 className="text-2xl font-bold text-slate-100 font-serif">Your Saved Reports</h2>
 
               {/* Integral Body Plans */}
               {integralBodyPlans.length > 0 && (
                 <div className="space-y-4">
-                  <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2">
-                    {React.createElement(getIconComponent('VesselFrame') || 'div', { size: 20, className: 'text-emerald-400' })}
+                  <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2 font-serif">
+                    <VesselFrameIcon size={20} className="text-emerald-400" />
                     Integral Body Plans ({integralBodyPlans.length})
                   </h3>
                   <div className="space-y-3">
@@ -187,8 +204,8 @@ export default function BodyToolsTab({
               {/* Workout Programs */}
               {workoutPrograms.length > 0 && (
                 <div className="space-y-4">
-                  <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2">
-                    {React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 20, className: 'text-teal-400' })}
+                  <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2 font-serif">
+                    <PulseMatrixIcon size={20} className="text-teal-400" />
                     Workout Programs ({workoutPrograms.length})
                   </h3>
                   <div className="space-y-3">
@@ -239,8 +256,8 @@ function PlanReportCard({
       >
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            {React.createElement(getIconComponent('Chronolith') || 'div', { size: 18, className: 'text-emerald-400' })}
-            <h4 className="text-lg font-semibold text-slate-100">{plan.goalStatement}</h4>
+            <ChronolithIcon size={18} className="text-emerald-400" />
+            <h4 className="text-lg font-semibold text-slate-100 font-serif">{plan.goalStatement}</h4>
           </div>
           <div className="flex flex-wrap gap-4 text-sm text-slate-300">
             <span>📅 Week of {new Date(plan.weekStartDate).toLocaleDateString()}</span>
@@ -264,7 +281,7 @@ function PlanReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
             >
-              {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 16, className: 'text-emerald-400' })}
+              <EngramArchiveIcon size={16} className="text-emerald-400" />
               Download as TXT
             </button>
             <button
@@ -275,7 +292,7 @@ function PlanReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
             >
-              {React.createElement(getIconComponent('VectorGate') || 'div', { size: 16, className: 'text-emerald-400' })}
+              <VectorGateIcon size={16} className="text-emerald-400" />
               Download as PDF
             </button>
           </div>
@@ -286,7 +303,7 @@ function PlanReportCard({
           </div>
 
           <div>
-            <h5 className="font-semibold text-slate-200 mb-2">Daily Schedule</h5>
+            <h5 className="font-semibold text-slate-200 mb-2 font-serif">Daily Schedule</h5>
             <div className="space-y-2">
               {plan.days.map((day, idx) => (
                 <div key={idx} className="bg-slate-900/50 border border-emerald-500/20 rounded p-3">
@@ -311,7 +328,7 @@ function PlanReportCard({
 
           {plan.shoppingList && plan.shoppingList.length > 0 && (
             <div>
-              <h5 className="font-semibold text-slate-200 mb-2">Shopping List</h5>
+              <h5 className="font-semibold text-slate-200 mb-2 font-serif">Shopping List</h5>
               <div className="bg-slate-900/50 border border-emerald-500/20 rounded p-3">
                 <ul className="text-sm text-slate-300 space-y-1">
                   {plan.shoppingList.slice(0, 5).map((item, idx) => (
@@ -348,8 +365,8 @@ function WorkoutReportCard({
       >
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            {React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 18, className: 'text-teal-400' })}
-            <h4 className="text-lg font-semibold text-slate-100">{program.title}</h4>
+            <PulseMatrixIcon size={18} className="text-teal-400" />
+            <h4 className="text-lg font-semibold text-slate-100 font-serif">{program.title}</h4>
           </div>
           <div className="flex flex-wrap gap-4 text-sm text-slate-300">
             <span>📅 {new Date(program.date).toLocaleDateString()}</span>
@@ -371,7 +388,7 @@ function WorkoutReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
             >
-              {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 16, className: 'text-teal-400' })}
+              <EngramArchiveIcon size={16} className="text-teal-400" />
               Download as TXT
             </button>
             <button
@@ -382,7 +399,7 @@ function WorkoutReportCard({
               }}
               className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
             >
-              {React.createElement(getIconComponent('VectorGate') || 'div', { size: 16, className: 'text-teal-400' })}
+              <VectorGateIcon size={16} className="text-teal-400" />
               Download as PDF
             </button>
           </div>
@@ -394,13 +411,13 @@ function WorkoutReportCard({
 
           {program.personalizationNotes && (
             <div>
-              <h5 className="font-semibold text-slate-200 mb-2">Personalization Notes</h5>
+              <h5 className="font-semibold text-slate-200 mb-2 font-serif">Personalization Notes</h5>
               <p className="text-slate-300 text-sm">{program.personalizationNotes}</p>
             </div>
           )}
 
           <div>
-            <h5 className="font-semibold text-slate-200 mb-2">Workouts</h5>
+            <h5 className="font-semibold text-slate-200 mb-2 font-serif">Workouts</h5>
             <div className="space-y-2">
               {program.workouts.map((workout, idx) => (
                 <div key={idx} className="bg-slate-900/50 border border-teal-500/20 rounded p-3">
@@ -424,7 +441,7 @@ function WorkoutReportCard({
 
           {program.progressionRecommendations && program.progressionRecommendations.length > 0 && (
             <div>
-              <h5 className="font-semibold text-slate-200 mb-2">Progression Tips</h5>
+              <h5 className="font-semibold text-slate-200 mb-2 font-serif">Progression Tips</h5>
               <div className="bg-slate-900/50 border border-teal-500/20 rounded p-3">
                 <ul className="text-sm text-slate-300 space-y-1">
                   {program.progressionRecommendations.map((rec, idx) => (
