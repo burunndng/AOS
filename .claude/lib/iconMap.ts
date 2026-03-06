@@ -107,6 +107,18 @@ export const iconComponentMap: Record<IconName, any> = {
   Nigredo: SacredIcons.NigredoIcon,
   Resonator: SacredIcons.ResonatorIcon,
 
+  // === SEMANTIC PRECISION ICONS (SET 18) ===
+  PolarityScale: SacredIcons.PolarityScaleIcon,
+  MoralCompass: SacredIcons.MoralCompassIcon,
+  IdentityPrism: SacredIcons.IdentityPrismIcon,
+  DecisionFork: SacredIcons.DecisionForkIcon,
+  SomaThread: SacredIcons.SomaThreadIcon,
+  StackArchitect: SacredIcons.StackArchitectIcon,
+  PhaseWheel: SacredIcons.PhaseWheelIcon,
+  DefusionPrism: SacredIcons.DefusionPrismIcon,
+  RelationalWeb: SacredIcons.RelationalWebIcon,
+  NonDualEye: SacredIcons.NonDualEyeIcon,
+
   // === LEGACY MAPPINGS ===
   // These act as "Redirects" so the app doesn't break while you 
   // transition from old Lucide names to the new Sacred names.

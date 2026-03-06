@@ -121,3 +121,15 @@ export { default as PsychopompLanternIcon } from './PsychopompLanternIcon';
 // SET 17: Values & Coherence Icons (Integrity, Authenticity, Dharma)
 export { default as CelticContinuumIcon } from './CelticContinuumIcon';
 export { default as DharmaLotusIcon } from './DharmaLotusIcon';
+
+// SET 18: Semantic Precision Icons (Resolving icon reuse)
+export { default as PolarityScaleIcon } from './PolarityScaleIcon';
+export { default as MoralCompassIcon } from './MoralCompassIcon';
+export { default as IdentityPrismIcon } from './IdentityPrismIcon';
+export { default as DecisionForkIcon } from './DecisionForkIcon';
+export { default as SomaThreadIcon } from './SomaThreadIcon';
+export { default as StackArchitectIcon } from './StackArchitectIcon';
+export { default as PhaseWheelIcon } from './PhaseWheelIcon';
+export { default as DefusionPrismIcon } from './DefusionPrismIcon';
+export { default as RelationalWebIcon } from './RelationalWebIcon';
+export { default as NonDualEyeIcon } from './NonDualEyeIcon';

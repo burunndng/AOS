@@ -58,6 +58,7 @@ const RealityTunnelWizard = lazy(() => import('./wizards/RealityTunnelWizard.tsx
 const RelationalPatternTracker = lazy(() => import('./wizards/RelationalPatternTracker.tsx'));
 const InterpretationLensWizard = lazy(() => import('./wizards/InterpretationLensWizard.tsx'));
 const DailyCheckinWizard = lazy(() => import('./wizards/DailyCheckinWizard.tsx'));
+const DefusionLabWizard = lazy(() => import('./wizards/DefusionLabWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -626,6 +627,12 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   draft={drafts.draftRealityTunnel ?? null}
                   onSave={handlers.handleSaveRealityTunnelSession}
                   userId={userId}
+                />
+              );
+            case 'defusion-lab':
+              return (
+                <DefusionLabWizard
+                  onClose={() => navigateBack()}
                 />
               );
             case 'daily-checkin':
