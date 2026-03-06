@@ -98,7 +98,8 @@ function isMindModality(mindToolType: string | undefined | null): boolean {
     'cbm',
     'interpretation',
     'Examining Core Belief',
-    'Core Belief'
+    'Core Belief',
+    'Defusion'
   ];
   return mindKeywords.some(keyword => mindToolType.includes(keyword));
 }

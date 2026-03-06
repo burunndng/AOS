@@ -1,21 +1,15 @@
 import React, { useState } from 'react';
 import { Info, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
-import { ActiveTab, AttachmentAssessmentSession, Practice } from '../../types.ts';
-import { AttachmentStyle } from '../../data/attachmentMappings.ts';
-import AttachmentRecommendations from '../shared/AttachmentRecommendations.tsx';
-import AttachmentAssessmentWizard from '../wizards/AttachmentAssessmentWizard.tsx';
+import { Practice } from '../../types.ts';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 
 interface MindToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
-  attachmentAssessment?: AttachmentAssessmentSession;
-  onCompleteAttachmentAssessment?: (session: AttachmentAssessmentSession) => void;
   addToStack?: (practice: Practice) => void;
   practiceStack?: any[];
-  userId?: string;
 }
 
 // Specialized Card Components for distinct visual identity
@@ -93,15 +87,10 @@ const ToolCard = ({ icon, title, description, onStart, color = "teal" }: { icon:
 
 export default function MindToolsTab({
   setActiveWizard,
-  attachmentAssessment,
-  onCompleteAttachmentAssessment,
   addToStack,
   practiceStack = [],
-  userId = ''
 }: MindToolsTabProps) {
   const { addToast } = useToast();
-  const [showAttachmentWizard, setShowAttachmentWizard] = useState(false);
-  const [selectedAttachmentStyle, setSelectedAttachmentStyle] = useState<AttachmentStyle>(attachmentAssessment?.style || 'secure');
   const [showCrisisTools, setShowCrisisTools] = useState(false);
   const [showAdvancedTools, setShowAdvancedTools] = useState(false);
 
@@ -128,7 +117,7 @@ export default function MindToolsTab({
           <h2>Deep Analysis Protocols</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <AssessmentCard
             icon={React.createElement(getIconComponent('Chronolith') || 'div', { size: 32 })}
             title="Kegan Stage Assessment"
@@ -144,104 +133,10 @@ export default function MindToolsTab({
             meta="15 mins • Kegan & Lahey"
             onStart={() => setActiveWizard('immunity-to-change')}
           />
-
-          <AssessmentCard
-            icon={React.createElement(getIconComponent('EngramArchive') || 'div', { size: 32 })}
-            title="Schema Detective"
-            description="Identify Early Maladaptive Schemas—deep emotional patterns from childhood that dictate your reactions and relationships."
-            meta="45 mins • Jeffrey Young"
-            onStart={() => setActiveWizard('schema-detective')}
-          />
-
-          <AssessmentCard
-            icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 32 })}
-            title="Schema Reflection"
-            description="Explore emotional blueprints through curated schemas. Self-rate resonance and journal about patterns that shape your life."
-            meta="8-15 mins • Schema Therapy"
-            onStart={() => setActiveWizard('schema-reflection')}
-          />
         </div>
       </section>
 
-      {/* Attachment Section - Special Layout */}
-      <section className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-slate-100 font-bold font-serif text-lg mb-2">
-              <div className="text-pink-400">{React.createElement(getIconComponent('PulseMatrix') || 'div', { size: 20 })}</div>
-              <h2>Attachment & Relationships</h2>
-            </div>
-            <p className="text-slate-300 text-sm max-w-xl">
-              Understand your relational blueprint and heal attachment wounds using secure-functioning practices.
-            </p>
-          </div>
 
-          {!attachmentAssessment && (
-            <button
-              onClick={() => setShowAttachmentWizard(true)}
-              className="bg-pink-600/80 hover:bg-pink-600 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-pink-900/20 active:scale-95 flex items-center gap-2"
-            >
-              {React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 18 })} Start Assessment
-            </button>
-          )}
-        </div>
-
-        {attachmentAssessment ? (
-          <div className="animate-fade-in space-y-6">
-            <div className="bg-slate-950/50 rounded-xl p-6 border border-slate-800 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Your Style</p>
-                <div className="text-2xl font-bold text-white flex items-center gap-3">
-                  {attachmentAssessment.style === 'secure' && <span className="text-green-400">🌱 Secure</span>}
-                  {attachmentAssessment.style === 'anxious' && <span className="text-orange-400">🌊 Anxious</span>}
-                  {attachmentAssessment.style === 'avoidant' && <span className="text-blue-400">🏔️ Avoidant</span>}
-                  {attachmentAssessment.style === 'fearful' && <span className="text-purple-400">⛈️ Fearful-Avoidant</span>}
-                </div>
-              </div>
-              <button onClick={() => setShowAttachmentWizard(true)} className="text-xs text-slate-500 hover:text-white underline">Retake</button>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-                {(['secure', 'anxious', 'avoidant', 'fearful'] as AttachmentStyle[]).map(style => (
-                  <button
-                    key={style}
-                    onClick={() => setSelectedAttachmentStyle(style)}
-                    className={`px-4 py-2 rounded-full font-medium text-sm transition-all whitespace-nowrap ${selectedAttachmentStyle === style
-                      ? 'bg-slate-100 text-slate-900'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                      }`}
-                  >
-                    {style.charAt(0).toUpperCase() + style.slice(1)} Guide
-                  </button>
-                ))}
-              </div>
-
-              <AttachmentRecommendations
-                attachmentStyle={selectedAttachmentStyle}
-                anxietyScore={attachmentAssessment?.scores.anxiety || 3.5}
-                avoidanceScore={attachmentAssessment?.scores.avoidance || 3.5}
-                practiceStack={practiceStack}
-                onPracticeClick={(practice) => {
-                  addToStack?.(practice);
-                  addToast(`${practice.name} added to your stack`, 'success');
-                }}
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-slate-950/30 p-4 rounded-xl border border-dashed border-slate-800 flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 font-bold">1</div>
-              <p className="text-sm text-slate-300">Discover your primary attachment style</p>
-            </div>
-            <div className="bg-slate-950/30 p-4 rounded-xl border border-dashed border-slate-800 flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 font-bold">2</div>
-              <p className="text-sm text-slate-300">Unlock personalized healing practices</p>
-            </div>
-          </div>
-        )}
-      </section>
 
       {/* Utility Tools Grid */}
       <section className="space-y-6">
@@ -260,7 +155,7 @@ export default function MindToolsTab({
             onStart={() => setActiveWizard('daily-checkin')}
           />
           <ToolCard
-            icon={React.createElement(getIconComponent('VectorGate') || 'div', { size: 20 })}
+            icon={React.createElement(getIconComponent('DecisionFork') || 'div', { size: 20 })}
             title="Decision Wizard"
             description="Navigate complex life decisions through structured reflection."
             color="teal"
@@ -274,7 +169,7 @@ export default function MindToolsTab({
             onStart={() => setActiveWizard('ps')}
           />
           <ToolCard
-            icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
+            icon={React.createElement(getIconComponent('PolarityScale') || 'div', { size: 20 })}
             title="Polarity Mapper"
             description="Manage complex 'both/and' tensions effectively."
             color="teal"
@@ -301,6 +196,13 @@ export default function MindToolsTab({
             color="emerald"
             onStart={() => setActiveWizard('cbm-interpretation-lens')}
           />
+          <ToolCard
+            icon={React.createElement(getIconComponent('DefusionPrism') || 'div', { size: 20 })}
+            title="Defusion Lab"
+            description="Change your relationship with sticky thoughts using ACT-based defusion experiments."
+            color="amber"
+            onStart={() => setActiveWizard('defusion-lab')}
+          />
         </div>
 
         {/* Advanced Tools — collapsed by default */}
@@ -312,14 +214,14 @@ export default function MindToolsTab({
           >
             {showAdvancedTools ? <ChevronUp size={16} className="text-amber-500" /> : <ChevronDown size={16} className="text-amber-500" />}
             <span className="font-mono tracking-wide uppercase text-xs">
-              {showAdvancedTools ? 'Hide advanced tools' : `Show ${10} advanced tools`}
+              {showAdvancedTools ? 'Hide advanced tools' : `Show ${9} advanced tools`}
             </span>
           </button>
 
           {showAdvancedTools && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
               <ToolCard
-                icon={React.createElement(getIconComponent('FocusAperture') || 'div', { size: 20 })}
+                icon={React.createElement(getIconComponent('IdentityPrism') || 'div', { size: 20 })}
                 title="Role Alignment"
                 description="Align your roles with deeper values."
                 color="teal"
@@ -333,14 +235,14 @@ export default function MindToolsTab({
                 onStart={() => setActiveWizard('eight-zones')}
               />
               <ToolCard
-                icon={React.createElement(getIconComponent('Crucible') || 'div', { size: 20 })}
+                icon={React.createElement(getIconComponent('PhaseWheel') || 'div', { size: 20 })}
                 title="Adaptive Cycle"
                 description="Map your system across growth and renewal."
                 color="amber"
                 onStart={() => setActiveWizard('adaptive-cycle')}
               />
               <ToolCard
-                icon={React.createElement(getIconComponent('Algorithm') || 'div', { size: 20 })}
+                icon={React.createElement(getIconComponent('MoralCompass') || 'div', { size: 20 })}
                 title="Moral Reasoning Workshop"
                 description="Explore ethical dilemmas and discover your moral reasoning structure."
                 color="amber"
@@ -367,13 +269,7 @@ export default function MindToolsTab({
                 color="amber"
                 onStart={() => setActiveWizard('examining-core-belief')}
               />
-              <ToolCard
-                icon={React.createElement(getIconComponent('SenseMandala') || 'div', { size: 20 })}
-                title="AXIS"
-                description="Synthesize insight across all four AQAL quadrants and map how understanding moves into action."
-                color="teal"
-                onStart={() => setActiveWizard('axis')}
-              />
+
               <ToolCard
                 icon={React.createElement(getIconComponent('HyperTesseract') || 'div', { size: 20 })}
                 title="Four Quadrant Catalyst"
@@ -457,18 +353,6 @@ export default function MindToolsTab({
       </section>
 
       {/* Modals */}
-      {showAttachmentWizard && (
-        <AttachmentAssessmentWizard
-          onClose={() => setShowAttachmentWizard(false)}
-          onComplete={(session) => {
-            onCompleteAttachmentAssessment?.(session);
-            setSelectedAttachmentStyle(session.style);
-            setShowAttachmentWizard(false);
-          }}
-          userId={userId}
-        />
-      )}
-
       {showCrisisTools && (
         <SpecialistAgentSwitchboard onClose={() => setShowCrisisTools(false)} />
       )}
