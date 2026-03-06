@@ -70,7 +70,8 @@ interface InsightGenerationInput {
   | 'Polyvagal Trainer'
   | 'Reality Tunnel'
   | 'cbm-interpretation-lens'
-  | 'Daily Integration Check-in';
+  | 'Daily Integration Check-in'
+  | 'Defusion Lab';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

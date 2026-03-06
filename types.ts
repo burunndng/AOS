@@ -4046,3 +4046,52 @@ export interface DailyCheckinSession {
   aiReflection: string;
 }
 
+// ============================================================================
+// Defusion Lab Wizard Types (ACT Cognitive Defusion)
+// ============================================================================
+
+export type DefusionExperimentType = 'i-notice' | 'name-that-story' | 'give-it-a-shape' | 'thank-your-mind';
+
+export interface DefusionExperiment {
+  type: DefusionExperimentType;
+  completedAt: string;
+  /** "I Notice..." — chip selections */
+  noticeChips?: string[];
+  /** "Name That Story" — short label + chips */
+  storyName?: string;
+  storyChips?: string[];
+  /** "Give It a Shape" — structured MCQ */
+  shape?: string;
+  color?: string;
+  weight?: string;
+  temperature?: string;
+  placement?: string;
+  concreteness?: number; // 1-10 slider
+  /** "Thank Your Mind" — chip selections */
+  thankChips?: string[];
+}
+
+export interface DefusionSession {
+  id: string;
+  date: string;
+  /** Beat 1: Catch */
+  thought: string;
+  preFusionRating: number; // 1-10
+  aiExternalization?: string; // AI-generated externalized reflection
+  /** Beat 2: Experiment Hub */
+  experiments: DefusionExperiment[];
+  /** Beat 3: Land */
+  postFusionRating?: number; // 1-10
+  chosenAction?: string;
+  /** Pattern observation (3+ sessions) */
+  patternObservation?: {
+    recurringStory: string;
+    mostEffectiveExperiments: string[];
+    observation: string;
+  };
+  /** Metadata */
+  linkedInsightId?: string;
+  completedAt?: string;
+  crisisLevel?: CrisisLevel;
+}
+
