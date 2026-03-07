@@ -1,12 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Search,
-  X,
-  ChevronRight,
-  TrendingUp,
-} from 'lucide-react';
-import { colors, spacing } from '../../../../theme';
 import { getIconComponent } from '../../../../.claude/lib/iconMap';
+import { colors, spacing } from '../../../../theme';
 import { sensemakingPatterns, searchPatterns, type SensemakingPattern } from '../../../data/sensemakingPatterns';
 
 interface PatternLibraryProps {
@@ -46,7 +40,7 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
         }}
       >
         <h2 style={{ fontSize: 28, fontWeight: 700, color: colors.neutral[100], margin: 0, marginBottom: spacing.sm, display: 'flex', alignItems: 'center', gap: spacing.md }}>
-          {React.createElement(getIconComponent('QuantumEntanglement') || 'div', { size: 28, style: { color: '#3b82f6' } })}
+          {React.createElement(getIconComponent('QuantumEntanglement') || 'div', { size: 28, color: '#3b82f6' })}
           Pattern Library
         </h2>
         <p style={{ fontSize: 15, color: colors.neutral[400], margin: 0, lineHeight: 1.6 }}>
@@ -57,7 +51,9 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
       {/* Search & Filters */}
       <div style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap' }}>
         <div style={{ position: 'relative', flex: 1, minWidth: 250 }}>
-          <Search size={18} style={{ position: 'absolute', left: spacing.md, top: '50%', transform: 'translateY(-50%)', color: colors.neutral[500] }} />
+          <div style={{ position: 'absolute', left: spacing.md, top: '50%', transform: 'translateY(-50%)', display: 'flex' }}>
+            {React.createElement(getIconComponent('FocusAperture') || 'div', { size: 16, color: colors.neutral[500] })}
+          </div>
           <input
             type="text"
             placeholder="Search patterns..."
@@ -66,7 +62,9 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
             style={{ width: '100%', padding: `${spacing.md} ${spacing.md} ${spacing.md} 42px`, background: 'rgba(30, 30, 30, 0.6)', border: `1px solid ${colors.neutral[700]}`, borderRadius: 12, color: colors.neutral[100], fontSize: 14 }}
           />
           {searchQuery && (
-            <X size={16} onClick={() => setSearchQuery('')} style={{ position: 'absolute', right: spacing.md, top: '50%', transform: 'translateY(-50%)', color: colors.neutral[400], cursor: 'pointer' }} />
+            <div onClick={() => setSearchQuery('')} style={{ position: 'absolute', right: spacing.md, top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', display: 'flex' }}>
+              {React.createElement(getIconComponent('AOSReject') || 'div', { size: 16, color: colors.neutral[400] })}
+            </div>
           )}
         </div>
 
@@ -120,7 +118,9 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
               }}
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: spacing.md }}>
-                <div style={{ fontSize: 32, lineHeight: 1 }}>{pattern.icon}</div>
+                <div style={{ display: 'flex' }}>
+                  {React.createElement(getIconComponent(pattern.icon as any) || 'div', { size: 32, color: pattern.color })}
+                </div>
                 <span style={{ padding: '4px 10px', background: complexityColors[pattern.complexity], color: colors.neutral[900], borderRadius: 12, fontSize: 10, fontWeight: 700, textTransform: 'uppercase' }}>
                   {pattern.complexity}
                 </span>
@@ -164,9 +164,9 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
                     >
                       <span>{fw.frameworkName}</span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: spacing.xs }}>
-                        <TrendingUp size={12} />
+                        {React.createElement(getIconComponent('Chronolith') || 'div', { size: 12, color: pattern.color })}
                         <span style={{ fontSize: 11 }}>{fw.successRate}%</span>
-                        <ChevronRight size={14} />
+                        {React.createElement(getIconComponent('AOSArrow') || 'div', { size: 14, color: pattern.color })}
                       </div>
                     </button>
                   ))}
@@ -189,7 +189,9 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
         </div>
       ) : (
         <div style={{ textAlign: 'center', padding: spacing['2xl'], background: 'rgba(20, 20, 25, 0.6)', borderRadius: 16, border: `1px solid ${colors.neutral[700]}` }}>
-          <Search size={48} style={{ color: colors.neutral[600], marginBottom: spacing.lg }} />
+          <div style={{ marginBottom: spacing.lg, opacity: 0.4 }}>
+            {React.createElement(getIconComponent('Algorithm') || 'div', { size: 48, color: colors.neutral[400] })}
+          </div>
           <div style={{ fontSize: 18, fontWeight: 600, color: colors.neutral[300], marginBottom: spacing.sm }}>No patterns found</div>
           <div style={{ fontSize: 14, color: colors.neutral[500] }}>Try adjusting your search or filters</div>
         </div>
