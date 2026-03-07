@@ -59,11 +59,11 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
     if (post.author?.email) {
       return post.author.email.slice(0, 2).toUpperCase();
     }
-    return 'U';
+    return 'AN';
   };
 
   const getUserName = () => {
-    return post.author?.display_name || post.author?.email?.split('@')[0] || 'User';
+    return post.author?.display_name || post.author?.email?.split('@')[0] || 'Anonymous';
   };
 
   return (

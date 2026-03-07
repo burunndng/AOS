@@ -14,13 +14,30 @@
 import React, { useState, useEffect } from 'react';
 import {
   User, Lock, LogOut, Loader2, Edit3, Check, X,
-  Shield, Calendar, Zap, Star, Crown, ArrowUpRight, Trash2,
+  Shield, Calendar, Zap, Star, Crown, ArrowUpRight, Trash2, MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
 import { wizardSessionService } from '../../services/wizardSessionService';
+import { getUserThreads, getUserPosts } from '../../services/forumService';
 import { useSubscription } from '../../hooks/useSubscription';
 import type { SubscriptionTierName } from '../../hooks/useSubscription';
+
+// ─── Avatar color ─────────────────────────────────────────────────────────────
+
+const AVATAR_COLORS = [
+  'from-amber-600 to-amber-900',
+  'from-purple-600 to-indigo-800',
+  'from-emerald-600 to-teal-800',
+  'from-rose-600 to-pink-800',
+  'from-cyan-600 to-blue-800',
+];
+
+function getAvatarColor(name: string): string {
+  if (!name) return AVATAR_COLORS[0];
+  const hash = name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
 
 // ─── Tier badge ──────────────────────────────────────────────────────────────
 
@@ -70,6 +87,14 @@ export default function ProfileTab() {
   const [sessionCount, setSessionCount] = useState<number | null>(null);
   const [insightCount, setInsightCount] = useState<number | null>(null);
   const [memberSince, setMemberSince] = useState<string | null>(null);
+  const [threadCount, setThreadCount] = useState<number | null>(null);
+  const [postCount, setPostCount] = useState<number | null>(null);
+  const [topPractices, setTopPractices] = useState<{ wizardType: string; count: number }[]>([]);
+  const [notifPrefs, setNotifPrefs] = useState<{ practice_reminders: boolean; insight_notifications: boolean; weekly_summary: boolean }>({
+    practice_reminders: false,
+    insight_notifications: false,
+    weekly_summary: false,
+  });
 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -100,6 +125,24 @@ export default function ProfileTab() {
       const { sessionCount: sessions, insightCount: insights } = await wizardSessionService.getUserStats(user.id);
       setSessionCount(sessions);
       setInsightCount(insights);
+
+      const [threads, posts, practices] = await Promise.all([
+        getUserThreads(999),
+        getUserPosts(999),
+        wizardSessionService.getTopPractices(user.id),
+      ]);
+      setThreadCount(threads?.length ?? 0);
+      setPostCount(posts?.length ?? 0);
+      setTopPractices(practices);
+
+      if ((profile as any)?.preferences?.notification_settings) {
+        const ns = (profile as any).preferences.notification_settings;
+        setNotifPrefs({
+          practice_reminders: ns.practice_reminders ?? false,
+          insight_notifications: ns.insight_notifications ?? false,
+          weekly_summary: ns.weekly_summary ?? false,
+        });
+      }
     } catch {
       // non-critical
     }
@@ -143,6 +186,12 @@ export default function ProfileTab() {
       } else setError(result.error || 'Failed to change password');
     } catch (err: any) { setError(err.message || 'Error'); }
     finally { setIsLoading(false); }
+  };
+
+  const handleNotifToggle = async (key: keyof typeof notifPrefs) => {
+    const updated = { ...notifPrefs, [key]: !notifPrefs[key] };
+    setNotifPrefs(updated);
+    await authService.updatePreferences({ notification_settings: updated });
   };
 
   const handleSignOut = async () => {
@@ -207,7 +256,7 @@ export default function ProfileTab() {
                 className="w-20 h-20 rounded-full object-cover border-2 border-amber-500/30"
                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             ) : (
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-amber-700 to-amber-900 border-2 border-amber-500/30 flex items-center justify-center">
+              <div className={`w-20 h-20 rounded-full bg-gradient-to-br ${getAvatarColor(user.displayName || user.email || '')} border-2 border-amber-500/30 flex items-center justify-center`}>
                 <span className="text-2xl font-display text-amber-200">{getInitials()}</span>
               </div>
             )}
@@ -344,8 +393,8 @@ export default function ProfileTab() {
       )}
 
       {/* Practice Stats */}
-      {(sessionCount !== null || insightCount !== null) && (
-        <div className="grid grid-cols-2 gap-3">
+      {(sessionCount !== null || insightCount !== null || threadCount !== null) && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
             <div className="flex items-center justify-center gap-1.5 mb-1">
               <Zap size={14} className="text-amber-400" />
@@ -360,8 +409,69 @@ export default function ProfileTab() {
             </div>
             <div className="text-2xl font-display text-purple-400">{insightCount ?? '—'}</div>
           </div>
+          <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
+            <div className="flex items-center justify-center gap-1.5 mb-1">
+              <MessageSquare size={14} className="text-cyan-400" />
+              <span className="text-xs text-stone-500 uppercase tracking-wide">Threads</span>
+            </div>
+            <div className="text-2xl font-display text-cyan-400">{threadCount ?? '—'}</div>
+          </div>
+          <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
+            <div className="flex items-center justify-center gap-1.5 mb-1">
+              <MessageSquare size={14} className="text-teal-400" />
+              <span className="text-xs text-stone-500 uppercase tracking-wide">Posts</span>
+            </div>
+            <div className="text-2xl font-display text-teal-400">{postCount ?? '—'}</div>
+          </div>
         </div>
       )}
+
+      {/* Practice Stack */}
+      {topPractices.length > 0 && (
+        <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-5">
+          <h3 className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-3">Your Practice Stack</h3>
+          <div className="flex flex-wrap gap-2">
+            {topPractices.map(({ wizardType, count }) => (
+              <span key={wizardType}
+                className="px-3 py-1 rounded-full bg-stone-800 border border-stone-700 text-xs text-stone-300 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0" />
+                {wizardType.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                <span className="text-stone-600 ml-1">{count}×</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Notification Preferences */}
+      <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-5">
+        <h3 className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-4">Notifications</h3>
+        <div className="space-y-3">
+          {[
+            { key: 'practice_reminders' as const, label: 'Practice reminders', desc: 'Daily nudge to maintain your practice streak' },
+            { key: 'insight_notifications' as const, label: 'Insight notifications', desc: 'Alert when new patterns are detected' },
+            { key: 'weekly_summary' as const, label: 'Weekly summary', desc: 'Your progress digest every Sunday' },
+          ].map(({ key, label, desc }) => (
+            <div key={key} className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm text-stone-300">{label}</p>
+                <p className="text-xs text-stone-500">{desc}</p>
+              </div>
+              <button
+                onClick={() => handleNotifToggle(key)}
+                className={`relative w-10 h-6 rounded-full transition-colors flex-shrink-0 ${
+                  notifPrefs[key] ? 'bg-amber-600' : 'bg-stone-700'
+                }`}
+                aria-pressed={notifPrefs[key]}
+              >
+                <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform ${
+                  notifPrefs[key] ? 'translate-x-4' : 'translate-x-0'
+                }`} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Security */}
       <div className="bg-stone-900/60 border border-stone-800 rounded-xl overflow-hidden">

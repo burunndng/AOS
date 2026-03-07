@@ -17,7 +17,7 @@
  */
 
 import { supabase } from './supabaseClient';
-import { callOpenRouterGrokPrimary, callOpenRouterQwenFallback } from './ai/aiCore';
+import { generateText } from './ai/aiCore';
 import { ForumPost, ForumThread, CreatePostInput } from '../types';
 
 // ============================================================================
@@ -30,6 +30,14 @@ import { ForumPost, ForumThread, CreatePostInput } from '../types';
  * See supabase_migrations/setup_ai_coach_bot.sql for setup instructions
  */
 const BOT_USER_ID = import.meta.env.VITE_BOT_USER_ID || 'ai-coach-placeholder-uuid';
+
+export function hasBotConfigured(): boolean {
+  const id = import.meta.env.VITE_BOT_USER_ID;
+  return !!id && id !== 'ai-coach-placeholder-uuid';
+}
+
+let lastProactiveScanTime = 0;
+const PROACTIVE_SCAN_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
 
 /**
  * Categories where AI should auto-respond
@@ -266,13 +274,11 @@ ${recentContext ? `Discussion so far:\n${recentContext}` : 'This is a new thread
 ${replyInstruction}
 Do NOT sign off with your name — it will be shown automatically. Do NOT mention that you're an AI. Keep it 2-4 sentences.`;
 
-      // Try Grok first (primary), fallback to Qwen
       let response: string | null = null;
       try {
-        response = await callOpenRouterGrokPrimary(prompt, 300);
-      } catch (grokErr) {
-        console.warn('[forumAIService] Grok failed, trying Qwen fallback:', grokErr);
-        response = await callOpenRouterQwenFallback(prompt, 300);
+        response = await generateText(prompt);
+      } catch (err) {
+        console.warn('[forumAIService] generateText failed:', err);
       }
 
       if (!response || !response.trim()) {
@@ -368,9 +374,9 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
 
       let response: string | null = null;
       try {
-        response = await callOpenRouterGrokPrimary(prompt, 200);
+        response = await generateText(prompt);
       } catch {
-        response = await callOpenRouterQwenFallback(prompt, 200);
+        // generateText handles fallback internally
       }
 
       if (!response?.trim()) return null;
@@ -425,6 +431,9 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
    * and creates new threads until DAILY_TOPIC_MAX is reached (up to 2 per scan).
    */
   async proactiveScan(threads: ForumThread[]): Promise<void> {
+    const now = Date.now();
+    if (now - lastProactiveScanTime < PROACTIVE_SCAN_COOLDOWN_MS) return;
+    lastProactiveScanTime = now;
     try {
       const [commentCount, topicCount] = await Promise.all([
         this.getDailyCommentCount(),
@@ -472,7 +481,7 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
    * Creates a forum post as the bot user
    * Note: Database trigger automatically increments thread reply_count
    */
-  async postAIResponse(threadId: string, content: string, personaName: string): Promise<ForumPost | null> {
+  async postAIResponse(threadId: string, content: string): Promise<ForumPost | null> {
     try {
       // Use server-side API to bypass RLS — bot user_id ≠ auth.uid() in the browser
       const { data: { session } } = await supabase.auth.getSession();
@@ -484,7 +493,7 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
         },
         body: JSON.stringify({
           threadId,
-          content: `**${personaName}:** ${content}`,
+          content,
         }),
       });
 
@@ -539,7 +548,7 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
       }
 
       // Step 4: Post response
-      const postedPost = await this.postAIResponse(threadId, response.text, response.persona.name);
+      const postedPost = await this.postAIResponse(threadId, response.text);
       if (!postedPost) {
         console.error(`[forumAIService] Failed to post response to thread ${threadId}`);
         return false;
