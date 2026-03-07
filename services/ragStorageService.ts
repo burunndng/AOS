@@ -1,62 +1,14 @@
 /**
  * RAG Storage Service
  *
- * Handles file uploads/downloads to Supabase Storage via S3 interface
- * for the AI Coach knowledge base (RAG - Retrieval-Augmented Generation)
- *
- * Architecture:
- * - User uploads documents (PDF, TXT, MD) → Supabase S3 bucket
- * - Files are stored under user's folder: {user_id}/{filename}
- * - S3 credentials are managed via environment variables
- * - RLS policies ensure users can only access their own files
+ * Handles file uploads/downloads for the AI Coach knowledge base (RAG).
+ * All S3 operations are proxied through /api/rag-storage (server-side credentials).
+ * Requires an authenticated Supabase session — JWT is forwarded to the proxy.
  */
 
-import { S3Client, PutObjectCommand, GetObjectCommand, ListObjectsV2Command, DeleteObjectCommand } from '@aws-sdk/client-s3';
-import { authService } from './authService';
+import { supabase } from './supabaseClient';
 
-// S3 Configuration from environment variables
-const S3_CONFIG = {
-  credentials: {
-    accessKeyId: import.meta.env.VITE_SUPABASE_S3_ACCESS_KEY_ID || '',
-    secretAccessKey: import.meta.env.VITE_SUPABASE_S3_SECRET_ACCESS_KEY || '',
-  },
-  endpoint: import.meta.env.VITE_SUPABASE_S3_ENDPOINT || '',
-  region: import.meta.env.VITE_SUPABASE_S3_REGION || 'eu-west-1',
-  forcePathStyle: true, // Required for Supabase S3 compatibility
-};
-
-const BUCKET_NAME = 'user-knowledge-base';
-
-// Initialize S3 client
-let s3Client: S3Client | null = null;
-
-/**
- * Get or create S3 client instance
- */
-function getS3Client(): S3Client {
-  if (!s3Client) {
-    if (!S3_CONFIG.credentials.accessKeyId || !S3_CONFIG.credentials.secretAccessKey) {
-      throw new Error('S3 credentials not configured. Please set VITE_SUPABASE_S3_* environment variables.');
-    }
-    s3Client = new S3Client(S3_CONFIG);
-  }
-  return s3Client;
-}
-
-/**
- * Get the current user's folder path in S3
- */
-async function getUserFolder(): Promise<string> {
-  const user = await authService.getCurrentUser();
-  if (!user) {
-    throw new Error('User must be authenticated to upload files');
-  }
-  return user.id; // Files stored as: {user_id}/{filename}
-}
-
-// ============================================================================
-// PUBLIC API
-// ============================================================================
+const PROXY_URL = '/api/rag-storage';
 
 export interface UploadResult {
   success: boolean;
@@ -73,127 +25,71 @@ export interface FileMetadata {
   contentType: string;
 }
 
-/**
- * Upload a file to the user's knowledge base
- *
- * @param file - File object from input[type="file"]
- * @returns Upload result with file path
- *
- * @example
- * const result = await uploadFile(fileInput.files[0]);
- * if (result.success) {
- *   console.log('Uploaded:', result.filePath);
- * }
- */
+async function getAuthHeader(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return token ? `Bearer ${token}` : null;
+}
+
+async function callProxy(body: object): Promise<any> {
+  const auth = await getAuthHeader();
+  if (!auth) throw new Error('Not authenticated');
+
+  const res = await fetch(PROXY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error || `Storage error: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+/** Upload a file to the user's knowledge base */
 export async function uploadFile(file: File): Promise<UploadResult> {
   try {
-    const client = getS3Client();
-    const userFolder = await getUserFolder();
-    const fileName = file.name;
-    const filePath = `${userFolder}/${fileName}`;
+    const buffer = await file.arrayBuffer();
+    const base64 = btoa(String.fromCharCode(...new Uint8Array(buffer)));
 
-    // Read file as ArrayBuffer
-    const fileBuffer = await file.arrayBuffer();
-
-    // Upload to S3
-    const command = new PutObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: filePath,
-      Body: new Uint8Array(fileBuffer),
-      ContentType: file.type || 'application/octet-stream',
-      Metadata: {
-        uploadedBy: userFolder,
-        originalName: fileName,
-        uploadedAt: new Date().toISOString(),
-      },
+    const data = await callProxy({
+      action: 'upload',
+      fileName: file.name,
+      fileData: base64,
+      contentType: file.type || 'application/octet-stream',
     });
 
-    await client.send(command);
-
-    console.log('[RAG Storage] File uploaded successfully:', filePath);
-
-    return {
-      success: true,
-      filePath,
-      fileName,
-    };
+    return { success: true, filePath: data.filePath, fileName: data.fileName };
   } catch (error: any) {
     console.error('[RAG Storage] Upload failed:', error);
-    return {
-      success: false,
-      error: error.message || 'Failed to upload file',
-    };
+    return { success: false, error: error.message || 'Failed to upload file' };
   }
 }
 
-/**
- * Download a file from the user's knowledge base
- *
- * @param fileName - Name of the file to download
- * @returns File content as Blob
- */
+/** Download a file from the user's knowledge base */
 export async function downloadFile(fileName: string): Promise<Blob | null> {
   try {
-    const client = getS3Client();
-    const userFolder = await getUserFolder();
-    const filePath = `${userFolder}/${fileName}`;
-
-    const command = new GetObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: filePath,
-    });
-
-    const response = await client.send(command);
-
-    if (!response.Body) {
-      throw new Error('No file content received');
-    }
-
-    // Convert stream to blob
-    const chunks: Uint8Array[] = [];
-    const reader = (response.Body as any).getReader();
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-    }
-
-    const blob = new Blob(chunks as BlobPart[], { type: response.ContentType });
-    return blob;
+    const data = await callProxy({ action: 'download', fileName });
+    const binary = atob(data.data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: data.contentType });
   } catch (error: any) {
     console.error('[RAG Storage] Download failed:', error);
     return null;
   }
 }
 
-/**
- * List all files in the user's knowledge base
- *
- * @returns Array of file metadata
- */
+/** List all files in the user's knowledge base */
 export async function listFiles(): Promise<FileMetadata[]> {
   try {
-    const client = getS3Client();
-    const userFolder = await getUserFolder();
-
-    const command = new ListObjectsV2Command({
-      Bucket: BUCKET_NAME,
-      Prefix: `${userFolder}/`,
-    });
-
-    const response = await client.send(command);
-
-    if (!response.Contents) {
-      return [];
-    }
-
-    return response.Contents.map(item => ({
-      fileName: item.Key?.split('/').pop() || '',
-      filePath: item.Key || '',
-      size: item.Size || 0,
-      lastModified: item.LastModified || new Date(),
-      contentType: 'unknown', // S3 doesn't return ContentType in list
+    const data = await callProxy({ action: 'list' });
+    return (data.files || []).map((f: any) => ({
+      ...f,
+      lastModified: new Date(f.lastModified),
     }));
   } catch (error: any) {
     console.error('[RAG Storage] List files failed:', error);
@@ -201,26 +97,10 @@ export async function listFiles(): Promise<FileMetadata[]> {
   }
 }
 
-/**
- * Delete a file from the user's knowledge base
- *
- * @param fileName - Name of the file to delete
- * @returns True if successful
- */
+/** Delete a file from the user's knowledge base */
 export async function deleteFile(fileName: string): Promise<boolean> {
   try {
-    const client = getS3Client();
-    const userFolder = await getUserFolder();
-    const filePath = `${userFolder}/${fileName}`;
-
-    const command = new DeleteObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: filePath,
-    });
-
-    await client.send(command);
-
-    console.log('[RAG Storage] File deleted successfully:', filePath);
+    await callProxy({ action: 'delete', fileName });
     return true;
   } catch (error: any) {
     console.error('[RAG Storage] Delete failed:', error);
@@ -228,37 +108,28 @@ export async function deleteFile(fileName: string): Promise<boolean> {
   }
 }
 
-/**
- * Get the text content of a file (for processing/embedding)
- *
- * @param fileName - Name of the file
- * @returns Text content or null if failed
- */
+/** Get the text content of a file */
 export async function getFileText(fileName: string): Promise<string | null> {
   try {
     const blob = await downloadFile(fileName);
     if (!blob) return null;
-
-    const text = await blob.text();
-    return text;
+    return blob.text();
   } catch (error: any) {
     console.error('[RAG Storage] Get file text failed:', error);
     return null;
   }
 }
 
-/**
- * Check if S3 credentials are configured
- */
-export function isConfigured(): boolean {
-  return !!(
-    import.meta.env.VITE_SUPABASE_S3_ACCESS_KEY_ID &&
-    import.meta.env.VITE_SUPABASE_S3_SECRET_ACCESS_KEY &&
-    import.meta.env.VITE_SUPABASE_S3_ENDPOINT
-  );
+/** Check if S3 storage is configured (server-side check) */
+export async function isConfigured(): Promise<boolean> {
+  try {
+    const data = await callProxy({ action: 'check' });
+    return data.configured === true;
+  } catch {
+    return false;
+  }
 }
 
-// Export service object
 export const ragStorageService = {
   uploadFile,
   downloadFile,

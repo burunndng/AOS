@@ -39,6 +39,45 @@ export const DORSAL_INTERVENTIONS: PolyvagalIntervention[] = [
     ],
     somatic_cue: 'I can move',
   },
+  {
+    id: 'somatic-scrub',
+    name: 'Somatic Scrub',
+    duration: '2-3 min',
+    description: 'Brisk rubbing of arms and legs to bring energy to the physical boundary',
+    steps: [
+      'Rub your palms together briskly until they feel warm',
+      'Firmly rub down your arms, from shoulder to fingertips',
+      'Firmly rub down your legs, from hips to feet',
+      'Notice the tingling or aliveness at the surface of your skin',
+    ],
+    somatic_cue: 'I can feel my edges',
+  },
+  {
+    id: 'isometric-push',
+    name: 'Wall Push',
+    duration: '1-2 min',
+    description: 'Isometric muscle engagement to spark sympathetic energy',
+    steps: [
+      'Stand facing a wall, about arm\'s length away',
+      'Place both palms flat against the wall',
+      'Push into the wall firmly, feeling the muscles in your arms and core engage',
+      'Notice the strength and solidity in your body',
+    ],
+    somatic_cue: 'I have strength',
+  },
+  {
+    id: 'deep-pressure',
+    name: 'Deep Pressure / Self-Hug',
+    duration: '1-3 min',
+    description: 'Proprioceptive feedback to signal safety to the body',
+    steps: [
+      'Place your right hand briefly under your left armpit, and your left hand on your right bicep',
+      'Squeeze firmly, giving yourself a containing hug',
+      'Notice the pressure holding your body together',
+      'Take a slow breath, letting the containment support you',
+    ],
+    somatic_cue: 'I am held',
+  },
 ];
 
 // Sympathetic activation → discharge before ventral
@@ -82,6 +121,45 @@ export const SYMPATHETIC_INTERVENTIONS: PolyvagalIntervention[] = [
     ],
     somatic_cue: 'I can release',
   },
+  {
+    id: 'valsalva-maneuver',
+    name: 'Hand Over Heart',
+    duration: '1-2 min',
+    description: 'Gentle somatic containment through pressure and breath',
+    steps: [
+      'Place one hand firmly over your heart, and the other on your belly',
+      'Take a steady breath in',
+      'Gently hold the breath for a few seconds, feeling the containment',
+      'Release with a slow, audible sigh and notice the shift in your heart rate',
+    ],
+    somatic_cue: 'I can contain this',
+  },
+  {
+    id: 'structured-release',
+    name: 'Structured Stomping',
+    duration: '1-2 min',
+    description: 'Directing excess mobilized energy downward into the earth',
+    steps: [
+      'Stand up and feel your feet on the floor',
+      'Begin to intentionally step or gently stomp your feet, right then left',
+      'Let the energy move down through your legs and out into the ground',
+      'Gradually slow the pace until you come to a standstill. Notice the settling.',
+    ],
+    somatic_cue: 'I can ground this energy',
+  },
+  {
+    id: 'cold-exposure',
+    name: 'Cold Reset',
+    duration: '1 min',
+    description: 'Triggering the mammalian dive reflex to quickly lower heart rate',
+    steps: [
+      'Go to a sink or get a glass of very cold water',
+      'Splash the cold water directly onto your face, especially around the eyes/cheeks',
+      'Alternatively, hold a cold object (like an ice cube or cold pack) to your wrists',
+      'Notice the sharp sensory shift bringing you into the present',
+    ],
+    somatic_cue: 'I am right here',
+  },
 ];
 
 // Ventral anchors — for maintenance and handoff
@@ -99,6 +177,32 @@ export const VENTRAL_ANCHORS: PolyvagalIntervention[] = [
       'This is your ventral anchor. You can return here anytime.',
     ],
     somatic_cue: 'I can rest here',
+  },
+  {
+    id: 'tonal-humming',
+    name: 'Tonal Humming',
+    duration: '2-3 min',
+    description: 'Engaging the ventral vagal system through the vocal cords',
+    steps: [
+      'Take a comfortable breath in',
+      'On the exhale, make a gentle, closed-mouth humming sound (like a bumblebee)',
+      'Feel the vibration in your lips and face',
+      'Repeat gently. Notice the soothing rhythm.',
+    ],
+    somatic_cue: 'I can resonate',
+  },
+  {
+    id: 'coherence-breathing',
+    name: 'Aided Coherence Breathing',
+    duration: '3 min',
+    description: 'Balancing the nervous system with even, rhythmic breath',
+    steps: [
+      'Breathe in smoothly for a count of 5',
+      'Breathe out smoothly for a count of 5',
+      'Keep the breath continuous, like a wheel turning without stopping',
+      'Notice the smooth, balanced flow of energy',
+    ],
+    somatic_cue: 'I am balanced',
   },
 ];
 
