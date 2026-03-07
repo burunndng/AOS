@@ -97,6 +97,32 @@ export const wizardSessionService = {
     }
   },
 
+  async getTopPractices(userId: string, limit = 5): Promise<{ wizardType: string; count: number }[]> {
+    try {
+      const { data, error } = await supabase
+        .from('wizard_sessions')
+        .select('type')
+        .eq('user_id', userId);
+
+      if (error || !data) return [];
+
+      // Count by type
+      const counts: Record<string, number> = {};
+      for (const row of data) {
+        if ((row as any).type) {
+          counts[(row as any).type] = (counts[(row as any).type] || 0) + 1;
+        }
+      }
+
+      return Object.entries(counts)
+        .map(([wizardType, count]) => ({ wizardType, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, limit);
+    } catch {
+      return [];
+    }
+  },
+
   async deleteSession(sessionId: string): Promise<boolean> {
     try {
       const { error } = await supabase
