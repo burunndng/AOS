@@ -3638,6 +3638,7 @@ export interface CoherenceAuditAnalysis {
   }>;
   loyaltyReframe: string;
   shadowWork: string;
+  recommendations: string[];
 }
 
 export interface CoherenceAuditSession {

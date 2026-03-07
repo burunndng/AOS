@@ -88,8 +88,14 @@ export async function generateOpenRouterResponse(
     temperature = 0.7,
     preset,
     reasoning,
-    provider
+    provider,
+    systemPrompt,
   } = options;
+
+  // Prepend system message if provided
+  if (systemPrompt) {
+    messages = [{ role: 'system', content: systemPrompt }, ...messages];
+  }
 
   // Validate messages for glitch tokens and log encounters
   messages.forEach((msg, idx) => {

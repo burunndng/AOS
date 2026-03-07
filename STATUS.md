@@ -1,3 +1,18 @@
+## 2026-03-06 — PsychedelicJourney & AttachmentAssessment Redesign (2 commits)
+
+### Fixed
+- **`services/openRouterService.ts`** — `systemPrompt` option was ignored; prepend to messages array now.
+
+### Changed
+- **`components/wizards/PsychedelicJourneyWizard.tsx`** — Violet/indigo theme ("Inner Space"), surrender phase with animated breathing circle, intention choice UI, integration synthesis display, stricter safety checklist (3 required items). All teal → violet.
+- **`components/wizards/PsychedelicChatStep.tsx`** — Fixed system prompt injection, dynamic phase prompts (reflect/explore/action), 1400 token budget, chat summary on finish. All dynamic Tailwind classes hardcoded.
+- **`constants/psychedelicPrompts.ts`** — Added 6 phase-based prompts, `getActiveSystemPrompt()` helper, fixed `currentBodyState` hardcode.
+- **`types.ts`** — Added `currentIntegrationBodyState`, `surrenderReflection`, `chatSummary` to `PsychedelicJourneySession`.
+- **`components/wizards/AttachmentAssessmentWizard.tsx`** — "Relational Cartography" theme: stone base, rose/amber accents, `rounded-2xl`, serif headers, ambient glows, Likert buttons tactile on select, removed emoji from results. MCQ styling matches SexologyCoach depth.
+
+### Verified
+- Build: ✅ passed. Code review: ✅ APPROVE (6 issues, 3 MEDIUM quality, no blocking).
+
 ## 2026-03-05 — CBM Scenario Bank Expansion (1 commit)
 
 ### Added
