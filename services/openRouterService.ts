@@ -11,10 +11,9 @@ export const QWEN_FAST_MODEL = 'qwen/qwen3-30b-a3b-instruct-2507';
 // Default DeepSeek model (kept for backward compatibility)
 export const DEEPSEEK_MODEL = 'deepseek/deepseek-v3.2-exp';
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const OPENROUTER_URL = '/api/openrouter-proxy';
 const OPENROUTER_HEADERS = () => ({
   'Content-Type': 'application/json',
-  'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
 });
 
 export interface OpenRouterMessage {
