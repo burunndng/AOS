@@ -203,7 +203,6 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
   const doAdvance = async (type: 'threat' | 'neutral' | 'growth') => {
     setSelectedAnswer(null);
-    if (!user) return;
     const scenario = state.scenarios[state.currentScenarioIndex];
     const responseTime = Date.now() - state.startTime;
     const newTrial = {
@@ -249,7 +248,21 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
           if (fp.domains[q].threatPct > 0.5) fp.highBiasDomains.push(q);
         });
 
-        const profile = await createCbmProfile(user.id, fp);
+        let profile: CbmProfile;
+        if (user) {
+          profile = await createCbmProfile(user.id, fp);
+        } else {
+          profile = {
+            id: 'anon-profile',
+            userId: 'anon',
+            biasFingerprint: fp,
+            currentPhase: 1,
+            sessionCount: 0,
+            lastSessionAt: new Date().toISOString(),
+            streak: 0,
+            seenScenarioIds: []
+          };
+        }
         dispatch({ type: 'FINISH_ONBOARDING', profile });
         dispatch({ type: 'SET_LOADING', isLoading: false });
       } else {
@@ -294,13 +307,13 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
   };
 
   const submitSession = async (reflectionText?: string) => {
-    if (!user || !state.profile) return;
+    if (!state.profile) return;
     dispatch({ type: 'SET_LOADING', isLoading: true });
 
     const newStreak = isSessionBlockedToday(state.profile.lastSessionAt) ? state.profile.streak : state.profile.streak + 1;
 
     const sessionData: Omit<CbmSession, 'id' | 'createdAt'> = {
-      userId: user.id,
+      userId: user?.id || 'anon',
       sessionNumber: state.profile.sessionCount + 1,
       phase: state.profile.currentPhase,
       trials: state.trials,
@@ -310,15 +323,23 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
     };
 
     try {
-      const savedSession = await saveCbmSession(user.id, sessionData);
+      let savedSession: CbmSession;
+      if (user) {
+        savedSession = await saveCbmSession(user.id, sessionData);
+      } else {
+        savedSession = { ...sessionData, id: 'anon-sess-' + Date.now(), createdAt: new Date().toISOString() };
+      }
 
       const newSeen = Array.from(new Set([...state.profile.seenScenarioIds, ...state.trials.map(t => t.scenarioId)]));
-      await updateCbmProfile(user.id, {
-        sessionCount: state.profile.sessionCount + 1,
-        lastSessionAt: new Date().toISOString(),
-        streak: newStreak,
-        seenScenarioIds: newSeen
-      });
+
+      if (user) {
+        await updateCbmProfile(user.id, {
+          sessionCount: state.profile.sessionCount + 1,
+          lastSessionAt: new Date().toISOString(),
+          streak: newStreak,
+          seenScenarioIds: newSeen
+        });
+      }
 
       const updatedProfile = { ...state.profile, sessionCount: state.profile.sessionCount + 1, lastSessionAt: new Date().toISOString(), streak: newStreak, seenScenarioIds: newSeen };
       dispatch({ type: 'SET_PROFILE', profile: updatedProfile, recentSessions: [savedSession, ...state.recentSessions] });
@@ -332,15 +353,17 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             'UR': { p: 'Interoception', r: 'High threat response to physical sensations.' },
             'LR': { p: 'Immunity to Change', r: 'High threat response to systemic constraints.' }
           };
-          generateInsightFromSession({
-            wizardType: 'cbm-interpretation-lens',
-            sessionId: savedSession.id,
-            sessionName: 'CBM Training',
-            sessionReport: `User shows persistent threat bias in ${q}.`,
-            sessionSummary: `Threat bias detected in ${q}.`,
-            userId: user.id,
-            availablePractices: []
-          }).catch(console.error);
+          if (user) {
+            generateInsightFromSession({
+              wizardType: 'cbm-interpretation-lens',
+              sessionId: savedSession.id,
+              sessionName: 'CBM Training',
+              sessionReport: `User shows persistent threat bias in ${q}.`,
+              sessionSummary: `Threat bias detected in ${q}.`,
+              userId: user.id,
+              availablePractices: []
+            }).catch(console.error);
+          }
         }
       });
 
@@ -353,7 +376,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
   };
 
   const handleComplete = async () => {
-    if (!user || !state.profile) return;
+    if (!state.profile) return;
 
     if (shouldTriggerWeeklyReview(state.profile.sessionCount)) {
       dispatch({ type: 'SET_LOADING', isLoading: true });
@@ -392,17 +415,19 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
           console.error("AI Review failed, using fallback", aiErr);
         }
 
-        await saveWeeklyReview(user.id, reviewData, aiReview, reviewSessions.map(s => s.id));
+        if (user) {
+          await saveWeeklyReview(user.id, reviewData, aiReview, reviewSessions.map(s => s.id));
 
-        generateInsightFromSession({
-          wizardType: 'cbm-interpretation-lens',
-          sessionId: `weekly-${reviewData.weekNumber}`,
-          sessionName: 'CBM Weekly Review',
-          sessionReport: `CBM Weekly Review completed. Dominant quadrant: ${aiReview.dominantQuadrant}. Trend: ${aiReview.trendSummary}`,
-          sessionSummary: `Completed CBM review. Edge: ${aiReview.growingEdge}`,
-          userId: user.id,
-          availablePractices: []
-        }).catch(console.error);
+          generateInsightFromSession({
+            wizardType: 'cbm-interpretation-lens',
+            sessionId: `weekly-${reviewData.weekNumber}`,
+            sessionName: 'CBM Weekly Review',
+            sessionReport: `CBM Weekly Review completed. Dominant quadrant: ${aiReview.dominantQuadrant}. Trend: ${aiReview.trendSummary}`,
+            sessionSummary: `Completed CBM review. Edge: ${aiReview.growingEdge}`,
+            userId: user.id,
+            availablePractices: []
+          }).catch(console.error);
+        }
 
         dispatch({ type: 'SHOW_WEEKLY_REVIEW', data: reviewData, aiReview });
       } catch (err) {

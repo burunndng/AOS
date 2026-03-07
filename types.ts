@@ -3750,14 +3750,37 @@ export interface RelationalFieldSession {
 export interface LifeArchSession {
   id: string;
   date: string;
-  environmentNotes: string;
-  habitNotes: string;
-  roleNotes: string;
-  energyNotes: string;
   currentStep: number;
+  valuePurpose?: string;
+  rankedValues?: string[];
+  valueConflictNotes?: string;
+  timeActual?: Record<string, number>;
+  timeIdeal?: Record<string, number>;
+  timePainNotes?: string;
+  envPhysical?: Record<string, number>;
+  envDigitalFrictions?: string[];
+  envSocialContacts?: Array<{ name: string; energy: 'draining' | 'neutral' | 'energizing' }>;
+  envWorstFriction?: string;
+  activeRoles?: Array<{ name: string; alignment: number; energyCost: number; chosen: boolean }>;
+  commitments?: Array<{ text: string; status: 'energizing' | 'neutral' | 'draining' | 'drop' }>;
+  roleConflictNotes?: string;
+  chronotype?: 'early' | 'middle' | 'night';
+  peakEnergyWindow?: string;
+  energyDrains?: string[];
+  energySources?: string[];
+  overallEnergyBalance?: number;
+  energyTheftNotes?: string;
+  frictionPoints?: string[];
+  oneYearVision?: string;
+  willingToChange?: string[];
+  nonNegotiable?: string;
   audit?: ArchitectureAudit;
-  redesigns?: ArchitectureRedesign[];
   linkedInsightId?: string;
+  // Legacy compat
+  environmentNotes?: string;
+  habitNotes?: string;
+  roleNotes?: string;
+  energyNotes?: string;
 }
 
 // ============================================================================
