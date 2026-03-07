@@ -1,7 +1,7 @@
-# IFS Wizard Full Audit
+ # IFS Wizard Full Audit
 
 > Audited: 2026-03-02 | Files reviewed: IFSWizard.tsx, aiService.original.ts, insightGenerator.ts, useWizardHandlers.ts, priorInsightContext.ts, constants.ts, types.ts
-
+    
 ---
 
 ## Architecture Overview
