@@ -42,7 +42,7 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
   try {
     const { data: profilesData, error: profilesError } = await supabase
       .from('user_profiles')
-      .select('id, preferences, created_at')
+      .select('id, display_name, preferences, created_at')
       .in('id', userIds);
 
     if (!profilesError && profilesData) {
@@ -51,7 +51,7 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
           const prefs = row.preferences || {};
           profilesMap.set(row.id, {
             id: row.id,
-            display_name: prefs.display_name || null,
+            display_name: row.display_name || prefs.display_name || null,
             avatar_url: prefs.avatar_url || null,
             created_at: row.created_at,
             subscription_tier: prefs.subscription_tier || undefined,
@@ -74,8 +74,8 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
 function createPlaceholderAuthor(userId: string): ForumAuthor {
   return {
     id: userId,
-    email: 'User',
-    display_name: null,
+    email: undefined,
+    display_name: 'Anonymous',
     avatar_url: null,
   };
 }

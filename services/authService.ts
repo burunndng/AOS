@@ -21,7 +21,8 @@ import type {
   AuthResult,
   AuthUser,
   AuthSession,
-  UserProfile
+  UserProfile,
+  UserPreferences
 } from '../types';
 import type { User, Session } from '@supabase/supabase-js';
 
@@ -447,6 +448,50 @@ export const getUserProfile = async (): Promise<UserProfile | null> => {
   }
 };
 
+/**
+ * Update user preferences by merging partial updates into existing preferences JSONB
+ *
+ * @param updates - Partial UserPreferences to merge into existing preferences
+ */
+export const updatePreferences = async (updates: Partial<UserPreferences>): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) {
+      return { success: false, error: 'Not authenticated' };
+    }
+
+    const userId = userData.user.id;
+
+    // Fetch current preferences to merge
+    const { data: profileData, error: fetchError } = await supabase
+      .from('user_profiles')
+      .select('preferences')
+      .eq('id', userId)
+      .single();
+
+    if (fetchError) {
+      return { success: false, error: fetchError.message };
+    }
+
+    const currentPrefs = (profileData as any)?.preferences || {};
+    const mergedPrefs = { ...currentPrefs, ...updates };
+
+    const { error: updateError } = await supabase
+      .from('user_profiles')
+      .update({ preferences: mergedPrefs })
+      .eq('id', userId);
+
+    if (updateError) {
+      return { success: false, error: updateError.message };
+    }
+
+    return { success: true };
+  } catch (err: any) {
+    console.error('Unexpected updatePreferences error:', err);
+    return { success: false, error: err.message || 'Unexpected error' };
+  }
+};
+
 // ============================================================================
 // AUTH STATE LISTENERS
 // ============================================================================
@@ -494,6 +539,7 @@ export const authService = {
   updateProfile,
   getUserProfile,
   ensureUserProfile,
+  updatePreferences,
   onAuthStateChange,
 };
 
