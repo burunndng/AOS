@@ -61,3 +61,7 @@ coverage/
 *.swo
 .history/
 *.orig
+
+# Large media files
+*.flac
+Qobuz Downloads/
