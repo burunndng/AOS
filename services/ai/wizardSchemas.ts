@@ -386,12 +386,49 @@ export type RelationalFieldShadow = z.infer<typeof relationalFieldShadowSchema>;
 // ============================================================================
 
 export const architectureAuditSchema = z.object({
-  primaryValueGaps: z.array(z.string()),
-  energyDrains: z.array(z.string()),
-  energySources: z.array(z.string()),
-  habitLoops: z.array(z.object({ trigger: z.string(), behavior: z.string(), reward: z.string() })),
-  redesignTargets: z.array(z.string()),
-  practiceStackAlignment: z.array(z.object({ practiceId: z.string(), supported: z.boolean(), note: z.string() })),
+  valueBehaviorGaps: z.array(z.object({
+    value: z.string(),
+    contradiction: z.string(),
+    severity: z.enum(['high', 'medium', 'low']),
+  })),
+  energyArchitecture: z.object({
+    primaryDrains: z.array(z.string()),
+    primarySources: z.array(z.string()),
+    chronotypeAlignment: z.string(),
+    overallAssessment: z.string(),
+  }),
+  timeRedesign: z.array(z.object({
+    domain: z.string(),
+    currentHours: z.number(),
+    recommendedHours: z.number(),
+    rationale: z.string(),
+  })),
+  roleClarity: z.array(z.object({
+    role: z.string(),
+    recommendation: z.enum(['reinvest', 'renegotiate', 'release', 'honor']),
+    note: z.string(),
+  })),
+  environmentChanges: z.array(z.object({
+    change: z.string(),
+    impactLevel: z.enum(['high', 'medium', 'low']),
+    implementation: z.string(),
+  })),
+  frictionDissolution: z.array(z.object({
+    friction: z.string(),
+    intervention: z.string(),
+  })),
+  redesignStack: z.array(z.object({
+    change: z.string(),
+    priority: z.number(),
+    timeframe: z.string(),
+    successIndicator: z.string(),
+  })),
+  practiceStackAlignment: z.array(z.object({
+    practiceId: z.string(),
+    supported: z.boolean(),
+    note: z.string(),
+  })),
+  closingReflection: z.string(),
 });
 export type ArchitectureAudit = z.infer<typeof architectureAuditSchema>;
 
