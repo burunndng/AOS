@@ -9,6 +9,16 @@ interface InsightsHubTabProps {
 
 const insightItems = [
     {
+        id: 'recommendations',
+        label: 'Analysis',
+        description: 'AI-powered practice suggestions',
+        accentColor: 'rgba(99, 102, 241, 0.15)',
+        borderColor: 'rgba(99, 102, 241, 0.22)',
+        glowColor: 'rgba(99, 102, 241, 0.10)',
+        iconColor: '#818cf8',
+        isPremium: true,
+    },
+    {
         id: 'aqal',
         label: 'AQAL Report',
         description: 'Comprehensive integral analysis',
@@ -25,26 +35,6 @@ const insightItems = [
         borderColor: 'rgba(45, 212, 191, 0.22)',
         glowColor: 'rgba(45, 212, 191, 0.10)',
         iconColor: '#5eead4',
-    },
-    {
-        id: 'recommendations',
-        label: 'Recommendations',
-        description: 'AI-powered practice suggestions',
-        accentColor: 'rgba(99, 102, 241, 0.15)',
-        borderColor: 'rgba(99, 102, 241, 0.22)',
-        glowColor: 'rgba(99, 102, 241, 0.10)',
-        iconColor: '#818cf8',
-        isPremium: true,
-    },
-    {
-        id: 'print-report',
-        label: 'Print Report',
-        description: 'Generate printable progress report',
-        accentColor: 'rgba(148, 163, 184, 0.12)',
-        borderColor: 'rgba(148, 163, 184, 0.18)',
-        glowColor: 'rgba(148, 163, 184, 0.08)',
-        iconColor: '#94a3b8',
-        isPremium: true,
     },
 ];
 
