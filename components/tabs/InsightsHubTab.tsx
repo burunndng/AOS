@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActiveTab } from '../../types.ts';
-import { QuaternityIcon, OctagramStarIcon } from '../shared/SacredNavIcons';
+import { QuaternityIcon, EyeOfHorusIcon, LotusIcon } from '../shared/SacredNavIcons';
 
 interface InsightsHubTabProps {
     setActiveTab: (tab: ActiveTab) => void;
@@ -15,6 +15,7 @@ const insightItems = [
         borderColor: 'rgba(99, 102, 241, 0.22)',
         glowColor: 'rgba(99, 102, 241, 0.10)',
         iconColor: '#818cf8',
+        Icon: EyeOfHorusIcon,
     },
     {
         id: 'my-insights',
@@ -24,6 +25,7 @@ const insightItems = [
         borderColor: 'rgba(45, 212, 191, 0.22)',
         glowColor: 'rgba(45, 212, 191, 0.10)',
         iconColor: '#5eead4',
+        Icon: LotusIcon,
     },
     {
         id: 'aqal',
@@ -33,6 +35,7 @@ const insightItems = [
         borderColor: 'rgba(139, 92, 246, 0.25)',
         glowColor: 'rgba(139, 92, 246, 0.12)',
         iconColor: '#a78bfa',
+        Icon: QuaternityIcon,
     },
 ];
 
@@ -82,7 +85,7 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
                                     boxShadow: `0 0 16px ${item.glowColor}`,
                                 }}
                             >
-                                <OctagramStarIcon size={24} style={{ color: item.iconColor }} />
+                                <item.Icon size={24} />
                             </div>
                             <div className="flex-1 min-w-0 pt-0.5">
                                 <h3 className="text-lg font-semibold text-slate-100 group-hover:text-white transition-colors mb-1 font-serif tracking-tight">
