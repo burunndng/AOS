@@ -190,35 +190,35 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       <SafetyBanner crisisLevel={crisisLevel} />
 
       {step === 'ONBOARDING' && (
-        <div className="space-y-5 px-1">
-          <div className="bg-stone-900/60 border border-emerald-900/40 rounded-2xl p-5 backdrop-blur-sm">
-            <p className="font-serif text-base sm:text-lg text-stone-100 font-semibold mb-2">Before inner work</p>
-            <p className="text-sm text-stone-400 leading-relaxed">
+        <div className="space-y-6 px-1">
+          <div className="bg-stone-900/80 border border-emerald-900/40 rounded-2xl p-6 backdrop-blur-sm shadow-xl shadow-black/20">
+            <p className="font-serif text-base sm:text-lg text-stone-100 font-semibold mb-3">Before inner work</p>
+            <p className="text-sm text-stone-300 leading-relaxed">
               The quality of cognitive and shadow work depends on your nervous system state. This practice helps you locate where you are,
               and guides you back to safety and connection if needed.
             </p>
           </div>
-          <button onClick={goNext} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3 rounded-xl transition-all shadow-lg">
+          <button onClick={goNext} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3.5 rounded-xl transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-lg shadow-emerald-900/20">
             Begin Check-In
           </button>
         </div>
       )}
 
       {step === 'ASSESSMENT' && (
-        <div className="space-y-5 px-1">
-          <div className="bg-stone-900/60 border border-emerald-900/40 rounded-2xl p-5 backdrop-blur-sm">
+        <div className="space-y-6 px-1">
+          <div className="bg-stone-900/80 border border-emerald-900/40 rounded-2xl p-6 backdrop-blur-sm shadow-xl shadow-black/20">
             <h2 className="font-serif text-base text-stone-100 font-semibold mb-3">Where are you right now?</h2>
-            <p className="text-xs text-stone-400 italic mb-4">Select the zone that matches your body—not your thoughts.</p>
+            <p className="text-sm text-stone-400 italic mb-5">Select the zone that matches your body—not your thoughts.</p>
             <AutonomicLadder
               value={draft.state !== 'unknown' ? draft.state : 'unknown'}
               onChange={s => updateDraft({ state: s as PolyvagalDraft['state'] })}
             />
           </div>
 
-          <div className="bg-stone-900/60 border border-stone-700/30 rounded-2xl p-5 backdrop-blur-sm">
-            <label className="block text-xs font-medium text-stone-300 mb-2">In your own words (optional):</label>
+          <div className="bg-stone-900/80 border border-stone-700/30 rounded-2xl p-6 backdrop-blur-sm shadow-xl shadow-black/20">
+            <label className="block text-sm font-medium text-stone-300 mb-3">In your own words (optional):</label>
             <textarea
-              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-none transition-all"
+              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 resize-none transition-all duration-300"
               value={draft.selfReport}
               onChange={e => updateDraft({ selfReport: e.target.value })}
               placeholder="What do you notice in your body right now?"
@@ -228,7 +228,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           <button
             onClick={onAssessmentComplete}
             disabled={draft.state === 'unknown' || isLoading}
-            className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 disabled:from-stone-700 disabled:to-stone-600 disabled:opacity-50 text-stone-100 font-medium py-3 rounded-xl transition-all"
+            className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 disabled:from-stone-800 disabled:to-stone-900 disabled:text-stone-500 disabled:opacity-70 disabled:shadow-none text-stone-100 font-medium py-3.5 rounded-xl transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-lg shadow-emerald-900/20"
           >
             {isLoading ? 'Attuning...' : 'Continue'}
           </button>
@@ -236,34 +236,34 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       )}
 
       {step === 'AI_CO_REGULATION' && (
-        <div className="space-y-5 px-1">
-          <div className="bg-stone-900/60 border border-emerald-900/40 rounded-2xl p-5 backdrop-blur-sm">
-            <p className="font-serif text-base text-emerald-200 italic leading-relaxed">"{aiScript}"</p>
-            <p className="text-xs text-stone-500 mt-3">—Somatic Guide</p>
+        <div className="space-y-6 px-1">
+          <div className="bg-stone-900/80 border border-emerald-900/40 rounded-2xl p-6 backdrop-blur-sm shadow-xl shadow-black/20">
+            <p className="font-serif text-base text-emerald-100 italic leading-relaxed">"{aiScript}"</p>
+            <p className="text-sm text-emerald-500/60 mt-4">— Somatic Guide</p>
           </div>
-          <button onClick={goNext} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3 rounded-xl transition-all">
+          <button onClick={goNext} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3.5 rounded-xl transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-lg shadow-emerald-900/20">
             I'm ready for an exercise
           </button>
         </div>
       )}
 
       {step === 'INTERVENTION_SELECT' && (
-        <div className="space-y-4 px-1">
-          <div className="bg-stone-900/60 border border-emerald-900/40 rounded-2xl p-5 backdrop-blur-sm">
-            <h2 className="font-serif text-base text-stone-100 font-semibold mb-4">Choose a regulation practice:</h2>
-            <div className="space-y-3">
+        <div className="space-y-6 px-1">
+          <div className="bg-stone-900/80 border border-emerald-900/40 rounded-2xl p-6 backdrop-blur-sm shadow-xl shadow-black/20">
+            <h2 className="font-serif text-base text-stone-100 font-semibold mb-5">Choose a regulation practice:</h2>
+            <div className="space-y-4">
               {availableInterventions.map(iv => (
                 <button
                   key={iv.id}
                   onClick={() => { updateDraft({ interventionId: iv.id }); goNext(); }}
-                  className={`w-full text-left border rounded-xl p-3.5 transition-all ${draft.interventionId === iv.id
-                    ? 'border-emerald-500/60 bg-emerald-900/30 shadow-lg shadow-emerald-500/20'
-                    : 'border-stone-700/40 bg-stone-800/40 hover:border-stone-600/60 hover:bg-stone-800/60'
+                  className={`w-full text-left border rounded-2xl p-4 transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-emerald-500/50 ${draft.interventionId === iv.id
+                    ? 'border-emerald-500/60 bg-emerald-900/40 shadow-lg shadow-emerald-900/20'
+                    : 'border-stone-800/60 bg-stone-950/40 hover:border-emerald-800/50 hover:bg-stone-800/80'
                     }`}
                 >
-                  <p className="text-sm font-semibold text-stone-100">{iv.name}</p>
-                  <p className="text-xs text-stone-400 mt-1">{iv.duration} · {iv.description}</p>
-                  <p className="text-xs text-emerald-400/70 mt-2 italic">"{iv.somatic_cue}"</p>
+                  <p className="text-base font-semibold text-stone-100">{iv.name}</p>
+                  <p className="text-sm text-stone-400 mt-1">{iv.duration} · {iv.description}</p>
+                  <p className="text-sm text-emerald-400/80 mt-3 italic">"{iv.somatic_cue}"</p>
                 </button>
               ))}
             </div>
@@ -275,18 +275,18 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         const iv = availableInterventions.find(i => i.id === draft.interventionId) ?? availableInterventions[0];
         return (
           <div className="space-y-5 px-1">
-            <div className="bg-stone-900/60 border border-emerald-900/40 rounded-2xl p-5 backdrop-blur-sm">
-              <h2 className="font-serif text-base text-stone-100 font-semibold mb-4">{iv.name}</h2>
-              <ol className="space-y-3">
+            <div className="bg-stone-900/80 border border-emerald-900/40 rounded-2xl p-6 backdrop-blur-sm shadow-xl shadow-black/20">
+              <h2 className="font-serif text-base text-stone-100 font-semibold mb-5">{iv.name}</h2>
+              <ol className="space-y-4">
                 {iv.steps.map((s, i) => (
-                  <li key={i} className="flex gap-3 text-sm text-stone-300 leading-relaxed">
+                  <li key={i} className="flex gap-4 text-sm sm:text-base text-stone-300 leading-relaxed">
                     <span className="text-emerald-500/80 font-bold shrink-0 pt-0.5">{i + 1}.</span>
                     <span>{s}</span>
                   </li>
                 ))}
               </ol>
             </div>
-            <button onClick={onInterventionComplete} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3 rounded-xl transition-all">
+            <button onClick={onInterventionComplete} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3.5 rounded-xl transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-lg shadow-emerald-900/20">
               I completed this
             </button>
           </div>
@@ -294,21 +294,21 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       })()}
 
       {step === 'REGULATION_CHECK' && (
-        <div className="space-y-4 px-1">
-          <div className="bg-stone-900/60 border border-emerald-900/40 rounded-2xl p-5 backdrop-blur-sm">
-            <h2 className="font-serif text-base text-stone-100 font-semibold mb-4">How do you feel now?</h2>
-            <button onClick={() => onRegulationCheck(true)} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3 rounded-xl transition-all mb-3">
+        <div className="space-y-6 px-1">
+          <div className="bg-stone-900/80 border border-emerald-900/40 rounded-2xl p-6 backdrop-blur-sm shadow-xl shadow-black/20">
+            <h2 className="font-serif text-base text-stone-100 font-semibold mb-5">How do you feel now?</h2>
+            <button onClick={() => onRegulationCheck(true)} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3.5 rounded-xl transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-lg shadow-emerald-900/20 mb-4">
               Noticeably more settled — continue
             </button>
-            <button onClick={() => onRegulationCheck(false)} className="w-full text-center text-sm text-stone-400 hover:text-stone-300 underline py-2 transition-colors">
+            <button onClick={() => onRegulationCheck(false)} className="w-full text-center text-sm text-stone-400 hover:text-emerald-400 underline py-2 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/50 rounded-lg">
               Still activated — try another exercise
             </button>
           </div>
-          <div className="flex gap-2">
-            <button onClick={onSaveAndPause} className="flex-1 text-xs text-stone-400 hover:text-stone-300 border border-stone-700/40 rounded-xl p-2.5 transition-all">
+          <div className="flex gap-3">
+            <button onClick={onSaveAndPause} className="flex-1 text-xs sm:text-sm text-stone-400 hover:text-stone-300 border border-stone-800/60 hover:bg-stone-800/40 rounded-xl p-3 transition-all duration-300 ease-out">
               Save &amp; pause for today
             </button>
-            <button onClick={goNext} className="flex-1 text-xs text-stone-400 hover:text-stone-300 border border-stone-700/40 rounded-xl p-2.5 transition-all">
+            <button onClick={goNext} className="flex-1 text-xs sm:text-sm text-stone-400 hover:text-stone-300 border border-stone-800/60 hover:bg-stone-800/40 rounded-xl p-3 transition-all duration-300 ease-out">
               Proceed anyway
             </button>
           </div>
@@ -316,36 +316,36 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       )}
 
       {step === 'VENTRAL_ANCHOR' && (
-        <div className="space-y-5 px-1">
-          <div className="bg-stone-900/60 border border-emerald-900/40 rounded-2xl p-5 backdrop-blur-sm">
+        <div className="space-y-6 px-1">
+          <div className="bg-stone-900/80 border border-emerald-900/40 rounded-2xl p-6 backdrop-blur-sm shadow-xl shadow-black/20">
             <h2 className="font-serif text-base text-stone-100 font-semibold mb-3">Establish a Ventral Anchor</h2>
-            <p className="text-sm text-stone-400 mb-4">
+            <p className="text-sm text-stone-400 mb-5 leading-relaxed">
               Locate and name the felt sense of safety in your body. This becomes your somatic reference point.
             </p>
             <textarea
-              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-none transition-all"
+              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 resize-none transition-all duration-300"
               value={draft.ventralAnchor}
               onChange={e => updateDraft({ ventralAnchor: e.target.value })}
               placeholder='e.g. "warmth in my chest", "ease behind my eyes", "weight in my feet"'
             />
           </div>
-          <button onClick={goNext} disabled={!draft.ventralAnchor} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 disabled:from-stone-700 disabled:to-stone-600 disabled:opacity-50 text-stone-100 font-medium py-3 rounded-xl transition-all">
+          <button onClick={goNext} disabled={!draft.ventralAnchor} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 disabled:from-stone-800 disabled:to-stone-900 disabled:text-stone-500 disabled:opacity-70 disabled:shadow-none text-stone-100 font-medium py-3.5 rounded-xl transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-lg shadow-emerald-900/20">
             I have my anchor
           </button>
         </div>
       )}
 
       {step === 'COMPLETE' && (
-        <div className="space-y-5 px-1 text-center">
-          <div className="bg-stone-900/60 border border-emerald-900/40 rounded-2xl p-6 backdrop-blur-sm">
-            <p className="font-serif text-xl text-emerald-300 mb-2">Ventral Vagal</p>
-            <p className="text-sm text-stone-300">Safe &amp; Connected</p>
-            <p className="text-xs text-stone-400 mt-4 leading-relaxed">
+        <div className="space-y-6 px-1 text-center">
+          <div className="bg-stone-900/80 border border-emerald-900/40 rounded-2xl p-8 backdrop-blur-sm shadow-xl shadow-black/20">
+            <p className="font-serif text-2xl text-emerald-300 mb-2 font-medium">Ventral Vagal</p>
+            <p className="text-base text-stone-300 font-semibold">Safe &amp; Connected</p>
+            <p className="text-sm text-stone-400 mt-6 leading-relaxed">
               Your nervous system is now more available for inner work.
               {handoffWizard && ' Ready to continue your practice.'}
             </p>
           </div>
-          <button onClick={onSaveAndPause} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3 rounded-xl transition-all">
+          <button onClick={onSaveAndPause} className="w-full bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 font-medium py-3.5 rounded-xl transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-lg shadow-emerald-900/20">
             {handoffWizard ? 'Continue to Practice' : 'Complete Session'}
           </button>
         </div>
