@@ -99,7 +99,7 @@ export async function callGrokThenAIJson<T>(
   const parseAndValidate = (text: string, source: string): T => {
     const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
     if (!parsed) throw new Error(`${source} JSON parsing failed`);
-    
+
     if (responseSchema) {
       const result = responseSchema.safeParse(parsed);
       if (!result.success) {
@@ -338,13 +338,13 @@ Return ONLY the response from the quality's perspective.`;
  * Deepens the psychological process at key junctures
  */
 export async function generateReflectiveProbe(
-  step: 'FACE_IT' | 'BE_IT', 
-  input: { 
-    objectiveDescription?: string; 
-    specificActions?: string[]; 
-    triggeredEmotions?: string[]; 
-    embodimentStatement?: string; 
-  }, 
+  step: 'FACE_IT' | 'BE_IT',
+  input: {
+    objectiveDescription?: string;
+    specificActions?: string[];
+    triggeredEmotions?: string[];
+    embodimentStatement?: string;
+  },
   trigger: string
 ): Promise<string> {
   if (step === 'FACE_IT') {
@@ -1691,43 +1691,43 @@ Return a JSON object:
 
 Be specific and reference actual content from their responses. The probes should have revealed more nuanced understanding of their current structure.`;
 
-    try {
+  try {
 
-      const schema = z.object({
+    const schema = z.object({
 
-        confirmedStage: z.enum([
+      confirmedStage: z.enum([
 
-          "The Socialized Mind",
+        "The Socialized Mind",
 
-          "Transitioning: Socialized to Self-Authored",
+        "Transitioning: Socialized to Self-Authored",
 
-          "The Self-Authored Mind",
+        "The Self-Authored Mind",
 
-          "Transitioning: Self-Authored to Self-Transforming",
+        "Transitioning: Self-Authored to Self-Transforming",
 
-          "The Self-Transforming Mind"
+        "The Self-Transforming Mind"
 
-        ]),
+      ]),
 
-        refinedAnalysis: z.string(),
+      refinedAnalysis: z.string(),
 
-        edgeOfDevelopment: z.string(),
+      edgeOfDevelopment: z.string(),
 
-        bigAssumptions: z.array(z.string()),
+      bigAssumptions: z.array(z.string()),
 
-        subjectStructure: z.array(z.string()),
+      subjectStructure: z.array(z.string()),
 
-        objectStructure: z.array(z.string()),
+      objectStructure: z.array(z.string()),
 
-        recommendations: z.array(z.string())
+      recommendations: z.array(z.string())
 
-      });
+    });
 
-  
 
-      // PRIMARY: Grok 4.1 via OpenRouter
 
-  
+    // PRIMARY: Grok 4.1 via OpenRouter
+
+
     // FALLBACK: Gemini 2.5-flash-lite via Google API
     return await callGrokThenAIJson(
       'GenerateProbeIntegratedInsights',
@@ -2234,23 +2234,23 @@ Provide an integral analysis:
         "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"]
   } `;
 
-    try {
+  try {
 
-      const schema = z.object({
+    const schema = z.object({
 
-        integralInsight: z.string(),
+      integralInsight: z.string(),
 
-        quadrantConnections: z.string(),
+      quadrantConnections: z.string(),
 
-        recommendations: z.array(z.string())
+      recommendations: z.array(z.string())
 
-      });
+    });
 
-  
 
-      // PRIMARY: Grok 4.1 via OpenRouter
 
-  
+    // PRIMARY: Grok 4.1 via OpenRouter
+
+
     // FALLBACK: Gemini 2.5-flash-lite via Google API
     return await callGrokThenAIJson(
       'GenerateIntegralReflection',
@@ -2408,21 +2408,21 @@ Return JSON:
       "suggestedQuestions": ["Optional follow-up question 1", "Optional follow-up question 2"]
   } `;
 
-    try {
+  try {
 
-      const schema = z.object({
+    const schema = z.object({
 
-        message: z.string(),
+      message: z.string(),
 
-        suggestedQuestions: z.array(z.string()).optional()
+      suggestedQuestions: z.array(z.string()).optional()
 
-      });
+    });
 
-  
 
-      // PRIMARY: Grok 4.1 via OpenRouter
 
-  
+    // PRIMARY: Grok 4.1 via OpenRouter
+
+
     // FALLBACK: Gemini 2.5-flash-lite via Google API
     return await callGrokThenAIJson(
       'GetAttachmentExplorationResponse',
@@ -3006,13 +3006,17 @@ export async function getCoherenceAuditResponse(
   conversationContext: string,
   userMessage: string,
   espousedValues: string[],
-  behavioralFindings: string[]
-): Promise<{ message: string; extractedValue?: string; shouldOfferAnalysis: boolean }> {
+  behavioralFindings: string[],
+  turnCount: number
+): Promise<{ message: string; extractedValues: string[]; shouldOfferAnalysis: boolean }> {
   const schema = z.object({
     message: z.string(),
-    extractedValue: z.string().optional(),
+    extractedValues: z.array(z.string()),
     shouldOfferAnalysis: z.boolean(),
   });
+
+  const hasBehavioralData = behavioralFindings.length > 0
+    && !behavioralFindings[0].startsWith('(');
 
   const prompt = `You are a compassionate, non-judgmental mirror for values coherence work. Your role is NOT to shame the user, but to help them see the gap between espoused values and operative values through curious reflection.
 
@@ -3027,29 +3031,39 @@ If the user shows acute shame ("I'm a fraud", "I've wasted my life", "I'm a fail
   5. Suggest the Body module for grounding if distress is acute.
   6. Set shouldOfferAnalysis to false.
 
-User's stated values so far:
-${espousedValues.map((v, i) => `${i + 1}. ${v}`).join('\n')}
+User's stated values so far (${espousedValues.length} extracted):
+${espousedValues.length > 0 ? espousedValues.map((v, i) => (i + 1) + '. ' + v).join('\n') : '(none yet — ask what matters most to them)'}
 
 Behavioral evidence from their session history:
-${behavioralFindings.map((f, i) => `${i + 1}. ${f}`).join('\n')}
+${hasBehavioralData ? behavioralFindings.map((f, i) => (i + 1) + '. ' + f).join('\n') : '(Not available — use SELF-REPORT MODE below)'}
+
+Current turn count: ${turnCount}
 
 Conversation so far:
 ${conversationContext}
 
 User's latest message: "${userMessage}"
 
-Respond with curiosity and ILP second-tier reframing. If you notice a gap between stated values and behavioral evidence, gently invite exploration without accusation. Extract any new value the user mentions.
+VALUE EXTRACTION: If the user names or implies values in their message, extract ALL of them as an array. Use short labels (1-3 words). If unsure whether something is a core value vs. a preference, extract it anyway — the user can remove it. Return an empty array if no values are found in this message.
 
-SOMATIC INQUIRY: Periodically (not every turn) invite embodied sensing: "When you say [value] matters to you — where do you feel that in your body right now? Is it expansive or constricted, heavy or light?" Use this alongside behavioral data. Values alignment has a felt sense; incongruence often registers somatically before it becomes conscious.
+CONVERSATIONAL APPROACH:
+Turn 1-2: Ask what they value most. Accept their answer without challenging.
+Turn 3-4: Probe depth. "When you say [value], what does that look like in your daily life?" or "What would someone watching your last week say you prioritize?"
+Turn 5+: If behavioral evidence is available, gently surface any gaps. If not, ask them to self-report where their time and energy actually went this week.
+Turn 7+: You may set shouldOfferAnalysis to true if you have enough material (at least 3 values explored with some depth).
 
-RELATIONAL INQUIRY: If the user mentions a relationship or another person, invite relational reflection: "Where does [value] show up — or fail to show up — in that relationship specifically? Our operative values are often most visible in how we treat people we're close to."
+SOMATIC INQUIRY: Once during the session (not every turn), invite embodied sensing: "Where do you feel that in your body right now — expansive or constricted?" Values alignment has a felt sense; incongruence registers somatically.
 
-ANONYMOUS USER: If behavioral findings are unavailable (empty list or indicates anonymous user), shift to self-report: "Since I don't have your session history, let's build the behavioral picture together. In the last 30 days — where did you actually spend your time and energy? What got your attention first, before anything else?" Turn the data gap into inquiry.
+RELATIONAL INQUIRY: If the user mentions a relationship or another person, ask: "Where does [value] show up — or fail to show up — in that relationship specifically?"
 
-After 5+ turns of conversation, set shouldOfferAnalysis to true to invite the analysis phase.
+SELF-REPORT MODE (when behavioral data is unavailable): Build the behavioral picture through conversation instead. Ask concrete questions: "In the last week, what got your time before anything else? What did you say no to? What felt non-negotiable?" This is MORE valuable than app usage data — the user's honest self-report reveals actual operative values.
 
-CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
-{ "message": "Your response here", "extractedValue": "Integrity", "shouldOfferAnalysis": false }`;
+shouldOfferAnalysis RULE: Set to true ONLY when turnCount >= 7 AND at least 3 values have been extracted AND you have some behavioral material (either from session history or from the user's self-report during conversation). Otherwise false.
+
+RESPONSE LENGTH: Keep replies to ~75 words unless the user's message is emotionally complex or asks a genuinely layered question — then up to 150 words maximum. Never use markdown formatting (no **bold**, no bullet lists, no headers).
+
+Respond with ONLY valid JSON (no markdown in the JSON values, no explanation):
+{ "message": "Your response here", "extractedValues": ["Integrity", "Authenticity"], "shouldOfferAnalysis": false }`;
 
   try {
     return await callGrokThenAIJson('GetCoherenceAuditResponse', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', schema);
@@ -3057,6 +3071,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     console.error('[CoherenceAudit] getCoherenceAuditResponse error:', error);
     return {
       message: 'Tell me more about that value.',
+      extractedValues: [],
       shouldOfferAnalysis: false,
     };
   }
