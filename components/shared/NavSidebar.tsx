@@ -31,7 +31,6 @@ import {
     QuaternityIcon,
     AnkhIcon,
     EyeOfHorusIcon,
-    SealedDocumentIcon,
     EndlessKnotIcon,
     HendecagramIcon,
     MandalaIcon,
@@ -93,9 +92,8 @@ export const navItems = [
     // 5. Insights & Analysis
     { id: 'aqal', label: 'AQAL Report', icon: QuaternityIcon, group: 'Insights & Analysis' },
     { id: 'my-insights', label: 'My Insights', icon: LotusIcon, group: 'Insights & Analysis' },
-    { id: 'recommendations', label: 'Recommendations', icon: EyeOfHorusIcon, group: 'Insights & Analysis' },
+    { id: 'insights-hub', label: 'Analysis', icon: EyeOfHorusIcon, group: 'Insights & Analysis' },
     { id: 'forum', label: 'Community Forum', icon: FlowerOfLifeIcon, group: 'Insights & Analysis' },
-    { id: 'print-report', label: 'Print Report', icon: SealedDocumentIcon, group: 'Insights & Analysis' },
 
     // 6. Theory & Knowledge (Reference)
     { id: 'framework-encyclopedia', label: 'Framework Encyclopedia', icon: EndlessKnotIcon, group: 'Theory & Knowledge' },
