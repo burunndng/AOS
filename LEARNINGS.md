@@ -1,5 +1,24 @@
 # LEARNINGS.md Index
 
+## Security
+
+### [aiCore.ts bypass of openrouter-proxy — 2026-03-07]
+What: The proxy (`api/openrouter-proxy.ts`) existed with model whitelist + rate limiting, but `aiCore.ts` still called OpenRouter directly with `VITE_OPENROUTER_API_KEY`. The proxy was never wired up.
+Where: `services/ai/aiCore.ts`, `services/openRouterService.ts`
+Reuse when: Auditing any service file that mentions a proxy — grep for direct external URL calls to confirm the proxy is actually used.
+
+### [VITE_ prefix bakes value into bundle via vite.config define — 2026-03-07]
+What: `vite.config.ts` `define` block with `process.env.OPENROUTER_API_KEY` compiled the raw key as a string literal into the JS bundle, independent of whether `VITE_` prefix was used in source files.
+Where: `vite.config.ts:144` (now removed)
+Reuse when: Checking for key exposure — always audit vite.config `define` block in addition to `import.meta.env.VITE_*` grep.
+
+### [CDN import map was vestigial — 2026-03-07]
+What: `index.html` had a `<script type="importmap">` loading React/d3/lucide from `aistudiocdn.com`. These were also in `package.json` and bundled by Vite. The import map was dead code from a prior architecture but forced `unsafe-eval` in CSP and created a supply chain risk.
+Where: `index.html` (now removed), `vercel.json` CSP
+Reuse when: Seeing `unsafe-eval` in CSP — first check if an import map or dynamic import is actually needed before assuming it's unavoidable.
+
+# LEARNINGS.md Index
+
 ## By Category
 
 ### Testing
