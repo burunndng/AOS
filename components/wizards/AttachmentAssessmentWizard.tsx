@@ -102,21 +102,41 @@ export default function AttachmentAssessmentWizard({
   const renderContent = () => {
     if (step === 'intro') {
       return (
-        <div className="space-y-4">
-          <p className="text-slate-300">
-            This 30-question assessment helps you understand your attachment patterns in relationships.
-          </p>
-          <div className="space-y-3 text-sm text-slate-400">
-            <p><strong className="text-slate-200">Attachment styles</strong> describe how we relate to others emotionally.</p>
-            <p><strong className="text-slate-200">You'll learn:</strong></p>
-            <ul className="list-disc list-inside space-y-1 ml-2">
-              <li>Your primary attachment style</li>
-              <li>How anxiety and avoidance show up in your relationships</li>
-              <li>Personalized practices to support secure attachment</li>
-            </ul>
+        <div className="relative overflow-hidden space-y-4">
+          {/* Ambient glow */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[200px] bg-rose-500/4 blur-[140px] rounded-full" />
+            <div className="absolute bottom-0 right-1/4 w-[300px] h-[250px] bg-amber-900/5 blur-[120px] rounded-full" />
           </div>
-          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 text-sm text-slate-300">
-            This takes about 5-10 minutes. Answer honestly—there are no "right" answers.
+
+          <div className="relative bg-stone-900/40 border border-stone-700/25 rounded-2xl p-5 space-y-3">
+            <p className="text-sm text-stone-400 leading-relaxed">
+              This 30-question assessment helps you understand your attachment patterns in relationships.
+            </p>
+            <div className="space-y-2 text-sm text-stone-400 leading-relaxed">
+              <p><strong className="text-stone-200">Attachment styles</strong> describe how we relate to others emotionally.</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mt-3">You will learn</p>
+              <ul className="space-y-1.5 ml-1">
+                <li className="flex items-start gap-2 text-stone-400">
+                  <span className="text-rose-400 mt-0.5">·</span>
+                  <span>Your primary attachment style</span>
+                </li>
+                <li className="flex items-start gap-2 text-stone-400">
+                  <span className="text-rose-400 mt-0.5">·</span>
+                  <span>How anxiety and avoidance show up in your relationships</span>
+                </li>
+                <li className="flex items-start gap-2 text-stone-400">
+                  <span className="text-rose-400 mt-0.5">·</span>
+                  <span>Personalized practices to support secure attachment</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="relative bg-rose-950/20 border border-rose-500/15 rounded-2xl p-4">
+            <p className="text-sm text-stone-300 leading-relaxed">
+              This takes about 5–10 minutes. Answer honestly — there are no "right" answers.
+            </p>
           </div>
         </div>
       );
@@ -126,30 +146,38 @@ export default function AttachmentAssessmentWizard({
       const isAnswered = answers[question.id] !== undefined;
 
       return (
-        <div className="space-y-6">
-          <div>
-            <p className="text-sm text-slate-500 mb-2">Question {currentQuestion + 1} of {totalQuestions}</p>
-            <h3 className="text-lg font-semibold text-slate-100">{question.question}</h3>
+        <div className="relative overflow-hidden space-y-6">
+          {/* Ambient glow */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[200px] bg-rose-500/4 blur-[140px] rounded-full" />
+            <div className="absolute bottom-0 right-1/4 w-[300px] h-[250px] bg-amber-900/5 blur-[120px] rounded-full" />
+          </div>
+
+          <div className="relative">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">
+              Question {currentQuestion + 1} of {totalQuestions}
+            </p>
+            <h3 className="text-lg font-serif font-light text-stone-100">{question.question}</h3>
           </div>
 
           {/* Progress Bar */}
-          <div className="bg-neutral-700 rounded-full h-2 overflow-hidden">
+          <div className="relative bg-stone-800/60 rounded-full h-1.5 overflow-hidden">
             <div
-              className="bg-gradient-to-r from-red-400 to-purple-400 h-full transition-all"
+              className="bg-gradient-to-r from-rose-900 via-rose-500 to-rose-300 h-full transition-all duration-300"
               style={{ width: `${((currentQuestion + 1) / totalQuestions) * 100}%` }}
             />
           </div>
 
           {/* Score Buttons (1-7 scale) */}
-          <div className="grid grid-cols-7 gap-2">
+          <div className="relative grid grid-cols-7 gap-2">
             {[1, 2, 3, 4, 5, 6, 7].map(score => (
               <button
                 key={score}
                 onClick={() => handleAnswer(score)}
-                className={`py-2 px-1 rounded-lg font-semibold text-xs transition-all ${
+                className={`py-2 px-1 rounded-xl font-semibold text-xs transition-all duration-150 ${
                   answers[question.id] === score
-                    ? 'bg-purple-600 text-white shadow-lg'
-                    : 'bg-neutral-800 border border-neutral-700 text-slate-300 hover:border-purple-500/50'
+                    ? 'bg-rose-950/40 border border-rose-400/50 text-rose-200 shadow-md shadow-red-900/20'
+                    : 'bg-stone-900/50 border border-stone-700/30 text-stone-500 hover:border-rose-500/30 hover:text-stone-300 hover:bg-rose-950/20'
                 }`}
               >
                 {score}
@@ -158,15 +186,15 @@ export default function AttachmentAssessmentWizard({
           </div>
 
           {/* Labels */}
-          <div className="flex justify-between text-xs text-slate-500">
-            <span>Disagree</span>
-            <span>Agree</span>
+          <div className="relative flex justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-stone-600">Disagree</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-stone-600">Agree</span>
           </div>
 
           {/* Current answer indicator */}
           {isAnswered && (
-            <div className="p-2 bg-green-900/20 border border-green-700/50 rounded-lg text-xs text-green-300 text-center">
-              ✓ Answer saved. Move to next question.
+            <div className="relative bg-rose-950/20 border border-rose-500/20 text-rose-300 rounded-2xl text-xs text-center px-3 py-2">
+              · Recorded
             </div>
           )}
         </div>
@@ -177,20 +205,6 @@ export default function AttachmentAssessmentWizard({
       const scores = calculateAttachmentScores(answers);
       const result = determineAttachmentStyle(scores);
 
-      const styleColors = {
-        secure: 'from-green-900 to-emerald-900',
-        anxious: 'from-orange-900 to-yellow-900',
-        avoidant: 'from-blue-900 to-purple-900',
-        fearful: 'from-red-900 to-pink-900',
-      };
-
-      const styleEmojis = {
-        secure: '🌱',
-        anxious: '🌊',
-        avoidant: '🏔️',
-        fearful: '⛈️',
-      };
-
       const styleTitles = {
         secure: 'Secure Attachment',
         anxious: 'Anxious-Preoccupied',
@@ -199,51 +213,63 @@ export default function AttachmentAssessmentWizard({
       };
 
       return (
-        <div className="space-y-4">
+        <div className="relative overflow-hidden space-y-4">
+          {/* Ambient glow */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[200px] bg-rose-500/4 blur-[140px] rounded-full" />
+            <div className="absolute bottom-0 right-1/4 w-[300px] h-[250px] bg-amber-900/5 blur-[120px] rounded-full" />
+          </div>
+
           {/* Results Header */}
-          <div className={`bg-gradient-to-br ${styleColors[result.style]} rounded-lg p-6 text-center space-y-3`}>
-            <div className="text-5xl">{styleEmojis[result.style]}</div>
-            <h2 className="text-2xl font-bold text-slate-100">{styleTitles[result.style]}</h2>
-            <div className="space-y-1 text-sm">
-              <p className="text-slate-200 font-semibold">
-                Anxiety: {result.anxiety.toFixed(1)} ({getScoreLabel(result.anxiety)})
-              </p>
-              <p className="text-slate-200 font-semibold">
-                Avoidance: {result.avoidance.toFixed(1)} ({getScoreLabel(result.avoidance)})
-              </p>
+          <div className="relative bg-stone-900/60 border border-rose-500/20 rounded-2xl p-6 overflow-hidden">
+            <div className="absolute inset-0 bg-rose-500/4 blur-[60px] rounded-2xl pointer-events-none" />
+            <div className="relative space-y-3 text-center">
+              <div className="w-2 h-2 rounded-full bg-rose-400 mx-auto" />
+              <h2 className="text-3xl font-serif font-light text-stone-100">{styleTitles[result.style]}</h2>
+              <div className="space-y-1 text-sm">
+                <p className="text-stone-400">
+                  Anxiety: <span className="text-rose-300">{result.anxiety.toFixed(1)}</span>
+                  <span className="text-stone-600 mx-1">·</span>
+                  {getScoreLabel(result.anxiety)}
+                </p>
+                <p className="text-stone-400">
+                  Avoidance: <span className="text-amber-300">{result.avoidance.toFixed(1)}</span>
+                  <span className="text-stone-600 mx-1">·</span>
+                  {getScoreLabel(result.avoidance)}
+                </p>
+              </div>
             </div>
           </div>
 
           {/* Description */}
-          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4">
-            <p className="text-slate-300 text-sm leading-relaxed">{result.description}</p>
+          <div className="relative bg-stone-900/40 border border-stone-700/25 rounded-2xl p-4">
+            <p className="text-sm text-stone-400 leading-relaxed">{result.description}</p>
           </div>
 
           {/* Score Breakdown */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 space-y-1">
-              <p className="text-xs font-semibold text-orange-300 uppercase">Anxiety</p>
-              <p className="text-xl font-bold text-slate-100">{result.anxiety.toFixed(2)}</p>
-              <p className="text-xs text-slate-400">
+          <div className="relative grid grid-cols-2 gap-3">
+            <div className="bg-stone-900/40 border border-stone-700/25 rounded-2xl p-3 space-y-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-rose-400">Anxiety</p>
+              <p className="text-2xl font-serif font-light text-stone-100">{result.anxiety.toFixed(2)}</p>
+              <p className="text-xs text-stone-400">
                 {result.anxiety < 3.5 ? 'Relatively secure' : 'Worry about closeness'}
               </p>
             </div>
-            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3 space-y-1">
-              <p className="text-xs font-semibold text-purple-300 uppercase">Avoidance</p>
-              <p className="text-xl font-bold text-slate-100">{result.avoidance.toFixed(2)}</p>
-              <p className="text-xs text-slate-400">
+            <div className="bg-stone-900/40 border border-stone-700/25 rounded-2xl p-3 space-y-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-amber-400">Avoidance</p>
+              <p className="text-2xl font-serif font-light text-stone-100">{result.avoidance.toFixed(2)}</p>
+              <p className="text-xs text-stone-400">
                 {result.avoidance < 3.5 ? 'Comfortable close' : 'Prefer distance'}
               </p>
             </div>
           </div>
 
           {/* Next Steps */}
-          <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-3">
-            <p className="text-xs text-slate-300">
+          <div className="relative bg-stone-900/40 border border-stone-700/25 rounded-2xl p-3">
+            <p className="text-xs text-stone-400 leading-relaxed">
               Explore practices designed for your attachment style in the section below.
             </p>
           </div>
-
         </div>
       );
     }
