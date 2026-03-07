@@ -8,7 +8,7 @@ interface InsightsHubTabProps {
 
 const insightItems = [
     {
-        id: 'recommendations',
+        id: 'analysis',
         label: 'Analysis',
         description: 'AI-powered practice suggestions',
         accentColor: 'rgba(99, 102, 241, 0.15)',
