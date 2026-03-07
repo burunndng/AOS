@@ -141,7 +141,6 @@ export default defineConfig(({ mode }) => {
     define: {
       'process.env.API_KEY': JSON.stringify(geminiApiKey),
       'process.env.GEMINI_API_KEY': JSON.stringify(geminiApiKey),
-      'process.env.OPENROUTER_API_KEY': JSON.stringify(openrouterApiKey),
     },
     resolve: {
       alias: {
