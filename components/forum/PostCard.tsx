@@ -7,10 +7,21 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { ForumPost } from '../../types';
-import { Clock, Edit2, Trash2, Save, X, Bot, Star, Crown, Quote, Heart, Flag } from 'lucide-react';
+import { Clock, Edit2, Trash2, Save, X, Star, Crown, Quote, Heart, Flag } from 'lucide-react';
 import { forumAIService } from '../../services/forumAIService';
 import { likePost, unlikePost } from '../../services/forumService';
 import { formatTimeAgo } from '../../utils/formatters';
+
+// Per-persona avatar gradients — each bot gets a distinct visual identity
+const PERSONA_GRADIENTS: Record<string, string> = {
+  Mara: 'from-rose-700 to-orange-800',
+  Theo: 'from-indigo-700 to-violet-800',
+  Rin: 'from-teal-700 to-emerald-900',
+  Sola: 'from-amber-600 to-yellow-800',
+  Jules: 'from-sky-700 to-blue-900',
+};
+
+const DEFAULT_BOT_GRADIENT = 'from-amber-600 to-amber-800';
 
 const WIZARD_SLUGS = new Set([
   'subject-object', 'polarity-mapper', 'kegan-assessment', 'perspective-shifter',
@@ -137,12 +148,14 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           {/* Avatar */}
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-medium ${
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-semibold bg-gradient-to-br ${
             isAIPost
-              ? 'bg-gradient-to-br from-amber-600 to-amber-800'
-              : 'bg-gradient-to-br from-cyan-600 to-cyan-800'
+              ? (PERSONA_GRADIENTS[post.bot_persona_name ?? ''] ?? DEFAULT_BOT_GRADIENT)
+              : 'from-cyan-600 to-cyan-800'
           }`}>
-            {isAIPost ? <Bot size={20} /> : getUserInitials()}
+            {isAIPost
+              ? (post.bot_persona_name ? post.bot_persona_name[0].toUpperCase() : '?')
+              : getUserInitials()}
           </div>
 
           {/* Author Info */}
@@ -152,9 +165,8 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
                 {getUserName()}
               </span>
               {isAIPost && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-900/40 border border-amber-700/50 text-xs font-medium text-amber-300 flex items-center gap-1">
-                  <Bot size={10} />
-                  {post.bot_persona_name ? `${post.bot_persona_name} · AI` : 'AI Coach'}
+                <span className="px-2 py-0.5 rounded-full bg-amber-900/40 border border-amber-700/50 text-xs font-medium text-amber-300">
+                  {post.bot_persona_name ? `${post.bot_persona_name} · AI` : 'AI'}
                 </span>
               )}
               {!isAIPost && post.author?.subscription_tier === 'pro' && (
