@@ -14,6 +14,7 @@ import { ToastProvider } from './components/shared/ToastContext.tsx';
 import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
 import { StorageManager } from './.claude/lib/storageManager';
 import AuthCallback from './components/AuthCallback.tsx';
+import GateScreen from './components/GateScreen.tsx';
 import AppOnboarding from './components/shared/AppOnboarding.tsx';
 import { useToast } from './components/shared/ToastContext.tsx';
 import { DisclaimerBanner } from './components/shared/DisclaimerBanner.tsx';
@@ -402,6 +403,21 @@ function AuraApp() {
 }
 
 export default function App() {
+  const [gateCleared, setGateCleared] = useState(() =>
+    sessionStorage.getItem('aura-gate') === '1'
+  );
+
+  if (!gateCleared) {
+    return (
+      <GateScreen
+        onAccessGranted={() => {
+          sessionStorage.setItem('aura-gate', '1');
+          setGateCleared(true);
+        }}
+      />
+    );
+  }
+
   return (
     <ToastProvider>
       <ErrorBoundary>
