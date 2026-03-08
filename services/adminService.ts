@@ -79,19 +79,99 @@ export async function deleteForumThread(threadId: string): Promise<boolean> {
   return true;
 }
 
-const BOT_CONFIG_KEY = 'aura-admin-bot-config';
-
 export interface BotConfig {
   posts_per_day: number;
   active_persona_ids: string[];
 }
+
+const DEFAULT_BOT_CONFIG: BotConfig = {
+  posts_per_day: 5,
+  active_persona_ids: ['Mara', 'Theo', 'Rin', 'Sola'],
+};
+
+/**
+ * Fetch bot config from Supabase (admin-only via RLS)
+ * Falls back to default if not found or error
+ */
+export async function getBotConfigFromDB(): Promise<BotConfig> {
+  try {
+    const { data, error } = await supabase
+      .from('bot_config')
+      .select('posts_per_day, active_persona_ids')
+      .single();
+
+    if (error) {
+      console.warn('[adminService] Failed to fetch bot config from DB, using default:', error);
+      return DEFAULT_BOT_CONFIG;
+    }
+
+    return data as BotConfig;
+  } catch (err) {
+    console.error('[adminService] Error fetching bot config:', err);
+    return DEFAULT_BOT_CONFIG;
+  }
+}
+
+/**
+ * Update bot config in Supabase (admin-only via RLS)
+ */
+export async function updateBotConfigInDB(config: BotConfig): Promise<boolean> {
+  try {
+    const { error } = await supabase
+      .from('bot_config')
+      .update({ posts_per_day: config.posts_per_day, active_persona_ids: config.active_persona_ids })
+      .eq('id', 1); // Single global config row
+
+    if (error) {
+      console.error('[adminService] Failed to update bot config:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('[adminService] Error updating bot config:', err);
+    return false;
+  }
+}
+
+/**
+ * Fetch recent bot posts for admin panel
+ */
+export async function fetchRecentBotPosts(
+  botUserId: string,
+  limit: number = 10
+): Promise<{ id: string; content: string; created_at: string; thread_id: string }[]> {
+  try {
+    const { data: posts, error } = await supabase
+      .from('forum_posts')
+      .select('id, content, created_at, thread_id')
+      .eq('user_id', botUserId)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error('[adminService] Failed to fetch recent bot posts:', error);
+      return [];
+    }
+
+    return posts || [];
+  } catch (err) {
+    console.error('[adminService] Error fetching recent bot posts:', err);
+    return [];
+  }
+}
+
+// ============================================================================
+// LEGACY: localStorage functions (kept for backward compatibility)
+// ============================================================================
+
+const BOT_CONFIG_KEY = 'aura-admin-bot-config';
 
 export function fetchBotConfig(): BotConfig {
   try {
     const raw = localStorage.getItem(BOT_CONFIG_KEY);
     if (raw) return JSON.parse(raw);
   } catch {}
-  return { posts_per_day: 5, active_persona_ids: ['Mara', 'Theo', 'Rin', 'Sola'] };
+  return DEFAULT_BOT_CONFIG;
 }
 
 export function updateBotConfig(config: BotConfig): void {
