@@ -523,6 +523,7 @@ export const likePost = async (postId: string): Promise<boolean> => {
     }
 
     // Insert into post_likes to track the like
+    // Database trigger automatically increments forum_posts.likes_count
     const { error: likeError } = await supabase
       .from('post_likes')
       .insert([{ post_id: postId, user_id: userData.user.id }]);
@@ -532,13 +533,6 @@ export const likePost = async (postId: string): Promise<boolean> => {
       return false;
     }
 
-    // Update likes_count for display
-    const { error: countError } = await (supabase as any).rpc('increment_post_likes', {
-      post_id: postId,
-    });
-
-    if (countError) console.warn('Could not update like count:', countError);
-
     return true;
   } catch (err) {
     console.error('Unexpected error liking post:', err);
@@ -547,7 +541,7 @@ export const likePost = async (postId: string): Promise<boolean> => {
 };
 
 /**
- * Unlike a post (decrement likes_count)
+ * Unlike a post (decrement likes_count via trigger)
  * @param postId - Post ID
  */
 export const unlikePost = async (postId: string): Promise<boolean> => {
@@ -559,6 +553,7 @@ export const unlikePost = async (postId: string): Promise<boolean> => {
     }
 
     // Delete from post_likes to remove the like
+    // Database trigger automatically decrements forum_posts.likes_count
     const { error: likeError } = await supabase
       .from('post_likes')
       .delete()
@@ -569,13 +564,6 @@ export const unlikePost = async (postId: string): Promise<boolean> => {
       console.error('Error unliking post:', likeError);
       return false;
     }
-
-    // Update likes_count for display
-    const { error: countError } = await (supabase as any).rpc('decrement_post_likes', {
-      post_id: postId,
-    });
-
-    if (countError) console.warn('Could not update like count:', countError);
 
     return true;
   } catch (err) {
