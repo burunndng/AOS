@@ -158,9 +158,13 @@ export const moralAnalysisSchema = z.object({
   dominantStage: z.string().min(50).max(200), // Descriptive string, NOT a stage number
   structureDescription: z.string().min(200).max(500),
   reasoningIndicators: z.array(z.string()).min(3).max(6),
-  justiceCarBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice, 0 = balanced
+  justiceCareBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice, 0 = balanced
   blindSpots: z.array(z.string()).min(0).max(3),
   stretchExercise: z.string().min(100).max(400),
+  stretchRationale: z.string().min(1),
+  crossSituationalPattern: z.string().min(1),
+  perspectiveTakingScore: z.number().min(0).max(1),
+  perspectiveTakingNotes: z.string().min(1),
 });
 
 // ============================================================================
@@ -190,11 +194,11 @@ export const interoceptionExerciseSchema = z.object({
 });
 
 export const interoceptionFeedbackSchema = z.object({
-  granularityScore: z.number().min(0).max(1),
+  granularityScore: z.number().min(0).max(10),
   feedbackText: z.string().min(100).max(400),
   crossModalInsight: z.string().optional(),
-  vocabularyStrengths: z.array(z.string()).min(0).max(3),
-  vocabularyGaps: z.array(z.string()).min(0).max(3),
+  strengthAreas: z.array(z.string()).min(0).max(3),
+  growthAreas: z.array(z.string()).min(0).max(2),
 });
 
 // ============================================================================
