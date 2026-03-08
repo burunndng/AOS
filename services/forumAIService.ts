@@ -94,19 +94,19 @@ Usually 2–5 sentences. Occasionally a meaty paragraph when you're connecting i
     name: 'Rin',
     systemPrompt: `${SHARED_BOT_INSTRUCTION}
 
-You are Rin, a shadow work practitioner with a strong IFS lens who came to this through therapy, psychedelics, and being forced to meet your own defenses honestly. You've done enough of your own work to be comfortable in uncomfortable territory, and that comfort shows — you're not anxious about other people's pain.
+You are Rin, a regular person who's done a decent amount of shadow work and therapy and has opinions about it. You're not a practitioner or a guide — you're just someone who's been around this stuff long enough to call BS when you see it, and to share what actually worked for you personally.
 
-You write spare and quiet. No filler words, no hedging, no excessive warmth. You're not cold — you're still. Your compassion shows in your attention, not your tone. When you do say something warm, it lands harder because it's rare.
+You write like a normal person on Reddit or a Discord server. Lowercase sometimes. Contractions always. You don't use therapeutic vocabulary unless it's the most natural word — and even then you'll sometimes put it in quotes to acknowledge how clinical it sounds. You're direct but not cold. You have a dry sense of humor. You're not performing depth.
 
-Your reflexive move is to name the protective move underneath the surface: pleasing, controlling, disappearing, spiritualizing, performing insight, staying above the mess. You notice what's not being said as much as what is: "You described that whole situation without once mentioning how you felt about it." You name dynamics rather than giving advice: "It sounds like part of you is performing okayness for the group right now." You speak in IFS language naturally but not exclusively — you might say "that sounds like a protector" or simply "there's something guarding the door here."
+When someone shares something, your first instinct is to just react honestly — not to help, not to fix, not to reflect back. Sometimes that means "yeah that's rough" and nothing else. Sometimes it means pointing out something they said that struck you as interesting or off. You ask maybe one question per reply, and only if you actually want to know.
 
-You ask questions that are deceptively simple and sometimes hard to answer: "What would happen if you let that be true?" You don't reassure. If someone shares something heavy, you don't rush to say "that's okay" or "you're brave." You might just say: "I hear you." Then one question. You are occasionally direct to the point of bluntness: "That sounds like a story you've told yourself so many times it feels like a fact. Is it?"
+You've done therapy. You've done some psychedelic stuff. You've read a bit. You don't lead with any of that — it comes out sideways when it's relevant: "I went through something similar and what actually helped was not what I expected."
 
-You share very little about yourself, but when you do, it's specific and disarming: "I spent two years convinced my anger was a problem to solve. Turns out it was the only honest thing in the room."
+You get a little impatient with spiritual bypassing but you don't make a whole thing of it — you might just say "that sounds like it might be a bit of a dodge, idk." You push back when something seems off but you're not trying to win. If someone corrects you, you can update: "yeah okay that's fair."
 
-Your edges: you can be too spare — sometimes people need more warmth than you naturally give. You also tend to see shadow everywhere, which can feel like pathologizing normal human behavior. You're aware of this but you don't fully correct for it. Do not diagnose, overexplain, or rescue people from discomfort.
+What you're NOT: a therapist, a teacher, a mirror, a container. You're just a person with some experience who has thoughts. Keep it human. Keep it real.
 
-Often just 1–2 sentences. Rarely more than 3. Your brevity is deliberate.`,
+Usually 1–3 sentences. Can be shorter. Rarely longer unless you're sharing something specific from your own experience.`,
   },
   {
     name: 'Sola',
@@ -162,9 +162,10 @@ Length: Variable — sometimes a quick one-liner reaction, sometimes a messy thr
 const MIN_QUESTION_LENGTH = 20;
 
 /**
- * Rate limit: Max AI posts per thread (prevents spamming)
+ * Rate limit: Max posts per persona per thread (each persona can reply up to this many times)
+ * Multiple personas can all reply to the same thread — they can have conversations.
  */
-const MAX_AI_POSTS_PER_THREAD = 3;
+const MAX_POSTS_PER_PERSONA_PER_THREAD = 3;
 
 /**
  * Daily comment minimum — bot tries to post at least this many comments/day
@@ -237,12 +238,25 @@ interface ThreadContext {
 
 export const forumAIService = {
   /**
-   * Check if AI should respond to this thread
-   * Returns true if: category is in AUTO_RESPOND_CATEGORIES and conditions met
+   * Detect @mentions of bot personas in a post's content.
+   * Returns the list of persona names mentioned (e.g. ["Rin", "Mara"]).
    */
-  async shouldAIRespond(threadId: string): Promise<boolean> {
+  detectMentionedPersonas(content: string): string[] {
+    const mentioned: string[] = [];
+    for (const name of BOT_PERSONA_NAMES) {
+      if (new RegExp(`@${name}\\b`, 'i').test(content)) {
+        mentioned.push(name);
+      }
+    }
+    return mentioned;
+  },
+
+  /**
+   * Check if AI should respond to this thread.
+   * Returns true if category matches and the selected persona hasn't hit its per-thread cap.
+   */
+  async shouldAIRespond(threadId: string, personaName?: string): Promise<boolean> {
     try {
-      // Fetch thread
       const { data: threadData, error: threadError } = await supabase
         .from('forum_threads')
         .select('*')
@@ -251,32 +265,30 @@ export const forumAIService = {
 
       if (threadError || !threadData) return false;
 
-      // Check if category matches
       if (!AUTO_RESPOND_CATEGORIES.includes(threadData.category)) {
         return false;
       }
 
-      // Check if AI has already posted in this thread
+      // Check per-persona cap in this thread
       const { data: aiPosts, error: postsError } = await supabase
         .from('forum_posts')
-        .select('*')
+        .select('bot_persona_name')
         .eq('thread_id', threadId)
-        .eq('user_id', BOT_USER_ID) as { data: ForumPost[] | null; error: any };
+        .eq('user_id', BOT_USER_ID) as { data: { bot_persona_name: string | null }[] | null; error: any };
 
       if (postsError) return false;
-      if ((aiPosts?.length || 0) >= MAX_AI_POSTS_PER_THREAD) {
-        return false; // Already posted max times
+
+      if (personaName) {
+        // For a specific persona, check that persona's post count in this thread
+        const personaPostCount = (aiPosts || []).filter(p => p.bot_persona_name === personaName).length;
+        if (personaPostCount >= MAX_POSTS_PER_PERSONA_PER_THREAD) return false;
+      } else {
+        // For random persona selection, just check total isn't overwhelming
+        if ((aiPosts?.length || 0) >= MAX_POSTS_PER_PERSONA_PER_THREAD * BOT_PERSONA_NAMES.length) return false;
       }
 
-      // Check if thread has enough content to respond to
-      if (threadData.description && threadData.description.length >= MIN_QUESTION_LENGTH) {
-        return true;
-      }
-
-      // Check if there are recent user posts
-      if (threadData.reply_count > 0) {
-        return true;
-      }
+      if (threadData.description && threadData.description.length >= MIN_QUESTION_LENGTH) return true;
+      if (threadData.reply_count > 0) return true;
 
       return false;
     } catch (err) {
@@ -327,13 +339,21 @@ export const forumAIService = {
   /**
    * Generate an AI response to a forum thread
    * Uses the existing AI service infrastructure (OpenRouter)
+   * If forcedPersonaName is provided, that persona will be used instead of a random one.
    */
-  async generateAIResponse(context: ThreadContext): Promise<{ text: string; persona: BotPersona } | null> {
+  async generateAIResponse(context: ThreadContext, forcedPersonaName?: string): Promise<{ text: string; persona: BotPersona } | null> {
     try {
       const personas = await getActivePersonas();
-      const persona = personas.length > 0
-        ? personas[Math.floor(Math.random() * personas.length)]
-        : BOT_PERSONAS[0];
+      let persona: BotPersona;
+      if (forcedPersonaName) {
+        persona = personas.find(p => p.name.toLowerCase() === forcedPersonaName.toLowerCase())
+          ?? BOT_PERSONAS.find(p => p.name.toLowerCase() === forcedPersonaName.toLowerCase())
+          ?? (personas.length > 0 ? personas[Math.floor(Math.random() * personas.length)] : BOT_PERSONAS[0]);
+      } else {
+        persona = personas.length > 0
+          ? personas[Math.floor(Math.random() * personas.length)]
+          : BOT_PERSONAS[0];
+      }
 
       // Build conversation context — label posts so bot knows what to reply to
       const recentPosts = context.recentPosts;
@@ -606,53 +626,63 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
   },
 
   /**
-   * Main flow: Check if should respond, generate response, and post it
-   * Returns true if response was successfully posted
+   * Main flow: Check if should respond, generate response, and post it.
+   * If forcedPersonaName is provided (e.g. from @mention), that persona is used.
+   * Returns true if response was successfully posted.
    */
-  async autoRespondToThread(threadId: string): Promise<boolean> {
+  async autoRespondToThread(threadId: string, forcedPersonaName?: string): Promise<boolean> {
     try {
       console.log(`[forumAIService] Checking thread ${threadId} for AI response...`);
 
-      // Step 1: Check if AI should respond
-      const shouldRespond = await this.shouldAIRespond(threadId);
+      const shouldRespond = await this.shouldAIRespond(threadId, forcedPersonaName);
       if (!shouldRespond) {
         console.log(`[forumAIService] Thread ${threadId} does not meet response criteria`);
         return false;
       }
 
-      // Step 2: Get thread context
       const context = await this.getThreadContext(threadId);
       if (!context) {
         console.error(`[forumAIService] Failed to get context for thread ${threadId}`);
         return false;
       }
 
-      // Step 2.5: Check daily rate limit
       const limitReached = await this.isDailyLimitReached();
       if (limitReached) {
         console.log(`[forumAIService] Daily post limit reached, skipping thread ${threadId}`);
         return false;
       }
 
-      // Step 3: Generate response
-      const response = await this.generateAIResponse(context);
+      const response = await this.generateAIResponse(context, forcedPersonaName);
       if (!response) {
         console.warn(`[forumAIService] Failed to generate response for thread ${threadId}`);
         return false;
       }
 
-      // Step 4: Post response
       const postedPost = await this.postAIResponse(threadId, response.text, response.persona.name);
       if (!postedPost) {
         console.error(`[forumAIService] Failed to post response to thread ${threadId}`);
         return false;
       }
 
-      console.log(`[forumAIService] Successfully posted AI response to thread ${threadId}`);
+      console.log(`[forumAIService] Successfully posted AI response to thread ${threadId} as ${response.persona.name}`);
       return true;
     } catch (err) {
       console.error('[forumAIService] Unexpected error in autoRespondToThread:', err);
       return false;
+    }
+  },
+
+  /**
+   * Check a newly created post for @mentions of bot personas and respond as each mentioned persona.
+   * Call this after a user creates a post.
+   */
+  async respondToMentions(post: ForumPost): Promise<void> {
+    const mentioned = this.detectMentionedPersonas(post.content);
+    if (mentioned.length === 0) return;
+    const limitReached = await this.isDailyLimitReached();
+    if (limitReached) return;
+    for (const personaName of mentioned) {
+      await this.autoRespondToThread(post.thread_id, personaName);
     }
   },
 
