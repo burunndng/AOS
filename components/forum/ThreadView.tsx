@@ -197,13 +197,20 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
 
       // Trigger AI response (async, don't wait)
       setTimeout(async () => {
-        const responded = await forumAIService.autoRespondToThread(threadId);
-        if (responded && isMounted.current) {
-          // Refresh thread to show AI response (skip view count — internal refetch)
-          const updated = await getThread(threadId, 100, true);
-          if (updated) {
-            setThread(updated);
+        const mentioned = forumAIService.detectMentionedPersonas(newPost.content);
+        let responded = false;
+        if (mentioned.length > 0) {
+          // @mention — each named persona must respond
+          for (const personaName of mentioned) {
+            const ok = await forumAIService.autoRespondToThread(threadId, personaName);
+            if (ok) responded = true;
           }
+        } else {
+          responded = await forumAIService.autoRespondToThread(threadId);
+        }
+        if (responded && isMounted.current) {
+          const updated = await getThread(threadId, 100, true);
+          if (updated) setThread(updated);
         }
       }, 1000); // Wait 1s before AI responds
     } else if (!newPost) {
