@@ -11,16 +11,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const [phase, setPhase] = useState<'animating' | 'input' | 'granted'>('animating');
   const [inputVal, setInputVal] = useState('');
   const [error, setError] = useState(false);
-  const [labelVisible, setLabelVisible] = useState(false);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
-
-  useEffect(() => {
-    if (phase === 'input') {
-      const t = setTimeout(() => setLabelVisible(true), 200);
-      return () => clearTimeout(t);
-    }
-  }, [phase]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -30,14 +22,20 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     let rafId: number;
     let frame = 0;
 
+    // HiDPI support
+    const dpr = window.devicePixelRatio || 1;
+
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     window.addEventListener('resize', resize);
     resize();
 
-    // ── Geometry ──────────────────────────────────────────────────
+    // ── Geometry ──────────────────────────────────────────────
     function octoPts(cx: number, cy: number, r: number) {
       return Array.from({ length: 8 }, (_, i) => {
         const a = (Math.PI / 4) * i - Math.PI / 2;
@@ -45,49 +43,48 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       });
     }
 
-    // star edges (skip-2) + outer ring
-    function octoEdges(pts: { x: number; y: number }[]) {
+    function octoEdges() {
       const e: [number, number][] = [];
-      for (let i = 0; i < 8; i++) e.push([i, (i + 2) % 8]); // inner star
-      for (let i = 0; i < 8; i++) e.push([i, (i + 1) % 8]); // outer ring
+      for (let i = 0; i < 8; i++) e.push([i, (i + 2) % 8]); // star
+      for (let i = 0; i < 8; i++) e.push([i, (i + 1) % 8]); // ring
       return e;
     }
 
-    // ── Fracture lines ────────────────────────────────────────────
+    // ── Fracture rays ─────────────────────────────────────────
+    const W = () => window.innerWidth;
+    const H = () => window.innerHeight;
+
     class Ray {
       x: number; y: number; angle: number;
-      speed: number; len: number; maxLen: number; done: boolean;
-      opacity: number;
-      constructor(x: number, y: number, angle: number, fast = false) {
+      speed: number; len = 0; maxLen: number; done = false;
+      opacity: number; width: number;
+      constructor(x: number, y: number, angle: number) {
         this.x = x; this.y = y; this.angle = angle;
-        this.speed = fast ? Math.random() * 3 + 1.5 : Math.random() * 1.8 + 0.6;
-        this.len = 0;
-        this.maxLen = Math.random() * Math.max(canvas.width, canvas.height) * 0.55 + 60;
-        this.done = false;
-        this.opacity = Math.random() * 0.35 + 0.15;
+        this.speed = Math.random() * 4 + 2;
+        this.maxLen = Math.random() * Math.max(W(), H()) * 0.5 + 80;
+        this.opacity = Math.random() * 0.4 + 0.15;
+        this.width = Math.random() < 0.15 ? 1.0 : 0.5;
       }
       update() {
         if (this.len < this.maxLen) this.len += this.speed;
         else this.done = true;
       }
-      draw(ctx: CanvasRenderingContext2D) {
+      draw(c: CanvasRenderingContext2D) {
         const ex = this.x + Math.cos(this.angle) * this.len;
         const ey = this.y + Math.sin(this.angle) * this.len;
-        const grad = ctx.createLinearGradient(this.x, this.y, ex, ey);
-        // warm gold → ghostly ivory fade
-        grad.addColorStop(0, `rgba(210, 180, 120, ${this.opacity})`);
-        grad.addColorStop(0.4, `rgba(240, 220, 170, ${this.opacity * 0.6})`);
-        grad.addColorStop(1, `rgba(255, 245, 220, 0)`);
-        ctx.beginPath();
-        ctx.moveTo(this.x, this.y);
-        ctx.lineTo(ex, ey);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = Math.random() < 0.12 ? 1.2 : 0.6;
-        // very subtle, tight glow — divine light, not neon
-        ctx.shadowBlur = 6;
-        ctx.shadowColor = 'rgba(220, 195, 130, 0.3)';
-        ctx.stroke();
-        ctx.shadowBlur = 0;
+        const g = c.createLinearGradient(this.x, this.y, ex, ey);
+        g.addColorStop(0, `rgba(225, 200, 140, ${this.opacity})`);
+        g.addColorStop(0.5, `rgba(245, 230, 185, ${this.opacity * 0.5})`);
+        g.addColorStop(1, 'rgba(255,250,230,0)');
+        c.beginPath();
+        c.moveTo(this.x, this.y);
+        c.lineTo(ex, ey);
+        c.strokeStyle = g;
+        c.lineWidth = this.width;
+        c.shadowBlur = 4;
+        c.shadowColor = 'rgba(225,200,140,0.2)';
+        c.stroke();
+        c.shadowBlur = 0;
       }
     }
 
@@ -95,132 +92,122 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     let raysSpawned = false;
     let transitioned = false;
 
-    // Slow, ceremonial: ~480 frames = ~8s at 60fps
-    const DRAW_FRAMES = 480;
-    const HOLD_FRAMES = 60; // ~1s hold before fracture
+    // ~4s octogram draw at 60fps, 0.5s hold, then rays
+    const DRAW_FRAMES = 240;
+    const HOLD_FRAMES = 30;
     let holdFrame = 0;
+
+    const edges = octoEdges();
+    const totalEdges = edges.length;
 
     const animate = () => {
       frame++;
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      const r = Math.min(canvas.width, canvas.height) * 0.17;
+      const cx = W() / 2;
+      const cy = H() / 2;
+      const r = Math.min(W(), H()) * 0.16;
 
-      // Very slow fade — trails linger long, creating an ethereal buildup
-      ctx.fillStyle = 'rgba(3, 3, 4, 0.06)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Gentle fade
+      ctx.fillStyle = 'rgba(2,2,3,0.08)';
+      ctx.fillRect(0, 0, W(), H());
 
       const pts = octoPts(cx, cy, r);
-      const edges = octoEdges(pts);
-      const total = edges.length;
 
       if (frame <= DRAW_FRAMES) {
         const progress = frame / DRAW_FRAMES;
-        const eDone = Math.floor(progress * total);
-        const frac = (progress * total) - eDone;
+        const eDone = Math.floor(progress * totalEdges);
+        const frac = (progress * totalEdges) - eDone;
 
         ctx.save();
-        ctx.lineWidth = 0.8;
 
-        // Draw completed edges
         for (let i = 0; i < eDone; i++) {
           const [a, b] = edges[i];
-          const isInner = i < 8;
-          // Inner star: warm gold. Outer ring: cooler ivory.
-          ctx.strokeStyle = isInner
-            ? `rgba(210, 175, 100, 0.75)`
-            : `rgba(220, 210, 185, 0.45)`;
-          ctx.shadowBlur = isInner ? 8 : 4;
-          ctx.shadowColor = isInner
-            ? 'rgba(220, 185, 110, 0.25)'
-            : 'rgba(230, 220, 195, 0.15)';
+          const inner = i < 8;
+          ctx.lineWidth = inner ? 1.0 : 0.7;
+          ctx.strokeStyle = inner
+            ? 'rgba(220,190,115,0.8)'
+            : 'rgba(200,195,170,0.5)';
+          ctx.shadowBlur = inner ? 10 : 5;
+          ctx.shadowColor = inner
+            ? 'rgba(220,190,115,0.3)'
+            : 'rgba(200,195,170,0.15)';
           ctx.beginPath();
           ctx.moveTo(pts[a].x, pts[a].y);
           ctx.lineTo(pts[b].x, pts[b].y);
           ctx.stroke();
         }
 
-        // Partial leading edge
-        if (eDone < total) {
+        if (eDone < totalEdges) {
           const [a, b] = edges[eDone];
           const ex = pts[a].x + (pts[b].x - pts[a].x) * frac;
           const ey = pts[a].y + (pts[b].y - pts[a].y) * frac;
-          const isInner = eDone < 8;
-          ctx.strokeStyle = isInner ? `rgba(240, 210, 130, 0.9)` : `rgba(230, 220, 195, 0.6)`;
-          ctx.shadowBlur = 6;
-          ctx.shadowColor = 'rgba(240, 210, 130, 0.3)';
+          ctx.lineWidth = 1.0;
+          ctx.strokeStyle = 'rgba(245,225,150,0.95)';
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = 'rgba(245,225,150,0.35)';
           ctx.beginPath();
           ctx.moveTo(pts[a].x, pts[a].y);
           ctx.lineTo(ex, ey);
           ctx.stroke();
 
-          // Leading point — a tiny, clean glint
+          // glint
           ctx.beginPath();
-          ctx.arc(ex, ey, 1.5, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 248, 220, 0.9)';
-          ctx.shadowBlur = 14;
-          ctx.shadowColor = 'rgba(255, 240, 180, 0.5)';
+          ctx.arc(ex, ey, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,250,225,0.95)';
+          ctx.shadowBlur = 16;
+          ctx.shadowColor = 'rgba(255,240,180,0.6)';
           ctx.fill();
-          ctx.shadowBlur = 0;
         }
+        ctx.shadowBlur = 0;
         ctx.restore();
 
       } else {
-        // Hold + pulse
         holdFrame++;
-        const pulse = 0.82 + 0.18 * Math.sin(holdFrame * 0.06);
+        const pulse = 0.85 + 0.15 * Math.sin(holdFrame * 0.08);
 
         ctx.save();
-        ctx.lineWidth = 0.8;
         edges.forEach(([a, b], i) => {
-          const isInner = i < 8;
-          ctx.strokeStyle = isInner
-            ? `rgba(210, 175, 100, ${0.7 * pulse})`
-            : `rgba(220, 210, 185, ${0.4 * pulse})`;
-          ctx.shadowBlur = isInner ? 8 * pulse : 3 * pulse;
-          ctx.shadowColor = isInner
-            ? 'rgba(210, 175, 100, 0.2)'
-            : 'rgba(220, 210, 185, 0.1)';
+          const inner = i < 8;
+          ctx.lineWidth = inner ? 1.0 : 0.7;
+          ctx.strokeStyle = inner
+            ? `rgba(220,190,115,${0.75 * pulse})`
+            : `rgba(200,195,170,${0.45 * pulse})`;
+          ctx.shadowBlur = inner ? 10 * pulse : 4 * pulse;
+          ctx.shadowColor = inner
+            ? 'rgba(220,190,115,0.25)'
+            : 'rgba(200,195,170,0.1)';
           ctx.beginPath();
           ctx.moveTo(pts[a].x, pts[a].y);
           ctx.lineTo(pts[b].x, pts[b].y);
           ctx.stroke();
         });
+        ctx.shadowBlur = 0;
         ctx.restore();
 
-        // Spawn fracture rays after hold
         if (holdFrame >= HOLD_FRAMES && !raysSpawned) {
           raysSpawned = true;
           pts.forEach(p => {
-            const count = Math.floor(Math.random() * 4) + 3;
-            for (let k = 0; k < count; k++) {
+            for (let k = 0; k < 4; k++) {
               const base = Math.atan2(p.y - cy, p.x - cx);
-              const angle = base + (Math.random() - 0.5) * 1.4;
-              rays.push(new Ray(p.x, p.y, angle));
+              rays.push(new Ray(p.x, p.y, base + (Math.random() - 0.5) * 1.3));
             }
           });
-          // A few rays from near-center
-          for (let k = 0; k < 8; k++) {
-            const angle = Math.random() * Math.PI * 2;
-            const d = Math.random() * r * 0.35;
-            rays.push(new Ray(
-              cx + Math.cos(angle) * d,
-              cy + Math.sin(angle) * d,
-              angle
-            ));
+          for (let k = 0; k < 10; k++) {
+            const a = Math.random() * Math.PI * 2;
+            const d = Math.random() * r * 0.3;
+            rays.push(new Ray(cx + Math.cos(a) * d, cy + Math.sin(a) * d, a));
           }
         }
 
         if (raysSpawned) {
           let allDone = true;
-          rays.forEach(ray => {
+          for (const ray of rays) {
             ray.update();
             ray.draw(ctx);
             if (!ray.done) allDone = false;
-          });
+          }
           if (allDone && !transitioned && phaseRef.current === 'animating') {
             transitioned = true;
-            setTimeout(() => setPhase('input'), 600);
+            setTimeout(() => setPhase('input'), 300);
           }
         }
       }
@@ -239,7 +226,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     e.preventDefault();
     if (inputVal.trim().toLowerCase() === CORRECT_CODE) {
       setPhase('granted');
-      setTimeout(onAccessGranted, 900);
+      setTimeout(onAccessGranted, 800);
     } else {
       setError(true);
       setInputVal('');
@@ -247,7 +234,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     }
   };
 
-  const inputVisible = phase === 'input' || phase === 'granted';
+  const show = phase === 'input' || phase === 'granted';
 
   return (
     <div className="gate-root">
@@ -255,18 +242,12 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       <div className="gate-noise" />
       <canvas ref={canvasRef} className="gate-canvas" />
 
-      <div
-        className="gate-ui"
-        style={{
-          opacity: inputVisible ? 1 : 0,
-          transform: inputVisible ? 'translateY(0)' : 'translateY(10px)',
-          pointerEvents: phase === 'input' ? 'auto' : 'none',
-        }}
-      >
-        <p className={`gate-label${labelVisible ? ' gate-label--visible' : ''}`}>
-          Enter Code
-        </p>
-        <form onSubmit={handleSubmit}>
+      <div className={`gate-ui${show ? ' gate-ui--show' : ''}`}
+           style={{ pointerEvents: phase === 'input' ? 'auto' : 'none' }}>
+        {/* Dark backing so text is always legible */}
+        <div className="gate-backdrop" />
+        <p className="gate-label">Enter Code</p>
+        <form onSubmit={handleSubmit} className="gate-form">
           <input
             type="password"
             value={inputVal}
@@ -275,118 +256,120 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             autoFocus
             autoComplete="off"
             spellCheck={false}
+            placeholder="..."
           />
         </form>
         {error && <p className="gate-denied">denied</p>}
       </div>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&display=swap');
 
         .gate-root {
-          position: fixed;
-          inset: 0;
-          background: #020202;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          z-index: 9999;
-          overflow: hidden;
+          position: fixed; inset: 0;
+          background: #020203;
+          display: flex; justify-content: center; align-items: center;
+          z-index: 9999; overflow: hidden;
         }
         .gate-canvas {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
+          position: absolute; inset: 0; z-index: 1;
         }
-        /* Vignette — deepens the void */
         .gate-vignette {
-          position: absolute;
-          inset: 0;
-          z-index: 3;
-          pointer-events: none;
-          background: radial-gradient(
-            ellipse at center,
-            transparent 30%,
-            rgba(0,0,0,0.55) 70%,
-            rgba(0,0,0,0.88) 100%
-          );
+          position: absolute; inset: 0; z-index: 3; pointer-events: none;
+          background: radial-gradient(ellipse at center, transparent 25%, rgba(0,0,0,0.5) 65%, rgba(0,0,0,0.85) 100%);
         }
-        /* Very faint grain */
         .gate-noise {
-          position: absolute;
-          inset: 0;
-          z-index: 2;
-          pointer-events: none;
-          opacity: 0.028;
+          position: absolute; inset: 0; z-index: 2; pointer-events: none;
+          opacity: 0.03;
           background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
+
+        /* UI container */
         .gate-ui {
-          position: relative;
-          z-index: 10;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 20px;
-          transition: opacity 0.9s ease, transform 0.9s ease;
+          position: relative; z-index: 10;
+          display: flex; flex-direction: column; align-items: center;
+          gap: 18px;
+          opacity: 0;
+          transform: translateY(8px);
+          transition: opacity 0.7s ease, transform 0.7s ease;
         }
-        /* Label — Cormorant Garamond, warm ivory, elegant */
+        .gate-ui--show {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        /* Dark semi-transparent backdrop behind label+input */
+        .gate-backdrop {
+          position: absolute;
+          inset: -28px -48px;
+          background: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.4) 70%, transparent 100%);
+          border-radius: 8px;
+          z-index: -1;
+        }
+
+        /* Label — bright warm white, clearly visible */
         .gate-label {
           font-family: 'Cormorant Garamond', Georgia, serif;
-          font-size: 13px;
-          font-weight: 300;
-          letter-spacing: 7px;
-          text-transform: uppercase;
-          color: rgba(230, 215, 170, 0);
-          margin: 0;
-          transition: color 1.4s ease;
-          user-select: none;
-        }
-        .gate-label--visible {
-          color: rgba(230, 215, 170, 0.82);
-        }
-        /* Input — just an underline, monospace, minimal */
-        .gate-input {
-          background: transparent;
-          border: none;
-          border-bottom: 1px solid rgba(210, 180, 110, 0.28);
-          color: rgba(235, 220, 175, 0.9);
-          padding: 8px 4px;
-          font-family: 'Courier New', monospace;
-          font-size: 15px;
+          font-size: 16px;
+          font-weight: 400;
           letter-spacing: 8px;
+          text-transform: uppercase;
+          color: rgba(240, 230, 200, 0.95);
+          margin: 0;
+          user-select: none;
+          text-shadow: 0 0 20px rgba(220,195,130,0.3);
+        }
+
+        .gate-form { display: flex; }
+
+        /* Input — visible border, warm tones */
+        .gate-input {
+          background: rgba(10,10,12,0.7);
+          border: 1px solid rgba(200,175,110,0.4);
+          border-radius: 4px;
+          color: rgba(245,235,200,0.95);
+          padding: 12px 24px;
+          font-family: 'Cormorant Garamond', Georgia, serif;
+          font-size: 16px;
+          letter-spacing: 6px;
           outline: none;
           text-align: center;
-          width: 200px;
-          caret-color: rgba(230, 210, 150, 0.7);
-          transition: border-color 0.4s ease;
+          width: 220px;
+          caret-color: rgba(230,210,150,0.8);
+          transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .gate-input::placeholder {
+          color: rgba(200,185,140,0.35);
+          letter-spacing: 12px;
         }
         .gate-input:focus {
-          border-bottom-color: rgba(220, 190, 120, 0.6);
+          border-color: rgba(220,195,130,0.65);
+          box-shadow: 0 0 20px rgba(220,195,130,0.1);
         }
         .gate-input--error {
-          border-bottom-color: rgba(180, 100, 80, 0.7) !important;
-          animation: gate-shake 0.55s ease;
+          border-color: rgba(190,90,70,0.65) !important;
+          box-shadow: 0 0 16px rgba(190,90,70,0.15) !important;
+          animation: gate-shake 0.5s ease;
         }
-        /* "denied" — tiny, lowercase, muted red */
+
         .gate-denied {
           font-family: 'Cormorant Garamond', Georgia, serif;
-          font-size: 10px;
-          font-weight: 300;
-          letter-spacing: 5px;
-          color: rgba(180, 90, 70, 0.7);
+          font-size: 11px; font-weight: 300; letter-spacing: 5px;
+          color: rgba(200,100,80,0.8);
           margin: 0;
+          text-transform: lowercase;
           animation: gate-fade 0.3s ease;
         }
+
         @keyframes gate-shake {
           0%,100% { transform: translateX(0); }
-          20%     { transform: translateX(-7px); }
-          40%     { transform: translateX(7px); }
-          60%     { transform: translateX(-4px); }
-          80%     { transform: translateX(4px); }
+          20% { transform: translateX(-7px); }
+          40% { transform: translateX(7px); }
+          60% { transform: translateX(-4px); }
+          80% { transform: translateX(4px); }
         }
         @keyframes gate-fade {
-          from { opacity: 0; }
-          to   { opacity: 1; }
+          from { opacity: 0; } to { opacity: 1; }
         }
       `}</style>
     </div>
