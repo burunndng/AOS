@@ -1,5 +1,17 @@
 # LEARNINGS.md Index
 
+## Database Patterns
+
+### [Use database triggers for atomic counter maintenance — 2026-03-08]
+What: When a junction table tracks relationships (e.g., post_likes) and you need to maintain a denormalized counter (likes_count on posts), use a trigger on INSERT/DELETE instead of app-level updates. Eliminates race conditions where insert succeeds but count update fails.
+Where: `supabase/migrations/20260309_add_post_likes_table.sql`, `forum_posts_update_likes_count()` trigger function
+Reuse when: Denormalizing counts for performance (querying count is faster than SELECT COUNT(*) join). Triggers guarantee atomicity; RLS policies prevent unauthorized manipulation. Use GREATEST() to prevent negative counts.
+
+### [Migration column additions need atomic ordering — 2026-03-08]
+What: When adding a UNIQUE column, first add without constraint, populate values, then add UNIQUE. Adding UNIQUE to an empty column fails or causes 500 errors in Supabase (NULL uniqueness ambiguity). Also: use `public.table_name` schema prefix for clarity, and `IF NOT EXISTS` clauses to make migrations idempotent.
+Where: `supabase/migrations/20260308_add_username_field.sql` (corrected version)
+Reuse when: Adding UNIQUE/NOT NULL columns to existing tables — order matters; plan ALTER stages carefully.
+
 ## UI Patterns
 
 ### [Profile stat sections need semantic grouping — 2026-03-08]

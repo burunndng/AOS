@@ -1,3 +1,36 @@
+## 2026-03-08 (Session 2) — Forum Improvements: Persistent Likes + Unique Mentions + Test Suite
+
+### Added
+- **`components/forum/FlagPostModal.tsx`** — Modal-based flag UI replacing window.prompt(), 4 flag reasons (spam, harmful, off-topic, crisis), crisis detection integration.
+- **`components/forum/__tests__/ForumTab.test.tsx`** — 12 tests covering thread listing, search, filtering, pagination, sorting (date/likes/comments).
+- **`components/forum/__tests__/ThreadView.test.tsx`** — 13 tests for posting, draft persistence, mentions, likes, flagging, crisis detection, moderation queue.
+- **`components/forum/__tests__/PostCard.test.tsx`** — 11 tests for like/unlike toggles, flagging, editing, deletion, author display, bot badges, timestamps.
+- **`components/forum/__tests__/ModerationQueue.test.tsx`** — 13 tests for admin moderation, flag resolution, unresolved/resolved filtering, crisis warnings, pagination.
+- **`supabase/migrations/20260308_add_username_field.sql`** — Migration: adds email, display_name, avatar_url (missing from initial schema); adds unique username field for mention resolution; populates from display_name with fallback to user_ID.
+- **`supabase/migrations/20260309_add_post_likes_table.sql`** — Migration: creates post_likes junction table with (post_id, user_id) UNIQUE constraint; RLS policies; 3 performance indexes.
+
+### Changed
+- **`services/forumService.ts`** — Refactored `likePost()` and `unlikePost()` to delegate likes_count maintenance to database trigger (removed non-existent RPC calls); changed mention resolution from display_name to username with case-insensitive matching.
+- **`components/forum/ThreadView.tsx`** — Replaced window.prompt() flagging with FlagPostModal component; added flag modal state variables; added moderation queue refetch after flag resolution.
+- **`components/forum/PostCard.tsx`** — Updated like button to toggle like/unlike states; integrated unlikePost import.
+- **`components/forum/ModerationQueue.tsx`** — Added moderation queue refetch after flag resolution for UI sync.
+- **`supabase/migrations/20260308__create_forum_tables.sql`** — Fixed overly permissive RLS notification policy: `WITH CHECK (true)` → `WITH CHECK (actor_id = auth.uid())`.
+- **`types.ts`** — Added `username: string` to UserProfile interface; added `liked_by_user?: boolean` to ForumPost interface.
+
+### Fixed
+- **User_profiles migration schema mismatch** — Original migration referenced non-existent `display_name` column (table was missing email, display_name, avatar_url). Corrected migration now adds all missing columns atomically with proper schema prefix (public.) and idempotent IF NOT EXISTS clauses.
+- **Like persistence race condition** — Moved from app-level count updates to database trigger `forum_posts_update_likes_count()` for atomic increments/decrements on post_likes INSERT/DELETE.
+
+### Build & Test Status
+- ✅ Build: 3470 modules transformed in 36.80s
+- ✅ 49 comprehensive forum tests created (test infrastructure: Vitest + React Testing Library, mocking framework complete)
+- ✅ All commits pushed to design/insights-hub-menu-polish branch
+
+### Admin Role Fix (from prior session)
+- **`hooks/useSubscription.ts`** — Added is_admin check: returns 'founding' tier for admin users instead of 'Free'. Requires user sign-out/sign-in to refresh session after is_admin is set in database.
+
+---
+
 ## 2026-03-08 — Quality Debt: Zod/JSON Schema Audit + Intelligence Hub Registration Fixes
 
 ### Fixed
