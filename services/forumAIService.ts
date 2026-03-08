@@ -451,8 +451,8 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
       ]);
 
       // --- Post comments until daily minimum is met ---
-      const dailyLimit = botConfig.posts_per_day;
-      const commentsNeeded = Math.min(dailyLimit, DAILY_COMMENT_MIN) - commentCount;
+      const repliesLimit = botConfig.replies_per_day ?? DAILY_COMMENT_MIN;
+      const commentsNeeded = repliesLimit - commentCount;
       if (commentsNeeded > 0) {
         // Shuffle all threads and try to post to them
         const candidates = [...threads]
@@ -491,7 +491,7 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
    * Creates a forum post as the bot user
    * Note: Database trigger automatically increments thread reply_count
    */
-  async postAIResponse(threadId: string, content: string): Promise<ForumPost | null> {
+  async postAIResponse(threadId: string, content: string, personaName?: string): Promise<ForumPost | null> {
     try {
       // Use server-side API to bypass RLS — bot user_id ≠ auth.uid() in the browser
       const { data: { session } } = await supabase.auth.getSession();
@@ -504,6 +504,7 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
         body: JSON.stringify({
           threadId,
           content,
+          personaName,
         }),
       });
 
@@ -558,7 +559,7 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
       }
 
       // Step 4: Post response
-      const postedPost = await this.postAIResponse(threadId, response.text);
+      const postedPost = await this.postAIResponse(threadId, response.text, response.persona.name);
       if (!postedPost) {
         console.error(`[forumAIService] Failed to post response to thread ${threadId}`);
         return false;

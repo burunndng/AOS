@@ -704,6 +704,15 @@ export default function ProfileTab() {
                       className="w-20 px-3 py-1.5 bg-stone-800 border border-stone-700 rounded-lg text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50"
                     />
                   </div>
+                  <div className="flex items-center gap-3">
+                    <label className="text-sm text-stone-300 w-28 flex-shrink-0">Replies / day</label>
+                    <input
+                      type="number" min={0} max={100}
+                      value={botConfig.replies_per_day ?? 15}
+                      onChange={(e) => setBotConfig({ ...botConfig, replies_per_day: Math.max(0, Math.min(100, Number(e.target.value))) })}
+                      className="w-20 px-3 py-1.5 bg-stone-800 border border-stone-700 rounded-lg text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                    />
+                  </div>
                   <div>
                     <p className="text-sm text-stone-300 mb-2">Active personas</p>
                     <div className="flex flex-wrap gap-2">
