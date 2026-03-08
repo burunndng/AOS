@@ -127,6 +127,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
   };
 
   const getUserName = () => {
+    if (isAIPost && post.bot_persona_name) return post.bot_persona_name;
     return post.author?.display_name || post.author?.email?.split('@')[0] || 'Anonymous';
   };
 
@@ -153,7 +154,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
               {isAIPost && (
                 <span className="px-2 py-0.5 rounded-full bg-amber-900/40 border border-amber-700/50 text-xs font-medium text-amber-300 flex items-center gap-1">
                   <Bot size={10} />
-                  AI Coach
+                  {post.bot_persona_name ? `${post.bot_persona_name} · AI` : 'AI Coach'}
                 </span>
               )}
               {!isAIPost && post.author?.subscription_tier === 'pro' && (
