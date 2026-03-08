@@ -20,7 +20,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
 import { wizardSessionService } from '../../services/wizardSessionService';
 import { getUserThreads, getUserPosts } from '../../services/forumService';
-import { fetchAppStats, fetchBotConfig, updateBotConfig, getBotConfigFromDB, updateBotConfigInDB, fetchRecentBotPosts, type BotConfig } from '../../services/adminService';
+import { fetchAppStats, fetchBotConfig, updateBotConfig, getBotConfigFromDB, updateBotConfigInDB, fetchRecentBotPosts, type BotConfig, type BotPersona } from '../../services/adminService';
 import { forumAIService } from '../../services/forumAIService';
 import { BOT_PERSONA_NAMES } from '../../services/forumAIService';
 import { useSubscription } from '../../hooks/useSubscription';
@@ -115,6 +115,7 @@ export default function ProfileTab() {
   const [botConfigSaved, setBotConfigSaved] = useState(false);
   const [botPosts, setBotPosts] = useState<{ id: string; content: string; created_at: string; thread_id: string }[]>([]);
   const [botConfigSaveTimeout, setBotConfigSaveTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [expandedPersona, setExpandedPersona] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -729,6 +730,53 @@ export default function ProfileTab() {
                       })}
                     </div>
                   </div>
+                  {/* Persona Editor */}
+                  <div>
+                    <p className="text-sm text-stone-300 mb-2">Edit personas</p>
+                    <div className="space-y-2">
+                      {(botConfig.personas ?? []).map((persona: BotPersona, idx: number) => (
+                        <div key={persona.name} className="border border-stone-700 rounded-lg overflow-hidden">
+                          <button
+                            onClick={() => setExpandedPersona(expandedPersona === persona.name ? null : persona.name)}
+                            className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-stone-800/50 transition-colors"
+                          >
+                            <span className="text-xs font-medium text-stone-300">{persona.name}</span>
+                            <span className="text-xs text-stone-500">{expandedPersona === persona.name ? '▲' : '▼'}</span>
+                          </button>
+                          {expandedPersona === persona.name && (
+                            <div className="px-3 pb-3 space-y-2 border-t border-stone-700">
+                              <div className="pt-2">
+                                <label className="text-xs text-stone-500 mb-1 block">Name</label>
+                                <input
+                                  value={persona.name}
+                                  onChange={(e) => {
+                                    const updated = [...(botConfig.personas ?? [])];
+                                    updated[idx] = { ...updated[idx], name: e.target.value };
+                                    setBotConfig({ ...botConfig, personas: updated });
+                                  }}
+                                  className="w-full px-2 py-1.5 bg-stone-900 border border-stone-700 rounded text-stone-100 text-xs focus:outline-none focus:ring-1 focus:ring-amber-400/50"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-xs text-stone-500 mb-1 block">System prompt</label>
+                                <textarea
+                                  value={persona.systemPrompt}
+                                  rows={5}
+                                  onChange={(e) => {
+                                    const updated = [...(botConfig.personas ?? [])];
+                                    updated[idx] = { ...updated[idx], systemPrompt: e.target.value };
+                                    setBotConfig({ ...botConfig, personas: updated });
+                                  }}
+                                  className="w-full px-2 py-1.5 bg-stone-900 border border-stone-700 rounded text-stone-100 text-xs focus:outline-none focus:ring-1 focus:ring-amber-400/50 resize-y"
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
                   <button
                     onClick={handleSaveBotConfig}
                     className="px-4 py-1.5 bg-amber-700 hover:bg-amber-600 text-stone-950 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2"
