@@ -7,8 +7,9 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { ForumPost } from '../../types';
-import { Clock, Edit2, Trash2, Save, X, Bot, Star, Crown, Quote } from 'lucide-react';
+import { Clock, Edit2, Trash2, Save, X, Bot, Star, Crown, Quote, Heart, Flag } from 'lucide-react';
 import { forumAIService } from '../../services/forumAIService';
+import { likePost } from '../../services/forumService';
 import { formatTimeAgo } from '../../utils/formatters';
 
 const WIZARD_SLUGS = new Set([
@@ -47,17 +48,34 @@ interface PostCardProps {
   onEdit: (postId: string, newContent: string) => Promise<void>;
   onDelete: (postId: string) => Promise<void>;
   onQuote?: (content: string, authorName: string) => void;
+  onFlag?: (postId: string, threadId: string) => void;
 }
 
-export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuote }: PostCardProps) {
+export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuote, onFlag }: PostCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(post.content);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [likesCount, setLikesCount] = useState(post.likes_count || 0);
+  const [liking, setLiking] = useState(false);
+  const [liked, setLiked] = useState(false);
 
   const isOwnPost = currentUserId === post.user_id;
   const isAIPost = forumAIService.isAIPost(post.user_id);
   const practiceMentions = extractPracticeMentions(post.content);
+
+  const handleLike = async () => {
+    if (liking || isOwnPost || !currentUserId) return;
+    setLiking(true);
+    setLikesCount((c) => c + 1);
+    setLiked(true);
+    const success = await likePost(post.id);
+    if (!success) {
+      setLikesCount((c) => c - 1);
+      setLiked(false);
+    }
+    setLiking(false);
+  };
 
   const handleSave = async () => {
     if (!editContent.trim() || saving) return;
@@ -248,7 +266,68 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
           [&_code]:bg-stone-800 [&_code]:text-amber-300 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs
           [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0
         ">
-          <ReactMarkdown>{post.content}</ReactMarkdown>
+          <ReactMarkdown
+            components={{
+              // Highlight @mentions as amber spans
+              p: ({ children, ...props }) => {
+                const processChildren = (child: React.ReactNode): React.ReactNode => {
+                  if (typeof child !== 'string') return child;
+                  const parts = child.split(/(@\w+)/g);
+                  if (parts.length === 1) return child;
+                  return parts.map((part, i) =>
+                    part.startsWith('@') ? (
+                      <span key={i} className="text-amber-400 font-medium">{part}</span>
+                    ) : (
+                      part
+                    )
+                  );
+                };
+                const processed = Array.isArray(children)
+                  ? children.map(processChildren)
+                  : processChildren(children);
+                return <p {...props}>{processed}</p>;
+              },
+            }}
+          >
+            {post.content}
+          </ReactMarkdown>
+        </div>
+      )}
+
+      {/* Like & Flag Actions */}
+      {!isEditing && (
+        <div className="flex items-center justify-between mt-3 pt-2 border-t border-stone-800/50">
+          <div className="flex items-center gap-3">
+            {/* Like Button */}
+            <button
+              onClick={handleLike}
+              disabled={isOwnPost || !currentUserId || liking}
+              className={`
+                flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs transition-all duration-200
+                ${liked
+                  ? 'text-amber-400'
+                  : isOwnPost || !currentUserId
+                    ? 'text-stone-600 cursor-not-allowed'
+                    : 'text-stone-500 hover:text-amber-400 hover:bg-stone-800/50'
+                }
+              `}
+              title={isOwnPost ? 'Cannot like your own post' : 'Resonate'}
+            >
+              <Heart size={14} className={`transition-transform duration-200 ${liked ? 'fill-amber-400 scale-110' : ''}`} />
+              {likesCount > 0 && <span>{likesCount}</span>}
+            </button>
+          </div>
+
+          {/* Flag (non-authors only) */}
+          {onFlag && !isOwnPost && currentUserId && (
+            <button
+              onClick={() => onFlag(post.id, post.thread_id)}
+              className="flex items-center gap-1 px-2 py-1 rounded-md text-xs text-stone-600 hover:text-rose-400 hover:bg-stone-800/50 transition-colors"
+              title="Flag post"
+            >
+              <Flag size={12} />
+            </button>
+          )}
         </div>
       )}
     </div>
