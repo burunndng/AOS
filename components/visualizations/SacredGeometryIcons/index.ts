@@ -133,3 +133,15 @@ export { default as PhaseWheelIcon } from './PhaseWheelIcon';
 export { default as DefusionPrismIcon } from './DefusionPrismIcon';
 export { default as RelationalWebIcon } from './RelationalWebIcon';
 export { default as NonDualEyeIcon } from './NonDualEyeIcon';
+
+// SET 19: Expanded Sacred Architecture Icons
+export { default as MetatronCubeIcon } from './MetatronCubeIcon';
+export { default as FibonacciSpiralIcon } from './FibonacciSpiralIcon';
+export { default as EnneagramStarIcon } from './EnneagramStarIcon';
+export { default as SriYantraIcon } from './SriYantraIcon';
+export { default as TorusFieldIcon } from './TorusFieldIcon';
+export { default as LabyrinthPathIcon } from './LabyrinthPathIcon';
+export { default as SeptagramIcon } from './SeptagramIcon';
+export { default as TetractysIcon } from './TetractysIcon';
+export { default as LemniscateNodeIcon } from './LemniscateNodeIcon';
+export { default as IcosahedronIcon } from './IcosahedronIcon';
