@@ -12,7 +12,7 @@ import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { callInceptionMercuryJson } from '../../services/ai/aiCore';
 import { wizardSessionService } from '../../services/wizardSessionService';
 import VoidEclipseIcon from '../visualizations/SacredGeometryIcons/VoidEclipseIcon';
 import {
@@ -456,7 +456,7 @@ What the user admires about them: ${draft.admiredDescription}
   ]
 }`;
 
-      const result = await callGrokThenAIJson<QualityExtraction>(
+      const result = await callInceptionMercuryJson<QualityExtraction>(
         'GoldenShadowWizard.extractGoldenQualities',
         prompt,
         'qwen-fallback-default',
@@ -512,7 +512,7 @@ Probing answer context: ${draft.probingAnswers}
   "attributionPattern": "Crediting external factors for successes while internalising failures as personal deficits."
 }`;
 
-      const result = await callGrokThenAIJson<GoldenShadowAnalysis>(
+      const result = await callInceptionMercuryJson<GoldenShadowAnalysis>(
         'GoldenShadowWizard.analyzeGoldenResistance',
         prompt,
         'qwen-fallback-default',
@@ -567,7 +567,7 @@ Design ONE small, concrete behavioural experiment they can run this week.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
-      const result = await callGrokThenAIJson<BehavioralExperiment>(
+      const result = await callInceptionMercuryJson<BehavioralExperiment>(
         'GoldenShadowWizard.generateExperiment',
         prompt,
         'qwen-fallback-default',
@@ -651,7 +651,7 @@ Note: Include 1-3 items in suggestedShadowWork and suggestedNextSteps. Use pract
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
-      const raw = await callGrokThenAIJson(
+      const raw = await callInceptionMercuryJson(
         'GoldenShadowWizard.generateInsight',
         prompt,
         'qwen-fallback-default',
