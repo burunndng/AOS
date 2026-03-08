@@ -11,7 +11,9 @@ import React, { useState, useEffect, useCallback, memo } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
+import { useAuth } from '../../contexts/AuthContext';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { wizardSessionService } from '../../services/wizardSessionService';
 import VoidEclipseIcon from '../visualizations/SacredGeometryIcons/VoidEclipseIcon';
 import {
   qualityExtractionSchema,
@@ -302,6 +304,7 @@ interface GoldenShadowWizardProps {
 
 export default function GoldenShadowWizard({ onClose }: GoldenShadowWizardProps) {
   const { setIntegratedInsights } = useInsightsContext();
+  const { user } = useAuth();
 
   // Draft persistence
   const [draft, updateDraft, , clearDraft] = useWizardDraft<GoldenShadowSession>(
@@ -780,6 +783,21 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
         setIntegratedInsights((prev) => [...prev, insight]);
         updateDraft({ linkedInsightId: insight.id, completedAt: new Date().toISOString() });
         saveToHistory({ ...draft, linkedInsightId: insight.id, completedAt: new Date().toISOString() });
+
+        // Persist session to Supabase
+        if (user?.id) {
+          try {
+            await wizardSessionService.saveSession({
+              user_id: user.id,
+              session_id: draft.id,
+              type: 'golden_shadow',
+              content: draft,
+              created_at: draft.dateStarted,
+            });
+          } catch (error) {
+            console.error('[GoldenShadowWizard] Failed to save session:', error);
+          }
+        }
       }
       return;
     }
