@@ -241,7 +241,7 @@ Generate a body-awareness exercise that:
 Return ONLY valid JSON matching this exact schema (no extra keys):
 {
   "title": "exercise title (max 8 words)",
-  "duration": <integer minutes between 5 and 20>,
+  "duration": 12,
   "difficulty": ${difficulty},
   "instructions": "Step-by-step instructions (3-6 sentences). Speak directly to the practitioner using 'you'.",
   "targetRegions": ["array", "of", "2 to 6", "specific body regions"],

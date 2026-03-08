@@ -5,8 +5,8 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, ArrowLeft, ArrowRight, Check, Download, Brain, Shield, Zap, Target, Sparkles, ChevronRight, AlertCircle, RefreshCw, ClipboardList, Activity, Heart, Clock, TrendingUp, MapPin, MessageCircle, Home, Play, Pause } from 'lucide-react';
 import { StorageManager } from '../../.claude/lib/storageManager';
+import { WizardFrame } from '../shared/WizardFrame';
 import type {
   SchemaTestId, SchemaTestResponse, SchemaTestResult,
   SchemaSession, SchemaTestProgress, SchemaUnifiedProfile, IntegratedInsight
@@ -16,7 +16,6 @@ import {
 } from '../../services/schemaTherapyService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { practices } from '../../constants';
-import { detectCrisisLevel } from '../../utils/crisisDetection';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import {
   getSchemaTestItems, getTotalItemCount, SchemaTestItems
@@ -25,8 +24,10 @@ import {
   scoreSchemaTest, scoreCoreSchemaTest, calculateTestProgress, getTestStatus
 } from '../../services/schemaScoring';
 import { TestResultsChat } from '../shared/TestResultsChat';
-import SafetyBanner from '../shared/SafetyBanner';
 import TransformativeArcIcon from '../visualizations/SacredGeometryIcons/TransformativeArcIcon';
+import IdentityPrismIcon from '../visualizations/SacredGeometryIcons/IdentityPrismIcon';
+import PatternMandalaIcon from '../visualizations/SacredGeometryIcons/PatternMandalaIcon';
+import DyadBridgeIcon from '../visualizations/SacredGeometryIcons/DyadBridgeIcon';
 
 interface SchemaDetectiveWizardProps {
   onClose: () => void;
@@ -41,21 +42,21 @@ interface SchemaDetectiveWizardProps {
 type WizardPhase = 'welcome' | 'test-selection' | 'test-questions' | 'analyzing' | 'test-results' | 'unified-profile' | 'synthesis' | 'complete' | 'test-menu';
 
 const TEST_ICONS: Record<SchemaTestId, React.ReactNode> = {
-  'core-schema': <Brain className="w-5 h-5 sm:w-6 sm:h-6" />,
-  'mode-identification': <Shield className="w-5 h-5 sm:w-6 sm:h-6" />,
-  'coping-style': <Zap className="w-5 h-5 sm:w-6 sm:h-6" />,
-  'trigger-pattern': <Target className="w-5 h-5 sm:w-6 sm:h-6" />,
-  'ems': <Brain className="w-5 h-5 sm:w-6 sm:h-6" />,
-  'schema-modes': <Shield className="w-5 h-5 sm:w-6 sm:h-6" />
+  'core-schema': <PatternMandalaIcon className="w-5 h-5 sm:w-6 sm:h-6" />,
+  'mode-identification': <IdentityPrismIcon className="w-5 h-5 sm:w-6 sm:h-6" />,
+  'coping-style': <DyadBridgeIcon className="w-5 h-5 sm:w-6 sm:h-6" />,
+  'trigger-pattern': <TransformativeArcIcon className="w-5 h-5 sm:w-6 sm:h-6" />,
+  'ems': <PatternMandalaIcon className="w-5 h-5 sm:w-6 sm:h-6" />,
+  'schema-modes': <IdentityPrismIcon className="w-5 h-5 sm:w-6 sm:h-6" />
 };
 
 const TEST_COLORS: Record<SchemaTestId, string> = {
-  'core-schema': 'from-amber-900/30 to-amber-800/10 border-amber-500/30 text-amber-400',
-  'mode-identification': 'from-violet-900/30 to-purple-800/10 border-violet-500/30 text-violet-400',
-  'coping-style': 'from-rose-900/30 to-red-800/10 border-rose-500/30 text-rose-400',
-  'trigger-pattern': 'from-emerald-900/30 to-teal-800/10 border-emerald-500/30 text-emerald-400',
-  'ems': 'from-amber-900/30 to-amber-800/10 border-amber-500/30 text-amber-400',
-  'schema-modes': 'from-violet-900/30 to-purple-800/10 border-violet-500/30 text-violet-400'
+  'core-schema': 'from-amber-900/40 to-amber-800/10 border-amber-500/30 text-amber-400',
+  'mode-identification': 'from-violet-900/40 to-purple-800/10 border-violet-500/30 text-violet-400',
+  'coping-style': 'from-rose-900/40 to-red-800/10 border-rose-500/30 text-rose-400',
+  'trigger-pattern': 'from-emerald-900/40 to-teal-800/10 border-emerald-500/30 text-emerald-400',
+  'ems': 'from-amber-900/40 to-amber-800/10 border-amber-500/30 text-amber-400',
+  'schema-modes': 'from-violet-900/40 to-purple-800/10 border-violet-500/30 text-violet-400'
 };
 
 const LIKERT_OPTIONS = [
@@ -109,11 +110,13 @@ export default function SchemaDetectiveWizard({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
-  const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
   const [showInterimModal, setShowInterimModal] = useState(false);
   const [interimResult, setInterimResult] = useState<SchemaTestResult | null>(null);
   const [lastInterimIndex, setLastInterimIndex] = useState(0);
   const [testMode, setTestMode] = useState<'core' | 'full'>('full');
+  
+  // Fake progress state to fit WizardFrame
+  const [currentStepIndex, setCurrentStepIndex] = useState(1);
 
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingSavesRef = useRef<Partial<Record<SchemaTestId, SchemaTestResponse[]>>>({});
@@ -129,7 +132,7 @@ export default function SchemaDetectiveWizard({
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-950/80 backdrop-blur-md p-4 animate-fade-in">
           <div className="bg-stone-900 border border-stone-800/60 rounded-2xl shadow-2xl max-w-md w-full p-6 text-center">
             <div className="w-16 h-16 rounded-full bg-amber-900/20 border border-amber-600/30 flex items-center justify-center mx-auto mb-4">
-              <Activity className="w-8 h-8 text-amber-400" />
+              <span className="text-2xl font-serif text-amber-500">✦</span>
             </div>
             <h3 className="text-xl font-serif text-stone-100 mb-2">Progress Check</h3>
             <p className="text-stone-400 text-sm mb-6 leading-relaxed">You've completed this section. No strong schemas detected yet, which is a healthy sign. Let's keep exploring.</p>
@@ -158,7 +161,7 @@ export default function SchemaDetectiveWizard({
 
           <div className="bg-stone-950/50 border border-stone-800/60 p-4 rounded-xl mb-6">
             <h4 className="text-amber-300 font-semibold mb-2 flex items-center gap-2 text-sm">
-              <Target size={16} /> Possible Activation: {topSchema.name.replace(/-/g, ' ')}
+              <span className="text-amber-500 font-serif">✦</span> Possible Activation: {topSchema.name.replace(/-/g, ' ')}
             </h4>
             <p className="text-sm text-stone-300 leading-relaxed italic">
               "{topSchema.description}"
@@ -170,7 +173,7 @@ export default function SchemaDetectiveWizard({
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3">
-            <button onClick={onClose} className="flex-1 py-3 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-semibold rounded-xl transition-all shadow-lg shadow-amber-900/20">
+            <button onClick={onClose} className="flex-1 py-3 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold rounded-xl transition-all shadow-lg shadow-amber-900/20">
               Continue Full Audit
             </button>
             {testMode === 'core' && (
@@ -236,6 +239,19 @@ export default function SchemaDetectiveWizard({
     return () => clearInterval(interval);
   }, [buildSession, setDraft]);
 
+  const getWizardStep = () => {
+    switch (phase) {
+      case 'welcome': return 1;
+      case 'test-menu': return 2;
+      case 'test-questions': return 3;
+      case 'test-results': return 4;
+      case 'unified-profile': return 5;
+      case 'synthesis': return 6;
+      case 'complete': return 7;
+      default: return 1;
+    }
+  }
+
   const handleStartTest = (testId: SchemaTestId) => {
     const items = getSchemaTestItems(testId);
     setActiveTest(testId); setCurrentTestItems(items); setError(null);
@@ -243,38 +259,14 @@ export default function SchemaDetectiveWizard({
     const batchSize = items.batchSize || 15;
     setCurrentBatchIndex(Math.floor(existingResponses.length / batchSize));
     setPhase('test-questions');
+    setCurrentStepIndex(3);
   };
 
   const handleReturnToMenu = () => {
     setActiveTest(null); setCurrentTestItems(null); setCurrentBatchIndex(0);
     setCurrentQuestionIndex(0); setCurrentAnswer(''); setAnswers([]); setUserNarrative('');
     setError(null); setPhase('test-menu');
-  };
-
-  const handleAnswerQuestion = () => {
-    if (!activeTest || !currentAnswer) return;
-    let questionId: string; let response: string | number; let totalQuestions: number;
-    if (activeTest === 'core-schema') {
-      const currentItem = EMSA_90_ITEMS[currentQuestionIndex];
-      questionId = currentItem.id; response = Number(currentAnswer); totalQuestions = EMSA_90_ITEMS.length;
-    } else {
-      const testDef = SCHEMA_TESTS[activeTest];
-      questionId = `q${currentQuestionIndex + 1}`; response = currentAnswer.trim();
-      totalQuestions = testDef.exampleQuestions.length;
-      if (!response) return;
-    }
-
-    const newAnswer: SchemaTestResponse = { questionId, response, timestamp: Date.now() };
-    const updatedAnswers = [...answers, newAnswer];
-    setAnswers(updatedAnswers);
-    setTestResponses(prev => ({ ...prev, [activeTest]: updatedAnswers }));
-    saveResponsesToStorage(activeTest, updatedAnswers);
-
-    if (currentQuestionIndex < totalQuestions - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1); setCurrentAnswer('');
-    } else {
-      handleCompleteTest();
-    }
+    setCurrentStepIndex(2);
   };
 
   const handleLikertResponse = (questionId: string, value: number) => {
@@ -320,6 +312,7 @@ export default function SchemaDetectiveWizard({
         } catch (err) {}
       }
       setPhase('test-results');
+      setCurrentStepIndex(4);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Scoring failed.');
     } finally {
@@ -372,14 +365,14 @@ export default function SchemaDetectiveWizard({
   const isLastBatch = () => currentBatchIndex === getTotalBatches() - 1;
 
   const { setIntegratedInsights } = useInsightsContext();
-  const handleComplete = async () => {
+  const handleCompleteFinal = async () => {
     const session = buildSession();
     onSave(session);
     try {
       const schemas = Object.values(testResults).flatMap(r => r.schemaScores?.map(s => s.name).join(', ') || []).join(', ');
       const insight = await generateInsightFromSession({
         wizardType: 'Schema Detective', sessionId: session.sessionId, sessionName: `Schema Assessment`,
-        sessionReport: `Completed tests: ${completedTests.join(', ')}\nActivated schemas: ${schemas || 'none'}`,
+        sessionReport: `Completed tests: ${completedTests.join(', ')}\\nActivated schemas: ${schemas || 'none'}`,
         sessionSummary: `Schema therapy assessment with ${completedTests.length} tests`,
         userId: userId || 'anonymous',
         availablePractices: Object.values(practices).flatMap(cat => Array.isArray(cat) ? cat.map(p => ({ id: p.id, name: p.name })) : [])
@@ -416,13 +409,13 @@ const renderWelcome = () => (
 
         <div className="bg-stone-900/40 border border-stone-800/60 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl shadow-stone-950/50 max-w-xl mx-auto text-left">
             <h3 className="text-sm font-sans font-semibold text-amber-300 flex items-center gap-2">
-                <span className="text-amber-500">✦</span> Your Journey Starts Here
+                <span className="text-amber-500 font-serif">✦</span> Your Journey Starts Here
             </h3>
             <div className="bg-gradient-to-br from-stone-950/60 to-stone-900/40 border border-amber-500/20 rounded-xl p-4 sm:p-5 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
                 <div className="flex items-start gap-4">
                     <div className="p-2 sm:p-3 bg-amber-900/20 border border-amber-500/30 rounded-lg flex-shrink-0">
-                        <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" />
+                        <PatternMandalaIcon className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" />
                     </div>
                     <div>
                         <div className="flex items-center gap-2 flex-wrap mb-1.5">
@@ -446,7 +439,7 @@ const renderWelcome = () => (
         {insightContext && (
             <div className="bg-amber-950/20 border border-amber-500/20 rounded-xl p-4 sm:p-5 max-w-xl mx-auto text-left">
                 <div className="flex items-start gap-3">
-                    <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 mt-0.5 flex-shrink-0" />
+                    <span className="text-amber-500 font-serif w-4 h-4 sm:w-5 sm:h-5 mt-0.5 flex-shrink-0">✦</span>
                     <div>
                         <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Linked from Intelligence Hub</p>
                         <p className="text-sm text-stone-300 mt-1.5 leading-relaxed">{insightContext.detectedPattern}</p>
@@ -454,22 +447,6 @@ const renderWelcome = () => (
                 </div>
             </div>
         )}
-
-        <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 pt-4">
-            <button
-                onClick={() => handleStartTest('core-schema')}
-                className="px-6 sm:px-8 py-3.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white rounded-xl font-semibold transition-all shadow-lg shadow-amber-900/30 hover:shadow-xl hover:shadow-amber-800/40 min-w-[200px] text-sm sm:text-base transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
-            >
-                Begin Core Assessment
-                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-            <button
-                onClick={() => setPhase('test-menu')}
-                className="px-6 sm:px-8 py-3.5 rounded-xl font-medium text-stone-400 hover:text-stone-200 border border-stone-800 hover:border-stone-600 hover:bg-stone-900/50 transition-all text-sm sm:text-base min-w-[200px]"
-            >
-                See All Assessments
-            </button>
-        </div>
     </div>
 );
 
@@ -480,7 +457,7 @@ const renderTestMenu = () => {
     return (
         <div className="space-y-6 sm:space-y-8 animate-fade-in py-6">
             <div className="text-center space-y-3 pb-4">
-                <Home className="w-8 h-8 mx-auto text-stone-500" />
+                <PatternMandalaIcon className="w-8 h-8 mx-auto text-stone-500" />
                 <h2 className="text-2xl font-serif font-light text-stone-100">Assessment Menu</h2>
                 <p className="text-sm text-stone-400">Complete assessments in any order. Progress is saved automatically.</p>
             </div>
@@ -488,19 +465,12 @@ const renderTestMenu = () => {
             {completedCount > 0 && completedCount < 4 && (
                 <div className="bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-4 sm:p-5">
                     <div className="flex items-start gap-3">
-                        <Sparkles className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                        <span className="text-emerald-400 flex-shrink-0 mt-0.5 font-serif">✦</span>
                         <div>
                             <p className="text-sm font-medium text-emerald-300">{completedCount} of 4 complete — great progress!</p>
                             <p className="text-xs text-emerald-400/60 mt-1">Continue your journey to unlock deeper insights.</p>
                         </div>
                     </div>
-                </div>
-            )}
-
-            {error && (
-                <div className="bg-rose-950/30 border border-rose-500/30 rounded-xl p-4 flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-rose-400 mt-0.5 flex-shrink-0" />
-                    <p className="text-sm text-rose-300">{error}</p>
                 </div>
             )}
 
@@ -512,16 +482,16 @@ const renderTestMenu = () => {
                     const isRecommended = test.id === 'core-schema';
 
                     let statusColor = 'bg-stone-900 border-stone-800 text-stone-500';
-                    let statusIcon = <Play className="w-3 h-3" />;
+                    let statusIcon = '○';
                     let statusText = 'Not Started';
 
                     if (status === 'in-progress') {
                         statusColor = 'bg-amber-950/30 border-amber-500/30 text-amber-400';
-                        statusIcon = <Pause className="w-3 h-3" />;
+                        statusIcon = '●';
                         statusText = `${progress.answeredItems}/${progress.totalItems} answered`;
                     } else if (status === 'completed') {
                         statusColor = 'bg-emerald-950/30 border-emerald-500/30 text-emerald-400';
-                        statusIcon = <Check className="w-3 h-3" />;
+                        statusIcon = '✓';
                         statusText = 'Completed';
                     }
 
@@ -539,7 +509,7 @@ const renderTestMenu = () => {
                                                 <span className="px-2 py-0.5 bg-amber-900/20 border border-amber-500/30 rounded text-[10px] uppercase font-bold text-amber-400 tracking-wider">Recommended Start</span>
                                             )}
                                             <span className={`px-2 py-0.5 border rounded text-[10px] uppercase font-bold tracking-wider flex items-center gap-1.5 ${statusColor}`}>
-                                                {statusIcon} <span className="hidden sm:inline">{statusText}</span>
+                                                <span className="font-serif">{statusIcon}</span> <span className="hidden sm:inline">{statusText}</span>
                                             </span>
                                         </div>
                                         <p className="text-xs sm:text-sm text-stone-400 mt-1.5 mb-3 leading-relaxed">{test.shortDescription}</p>
@@ -552,11 +522,11 @@ const renderTestMenu = () => {
                                         <div className="mt-4" onClick={e => e.stopPropagation()}>
                                             {test.id === 'core-schema' && status === 'not-started' ? (
                                                 <div className="flex flex-col sm:flex-row gap-2">
-                                                    <button onClick={(e) => { e.stopPropagation(); setTestMode('core'); handleStartTest(test.id); }} className="flex-1 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white min-h-[44px] text-xs font-semibold px-4 rounded-xl transition-all shadow-lg shadow-amber-900/30 hover:shadow-xl hover:shadow-amber-800/40 flex items-center justify-center gap-2">
-                                                        <Brain size={14} /> Core Pulse (~30 items)
+                                                    <button onClick={(e) => { e.stopPropagation(); setTestMode('core'); handleStartTest(test.id); }} className="flex-1 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 min-h-[44px] text-xs font-bold px-4 rounded-xl transition-all shadow-lg shadow-amber-900/30 hover:shadow-xl hover:shadow-amber-800/40 flex items-center justify-center gap-2">
+                                                        <PatternMandalaIcon size={14} /> Core Pulse (~30 items)
                                                     </button>
                                                     <button onClick={(e) => { e.stopPropagation(); setTestMode('full'); handleStartTest(test.id); }} className="flex-1 bg-stone-800/80 hover:bg-stone-700 text-stone-300 min-h-[44px] text-xs font-semibold px-4 rounded-xl transition-all flex items-center justify-center gap-2 border border-stone-700 shadow shadow-stone-900/20">
-                                                        <Brain size={14} /> Full Audit (90 items)
+                                                        <PatternMandalaIcon size={14} /> Full Audit (90 items)
                                                     </button>
                                                 </div>
                                             ) : (
@@ -591,7 +561,7 @@ const renderTestMenu = () => {
                                 <p className="text-sm text-stone-400 mt-1 leading-relaxed">You've completed {completedTests.length} tests. View your synthesized profile.</p>
                             </div>
                         </div>
-                        <button onClick={() => setPhase('unified-profile')} className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-white rounded-xl font-medium transition-all shadow shadow-emerald-900/30 tracking-wide text-sm">
+                        <button onClick={() => { setPhase('unified-profile'); setCurrentStepIndex(5); }} className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-stone-100 rounded-xl font-medium transition-all shadow shadow-emerald-900/30 tracking-wide text-sm">
                             View Profile
                         </button>
                     </div>
@@ -608,7 +578,7 @@ const renderTestMenu = () => {
                                 <p className="text-sm text-stone-400 mt-1 leading-relaxed">View your comprehensive synthesis with integrated insights.</p>
                             </div>
                         </div>
-                        <button onClick={() => setPhase('synthesis')} className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-violet-700 to-violet-600 hover:from-violet-600 hover:to-violet-500 text-white rounded-xl font-medium transition-all shadow shadow-violet-900/30 tracking-wide text-sm">
+                        <button onClick={() => { setPhase('synthesis'); setCurrentStepIndex(6); }} className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-violet-700 to-violet-600 hover:from-violet-600 hover:to-violet-500 text-stone-100 rounded-xl font-medium transition-all shadow shadow-violet-900/30 tracking-wide text-sm">
                             View Synthesis
                         </button>
                     </div>
@@ -627,23 +597,14 @@ const renderTestQuestions = () => {
 
     return (
         <div className="space-y-6 sm:space-y-8 animate-fade-in py-6">
-            <div className="flex items-center justify-between">
-                <button onClick={handleReturnToMenu} className="p-2 sm:p-2.5 bg-stone-900/40 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800/60 rounded-full transition-all flexitems-center gap-2">
-                    <ArrowLeft className="w-4 h-4" />
-                    <span className="text-xs font-semibold mr-1 hidden sm:inline">Menu</span>
-                </button>
-
-                <div className="text-center">
-                    <div className="flex items-center justify-center gap-2 mb-1">
-                        {TEST_ICONS[activeTest]}
-                        <h2 className="text-lg sm:text-xl font-serif font-bold text-stone-100">{testDef.label}</h2>
-                    </div>
-                    <p className="text-[11px] text-stone-500 font-medium tracking-widest uppercase">
-                        {isRecommended && testMode === 'core' ? 'Core Pulse (30 items)' : `Part ${currentBatchIndex + 1} of ${getTotalBatches()}`}
-                    </p>
+            <div className="text-center">
+                <div className="flex items-center justify-center gap-2 mb-1">
+                    {TEST_ICONS[activeTest]}
+                    <h2 className="text-lg sm:text-xl font-serif font-bold text-stone-100">{testDef.label}</h2>
                 </div>
-
-                <div className="w-10 sm:w-20" />
+                <p className="text-[11px] text-stone-500 font-medium tracking-widest uppercase">
+                    {isRecommended && testMode === 'core' ? 'Core Pulse (30 items)' : `Part ${currentBatchIndex + 1} of ${getTotalBatches()}`}
+                </p>
             </div>
 
             <div className="bg-amber-950/10 border border-amber-500/15 rounded-xl p-4 sm:p-5">
@@ -676,19 +637,19 @@ const renderTestQuestions = () => {
                                             key={opt.value}
                                             onClick={() => handleLikertResponse(item.id, opt.value)}
                                             className={`group relative py-3 sm:py-4 rounded-xl flex flex-col items-center justify-center transition-all duration-200 overflow-hidden ${isSelected
-                                                    ? 'bg-gradient-to-b from-amber-600 to-amber-500 text-white shadow-lg shadow-amber-900/30 ring-2 ring-amber-400/50 ring-offset-2 ring-offset-stone-950'
+                                                    ? 'bg-gradient-to-b from-amber-600 to-amber-500 text-stone-950 shadow-lg shadow-amber-900/30 ring-2 ring-amber-400/50 ring-offset-2 ring-offset-stone-950'
                                                     : 'bg-stone-800/80 hover:bg-stone-700 text-stone-400 border border-stone-700 hover:border-stone-600'
                                                 }`}
                                             title={opt.label}
                                         >
                                             {isSelected && <div className="absolute inset-0 bg-white/20 animate-pulse" style={{ animationDuration: '2s' }} />}
-                                            <span className={`text-base sm:text-lg font-bold relative z-10 ${isSelected ? 'text-white' : 'text-stone-300 group-hover:text-stone-200'}`}>
+                                            <span className={`text-base sm:text-lg font-bold relative z-10 ${isSelected ? 'text-stone-950' : 'text-stone-300 group-hover:text-stone-200'}`}>
                                                 {opt.value}
                                             </span>
-                                            <span className="text-[9px] sm:text-[10px] mt-1 sm:mt-1.5 leading-tight text-center px-1 max-w-full font-medium tracking-wide relative z-10 hidden sm:block opacity-80">
+                                            <span className={`text-[9px] sm:text-[10px] mt-1 sm:mt-1.5 leading-tight text-center px-1 max-w-full font-medium tracking-wide relative z-10 hidden sm:block opacity-80 ${isSelected ? 'text-stone-900' : ''}`}>
                                                 {opt.label.split(' ').map((word, i) => React.Fragment && <React.Fragment key={i}>{word}<br /></React.Fragment>)}
                                             </span>
-                                            <span className="text-[9px] mt-1 hidden max-sm:block opacity-80">
+                                            <span className={`text-[9px] mt-1 hidden max-sm:block opacity-80 ${isSelected ? 'text-stone-900' : ''}`}>
                                                 {opt.shortLabel}
                                             </span>
                                         </button>
@@ -716,7 +677,7 @@ const renderTestQuestions = () => {
 
                 <div className="flex-1 flex justify-center px-4">
                     <span className="text-xs sm:text-sm font-semibold text-stone-400 flex items-center gap-2">
-                        <Activity className="w-4 h-4 text-amber-500 hidden sm:block" />
+                        <span className="text-amber-500 font-serif hidden sm:block">✦</span>
                         Progress: <span className="text-amber-400">{responses.length} / {testMode === 'core' && activeTest === 'core-schema' ? '30' : currentTestItems.items.length}</span>
                     </span>
                 </div>
@@ -726,11 +687,10 @@ const renderTestQuestions = () => {
                     disabled={!canGoToNextBatch()}
                     className={`min-w-[100px] sm:min-w-[120px] px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-semibold transition-all text-sm flex items-center justify-center gap-2 shadow-lg ${!canGoToNextBatch()
                             ? 'bg-stone-900/50 border border-stone-800/50 text-stone-600 shadow-none cursor-not-allowed'
-                            : 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white shadow-amber-900/30'
+                            : 'bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 shadow-amber-900/30'
                         }`}
                 >
                     {isLastBatch() ? 'Analyze' : 'Next'}
-                    {!isLastBatch() && <ArrowRight className="w-4 h-4" />}
                 </button>
             </div>
         </div>
@@ -745,19 +705,14 @@ const renderTestResults = () => {
     return (
         <div className="space-y-6 sm:space-y-8 animate-fade-in py-6">
             <div className="flex items-center justify-between mb-2">
-                <button onClick={handleReturnToMenu} className="p-2 sm:p-2.5 bg-stone-900/40 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800/60 rounded-full transition-all">
-                    <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                </button>
+                <div/> {/* Spacer since WizardFrame handles back */}
 
                 <div className="flex gap-2 sm:gap-3">
-                    <button onClick={handleExport} className="px-3 sm:px-4 py-2 border border-stone-700 hover:border-stone-600 text-stone-300 hover:text-white rounded-xl text-xs sm:text-sm transition-all flex items-center gap-2 bg-stone-900/80">
-                        <Download size={16} /> <span className="hidden sm:inline">Export</span>
+                    <button onClick={handleExport} className="px-3 sm:px-4 py-2 border border-stone-700 hover:border-stone-600 text-stone-300 hover:text-stone-100 rounded-xl text-xs sm:text-sm transition-all flex items-center gap-2 bg-stone-900/80">
+                        <span className="hidden sm:inline">Export</span>
                     </button>
-                    <button onClick={() => setShowChat(true)} className="px-4 py-2 bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 text-white shadow-lg shadow-amber-900/20 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
-                        <MessageCircle size={16} /> Talk to AI
-                    </button>
-                    <button onClick={() => setPhase('test-menu')} className="px-4 py-2 bg-stone-100 hover:bg-white text-stone-900 shadow-lg border border-transparent rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2">
-                        Continue <ArrowRight size={16} />
+                    <button onClick={() => setShowChat(true)} className="px-4 py-2 bg-gradient-to-r from-amber-700 to-amber-600 hover:from-amber-600 hover:to-amber-500 text-stone-100 shadow-lg shadow-amber-900/20 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                        Talk to AI
                     </button>
                 </div>
             </div>
@@ -787,7 +742,7 @@ const renderTestResults = () => {
                                     'high': { color: 'bg-orange-500', tx: 'text-orange-400', label: 'High', border: 'border-orange-500/30' },
                                     'severe': { color: 'bg-rose-500', tx: 'text-rose-400', label: 'Severe', border: 'border-rose-500/30' }
                                 };
-                                const config = severityConfig[score.severity];
+                                const config = severityConfig[score.severity as keyof typeof severityConfig] || severityConfig['low'];
 
                                 return (
                                     <div key={idx} className={`bg-stone-900/60 p-4 sm:p-5 rounded-xl border ${config.border}`}>
@@ -844,7 +799,7 @@ const renderTestResults = () => {
                             onClick={() => setShowChat(false)}
                             className="absolute right-4 top-4 z-10 w-10 h-10 bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 rounded-full flex items-center justify-center transition-all border border-stone-700/50"
                         >
-                            <X size={20} />
+                            <span className="font-serif">X</span> 
                         </button>
                         <TestResultsChat
                             sessionId={sessionId}
@@ -864,19 +819,11 @@ const renderUnifiedProfile = () => {
 
     return (
         <div className="space-y-6 sm:space-y-8 animate-fade-in py-6">
-            <div className="flex items-center justify-between">
-                <button onClick={() => setPhase('test-menu')} className="p-2 sm:p-2.5 bg-stone-900/40 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800/60 rounded-full transition-all">
-                    <ArrowLeft className="w-5 h-5" />
-                </button>
-
-                <div className="text-center">
-                    <h2 className="text-2xl sm:text-3xl font-serif font-light text-stone-100 flex items-center justify-center gap-2">
-                        <Sparkles className="w-5 h-5 text-amber-500" /> Unified Profile
-                    </h2>
-                    <p className="text-sm text-stone-400 mt-1">Synthesis of {completedTests.length} completed assessments</p>
-                </div>
-
-                <div className="w-10" />
+            <div className="text-center">
+                <h2 className="text-2xl sm:text-3xl font-serif font-light text-stone-100 flex items-center justify-center gap-2">
+                    <span className="text-amber-500 font-serif">✦</span> Unified Profile
+                </h2>
+                <p className="text-sm text-stone-400 mt-1">Synthesis of {completedTests.length} completed assessments</p>
             </div>
 
             <div className="bg-stone-900/40 border border-stone-800/60 rounded-2xl p-5 sm:p-8 backdrop-blur-md">
@@ -935,11 +882,10 @@ const renderSynthesis = () => (
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 mt-8 w-full">
-            <button onClick={() => setPhase('unified-profile')} className="flex-1 px-6 py-4 bg-gradient-to-r from-violet-700 to-violet-600 hover:from-violet-600 hover:to-violet-500 text-white rounded-xl font-semibold shadow-lg shadow-violet-900/20 transition-all flex items-center justify-center gap-2">
+            <button onClick={() => { setPhase('unified-profile'); setCurrentStepIndex(5); }} className="flex-1 px-6 py-4 bg-gradient-to-r from-violet-700 to-violet-600 hover:from-violet-600 hover:to-violet-500 text-stone-100 rounded-xl font-semibold shadow-lg shadow-violet-900/20 transition-all flex items-center justify-center gap-2">
                 View Complete Blueprint
-                <ArrowRight className="w-5 h-5" />
             </button>
-            <button onClick={() => setPhase('complete')} className="flex-1 px-6 py-4 bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700 rounded-xl font-semibold transition-all">
+            <button onClick={() => { setPhase('complete'); setCurrentStepIndex(7); }} className="flex-1 px-6 py-4 bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700 rounded-xl font-semibold transition-all">
                 Finish Assessment
             </button>
         </div>
@@ -949,64 +895,107 @@ const renderSynthesis = () => (
 const renderComplete = () => (
     <div className="space-y-6 sm:space-y-8 animate-fade-in py-10 text-center">
         <div className="w-20 h-20 mx-auto bg-gradient-to-br from-emerald-900/40 to-emerald-800/20 rounded-full flex items-center justify-center mb-6 shadow-[0_0_40px_rgba(16,185,129,0.2)] border border-emerald-500/20">
-            <Check className="w-10 h-10 text-emerald-400" />
+            <span className="text-4xl text-emerald-400 font-serif">✓</span>
         </div>
         <h2 className="text-3xl sm:text-4xl font-serif text-stone-100">Assessment Saved</h2>
         <p className="text-stone-400 max-w-md mx-auto leading-relaxed">
             Your schema profile has been successfully integrated into your Aura OS history and insight network.
         </p>
-
-        <div className="pt-8">
-            <button onClick={handleComplete} className="px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white rounded-xl font-semibold transition-all shadow-lg shadow-emerald-900/20 transform hover:-translate-y-0.5">
-                Return to Hub
-            </button>
-        </div>
     </div>
 );
 
-if (isAnalyzing) return (
-    <div className="fixed inset-0 z-50 bg-stone-950 flex flex-col items-center justify-center min-h-screen">
-        <div className="relative mb-8">
-            <div className="absolute inset-0 bg-amber-500/20 blur-3xl rounded-full" />
-            <RefreshCw className="w-12 h-12 text-amber-400 animate-spin relative z-10 opacity-80" />
-        </div>
-        <h2 className="text-2xl font-serif text-stone-200 mb-2">Analyzing Patterns...</h2>
-        <p className="text-stone-400">Scoring responses and determining schemas.</p>
-    </div>
-);
+// Map complex phase states to WizardFrame next/back handlers
+const handleNext = () => {
+    if (phase === 'welcome') {
+      setPhase('test-menu');
+      setCurrentStepIndex(2);
+    } else if (phase === 'test-questions') {
+      if (isLastBatch()) {
+        handleCompleteTest();
+      } else {
+        handleNextBatch();
+      }
+    } else if (phase === 'test-results') {
+      setPhase('test-menu');
+      setCurrentStepIndex(2);
+    } else if (phase === 'unified-profile') {
+      // Just showing profile, let close handle exit
+    } else if (phase === 'synthesis') {
+      setPhase('complete');
+      setCurrentStepIndex(7);
+    } else if (phase === 'complete') {
+        handleCompleteFinal();
+    }
+}
+
+const handleBack = () => {
+    if (phase === 'test-menu') {
+        setPhase('welcome');
+        setCurrentStepIndex(1);
+    } else if (phase === 'test-questions') {
+      if (currentBatchIndex === 0) {
+        handleReturnToMenu();
+      } else {
+        handlePreviousBatch();
+      }
+    } else if (phase === 'test-results') {
+      handleReturnToMenu();
+    } else if (phase === 'unified-profile') {
+      handleReturnToMenu();
+    } else if (phase === 'synthesis') {
+      handleReturnToMenu();
+    } else if (phase === 'complete') {
+      setPhase('synthesis');
+      setCurrentStepIndex(6);
+    }
+}
+
+const getNextButtonText = () => {
+    if (phase === 'welcome') return 'Assessments';
+    if (phase === 'test-menu') return 'Select an Assessment';
+    if (phase === 'test-questions') return isLastBatch() ? 'Analyze' : 'Next Batch';
+    if (phase === 'test-results') return 'Back to Menu';
+    if (phase === 'unified-profile') return 'Back to Menu';
+    if (phase === 'synthesis') return 'Complete';
+    if (phase === 'complete') return 'Return to Hub';
+    return 'Next';
+}
+
+const isNextButtonDisabled = () => {
+    if (phase === 'test-menu') return true; // Require a button click from menu
+    if (phase === 'test-questions') return !canGoToNextBatch();
+    return false;
+}
+
 
 return (
-    <div className="fixed inset-0 z-50 bg-stone-950 flex flex-col font-sans" style={{ height: '100dvh' }}>
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-violet-600/5 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-[600px] h-[400px] bg-amber-500/5 blur-[120px] pointer-events-none" />
-
-        <div className="sticky top-0 z-40 bg-stone-950/80 backdrop-blur-xl border-b border-stone-800/60 flex-shrink-0">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <TransformativeArcIcon size={24} className="text-amber-500 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]" />
-                    <div>
-                        <h1 className="font-serif text-lg sm:text-xl font-bold text-stone-100 tracking-wide">Schema Detective</h1>
-                    </div>
-                </div>
-                <button onClick={onClose} className="w-10 h-10 flex items-center justify-center rounded-full bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition-colors border border-stone-800/60" aria-label="Close">
-                    <X size={20} />
-                </button>
-            </div>
+  <>
+    <WizardFrame
+      title="Schema Detective"
+      currentStep={currentStepIndex}
+      totalSteps={7}
+      onClose={onClose}
+      onBack={handleBack}
+      onNext={handleNext}
+      showBackButton={phase !== 'welcome'}
+      nextButtonText={getNextButtonText()}
+      nextButtonDisabled={isNextButtonDisabled()}
+      isLoading={isAnalyzing}
+      accentColor="amber"
+      errorMessage={error}
+    >
+        <div ref={contentRef}>
+            {phase === 'welcome' && renderWelcome()}
+            {phase === 'test-menu' && renderTestMenu()}
+            {phase === 'test-questions' && renderTestQuestions()}
+            {phase === 'test-results' && renderTestResults()}
+            {phase === 'unified-profile' && renderUnifiedProfile()}
+            {phase === 'synthesis' && renderSynthesis()}
+            {phase === 'complete' && renderComplete()}
         </div>
+    </WizardFrame>
 
-        <div className="flex-1 overflow-y-auto w-full relative z-10 pb-20" ref={contentRef}>
-            <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
-                {phase === 'welcome' && renderWelcome()}
-                {phase === 'test-menu' && renderTestMenu()}
-                {phase === 'test-questions' && renderTestQuestions()}
-                {phase === 'test-results' && renderTestResults()}
-                {phase === 'unified-profile' && renderUnifiedProfile()}
-                {phase === 'synthesis' && renderSynthesis()}
-                {phase === 'complete' && renderComplete()}
-            </div>
-        </div>
-
-        {showInterimModal && interimResult && <InterimInsightModal result={interimResult} onClose={() => setShowInterimModal(false)} />}
-    </div>
+    {showInterimModal && interimResult && <InterimInsightModal result={interimResult} onClose={() => setShowInterimModal(false)} />}
+  </>
 );
 }

@@ -99,7 +99,8 @@ function isMindModality(mindToolType: string | undefined | null): boolean {
     'interpretation',
     'Examining Core Belief',
     'Core Belief',
-    'Defusion'
+    'Defusion',
+    'Daily Integration',
   ];
   return mindKeywords.some(keyword => mindToolType.includes(keyword));
 }
