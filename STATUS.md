@@ -1,3 +1,14 @@
+## 2026-03-08 (Session 3) — Mobile Intelligence Hub Routing Fix
+
+### Fixed
+- **`components/TabRoutes.tsx`** — Mobile Intelligence Hub was inaccessible. InsightsHubTab called `setActiveTab('analysis')` but TabRoutes had no case for it, falling through to default (DashboardTab). Added missing `case 'analysis'` routing to RecommendationsTab. Root cause: unhandled tab ID in switch statement. Build: ✅ 32.59s
+
+### Build & Test Status
+- ✅ Build: 3471 modules transformed in 32.59s
+- ✅ All commits pushed to design/insights-hub-menu-polish branch
+
+---
+
 ## 2026-03-08 (Session 2) — Forum Improvements: Persistent Likes + Unique Mentions + Test Suite
 
 ### Added
