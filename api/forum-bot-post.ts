@@ -53,7 +53,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const { threadId, content } = req.body;
+  const { threadId, content, personaName } = req.body;
   if (!threadId || typeof threadId !== 'string') {
     return res.status(400).json({ error: 'Missing threadId' });
   }
@@ -71,6 +71,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         thread_id: threadId,
         user_id: botUserId,
         content,
+        bot_persona_name: personaName ?? null,
         is_edited: false,
         likes_count: 0,
         is_deleted: false,
