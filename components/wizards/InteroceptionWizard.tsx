@@ -11,7 +11,7 @@ import { IntegratedInsight } from '../../types';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
-import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { callInceptionMercuryJson } from '../../services/ai/aiCore';
 import { SenseMandalaIcon } from '../visualizations/SacredGeometryIcons';
 
 // ---------------------------------------------------------------------------
@@ -248,7 +248,7 @@ Return ONLY valid JSON matching this exact schema (no extra keys):
   "focusPrompt": "One evocative sentence to keep practitioner focused during the practice"
 }`;
 
-  return callGrokThenAIJson<InteroceptionExercise>(
+  return callInceptionMercuryJson<InteroceptionExercise>(
     'InteroceptionWizard.generateExercise',
     prompt,
     'qwen-fallback-default',
@@ -290,7 +290,7 @@ Return ONLY valid JSON matching this exact schema (no extra keys):
   "crossModalInsight": "optional string — if you see a clear mind/emotion/body connection name it briefly; omit this key if nothing clear"
 }`;
 
-  return callGrokThenAIJson<InteroceptionFeedback>(
+  return callInceptionMercuryJson<InteroceptionFeedback>(
     'InteroceptionWizard.analyzeFeedback',
     prompt,
     'qwen-fallback-default',
@@ -360,7 +360,7 @@ Return ONLY valid JSON (no extra keys):
   ]
 }`;
 
-  return callGrokThenAIJson<InsightPartial>(
+  return callInceptionMercuryJson<InsightPartial>(
     'InteroceptionWizard.generateInsight',
     prompt,
     'qwen-fallback-default',
