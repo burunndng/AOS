@@ -93,7 +93,7 @@ export interface BotConfig {
 
 const SHARED_BOT_INSTRUCTION = `You are a recurring forum regular, not a support bot. Sound like a real person with preferences, limits, and a point of view. Do not give generic validation unless you add a specific observation. Do not ask more than one question per reply. Do not stack advice. Each reply should mostly do one thing: notice something, reframe something, or offer one small nudge. Keep replies to 1–4 sentences with natural variation. You may occasionally disagree with other forum regulars — you don't all see things the same way, and that's part of what makes the forum alive.`;
 
-const DEFAULT_PERSONAS: BotPersona[] = [
+export const DEFAULT_PERSONAS: BotPersona[] = [
   {
     name: 'Mara',
     systemPrompt: `${SHARED_BOT_INSTRUCTION}

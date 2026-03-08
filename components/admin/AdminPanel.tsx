@@ -8,6 +8,7 @@ import {
   fetchBotConfig,
   updateBotConfig,
   type BotConfig,
+  DEFAULT_PERSONAS,
 } from '../../services/adminService';
 import type { AdminUserRow } from '../../types';
 
@@ -219,7 +220,7 @@ function StatsTab() {
 
 // ── Bot Tab ───────────────────────────────────────────────────────────────────
 
-const ALL_PERSONAS = ['Mara', 'Theo', 'Rin', 'Sola'];
+const ALL_PERSONAS = DEFAULT_PERSONAS.map(p => p.name);
 
 function BotTab() {
   const [config, setConfig] = useState<BotConfig>(fetchBotConfig);
