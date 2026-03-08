@@ -22,6 +22,7 @@ import {
   ForumCategory,
   ForumPaginationParams,
 } from '../types';
+import { createMentionNotification, createReplyNotification } from './forumNotificationService';
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -410,6 +411,38 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
         .from('forum_threads')
         .update({ reply_count: (threadRow.reply_count || 0) + 1 })
         .eq('id', input.thread_id);
+    }
+
+    // Parse @mentions and send notifications (async, non-blocking)
+    const postId = (data as any).id;
+    const posterId = userData.user.id;
+    try {
+      const mentions = [...input.content.matchAll(/@(\w+)/g)].map((m) => m[1]);
+      if (mentions.length > 0) {
+        const { data: mentionedUsers } = await supabase
+          .from('user_profiles')
+          .select('id, display_name')
+          .in('display_name', mentions);
+        if (mentionedUsers) {
+          for (const mu of mentionedUsers as any[]) {
+            if (mu.id !== posterId) {
+              createMentionNotification(mu.id, input.thread_id, postId, posterId).catch(() => {});
+            }
+          }
+        }
+      }
+
+      // Notify thread author of reply
+      const { data: threadData2 } = await supabase
+        .from('forum_threads')
+        .select('user_id')
+        .eq('id', input.thread_id)
+        .single();
+      if (threadData2 && (threadData2 as any).user_id !== posterId) {
+        createReplyNotification((threadData2 as any).user_id, input.thread_id, postId, posterId).catch(() => {});
+      }
+    } catch (notifErr) {
+      console.warn('[forumService] Notification error (non-fatal):', notifErr);
     }
 
     return data as ForumPost;
