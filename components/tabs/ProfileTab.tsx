@@ -20,6 +20,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
 import { wizardSessionService } from '../../services/wizardSessionService';
 import { getUserThreads, getUserPosts } from '../../services/forumService';
+import { fetchAppStats, fetchBotConfig, updateBotConfig, type BotConfig } from '../../services/adminService';
+import { supabase } from '../../services/supabaseClient';
+import { forumAIService } from '../../services/forumAIService';
 import { useSubscription } from '../../hooks/useSubscription';
 import type { SubscriptionTierName } from '../../hooks/useSubscription';
 
@@ -103,6 +106,13 @@ export default function ProfileTab() {
   const [showDangerZone, setShowDangerZone] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
+  // Admin panel state
+  const [showAdmin, setShowAdmin] = useState(false);
+  const [adminStats, setAdminStats] = useState<{ totalUsers: number; totalSessions: number; totalInsights: number; newUsersLast7d: number } | null>(null);
+  const [botConfig, setBotConfig] = useState<BotConfig>(fetchBotConfig());
+  const [botConfigSaved, setBotConfigSaved] = useState(false);
+  const [botPosts, setBotPosts] = useState<{ id: string; content: string; created_at: string; thread_id: string }[]>([]);
+
   useEffect(() => {
     if (user) {
       setDisplayName(user.displayName || '');
@@ -146,6 +156,26 @@ export default function ProfileTab() {
     } catch {
       // non-critical
     }
+  };
+
+  const loadAdminData = async () => {
+    const [stats, { data: posts }] = await Promise.all([
+      fetchAppStats(),
+      supabase
+        .from('forum_posts')
+        .select('id, content, created_at, thread_id')
+        .eq('user_id', forumAIService.getBotUserId())
+        .order('created_at', { ascending: false })
+        .limit(10),
+    ]);
+    setAdminStats(stats);
+    setBotPosts((posts || []) as typeof botPosts);
+  };
+
+  const handleSaveBotConfig = () => {
+    updateBotConfig(botConfig);
+    setBotConfigSaved(true);
+    setTimeout(() => setBotConfigSaved(false), 2000);
   };
 
   const getInitials = () => {
@@ -514,6 +544,115 @@ export default function ProfileTab() {
         className="w-full py-3 bg-rose-900/20 hover:bg-rose-900/30 border border-rose-600/30 text-rose-400 text-sm font-medium rounded-xl transition-colors flex items-center justify-center gap-2">
         <LogOut size={16} /> Sign Out
       </button>
+
+      {/* Admin Panel */}
+      {user.isAdmin && (
+        <div className="border border-amber-700/30 rounded-xl overflow-hidden">
+          <button
+            onClick={() => { setShowAdmin(!showAdmin); if (!showAdmin) loadAdminData(); }}
+            className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-amber-950/20 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Shield size={16} className="text-amber-400" />
+              <span className="text-sm font-medium text-amber-300">Admin Panel</span>
+            </div>
+            <span className="text-xs text-stone-500">{showAdmin ? 'Close' : 'Open'}</span>
+          </button>
+
+          {showAdmin && (
+            <div className="px-5 pb-6 border-t border-amber-700/20 space-y-6 pt-5">
+
+              {/* System Stats */}
+              <div>
+                <h4 className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-3">System Stats</h4>
+                {adminStats ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      { label: 'Users', value: adminStats.totalUsers, color: 'text-amber-400' },
+                      { label: 'New (7d)', value: adminStats.newUsersLast7d, color: 'text-emerald-400' },
+                      { label: 'Sessions', value: adminStats.totalSessions, color: 'text-cyan-400' },
+                      { label: 'Insights', value: adminStats.totalInsights, color: 'text-purple-400' },
+                    ].map(({ label, value, color }) => (
+                      <div key={label} className="bg-stone-900/80 border border-stone-800 rounded-lg p-3 text-center">
+                        <div className={`text-xl font-display ${color}`}>{value}</div>
+                        <div className="text-xs text-stone-500 mt-0.5">{label}</div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-stone-500 text-sm"><Loader2 size={14} className="animate-spin" /> Loading…</div>
+                )}
+              </div>
+
+              {/* Bot Config */}
+              <div>
+                <h4 className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-3">Forum Bot Config</h4>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <label className="text-sm text-stone-300 w-28 flex-shrink-0">Posts / day</label>
+                    <input
+                      type="number" min={0} max={50}
+                      value={botConfig.posts_per_day}
+                      onChange={(e) => setBotConfig({ ...botConfig, posts_per_day: Math.max(0, Math.min(50, Number(e.target.value))) })}
+                      className="w-20 px-3 py-1.5 bg-stone-800 border border-stone-700 rounded-lg text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-sm text-stone-300 mb-2">Active personas</p>
+                    <div className="flex flex-wrap gap-2">
+                      {['Mara', 'Theo', 'Rin', 'Sola'].map((name) => {
+                        const active = botConfig.active_persona_ids.includes(name);
+                        return (
+                          <button
+                            key={name}
+                            onClick={() => setBotConfig({
+                              ...botConfig,
+                              active_persona_ids: active
+                                ? botConfig.active_persona_ids.filter(p => p !== name)
+                                : [...botConfig.active_persona_ids, name],
+                            })}
+                            className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                              active
+                                ? 'bg-amber-900/40 border-amber-600/50 text-amber-300'
+                                : 'bg-stone-800 border-stone-700 text-stone-500'
+                            }`}
+                          >
+                            {name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleSaveBotConfig}
+                    className="px-4 py-1.5 bg-amber-700 hover:bg-amber-600 text-stone-950 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2"
+                  >
+                    {botConfigSaved ? <><Check size={12} /> Saved</> : 'Save Config'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Bot Activity Feed */}
+              <div>
+                <h4 className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-3">Recent Bot Posts</h4>
+                {botPosts.length === 0 ? (
+                  <p className="text-sm text-stone-600 italic">No bot posts yet.</p>
+                ) : (
+                  <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                    {botPosts.map((post) => (
+                      <div key={post.id} className="bg-stone-900/60 border border-stone-800 rounded-lg p-3">
+                        <p className="text-xs text-stone-300 line-clamp-2">{post.content}</p>
+                        <p className="text-xs text-stone-600 mt-1">{new Date(post.created_at).toLocaleString()}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Danger Zone */}
       <div className="border border-rose-900/40 rounded-xl overflow-hidden">
