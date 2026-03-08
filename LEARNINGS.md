@@ -1,5 +1,27 @@
 # LEARNINGS.md Index
 
+## UI Patterns
+
+### [Profile stat sections need semantic grouping — 2026-03-08]
+What: A single `grid-cols-4` mixing practice stats (Sessions, Insights) with community stats (Threads, Posts) is visually ambiguous. Users can't tell which numbers relate to their practice vs. forum activity.
+Where: `components/tabs/ProfileTab.tsx` stats section
+Reuse when: Any profile/dashboard with counts from different data domains — always group with a labeled divider.
+
+### [Practice stack from preferences vs. session history are different things — 2026-03-08]
+What: `preferences.practice_stack` is the user's *configured* stack (what they intend to do). `getTopPractices()` from `wizard_sessions` is *session history* (what they've actually done). Conflating these under "Your Practice Stack" misleads users.
+Where: `components/tabs/ProfileTab.tsx`, `services/wizardSessionService.ts`
+Reuse when: Showing "your practices" — decide which signal you mean and label accordingly.
+
+### [ReactMarkdown in forum posts: use arbitrary-variant Tailwind for styling — 2026-03-08]
+What: `prose prose-invert` classes work but override too much. `[&_blockquote]:...` arbitrary-variant selectors give precise control over specific markdown elements without fighting prose defaults.
+Where: `components/forum/PostCard.tsx`
+Reuse when: Rendering markdown in dark-themed components where prose defaults conflict with stone/slate backgrounds.
+
+### [Quote-reply: prepend to state, don't replace — 2026-03-08]
+What: `setReplyContent((prev) => quoted + prev)` preserves any text the user already typed. `setReplyContent(quoted)` would delete their draft.
+Where: `components/forum/ThreadView.tsx:handleQuote`
+Reuse when: Any "insert at top" pattern for text areas with existing content.
+
 ## Security
 
 ### [aiCore.ts bypass of openrouter-proxy — 2026-03-07]

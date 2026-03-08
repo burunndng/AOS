@@ -23,6 +23,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
   const [thread, setThread] = useState<ForumThreadWithPosts | null>(null);
   const [loading, setLoading] = useState(true);
   const [replyContent, setReplyContent] = useState('');
+  const replyTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [posting, setPosting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -105,6 +106,16 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       supabase.removeChannel(channel);
     };
   }, [threadId]);
+
+  const handleQuote = (content: string, authorName: string) => {
+    const truncated = content.length > 200 ? content.slice(0, 200) + '…' : content;
+    const quoted = `> **${authorName}:** ${truncated}\n\n`;
+    setReplyContent((prev) => quoted + prev);
+    setTimeout(() => {
+      replyTextareaRef.current?.focus();
+      replyTextareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  };
 
   const handleSubmitReply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -278,6 +289,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
                 currentUserId={currentUserId}
                 onEdit={handleEditPost}
                 onDelete={handleDeletePost}
+                onQuote={currentUserId ? handleQuote : undefined}
               />
             ))
           ) : (
@@ -305,6 +317,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
                 </label>
                 <textarea
                   id="reply"
+                  ref={replyTextareaRef}
                   value={replyContent}
                   onChange={(e) => setReplyContent(e.target.value)}
                   placeholder="Share your thoughts..."
