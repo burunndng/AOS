@@ -1,3 +1,10 @@
+## 2026-03-08 — Profile Identity Card + Forum Rich Posts
+
+### Changed
+- **`components/tabs/ProfileTab.tsx`** — Renamed "Your Practice Stack" → "Most-Used Wizards" with session-history subheading. Split 4-stat grid into two labeled blocks: Practice Activity (Sessions + Insights) and Community (Threads + Posts). Added Active Practice Stack section (from `preferences.practice_stack`, not history) and Quadrant Balance bars (Mind/Body/Shadow/Spirit derived from session counts).
+- **`components/forum/PostCard.tsx`** — Replaced `whitespace-pre-wrap` with `ReactMarkdown` for rich post rendering (blockquotes, bold, italic, code). Added quote button (auth-gated) that formats post as markdown blockquote. Added practice mention badge chips: `#shadow-journaling` etc. extract and display above post body.
+- **`components/forum/ThreadView.tsx`** — Added `handleQuote()` that prepends markdown blockquote to reply textarea and scrolls/focuses it. Passes `onQuote` to each `PostCard`.
+
 ## 2026-03-07 — Security Audit & Hardening (3 commits)
 
 ### Added

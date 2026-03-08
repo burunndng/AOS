@@ -5,19 +5,51 @@
  */
 
 import React, { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { ForumPost } from '../../types';
-import { Clock, Edit2, Trash2, Save, X, Bot, Star, Crown } from 'lucide-react';
+import { Clock, Edit2, Trash2, Save, X, Bot, Star, Crown, Quote } from 'lucide-react';
 import { forumAIService } from '../../services/forumAIService';
 import { formatTimeAgo } from '../../utils/formatters';
+
+const WIZARD_SLUGS = new Set([
+  'subject-object', 'polarity-mapper', 'kegan-assessment', 'perspective-shifter',
+  'adaptive-cycle', 'bias-detective', 'bias-finder', 'decision', 'schema-detective',
+  'immunity-to-change', 'eight-zones', 'examining-core-belief', 'dbt-coach',
+  'moral-reasoning', 'coherence-audit', 'axis', 'four-quadrant-catalyst',
+  'ifs', 'big-mind-process', 'shadow-journaling', 'three-two-one',
+  'memory-reconsolidation', 'relational-pattern-chatbot', 'golden-shadow',
+  'psychedelic-journey', 'relational-blueprint',
+  'bioenergetics', 'integral-body-architect', 'dynamic-workout-architect',
+  'somatic-generator', 'meditation', 'jhana-tracker', 'attachment-assessment',
+  'attachment-practice', 'interoception', 'life-architecture',
+  'role-alignment', 'context-ai-root-cause', 'states-training', 'contemplative-inquiry',
+  'ultimate-concern', 'tree-of-life', 'integral-practice-designer', 'sexology-coach',
+  'therapy-style', 'chronobiology-protocol',
+]);
+
+function extractPracticeMentions(content: string): string[] {
+  const matches = [...content.matchAll(/#([a-z][a-z0-9-]*)/g)];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const m of matches) {
+    const slug = m[1];
+    if (WIZARD_SLUGS.has(slug) && !seen.has(slug)) {
+      seen.add(slug);
+      result.push(slug);
+    }
+  }
+  return result;
+}
 
 interface PostCardProps {
   post: ForumPost;
   currentUserId: string | null;
   onEdit: (postId: string, newContent: string) => Promise<void>;
   onDelete: (postId: string) => Promise<void>;
+  onQuote?: (content: string, authorName: string) => void;
 }
 
-export default function PostCard({ post, currentUserId, onEdit, onDelete }: PostCardProps) {
+export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuote }: PostCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(post.content);
   const [saving, setSaving] = useState(false);
@@ -25,6 +57,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
 
   const isOwnPost = currentUserId === post.user_id;
   const isAIPost = forumAIService.isAIPost(post.user_id);
+  const practiceMentions = extractPracticeMentions(post.content);
 
   const handleSave = async () => {
     if (!editContent.trim() || saving) return;
@@ -113,27 +146,50 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
           </div>
         </div>
 
-        {/* Actions (for own posts) */}
-        {isOwnPost && !isEditing && (
-          <div className="flex items-center gap-2">
+        {/* Actions */}
+        <div className="flex items-center gap-1">
+          {onQuote && !isEditing && (
             <button
-              onClick={() => setIsEditing(true)}
-              className="p-2 rounded-lg text-stone-400 hover:text-purple-400 hover:bg-stone-800 transition-colors"
-              title="Edit post"
+              onClick={() => onQuote(post.content, getUserName())}
+              className="p-2 rounded-lg text-stone-500 hover:text-cyan-400 hover:bg-stone-800 transition-colors"
+              title="Quote reply"
             >
-              <Edit2 size={16} />
+              <Quote size={15} />
             </button>
-            <button
-              onClick={handleDelete}
-              disabled={deleting}
-              className="p-2 rounded-lg text-stone-400 hover:text-rose-400 hover:bg-stone-800 transition-colors disabled:opacity-50"
-              title="Delete post"
-            >
-              <Trash2 size={16} />
-            </button>
-          </div>
-        )}
+          )}
+          {isOwnPost && !isEditing && (
+            <>
+              <button
+                onClick={() => setIsEditing(true)}
+                className="p-2 rounded-lg text-stone-400 hover:text-purple-400 hover:bg-stone-800 transition-colors"
+                title="Edit post"
+              >
+                <Edit2 size={16} />
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="p-2 rounded-lg text-stone-400 hover:text-rose-400 hover:bg-stone-800 transition-colors disabled:opacity-50"
+                title="Delete post"
+              >
+                <Trash2 size={16} />
+              </button>
+            </>
+          )}
+        </div>
       </div>
+
+      {/* Practice mention badges */}
+      {practiceMentions.length > 0 && !isEditing && (
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {practiceMentions.map((slug) => (
+            <span key={slug} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-950/40 border border-amber-700/30 text-xs text-amber-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
+              {slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Post Content */}
       {isEditing ? (
@@ -152,6 +208,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
               text-base
             "
           />
+          <p className="text-xs text-stone-600">Markdown supported: **bold**, *italic*, `code`, &gt; blockquote</p>
           <div className="flex items-center gap-2">
             <button
               onClick={handleSave}
@@ -184,7 +241,15 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete }: Post
           </div>
         </div>
       ) : (
-        <div className="text-stone-300 leading-relaxed whitespace-pre-wrap">{post.content}</div>
+        <div className="text-stone-300 leading-relaxed prose prose-invert prose-sm max-w-none
+          [&_blockquote]:border-l-2 [&_blockquote]:border-stone-600 [&_blockquote]:pl-3 [&_blockquote]:text-stone-400 [&_blockquote]:italic [&_blockquote]:my-2
+          [&_em]:text-stone-400
+          [&_strong]:text-stone-200
+          [&_code]:bg-stone-800 [&_code]:text-amber-300 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs
+          [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0
+        ">
+          <ReactMarkdown>{post.content}</ReactMarkdown>
+        </div>
       )}
     </div>
   );

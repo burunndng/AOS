@@ -20,9 +20,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
 import { wizardSessionService } from '../../services/wizardSessionService';
 import { getUserThreads, getUserPosts } from '../../services/forumService';
-import { fetchAppStats, fetchBotConfig, updateBotConfig, type BotConfig } from '../../services/adminService';
-import { supabase } from '../../services/supabaseClient';
+import { fetchAppStats, fetchBotConfig, updateBotConfig, getBotConfigFromDB, updateBotConfigInDB, fetchRecentBotPosts, type BotConfig } from '../../services/adminService';
 import { forumAIService } from '../../services/forumAIService';
+import { BOT_PERSONA_NAMES } from '../../services/forumAIService';
 import { useSubscription } from '../../hooks/useSubscription';
 import type { SubscriptionTierName } from '../../hooks/useSubscription';
 
@@ -93,6 +93,8 @@ export default function ProfileTab() {
   const [threadCount, setThreadCount] = useState<number | null>(null);
   const [postCount, setPostCount] = useState<number | null>(null);
   const [topPractices, setTopPractices] = useState<{ wizardType: string; count: number }[]>([]);
+  const [practiceStack, setPracticeStack] = useState<string[]>([]);
+  const [quadrantActivity, setQuadrantActivity] = useState<{ mind: number; body: number; shadow: number; spirit: number }>({ mind: 0, body: 0, shadow: 0, spirit: 0 });
   const [notifPrefs, setNotifPrefs] = useState<{ practice_reminders: boolean; insight_notifications: boolean; weekly_summary: boolean }>({
     practice_reminders: false,
     insight_notifications: false,
@@ -112,6 +114,7 @@ export default function ProfileTab() {
   const [botConfig, setBotConfig] = useState<BotConfig>(fetchBotConfig());
   const [botConfigSaved, setBotConfigSaved] = useState(false);
   const [botPosts, setBotPosts] = useState<{ id: string; content: string; created_at: string; thread_id: string }[]>([]);
+  const [botConfigSaveTimeout, setBotConfigSaveTimeout] = useState<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -145,6 +148,39 @@ export default function ProfileTab() {
       setPostCount(posts?.length ?? 0);
       setTopPractices(practices);
 
+      // Configured stack from preferences (NOT session history)
+      const stack: string[] = (profile as any)?.preferences?.practice_stack ?? [];
+      setPracticeStack(stack);
+
+      // Quadrant balance from session counts — no extra query
+      const QUAD_MAP: Record<string, 'mind' | 'body' | 'shadow' | 'spirit'> = {
+        'subject-object': 'mind', 'polarity-mapper': 'mind', 'kegan-assessment': 'mind',
+        'perspective-shifter': 'mind', 'adaptive-cycle': 'mind', 'bias-detective': 'mind',
+        'bias-finder': 'mind', 'decision': 'mind', 'schema-detective': 'mind',
+        'immunity-to-change': 'mind', 'eight-zones': 'mind', 'examining-core-belief': 'mind',
+        'dbt-coach': 'mind', 'moral-reasoning': 'mind', 'coherence-audit': 'mind',
+        'axis': 'mind', 'four-quadrant-catalyst': 'mind',
+        'ifs': 'shadow', 'big-mind-process': 'shadow', 'shadow-journaling': 'shadow',
+        'three-two-one': 'shadow', 'memory-reconsolidation': 'shadow',
+        'relational-pattern-chatbot': 'shadow', 'golden-shadow': 'shadow',
+        'psychedelic-journey': 'shadow', 'relational-blueprint': 'shadow',
+        'bioenergetics': 'body', 'integral-body-architect': 'body',
+        'dynamic-workout-architect': 'body', 'somatic-generator': 'body',
+        'meditation': 'body', 'jhana-tracker': 'body', 'attachment-assessment': 'body',
+        'attachment-practice': 'body', 'interoception': 'body', 'life-architecture': 'body',
+        'role-alignment': 'spirit', 'context-ai-root-cause': 'spirit',
+        'states-training': 'spirit', 'contemplative-inquiry': 'spirit',
+        'ultimate-concern': 'spirit', 'tree-of-life': 'spirit',
+        'integral-practice-designer': 'spirit', 'sexology-coach': 'spirit',
+        'therapy-style': 'spirit', 'chronobiology-protocol': 'spirit',
+      };
+      const quad = { mind: 0, body: 0, shadow: 0, spirit: 0 };
+      for (const { wizardType, count } of practices) {
+        const q = QUAD_MAP[wizardType];
+        if (q) quad[q] += count;
+      }
+      setQuadrantActivity(quad);
+
       if ((profile as any)?.preferences?.notification_settings) {
         const ns = (profile as any).preferences.notification_settings;
         setNotifPrefs({
@@ -159,24 +195,33 @@ export default function ProfileTab() {
   };
 
   const loadAdminData = async () => {
-    const [stats, { data: posts }] = await Promise.all([
+    const [stats, posts] = await Promise.all([
       fetchAppStats(),
-      supabase
-        .from('forum_posts')
-        .select('id, content, created_at, thread_id')
-        .eq('user_id', forumAIService.getBotUserId())
-        .order('created_at', { ascending: false })
-        .limit(10),
+      fetchRecentBotPosts(forumAIService.getBotUserId(), 10),
     ]);
     setAdminStats(stats);
-    setBotPosts((posts || []) as typeof botPosts);
+    setBotPosts(posts);
   };
 
-  const handleSaveBotConfig = () => {
-    updateBotConfig(botConfig);
+  const handleSaveBotConfig = async () => {
+    // Clear previous timeout if exists
+    if (botConfigSaveTimeout) clearTimeout(botConfigSaveTimeout);
+
+    // Try to save to Supabase, fallback to localStorage
+    await updateBotConfigInDB(botConfig);
+    updateBotConfig(botConfig); // Also update localStorage as fallback
+
     setBotConfigSaved(true);
-    setTimeout(() => setBotConfigSaved(false), 2000);
+    const timeout = setTimeout(() => setBotConfigSaved(false), 2000);
+    setBotConfigSaveTimeout(timeout);
   };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (botConfigSaveTimeout) clearTimeout(botConfigSaveTimeout);
+    };
+  }, [botConfigSaveTimeout]);
 
   const getInitials = () => {
     const name = user?.displayName || user?.email || '';
@@ -422,44 +467,57 @@ export default function ProfileTab() {
         </div>
       )}
 
-      {/* Practice Stats */}
-      {(sessionCount !== null || insightCount !== null || threadCount !== null) && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
-            <div className="flex items-center justify-center gap-1.5 mb-1">
-              <Zap size={14} className="text-amber-400" />
-              <span className="text-xs text-stone-500 uppercase tracking-wide">Sessions</span>
+      {/* Practice Activity */}
+      {(sessionCount !== null || insightCount !== null) && (
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-stone-500 uppercase tracking-wide">Practice Activity</p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
+              <div className="flex items-center justify-center gap-1.5 mb-1">
+                <Zap size={14} className="text-amber-400" />
+                <span className="text-xs text-stone-500 uppercase tracking-wide">Sessions</span>
+              </div>
+              <div className="text-2xl font-display text-amber-400">{sessionCount ?? '—'}</div>
             </div>
-            <div className="text-2xl font-display text-amber-400">{sessionCount ?? '—'}</div>
-          </div>
-          <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
-            <div className="flex items-center justify-center gap-1.5 mb-1">
-              <Shield size={14} className="text-purple-400" />
-              <span className="text-xs text-stone-500 uppercase tracking-wide">Insights</span>
+            <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
+              <div className="flex items-center justify-center gap-1.5 mb-1">
+                <Shield size={14} className="text-purple-400" />
+                <span className="text-xs text-stone-500 uppercase tracking-wide">Insights</span>
+              </div>
+              <div className="text-2xl font-display text-purple-400">{insightCount ?? '—'}</div>
             </div>
-            <div className="text-2xl font-display text-purple-400">{insightCount ?? '—'}</div>
-          </div>
-          <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
-            <div className="flex items-center justify-center gap-1.5 mb-1">
-              <MessageSquare size={14} className="text-cyan-400" />
-              <span className="text-xs text-stone-500 uppercase tracking-wide">Threads</span>
-            </div>
-            <div className="text-2xl font-display text-cyan-400">{threadCount ?? '—'}</div>
-          </div>
-          <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
-            <div className="flex items-center justify-center gap-1.5 mb-1">
-              <MessageSquare size={14} className="text-teal-400" />
-              <span className="text-xs text-stone-500 uppercase tracking-wide">Posts</span>
-            </div>
-            <div className="text-2xl font-display text-teal-400">{postCount ?? '—'}</div>
           </div>
         </div>
       )}
 
-      {/* Practice Stack */}
+      {/* Community Stats */}
+      {(threadCount !== null || postCount !== null) && (
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-stone-500 uppercase tracking-wide">Community</p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
+              <div className="flex items-center justify-center gap-1.5 mb-1">
+                <MessageSquare size={14} className="text-cyan-400" />
+                <span className="text-xs text-stone-500 uppercase tracking-wide">Threads</span>
+              </div>
+              <div className="text-2xl font-display text-cyan-400">{threadCount ?? '—'}</div>
+            </div>
+            <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
+              <div className="flex items-center justify-center gap-1.5 mb-1">
+                <MessageSquare size={14} className="text-teal-400" />
+                <span className="text-xs text-stone-500 uppercase tracking-wide">Posts</span>
+              </div>
+              <div className="text-2xl font-display text-teal-400">{postCount ?? '—'}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Most-Used Wizards */}
       {topPractices.length > 0 && (
         <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-5">
-          <h3 className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-3">Your Practice Stack</h3>
+          <h3 className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-1">Most-Used Wizards</h3>
+          <p className="text-xs text-stone-600 italic mb-3">Based on your session history</p>
           <div className="flex flex-wrap gap-2">
             {topPractices.map(({ wizardType, count }) => (
               <span key={wizardType}
@@ -472,6 +530,54 @@ export default function ProfileTab() {
           </div>
         </div>
       )}
+
+      {/* Active Practice Stack (configured, not history) */}
+      <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-5">
+        <h3 className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-3">Active Practice Stack</h3>
+        {practiceStack.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {practiceStack.map((id) => (
+              <span key={id}
+                className="px-3 py-1 rounded-full bg-amber-950/40 border border-amber-700/40 text-xs text-amber-300 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
+                {id.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-stone-600 italic">No practices configured — visit the Stack tab</p>
+        )}
+      </div>
+
+      {/* Quadrant Activity */}
+      <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-5">
+        <h3 className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-3">Quadrant Balance</h3>
+        {(sessionCount ?? 0) > 0 ? (() => {
+          const total = quadrantActivity.mind + quadrantActivity.body + quadrantActivity.shadow + quadrantActivity.spirit;
+          const pct = (n: number) => total > 0 ? Math.round((n / total) * 100) : 0;
+          const bars = [
+            { label: 'Mind', value: quadrantActivity.mind, color: 'bg-amber-500', textColor: 'text-amber-400' },
+            { label: 'Body', value: quadrantActivity.body, color: 'bg-emerald-500', textColor: 'text-emerald-400' },
+            { label: 'Shadow', value: quadrantActivity.shadow, color: 'bg-purple-500', textColor: 'text-purple-400' },
+            { label: 'Spirit', value: quadrantActivity.spirit, color: 'bg-teal-500', textColor: 'text-teal-400' },
+          ];
+          return (
+            <div className="space-y-2.5">
+              {bars.map(({ label, value, color, textColor }) => (
+                <div key={label} className="flex items-center gap-3">
+                  <span className={`text-xs w-12 flex-shrink-0 ${textColor}`}>{label}</span>
+                  <div className="flex-1 h-1.5 bg-stone-800 rounded-full overflow-hidden">
+                    <div className={`h-full rounded-full ${color}`} style={{ width: `${pct(value)}%` }} />
+                  </div>
+                  <span className="text-xs text-stone-600 w-8 text-right">{pct(value)}%</span>
+                </div>
+              ))}
+            </div>
+          );
+        })() : (
+          <p className="text-xs text-stone-600 italic">Complete wizard sessions to see your quadrant balance</p>
+        )}
+      </div>
 
       {/* Notification Preferences */}
       <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-5">
@@ -600,7 +706,7 @@ export default function ProfileTab() {
                   <div>
                     <p className="text-sm text-stone-300 mb-2">Active personas</p>
                     <div className="flex flex-wrap gap-2">
-                      {['Mara', 'Theo', 'Rin', 'Sola'].map((name) => {
+                      {BOT_PERSONA_NAMES.map((name) => {
                         const active = botConfig.active_persona_ids.includes(name);
                         return (
                           <button
