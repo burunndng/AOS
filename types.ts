@@ -3426,6 +3426,34 @@ export interface ForumPaginationParams {
   offset?: number;
 }
 
+export interface ForumFlag {
+  id: string;
+  post_id: string;
+  thread_id: string;
+  reporter_id: string;
+  reason: 'spam' | 'harmful' | 'off-topic' | 'crisis';
+  created_at: string;
+  resolved: boolean;
+  resolved_by?: string;
+  // joined fields (optional)
+  post_content?: string;
+  reporter_name?: string;
+}
+
+export interface ForumNotification {
+  id: string;
+  user_id: string;
+  type: 'mention' | 'reply_to_thread';
+  thread_id: string;
+  post_id?: string;
+  actor_id: string;
+  read: boolean;
+  created_at: string;
+  // joined
+  actor_name?: string;
+  thread_title?: string;
+}
+
 // ============================================================================
 // Sexology Coach Types
 // ============================================================================

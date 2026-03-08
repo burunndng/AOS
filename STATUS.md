@@ -1,3 +1,14 @@
+## 2026-03-08 — Quality Debt: Zod/JSON Schema Audit + Intelligence Hub Registration Fixes
+
+### Fixed
+- **`services/ai/wizardSchemas.ts`** — Fixed `justiceCarBalance` typo → `justiceCareBalance` (was breaking every Moral Reasoning completion). Added 4 missing fields to `moralAnalysisSchema` (`stretchRationale`, `crossSituationalPattern`, `perspectiveTakingScore`, `perspectiveTakingNotes`). Aligned `interoceptionFeedbackSchema` to 0–10 range with correct field names (`strengthAreas`/`growthAreas`).
+- **`services/ai/wizardPrompts.ts`** — Replaced StatesTraining JSON template placeholder strings (`"50-300 char description..."`) with concrete example values.
+- **`components/wizards/InteroceptionWizard.tsx`** — Fixed malformed `<integer minutes between 5 and 20>` JSON placeholder → `12`.
+- **`services/insightGenerator.ts`** — Removed `Jhana Guide` and `Meditation Finder` from `wizardType` union (policy says no insights; union was broader than policy).
+- **`services/priorInsightContext.ts`** — Added `Daily Integration Check-in` keyword to `isMindModality()` so hub synthesis correctly classifies those insights.
+- **`components/wizards/RoleAlignmentWizard.tsx`, `SchemaDetectiveWizard.tsx`, `RelationalPatternTracker.tsx`** — Fixed escaped backtick/dollar-sign corruption written by parallel session (`\`` → `` ` ``, `\$` → `$`).
+- **`components/wizards/RelationalPatternTracker.tsx`** — Fixed invalid `useInsights` import → `useInsightsContext`.
+
 ## 2026-03-08 — Code Review Fixes: Bot Config Security + UI Polish
 
 ### Fixed (4 issues from gemini-code-assist review)

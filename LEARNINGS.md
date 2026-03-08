@@ -358,3 +358,13 @@ Reuse when: Registering a new insight-generating wizard — always add two place
 What: When an async effect early-returns before cleanup dispatches (e.g., `if (!user) return;`), state gets stuck. Component shows infinite loading spinner if the cleanup dispatch is in a finally block. Pattern: always dispatch cleanup state before early return.
 Where: `components/wizards/InterpretationLensWizard.tsx` lines 150-168. Bug: `if (!user) return;` skipped `SET_LOADING(false)` in finally block. Fix: `if (!user) { dispatch({type: 'SET_LOADING', isLoading: false}); return; }`.
 Reuse when: Writing async initialization effects with conditional auth/data checks. Structure: try { if (!condition) { dispatch(cleanup); return; } load data; } catch { error handling; } finally { dispatch(cleanup); } — ensures cleanup always runs.
+
+### [Canonical Zod schema and local wizard schema can silently diverge — 2026-03-08]
+What: Wizards that override `wizardSchemas.ts` with a local schema create two sources of truth. The canonical schema and the local schema can silently drift (different field names, ranges, extra fields). The local override masks the mismatch at runtime but nothing warns you.
+Where: `services/ai/wizardSchemas.ts` vs `components/wizards/InteroceptionWizard.tsx:30-36` and `MoralReasoningWizard.tsx:69-80`.
+Reuse when: Any wizard with a local `z.object(...)` — reconcile it against `wizardSchemas.ts` or delete the local copy and import the canonical one.
+
+### [Parallel session file corruption: escaped backticks in JSX — 2026-03-08]
+What: A parallel Claude session wrote JSX files with escaped backtick/dollar sequences (`\`` and `\$` literally) inside template literals, causing build-time syntax errors. `grep` for `\\`` won't find them — must use `od -c` to see actual bytes, then fix with python3 binary replace.
+Where: `RoleAlignmentWizard.tsx`, `SchemaDetectiveWizard.tsx`, `RelationalPatternTracker.tsx`.
+Reuse when: Build fails with "Syntax error \`" in a file you didn't touch — check for literal backslash-backtick bytes from a parallel session write. Fix: `python3 -c "content.replace(b'\\\\\`', b'\`').replace(b'\\\\\$', b'\$')"` on the raw bytes.
