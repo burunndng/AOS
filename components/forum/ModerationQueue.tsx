@@ -32,7 +32,7 @@ export default function ModerationQueue({ onNavigateToThread }: ModerationQueueP
     setResolving(flagId);
     const success = await resolveFlag(flagId, action);
     if (success) {
-      setFlags((prev) => prev.filter((f) => f.id !== flagId));
+      await loadFlags(); // Refetch to reflect resolved status
     }
     setResolving(null);
   };
