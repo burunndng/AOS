@@ -658,6 +658,14 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
         wizardInsightSchema
       );
 
+      // Calibrate confidence based on session history count
+      let sessionCount = 0;
+      try {
+        const raw2 = localStorage.getItem(HISTORY_KEY);
+        if (raw2) sessionCount = (JSON.parse(raw2) as GoldenShadowSession[]).length;
+      } catch { /* ignore */ }
+      const confidenceScore = Math.min(0.85, 0.6 + sessionCount * 0.05);
+
       const insight: IntegratedInsight = {
         id: `golden-shadow-insight-${Date.now()}`,
         mindToolType: 'Golden Shadow',
@@ -668,6 +676,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
         detectedPattern: raw.detectedPattern,
         suggestedShadowWork: raw.suggestedShadowWork,
         suggestedNextSteps: raw.suggestedNextSteps,
+        confidenceScore,
         dateCreated: new Date().toISOString(),
         status: 'pending',
         generatedBy: 'grok',
