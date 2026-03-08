@@ -22,6 +22,11 @@ What: `setReplyContent((prev) => quoted + prev)` preserves any text the user alr
 Where: `components/forum/ThreadView.tsx:handleQuote`
 Reuse when: Any "insert at top" pattern for text areas with existing content.
 
+### [Linter silently modifies files after commit — 2026-03-08]
+What: The auto-linter/formatter runs on file save and can modify files (imports, service functions) that weren't part of the staged changes. If you commit specific files by name and push, linter-modified files that weren't staged are left behind — causing Vercel build failures on exports that exist locally but not on GitHub.
+Where: Any session where linter is active (this project always has one running)
+Reuse when: Before every push — run `git status` to see unstaged modifications and stage them before pushing.
+
 ## Security
 
 ### [aiCore.ts bypass of openrouter-proxy — 2026-03-07]

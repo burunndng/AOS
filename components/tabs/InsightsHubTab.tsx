@@ -85,7 +85,7 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
                                     boxShadow: `0 0 16px ${item.glowColor}`,
                                 }}
                             >
-                                <item.Icon size={24} />
+                                <item.Icon size={24} color={item.iconColor} />
                             </div>
                             <div className="flex-1 min-w-0 pt-0.5">
                                 <h3 className="text-lg font-semibold text-slate-100 group-hover:text-white transition-colors mb-1 font-serif tracking-tight">
