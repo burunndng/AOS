@@ -892,6 +892,21 @@ ${dialogueSummary || 'No dialogue recorded'}${witnessPerspectiveSection}${commit
         }
       });
       setIntegratedInsights(prev => [...prev, insight]);
+
+      // Persist session to Supabase
+      if (userId) {
+        try {
+          await wizardSessionService.saveSession({
+            user_id: userId,
+            session_id: session.id,
+            type: 'big_mind_process',
+            content: session,
+            created_at: session.date,
+          });
+        } catch (error) {
+          console.error('[Big Mind Process] Failed to save session:', error);
+        }
+      }
     } catch (err) {
       console.error('[Big Mind Process] Failed to generate insight:', err);
     }
@@ -1091,6 +1106,21 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
         }
       });
       setIntegratedInsights(prev => [...prev, insight]);
+
+      // Persist session to Supabase
+      if (userId) {
+        try {
+          await wizardSessionService.saveSession({
+            user_id: userId,
+            session_id: session.id,
+            type: 'shadow_journaling',
+            content: session,
+            created_at: session.date,
+          });
+        } catch (error) {
+          console.error('[Shadow Journaling] Failed to save session:', error);
+        }
+      }
     } catch (err) {
       console.error('[Shadow Journaling] Failed to generate insight:', err);
     }
