@@ -117,6 +117,15 @@ export async function getBotConfigFromDB(): Promise<BotConfig> {
  */
 export async function updateBotConfigInDB(config: BotConfig): Promise<boolean> {
   try {
+    // Defense-in-depth: verify admin role in service layer (RLS is primary enforcement)
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return false;
+    const { data: profile } = await supabase.from('user_profiles').select('is_admin').eq('id', user.id).single();
+    if (!profile?.is_admin) {
+      console.warn('[adminService] updateBotConfigInDB blocked: caller is not admin');
+      return false;
+    }
+
     const { error } = await supabase
       .from('bot_config')
       .update({ posts_per_day: config.posts_per_day, active_persona_ids: config.active_persona_ids })
@@ -170,7 +179,9 @@ export function fetchBotConfig(): BotConfig {
   try {
     const raw = localStorage.getItem(BOT_CONFIG_KEY);
     if (raw) return JSON.parse(raw);
-  } catch {}
+  } catch (error) {
+    console.warn('[adminService] Failed to read bot config from localStorage:', error);
+  }
   return DEFAULT_BOT_CONFIG;
 }
 
