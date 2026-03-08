@@ -103,7 +103,9 @@ async function getBotConfig(): Promise<{ posts_per_day: number; active_persona_i
 
 async function getActivePersonas() {
   const config = await getBotConfig();
-  return BOT_PERSONAS.filter(p => config.active_persona_ids.includes(p.name));
+  // Use DB personas if available, fall back to hardcoded
+  const personas = config.personas?.length ? config.personas : BOT_PERSONAS;
+  return personas.filter(p => config.active_persona_ids.includes(p.name));
 }
 
 /**

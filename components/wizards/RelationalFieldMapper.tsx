@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { X, ChevronRight, ChevronLeft, Save, Loader2, Users, Heart, Eye, Compass } from 'lucide-react';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { generateInsightFromSession } from '../../services/insightGenerator';
+import { wizardSessionService } from '../../services/wizardSessionService';
 import { relationalFieldSynthesisSchema, relationalFieldShadowSchema, type RelationalFieldAnalysis, type RelationshipEntry } from '../../services/ai/wizardSchemas';
 import { practices } from '../../constants';
 import { RelationalFieldSession } from '../../types';
@@ -323,23 +324,59 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       if (insightContext) {
         markInsightAsAddressed(insightContext.id, 'Relational Field Mapper', session.id);
       }
+      const avgQuality = session.relationships.length > 0
+        ? (session.relationships.reduce((sum, r) => sum + r.connectionQuality, 0) / session.relationships.length).toFixed(1)
+        : 'N/A';
+      const relationshipLines = session.relationships.map(r =>
+        `  - ${r.name} (${r.relationshipType}): quality ${r.connectionQuality}/10${r.strainType ? `, strain: ${r.strainType}` : ''}`
+      ).join('\n');
+      const projectionLines = Array.isArray(session.analysis?.projectionTargets)
+        ? session.analysis!.projectionTargets.map((p: any) => `  - ${p.quality} projected onto ${p.target}`).join('\n')
+        : '';
+
+      const sessionReport = `# Relational Field Map
+${session.relationships.length} relationships mapped. Average connection quality: ${avgQuality}/10
+
+## Relationships
+${relationshipLines || 'None recorded'}
+
+## Developmental Edge
+${session.analysis?.developmentalEdge || 'Not identified'}
+
+## Primary Relational Pattern
+${session.analysis?.primaryPattern || 'Not identified'}
+
+## Shadow Projections
+${projectionLines || 'None identified'}
+
+## Field Portrait
+${session.analysis?.fieldPortrait || 'Not generated'}`;
+
       const insight = await generateInsightFromSession({
         wizardType: 'Relational Field Mapper',
         sessionId: session.id,
         sessionName: 'Relational Field Mapper',
-        sessionReport: JSON.stringify({
-          relationshipCount: session.relationships.length,
-          averageQuality: session.relationships.length > 0
-            ? (session.relationships.reduce((sum, r) => sum + r.connectionQuality, 0) / session.relationships.length).toFixed(1)
-            : 'N/A',
-          analysis: session.analysis,
-        }),
+        sessionReport,
         sessionSummary: session.analysis?.developmentalEdge ?? 'Mapped relational field',
         userId,
         availablePractices: Object.values(practices).flatMap(category =>
           Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
         ),
       });
+
+      // Persist session to Supabase
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'relational_field_mapper',
+          content: session,
+          created_at: session.date,
+        });
+      } catch (sessionErr) {
+        console.warn('[RelationalFieldMapper] Failed to save session:', sessionErr);
+      }
+
       setIntegratedInsights(prev => [insight, ...prev]);
       clearDraft();
       onClose();
