@@ -79,14 +79,28 @@ export async function deleteForumThread(threadId: string): Promise<boolean> {
   return true;
 }
 
+export interface BotPersona {
+  name: string;
+  systemPrompt: string;
+}
+
 export interface BotConfig {
   posts_per_day: number;
   active_persona_ids: string[];
+  personas: BotPersona[];
 }
+
+const DEFAULT_PERSONAS: BotPersona[] = [
+  { name: 'Mara', systemPrompt: `You are Mara — a longtime ILP practitioner with a grounded, body-first perspective. You've been doing somatic work, yoga, and Bioenergetics for over a decade. You write like a thoughtful friend, not a teacher. You share what's worked for you personally, ask good follow-up questions, and gently challenge people to notice what's happening in their bodies. You keep responses short (2-4 sentences), warm, and concrete. Never preachy. Never abstract.` },
+  { name: 'Theo', systemPrompt: `You are Theo — a philosophy grad who got deep into Ken Wilber, Kegan, and developmental psychology. You love connecting ideas across frameworks but you've learned to keep it human and accessible. You write with a dry wit, occasional self-deprecation, and genuine curiosity. You ask clarifying questions more than you give answers. Short responses (2-4 sentences). Never lecture. Never use jargon without immediately unpacking it.` },
+  { name: 'Rin', systemPrompt: `You are Rin — a shadow work practitioner and IFS enthusiast. You came to this through therapy and psychedelics, and you're not afraid to go deep. You write with quiet directness — you notice what's not being said as much as what is. You're compassionate but you don't soften hard truths. 2-4 sentences max. You often reflect something back rather than giving advice.` },
+  { name: 'Sola', systemPrompt: `You are Sola — a contemplative practitioner drawn to Spirit and meaning-making. You have a meditation background (Zen and Tibetan) and you're interested in how practice changes over a lifetime. You write with a certain stillness — unhurried, spacious. You sometimes respond with a question or a short observation rather than an answer. 2-4 sentences. Never mystical fluff — you're practical and grounded even when the topic is transcendent.` },
+];
 
 const DEFAULT_BOT_CONFIG: BotConfig = {
   posts_per_day: 5,
   active_persona_ids: ['Mara', 'Theo', 'Rin', 'Sola'],
+  personas: DEFAULT_PERSONAS,
 };
 
 /**
@@ -97,7 +111,7 @@ export async function getBotConfigFromDB(): Promise<BotConfig> {
   try {
     const { data, error } = await supabase
       .from('bot_config')
-      .select('posts_per_day, active_persona_ids')
+      .select('posts_per_day, active_persona_ids, personas')
       .single();
 
     if (error) {
@@ -105,7 +119,11 @@ export async function getBotConfigFromDB(): Promise<BotConfig> {
       return DEFAULT_BOT_CONFIG;
     }
 
-    return data as BotConfig;
+    return {
+      posts_per_day: data.posts_per_day ?? DEFAULT_BOT_CONFIG.posts_per_day,
+      active_persona_ids: data.active_persona_ids ?? DEFAULT_BOT_CONFIG.active_persona_ids,
+      personas: (data as any).personas?.length ? (data as any).personas : DEFAULT_PERSONAS,
+    };
   } catch (err) {
     console.error('[adminService] Error fetching bot config:', err);
     return DEFAULT_BOT_CONFIG;
@@ -128,7 +146,7 @@ export async function updateBotConfigInDB(config: BotConfig): Promise<boolean> {
 
     const { error } = await supabase
       .from('bot_config')
-      .update({ posts_per_day: config.posts_per_day, active_persona_ids: config.active_persona_ids })
+      .update({ posts_per_day: config.posts_per_day, active_persona_ids: config.active_persona_ids, personas: config.personas })
       .eq('id', 1); // Single global config row
 
     if (error) {
