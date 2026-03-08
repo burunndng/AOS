@@ -11,7 +11,7 @@ import { ChronobiologyDraft, DailyEnergyLog, BiologicalWindow, ScheduledActivity
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
-import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { callInceptionMercuryJson } from '../../services/ai/aiCore';
 import {
   chronobiologyWindowsSchema,
   chronobiologyMismatchSchema,

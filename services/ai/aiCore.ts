@@ -84,6 +84,52 @@ export async function callOpenRouterGPTOssNitro(prompt: string, maxTokens: numbe
 }
 
 /**
+ * JSON schema call using Inception Mercury 2 as primary, Grok → MiMo as fallback
+ * Used for slow multi-step wizards (GoldenShadow, MemoryRecon, Interoception, ContextAIRootCause, Chronobiology)
+ */
+export async function callInceptionMercuryJson<T>(
+  wizardName: string,
+  prompt: string,
+  responseSchema?: z.ZodSchema<T>
+): Promise<T> {
+  const parseAndValidate = (text: string, source: string): T => {
+    const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
+    if (!parsed) throw new Error(`${source} JSON parsing failed`);
+
+    if (responseSchema) {
+      const result = responseSchema.safeParse(parsed);
+      if (!result.success) {
+        console.error(`[AI] ${source} validation failed for ${wizardName}:`, result.error);
+        throw new Error(`${source} schema validation failed`);
+      }
+      return result.data;
+    }
+    return parsed as T;
+  };
+
+  try {
+    const mercuryResponse = await callProxyWithProviderConfig(PRIMARY_MODELS.INCEPTION_MERCURY_2, prompt, 2000, !!responseSchema);
+    return parseAndValidate(mercuryResponse, 'InceptionMercury2');
+  } catch (mercuryError) {
+    console.warn(`[AI] Inception Mercury 2 failed for ${wizardName}, falling back to Grok:`, mercuryError);
+    try {
+      const grokResponse = await callProxyWithProviderConfig(PRIMARY_MODELS.GROK_4_1_FAST, prompt, 2000, !!responseSchema);
+      return parseAndValidate(grokResponse, 'Grok4.1Fast');
+    } catch (grokError) {
+      console.warn(`[AI] Grok failed for ${wizardName}, falling back to MiMo:`, grokError);
+      try {
+        const mimoResponse = await callProxyWithProviderConfig(FALLBACK_MODELS.MIMO_V2_FLASH_NITRO, prompt, 2000, !!responseSchema);
+        return parseAndValidate(mimoResponse, 'MiMoFlash');
+      } catch (mimoError) {
+        throw new Error(
+          `All models failed for ${wizardName}. Final error: ${String(mimoError).substring(0, 100)}`
+        );
+      }
+    }
+  }
+}
+
+/**
  * JSON schema call using GPT OSS 120B Nitro as primary, Qwen as fallback
  * Used for Integral Practice Designer to reduce latency
  */
