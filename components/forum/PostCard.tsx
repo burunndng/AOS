@@ -9,7 +9,7 @@ import ReactMarkdown from 'react-markdown';
 import { ForumPost } from '../../types';
 import { Clock, Edit2, Trash2, Save, X, Bot, Star, Crown, Quote, Heart, Flag } from 'lucide-react';
 import { forumAIService } from '../../services/forumAIService';
-import { likePost } from '../../services/forumService';
+import { likePost, unlikePost } from '../../services/forumService';
 import { formatTimeAgo } from '../../utils/formatters';
 
 const WIZARD_SLUGS = new Set([
@@ -67,12 +67,25 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
   const handleLike = async () => {
     if (liking || isOwnPost || !currentUserId) return;
     setLiking(true);
-    setLikesCount((c) => c + 1);
-    setLiked(true);
-    const success = await likePost(post.id);
-    if (!success) {
-      setLikesCount((c) => c - 1);
+
+    if (liked) {
+      // Unlike
+      setLikesCount((c) => Math.max(0, c - 1));
       setLiked(false);
+      const success = await unlikePost(post.id);
+      if (!success) {
+        setLikesCount((c) => c + 1);
+        setLiked(true);
+      }
+    } else {
+      // Like
+      setLikesCount((c) => c + 1);
+      setLiked(true);
+      const success = await likePost(post.id);
+      if (!success) {
+        setLikesCount((c) => c - 1);
+        setLiked(false);
+      }
     }
     setLiking(false);
   };

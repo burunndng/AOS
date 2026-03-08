@@ -73,10 +73,14 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
  * Create placeholder author info for when profile fetch fails
  */
 function createPlaceholderAuthor(userId: string): ForumAuthor {
+  // Check if this is the bot user
+  const botUserId = import.meta.env.VITE_BOT_USER_ID;
+  const isBot = botUserId && userId === botUserId;
+
   return {
     id: userId,
     email: undefined,
-    display_name: 'Anonymous',
+    display_name: isBot ? 'AI Coach' : 'Anonymous',
     avatar_url: null,
   };
 }
@@ -417,12 +421,12 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
     const postId = (data as any).id;
     const posterId = userData.user.id;
     try {
-      const mentions = [...input.content.matchAll(/@(\w+)/g)].map((m) => m[1]);
+      const mentions = [...input.content.matchAll(/@(\w+)/g)].map((m) => m[1].toLowerCase());
       if (mentions.length > 0) {
         const { data: mentionedUsers } = await supabase
           .from('user_profiles')
-          .select('id, display_name')
-          .in('display_name', mentions);
+          .select('id, username')
+          .in('username', mentions);
         if (mentionedUsers) {
           for (const mu of mentionedUsers as any[]) {
             if (mu.id !== posterId) {
@@ -512,18 +516,70 @@ export const deletePost = async (postId: string): Promise<boolean> => {
  */
 export const likePost = async (postId: string): Promise<boolean> => {
   try {
-    const { error } = await (supabase as any).rpc('increment_post_likes', {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return false;
+    }
+
+    // Insert into post_likes to track the like
+    const { error: likeError } = await supabase
+      .from('post_likes')
+      .insert([{ post_id: postId, user_id: userData.user.id }]);
+
+    if (likeError) {
+      console.error('Error liking post:', likeError);
+      return false;
+    }
+
+    // Update likes_count for display
+    const { error: countError } = await (supabase as any).rpc('increment_post_likes', {
       post_id: postId,
     });
 
-    if (error) {
-      console.error('Error liking post:', error);
-      return false;
-    }
+    if (countError) console.warn('Could not update like count:', countError);
 
     return true;
   } catch (err) {
     console.error('Unexpected error liking post:', err);
+    return false;
+  }
+};
+
+/**
+ * Unlike a post (decrement likes_count)
+ * @param postId - Post ID
+ */
+export const unlikePost = async (postId: string): Promise<boolean> => {
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return false;
+    }
+
+    // Delete from post_likes to remove the like
+    const { error: likeError } = await supabase
+      .from('post_likes')
+      .delete()
+      .eq('post_id', postId)
+      .eq('user_id', userData.user.id);
+
+    if (likeError) {
+      console.error('Error unliking post:', likeError);
+      return false;
+    }
+
+    // Update likes_count for display
+    const { error: countError } = await (supabase as any).rpc('decrement_post_likes', {
+      post_id: postId,
+    });
+
+    if (countError) console.warn('Could not update like count:', countError);
+
+    return true;
+  } catch (err) {
+    console.error('Unexpected error unliking post:', err);
     return false;
   }
 };
