@@ -86,6 +86,7 @@ export interface BotPersona {
 
 export interface BotConfig {
   posts_per_day: number;
+  replies_per_day: number;
   active_persona_ids: string[];
   personas: BotPersona[];
 }
@@ -99,6 +100,7 @@ const DEFAULT_PERSONAS: BotPersona[] = [
 
 const DEFAULT_BOT_CONFIG: BotConfig = {
   posts_per_day: 5,
+  replies_per_day: 15,
   active_persona_ids: ['Mara', 'Theo', 'Rin', 'Sola'],
   personas: DEFAULT_PERSONAS,
 };
@@ -111,7 +113,7 @@ export async function getBotConfigFromDB(): Promise<BotConfig> {
   try {
     const { data, error } = await supabase
       .from('bot_config')
-      .select('posts_per_day, active_persona_ids, personas')
+      .select('posts_per_day, replies_per_day, active_persona_ids, personas')
       .single();
 
     if (error) {
@@ -121,6 +123,7 @@ export async function getBotConfigFromDB(): Promise<BotConfig> {
 
     return {
       posts_per_day: data.posts_per_day ?? DEFAULT_BOT_CONFIG.posts_per_day,
+      replies_per_day: (data as any).replies_per_day ?? DEFAULT_BOT_CONFIG.replies_per_day,
       active_persona_ids: data.active_persona_ids ?? DEFAULT_BOT_CONFIG.active_persona_ids,
       personas: (data as any).personas?.length ? (data as any).personas : DEFAULT_PERSONAS,
     };
@@ -146,7 +149,7 @@ export async function updateBotConfigInDB(config: BotConfig): Promise<boolean> {
 
     const { error } = await supabase
       .from('bot_config')
-      .update({ posts_per_day: config.posts_per_day, active_persona_ids: config.active_persona_ids, personas: config.personas })
+      .update({ posts_per_day: config.posts_per_day, replies_per_day: config.replies_per_day, active_persona_ids: config.active_persona_ids, personas: config.personas })
       .eq('id', 1); // Single global config row
 
     if (error) {

@@ -3401,6 +3401,7 @@ export interface ForumPost {
   is_deleted: boolean;
   author?: ForumAuthor;
   liked_by_user?: boolean; // Current user has liked this post (persistent)
+  bot_persona_name?: string | null; // Persona name for bot posts (e.g. "Mara", "Theo")
 }
 
 export interface ForumThreadWithPosts extends ForumThread {
