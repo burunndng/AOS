@@ -3226,6 +3226,7 @@ export interface LibraryVideo {
 export interface UserProfile {
   id: string; // UUID from auth.users
   email: string;
+  username: string; // Unique identifier for @mentions (forum)
   display_name: string | null;
   avatar_url: string | null;
   bio: string | null;
@@ -3399,6 +3400,7 @@ export interface ForumPost {
   likes_count: number;
   is_deleted: boolean;
   author?: ForumAuthor;
+  liked_by_user?: boolean; // Current user has liked this post (persistent)
 }
 
 export interface ForumThreadWithPosts extends ForumThread {

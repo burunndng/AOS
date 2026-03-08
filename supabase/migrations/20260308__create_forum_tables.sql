@@ -52,8 +52,9 @@
     FOR SELECT TO authenticated
     USING (user_id = auth.uid());
 
-  CREATE POLICY "system_can_create_notifications" ON forum_notifications
-    FOR INSERT WITH CHECK (true);
+  CREATE POLICY "users_create_notifications" ON forum_notifications
+    FOR INSERT TO authenticated
+    WITH CHECK (actor_id = auth.uid());
 
   CREATE POLICY "users_mark_own_read" ON forum_notifications
     FOR UPDATE TO authenticated

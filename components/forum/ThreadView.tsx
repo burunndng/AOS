@@ -15,6 +15,7 @@ import SafetyBanner from '../shared/SafetyBanner';
 import { useAuth } from '../../contexts/AuthContext';
 import { MessageCircle, Eye, Clock, Edit2, Trash2, X, EyeIcon } from 'lucide-react';
 import PostCard from './PostCard';
+import FlagPostModal from './FlagPostModal';
 import { formatTimeAgo } from '../../utils/formatters';
 
 interface ThreadViewProps {
@@ -38,6 +39,10 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
   const [crisisConfirmed, setCrisisConfirmed] = useState(false);
   const [flagReason, setFlagReason] = useState<'spam' | 'harmful' | 'off-topic' | 'crisis' | null>(null);
+  const [flagModalOpen, setFlagModalOpen] = useState(false);
+  const [flaggingPostId, setFlagggingPostId] = useState<string | null>(null);
+  const [flaggingThreadId, setFlagggingThreadId] = useState<string | null>(null);
+  const [flagging, setFlagging] = useState(false);
   const isMounted = useRef(true);
 
   // Track component mount/unmount to prevent memory leaks
@@ -221,24 +226,26 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
   };
 
   const handleFlag = (postId: string, flagThreadId: string) => {
-    setFlagReason(null);
-    const reason = window.prompt(
-      'Flag reason? Enter one of: spam, harmful, off-topic, crisis'
-    )?.trim()?.toLowerCase();
-    const validReasons = ['spam', 'harmful', 'off-topic', 'crisis'] as const;
-    const matched = validReasons.find((r) => r === reason);
-    if (!matched) return;
+    setFlagggingPostId(postId);
+    setFlagggingThreadId(flagThreadId);
+    setFlagModalOpen(true);
+  };
 
-    (async () => {
-      setErrorMsg(null);
-      const success = await flagPost(postId, flagThreadId, matched);
-      if (success) {
-        setErrorMsg('Post has been flagged for review. Thank you.');
-      } else {
-        setErrorMsg('Could not flag post. Please try again later.');
-      }
-      setTimeout(() => setErrorMsg(null), 3000);
-    })();
+  const handleFlagSubmit = async (reason: 'spam' | 'harmful' | 'off-topic' | 'crisis') => {
+    if (!flaggingPostId || !flaggingThreadId) return;
+    setFlagging(true);
+    setErrorMsg(null);
+    const success = await flagPost(flaggingPostId, flaggingThreadId, reason);
+    if (success) {
+      setErrorMsg('Post has been flagged for review. Thank you.');
+      setFlagModalOpen(false);
+      setFlagggingPostId(null);
+      setFlagggingThreadId(null);
+    } else {
+      setErrorMsg('Could not flag post. Please try again later.');
+    }
+    setFlagging(false);
+    setTimeout(() => setErrorMsg(null), 3000);
   };
 
   const handleDeletePost = async (postId: string) => {
@@ -471,6 +478,14 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
             </p>
           </div>
         )}
+
+        {/* Flag Post Modal */}
+        <FlagPostModal
+          isOpen={flagModalOpen}
+          onClose={() => setFlagModalOpen(false)}
+          onSubmit={handleFlagSubmit}
+          isLoading={flagging}
+        />
       </div>
     </div>
   );
