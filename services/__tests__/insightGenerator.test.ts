@@ -189,11 +189,20 @@ describe('generateInsightFromSession', () => {
     expect(Array.isArray(result.suggestedNextSteps)).toBe(true);
   });
 
-  // 3. LLM call throws
-  it('throws when Grok and Qwen both fail', async () => {
+  // 3. LLM call throws — static fallback returned (never crashes)
+  it('returns static fallback IntegratedInsight when all models reject (network failure)', async () => {
     vi.mocked(generateOpenRouterResponse).mockRejectedValue(new Error('Network error'));
 
-    await expect(generateInsightFromSession(BASE_INPUT)).rejects.toThrow();
+    const result = await generateInsightFromSession(BASE_INPUT);
+
+    // Must NOT throw — returns a minimal valid fallback
+    expect(result).toBeDefined();
+    expect(result.confidenceScore).toBe(0);
+    expect(result.detectedPattern).toMatch(/insufficient data/i);
+    expect(result.suggestedShadowWork).toEqual([]);
+    expect(result.suggestedNextSteps).toEqual([]);
+    expect(result.mindToolType).toBe(BASE_INPUT.wizardType);
+    expect(result.mindToolSessionId).toBe(BASE_INPUT.sessionId);
   });
 
   it('falls back to Qwen when Grok returns unsuccessful response', async () => {
@@ -209,12 +218,18 @@ describe('generateInsightFromSession', () => {
     expect(result.generatedBy).toBe('qwen');
   });
 
-  it('throws when Grok fails and Qwen also returns unsuccessful response', async () => {
+  it('returns static fallback when Grok and Qwen both return unsuccessful responses', async () => {
     vi.mocked(generateOpenRouterResponse)
       .mockResolvedValueOnce({ success: false, text: '' })
       .mockResolvedValueOnce({ success: false, text: '' });
 
-    await expect(generateInsightFromSession(BASE_INPUT)).rejects.toThrow();
+    const result = await generateInsightFromSession(BASE_INPUT);
+
+    expect(result).toBeDefined();
+    expect(result.confidenceScore).toBe(0);
+    expect(result.detectedPattern).toMatch(/insufficient data/i);
+    expect(result.suggestedShadowWork).toEqual([]);
+    expect(result.suggestedNextSteps).toEqual([]);
   });
 
   // 4. Policy filtering
