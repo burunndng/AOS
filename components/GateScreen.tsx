@@ -12,7 +12,6 @@ interface GateScreenProps {
   onAccessGranted: () => void;
 }
 
-const AUDIO_SRC = 'https://files.catbox.moe/kbn0ap.mp3';
 
 export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -126,6 +125,24 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       update() {
         if (this.len < this.maxLen) this.len += this.speed;
         else this.done = true;
+      }
+      drawIdle(c: CanvasRenderingContext2D, shimmer: number) {
+        const ex = this.x + Math.cos(this.angle) * this.maxLen;
+        const ey = this.y + Math.sin(this.angle) * this.maxLen;
+        const a = this.opacity * shimmer * 0.6;
+        const g = c.createLinearGradient(this.x, this.y, ex, ey);
+        g.addColorStop(0, `rgba(225,200,140,${a})`);
+        g.addColorStop(0.5, `rgba(245,230,185,${a * 0.4})`);
+        g.addColorStop(1, 'rgba(255,250,230,0)');
+        c.beginPath();
+        c.moveTo(this.x, this.y);
+        c.lineTo(ex, ey);
+        c.strokeStyle = g;
+        c.lineWidth = this.width;
+        c.shadowBlur = 3;
+        c.shadowColor = 'rgba(225,200,140,0.15)';
+        c.stroke();
+        c.shadowBlur = 0;
       }
       draw(c: CanvasRenderingContext2D) {
         const ex = this.x + Math.cos(this.angle) * this.len;
@@ -276,22 +293,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             const idleT = idleFrame * 0.012;
             for (const ray of rays) {
               const shimmer = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(idleT + ray.angle * 3.7));
-              const ex = ray.x + Math.cos(ray.angle) * ray.maxLen;
-              const ey = ray.y + Math.sin(ray.angle) * ray.maxLen;
-              const g = ctx.createLinearGradient(ray.x, ray.y, ex, ey);
-              const a = ray.opacity * shimmer * 0.6;
-              g.addColorStop(0, `rgba(225,200,140,${a})`);
-              g.addColorStop(0.5, `rgba(245,230,185,${a * 0.4})`);
-              g.addColorStop(1, 'rgba(255,250,230,0)');
-              ctx.beginPath();
-              ctx.moveTo(ray.x, ray.y);
-              ctx.lineTo(ex, ey);
-              ctx.strokeStyle = g;
-              ctx.lineWidth = ray.width;
-              ctx.shadowBlur = 3;
-              ctx.shadowColor = 'rgba(225,200,140,0.15)';
-              ctx.stroke();
-              ctx.shadowBlur = 0;
+              ray.drawIdle(ctx, shimmer);
             }
           }
         }
@@ -323,8 +325,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
   return (
     <div className="gate-root">
-      <audio ref={audioRef} src={AUDIO_SRC} loop preload="auto" />
-      <div className="gate-vignette" />
+<div className="gate-vignette" />
       <div className="gate-noise" />
       <canvas ref={canvasRef} className="gate-canvas" />
 
