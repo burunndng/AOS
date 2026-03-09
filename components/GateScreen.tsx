@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const CORRECT_CODE = 'enter';
 const AMBIENT_TRACK = 'https://files.catbox.moe/kbn0ap.mp3';
+const FADE_INITIAL_VOLUME = 0.35;
+const FADE_DURATION_MS = 800;
+const FADE_INTERVAL_MS = 40;
+const FADE_STEP = FADE_INITIAL_VOLUME / (FADE_DURATION_MS / FADE_INTERVAL_MS);
 
 interface GateScreenProps {
   onAccessGranted: () => void;
@@ -16,19 +20,20 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
-  // Create audio on mount; play attempt happens on first user gesture (click/keydown)
+  // Create audio on mount; autoplay attempted immediately, falls back to first gesture
   useEffect(() => {
     const audio = new Audio(AMBIENT_TRACK);
     audio.loop = true;
-    audio.volume = 0.35;
+    audio.volume = FADE_INITIAL_VOLUME;
     audioRef.current = audio;
 
-    // Try immediately — works if browser allows autoplay (e.g. returning visitor)
     audio.play().catch(() => {});
 
-    // Also hook into the first real user gesture on the document
     const onGesture = () => {
       if (audio.paused) audio.play().catch(() => {});
+      removeGesture();
+    };
+    const removeGesture = () => {
       document.removeEventListener('pointerdown', onGesture);
       document.removeEventListener('keydown', onGesture);
     };
@@ -36,28 +41,27 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     document.addEventListener('keydown', onGesture);
 
     return () => {
-      document.removeEventListener('pointerdown', onGesture);
-      document.removeEventListener('keydown', onGesture);
+      removeGesture();
       audio.pause();
       audio.src = '';
+      audio.load(); // releases cached resource
     };
   }, []);
 
-  // Fade out when granted (useEffect for proper cleanup on unexpected unmount)
+  // Fade out to silence when access is granted
   useEffect(() => {
     if (phase !== 'granted' || !audioRef.current) return;
 
     const audio = audioRef.current;
-    // 0.35 volume → 0 over ~800ms: step = 0.35 / (800 / 40) = ~0.0175
-    const STEP = 0.35 / (800 / 40);
     const fadeOut = setInterval(() => {
-      if (audio.volume > STEP) {
-        audio.volume = Math.max(0, audio.volume - STEP);
+      if (audio.volume > FADE_STEP) {
+        audio.volume -= FADE_STEP;
       } else {
+        audio.volume = 0;
         audio.pause();
         clearInterval(fadeOut);
       }
-    }, 40);
+    }, FADE_INTERVAL_MS);
 
     return () => clearInterval(fadeOut);
   }, [phase]);
