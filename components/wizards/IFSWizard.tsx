@@ -768,7 +768,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const startElevenLabsSession = async () => {
     await navigator.mediaDevices.getUserMedia({ audio: true });
     await elevenLabs.startSession({
-      agentId: 'agent_3801kka1m3nefaavhhb7r7r0v4fc',
+      agentId: 'agent_5401kka70peye8488ka25w0pd99k',
       connectionType: 'webrtc',
     });
     setVoiceMode('elevenlabs');
