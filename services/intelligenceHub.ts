@@ -262,7 +262,9 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     contradictions = workerAnalysisResult.value.contradictions;
     console.log('[IntelligenceHub] Worker analysis complete');
   } else {
-    console.warn('[IntelligenceHub] Worker analysis failed, continuing without pattern analysis:', workerAnalysisResult.reason);
+    // Worker failed — guidance quality is degraded (no recurring themes / cross-practice connections).
+    // Log as error so it shows up in monitoring. TODO: replace with Sentry.captureException once VITE_SENTRY_DSN is configured.
+    console.error('[IntelligenceHub] Worker analysis failed — guidance generated without recurring-theme depth:', workerAnalysisResult.reason);
   }
 
   // Module 1: Detect cross-modal patterns (shadow themes appearing in body/mind/spirit)

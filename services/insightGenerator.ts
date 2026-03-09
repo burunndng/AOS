@@ -215,8 +215,25 @@ export async function generateInsightFromSession(
           throw new Error('Qwen fallback failed');
         }
       } catch (qwenError) {
-        console.error('[InsightGenerator] Both Grok and Qwen failed:', qwenError);
-        throw new Error('Failed to generate insight with available models');
+        console.error('[InsightGenerator] Both Grok and Qwen failed — returning static fallback insight:', qwenError);
+        // Static fallback: return a minimal valid IntegratedInsight so the UI never crashes.
+        // confidenceScore: 0 signals to consumers that this is a placeholder, not real pattern analysis.
+        const fallbackId = uuidv4();
+        return {
+          id: fallbackId,
+          mindToolType: wizardType,
+          mindToolSessionId: sessionId,
+          mindToolName: sessionName,
+          mindToolReport: sessionReport,
+          mindToolShortSummary: sessionSummary,
+          detectedPattern: FALLBACK_PATTERN_MESSAGE,
+          suggestedShadowWork: [],
+          suggestedNextSteps: [],
+          dateCreated: new Date().toISOString(),
+          status: 'pending',
+          generatedBy: 'static-fallback',
+          confidenceScore: 0,
+        } as IntegratedInsight;
       }
     }
 
@@ -498,6 +515,13 @@ function parsePracticeRecommendations(
           rationale,
           microHabit,
         });
+      } else {
+        // AI returned a practice name that doesn't match the library — silently dropped.
+        // Fix: add the exact practice ID to the prompt context so the AI uses correct names.
+        console.warn(
+          `[InsightGenerator] Practice "${practiceName}" not found in library — recommendation dropped. ` +
+          `If this recurs, inject practice IDs into the prompt so the AI returns exact names.`
+        );
       }
     }
   }

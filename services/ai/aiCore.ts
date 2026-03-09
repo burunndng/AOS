@@ -390,7 +390,8 @@ export async function callGrokThenAIJson<T>(
   wizardName: string,
   prompt: string,
   _geminiModel: string = 'qwen-fallback-default', // Ignored, kept for compat
-  responseSchema?: z.ZodSchema<T>
+  responseSchema?: z.ZodSchema<T>,
+  staticFallback?: T
 ): Promise<T> {
   const parseAndValidate = (text: string, source: string): T => {
     const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
@@ -437,10 +438,16 @@ export async function callGrokThenAIJson<T>(
         );
         return parseAndValidate(qwenResponse, 'Qwen');
       } catch (qwenError) {
-        throw new Error(
+        const finalError = new Error(
           `Grok, MiMo, and Qwen all failed for ${wizardName}. ` +
           `Final error: ${String(qwenError).substring(0, 100)}`
         );
+        console.error(`[AI] All models exhausted for ${wizardName}:`, finalError.message);
+        if (staticFallback !== undefined) {
+          console.warn(`[AI] Using static fallback for ${wizardName}`);
+          return staticFallback;
+        }
+        throw finalError;
       }
     }
   }
