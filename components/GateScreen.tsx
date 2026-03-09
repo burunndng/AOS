@@ -2,6 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import AethonGatewayIcon from './visualizations/SacredGeometryIcons/AethonGatewayIcon';
 
 const CORRECT_CODE = 'enter';
+const AMBIENT_TRACK = 'https://files.catbox.moe/kbn0ap.mp3';
+const FADE_INITIAL_VOLUME = 0.35;
+const FADE_DURATION_MS = 800;
+const FADE_INTERVAL_MS = 40;
+const FADE_STEP = FADE_INITIAL_VOLUME / (FADE_DURATION_MS / FADE_INTERVAL_MS);
 
 interface GateScreenProps {
   onAccessGranted: () => void;
@@ -11,27 +16,61 @@ const AUDIO_SRC = 'https://files.catbox.moe/kbn0ap.mp3';
 
 export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [phase, setPhase] = useState<'animating' | 'input' | 'granted'>('animating');
   const [inputVal, setInputVal] = useState('');
   const [error, setError] = useState(false);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
-  // Auto-play on mount; fall back to first interaction if blocked
+  // Create audio on mount; autoplay attempted immediately, falls back to first gesture
   useEffect(() => {
-    const el = audioRef.current;
-    if (!el) return;
-    el.volume = 0.35;
-    el.play().catch(() => {
-      // Browser blocked autoplay — play on first touch/click
-      const unlock = () => {
-        el.play().catch(() => {});
-        window.removeEventListener('pointerdown', unlock);
-      };
-      window.addEventListener('pointerdown', unlock, { once: true });
-    });
+    const audio = new Audio(AMBIENT_TRACK);
+    audio.loop = true;
+    audio.volume = FADE_INITIAL_VOLUME;
+    audioRef.current = audio;
+
+    audio.play().catch(() => {});
+
+    const onGesture = () => {
+      if (audio.paused) audio.play().catch(() => {});
+      removeGesture();
+    };
+    const removeGesture = () => {
+      document.removeEventListener('touchstart', onGesture);
+      document.removeEventListener('click', onGesture);
+      document.removeEventListener('keydown', onGesture);
+    };
+    // touchstart + click cover mobile (Brave/Safari/Chrome); keydown covers desktop
+    document.addEventListener('touchstart', onGesture);
+    document.addEventListener('click', onGesture);
+    document.addEventListener('keydown', onGesture);
+
+    return () => {
+      removeGesture();
+      audio.pause();
+      audio.src = '';
+      audio.load(); // releases cached resource
+    };
   }, []);
+
+  // Fade out to silence when access is granted
+  useEffect(() => {
+    if (phase !== 'granted' || !audioRef.current) return;
+
+    const audio = audioRef.current;
+    const fadeOut = setInterval(() => {
+      if (audio.volume > FADE_STEP) {
+        audio.volume -= FADE_STEP;
+      } else {
+        audio.volume = 0;
+        audio.pause();
+        clearInterval(fadeOut);
+      }
+    }, FADE_INTERVAL_MS);
+
+    return () => clearInterval(fadeOut);
+  }, [phase]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -271,7 +310,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (inputVal.trim().toLowerCase() === CORRECT_CODE) {
-      setPhase('granted');
+      setPhase('granted'); // triggers fade-out via useEffect
       setTimeout(onAccessGranted, 800);
     } else {
       setError(true);

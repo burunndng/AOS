@@ -149,18 +149,21 @@ export const relationalMomentSchema = z.object({
 // ============================================================================
 
 export const moralDilemmaSchema = z.object({
-  scenario: z.string().min(100).max(600),
-  domain: z.enum(['justice', 'care', 'honesty', 'loyalty', 'sanctity', 'liberty']),
-  probeQuestions: z.array(z.string()).min(3).max(5),
+  scenario: z.string().min(1),
+  domainTag: z.string().min(1),
+  stakeholders: z.array(z.string()).min(2),
+  coreConflict: z.string().min(1),
+  probe: z.string().min(1),
+  keyStakeholder: z.string().min(1),
 });
 
 export const moralAnalysisSchema = z.object({
-  dominantStage: z.string().min(50).max(200), // Descriptive string, NOT a stage number
-  structureDescription: z.string().min(200).max(500),
-  reasoningIndicators: z.array(z.string()).min(3).max(6),
-  justiceCareBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice, 0 = balanced
-  blindSpots: z.array(z.string()).min(0).max(3),
-  stretchExercise: z.string().min(100).max(400),
+  dominantStage: z.string().min(1), // Descriptive string, NEVER a number
+  structureDescription: z.string().min(1),
+  reasoningIndicators: z.array(z.string()).min(1),
+  justiceCareBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice
+  blindSpots: z.array(z.string()).min(1),
+  stretchExercise: z.string().min(1),
   stretchRationale: z.string().min(1),
   crossSituationalPattern: z.string().min(1),
   perspectiveTakingScore: z.number().min(0).max(1),
@@ -187,19 +190,52 @@ export type ContextAIRootCause = z.infer<typeof contextAIRootCauseSchema>;
 // ============================================================================
 
 export const interoceptionExerciseSchema = z.object({
-  exerciseType: z.string().min(20).max(100),
-  instructions: z.string().min(100).max(400),
-  targetRegions: z.array(z.string()).min(1).max(4),
-  difficulty: z.number().min(1).max(10),
+  title: z.string(),
+  duration: z.number().int().min(1).max(30),
+  difficulty: z.number().int().min(1).max(5),
+  instructions: z.string(),
+  targetRegions: z.array(z.string()).min(1).max(8),
+  focusPrompt: z.string(),
 });
 
 export const interoceptionFeedbackSchema = z.object({
   granularityScore: z.number().min(0).max(10),
-  feedbackText: z.string().min(100).max(400),
+  feedbackText: z.string(),
+  strengthAreas: z.array(z.string()),
+  growthAreas: z.array(z.string()),
   crossModalInsight: z.string().optional(),
-  strengthAreas: z.array(z.string()).min(0).max(3),
-  growthAreas: z.array(z.string()).min(0).max(2),
 });
+
+// ============================================================================
+// Memory Reconsolidation Wizard Schemas
+// ============================================================================
+
+export const memoryReconBeliefAnalysisSchema = z.object({
+  reflection: z.string(),
+  coreTheme: z.string(),
+  gentleChallenge: z.string(),
+});
+
+export const memoryReconContradictionSchema = z.object({
+  amplifiedTruth: z.string(),
+  somaticCue: z.string(),
+  flexibilityObservation: z.string(),
+});
+
+export const memoryReconSynthesisSchema = z.object({
+  shiftAnalysis: z.string(),
+  contradictionInsight: z.string(),
+  processReflection: z.string(),
+  weeklyPractice: z.string(),
+  routing: z.object({
+    domain: z.string(),
+    intensity: z.string(),
+  }),
+});
+
+export type MemoryReconBeliefAnalysis = z.infer<typeof memoryReconBeliefAnalysisSchema>;
+export type MemoryReconContradiction = z.infer<typeof memoryReconContradictionSchema>;
+export type MemoryReconSynthesis = z.infer<typeof memoryReconSynthesisSchema>;
 
 // ============================================================================
 // Ultimate Concern Wizard Schemas

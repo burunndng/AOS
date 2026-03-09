@@ -173,11 +173,27 @@ export class StorageManager {
       if (currentVersion !== undefined && parsed.version !== undefined) {
         // Versioned data
         if (parsed.version !== currentVersion) {
-          // TODO: Run migration
           console.warn(
-            `[Storage] Version mismatch for ${key}: ${parsed.version} -> ${currentVersion}`
+            `[Storage] Version mismatch for ${key}: v${parsed.version} -> v${currentVersion}, attempting migration`
           );
-          return null; // For now, reject old versions
+          // Attempt migration: run structural migrations on the old data
+          const migratedFromOld = migrateData(key, parsed.data ?? parsed);
+          const schema = STORAGE_SCHEMAS[key];
+          const migrationResult = schema.safeParse(migratedFromOld);
+          if (migrationResult.success) {
+            // Migration succeeded — re-save with new version so we don't migrate again
+            console.log(`[Storage] Migration succeeded for ${key} v${parsed.version} -> v${currentVersion}`);
+            const wrapped = { version: currentVersion, data: migrationResult.data };
+            try {
+              localStorage.setItem(key, JSON.stringify(wrapped));
+            } catch (e) {
+              // Non-critical: migration will re-run next load if save fails
+              console.warn(`[Storage] Failed to save migrated data for key '${key}':`, e);
+            }
+            return migrationResult.data;
+          }
+          console.warn(`[Storage] Migration failed for ${key} — returning null to use defaults`);
+          return null;
         }
 
         // Migrate old data structure before validation
