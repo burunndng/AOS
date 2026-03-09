@@ -39,7 +39,7 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
           border: '1px solid rgba(64, 64, 64, 0.3)',
         }}
       >
-        <h2 style={{ fontSize: 28, fontWeight: 700, color: colors.neutral[100], margin: 0, marginBottom: spacing.sm, display: 'flex', alignItems: 'center', gap: spacing.md }}>
+        <h2 style={{ fontSize: 'clamp(20px, 4vw, 28px)', fontWeight: 700, color: colors.neutral[100], margin: 0, marginBottom: spacing.sm, display: 'flex', alignItems: 'center', gap: spacing.md }}>
           {React.createElement(getIconComponent('QuantumEntanglement') || 'div', { size: 28, color: '#3b82f6' })}
           Pattern Library
         </h2>
@@ -50,7 +50,7 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
 
       {/* Search & Filters */}
       <div style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', flex: 1, minWidth: 250 }}>
+        <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
           <div style={{ position: 'absolute', left: spacing.md, top: '50%', transform: 'translateY(-50%)', display: 'flex' }}>
             {React.createElement(getIconComponent('FocusAperture') || 'div', { size: 16, color: colors.neutral[500] })}
           </div>
@@ -93,7 +93,7 @@ export default function PatternLibrary({ onLaunchFramework }: PatternLibraryProp
 
       {/* Patterns Grid */}
       {filteredPatterns.length > 0 ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: spacing.lg }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: spacing.lg }}>
           {filteredPatterns.map((pattern) => (
             <div
               key={pattern.id}

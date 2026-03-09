@@ -231,7 +231,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 sm:space-y-10">
       {/* Header and Level Card */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-3 flex-1">
@@ -284,19 +284,19 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('history')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'history' ? 'bg-stone-800 text-stone-200' : 'text-stone-500 hover:text-stone-300'}`}
+          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'history' ? 'bg-stone-800 text-amber-500' : 'text-stone-500 hover:text-stone-300'}`}
         >
           <ScrollIcon size={14} /> History
         </button>
         <button
           onClick={() => setActiveTab('arena')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'arena' ? 'bg-stone-800 text-stone-200' : 'text-stone-500 hover:text-stone-300'}`}
+          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'arena' ? 'bg-stone-800 text-amber-500' : 'text-stone-500 hover:text-stone-300'}`}
         >
           <OctagramIcon size={14} /> Mastery
         </button>
         <button
           onClick={() => setActiveTab('archives')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'archives' ? 'bg-stone-800 text-stone-200' : 'text-stone-500 hover:text-stone-300'}`}
+          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'archives' ? 'bg-stone-800 text-amber-500' : 'text-stone-500 hover:text-stone-300'}`}
         >
           <GrowthSpiralIcon size={14} /> Lore
         </button>
@@ -304,7 +304,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
 
       {/* Hub View */}
       {activeTab === 'hub' && (
-        <div className="space-y-10">
+        <div className="space-y-6 sm:space-y-10">
           {/* Daily Challenge */}
           {dailyChallenge && onStartDailyChallenge && (
             <div className="max-w-2xl">
@@ -319,19 +319,19 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="md:col-span-3 bg-stone-900/40 backdrop-blur-sm rounded-xl p-6 border border-stone-800/50 grid grid-cols-4 gap-4">
               <div className="text-center">
-                <div className="text-xl font-serif text-stone-200">{stats?.totalTaken || 0}</div>
+                <div className="text-base sm:text-xl font-serif text-stone-200">{stats?.totalTaken || 0}</div>
                 <div className="text-[10px] text-stone-600 uppercase mt-1">Sessions</div>
               </div>
               <div className="text-center border-l border-stone-800/50">
-                <div className="text-xl font-serif text-stone-200">{stats?.averageScore || 0}%</div>
+                <div className="text-base sm:text-xl font-serif text-stone-200">{stats?.averageScore || 0}%</div>
                 <div className="text-[10px] text-stone-600 uppercase mt-1">Accuracy</div>
               </div>
               <div className="text-center border-l border-stone-800/50">
-                <div className="text-xl font-serif text-stone-200">{gamificationState?.conceptProgress?.totalConceptsMastered || 0}</div>
+                <div className="text-base sm:text-xl font-serif text-stone-200">{gamificationState?.conceptProgress?.totalConceptsMastered || 0}</div>
                 <div className="text-[10px] text-stone-600 uppercase mt-1">Mastered</div>
               </div>
               <div className="text-center border-l border-stone-800/50">
-                <div className="text-xl font-serif text-stone-200">{gamificationState?.conceptProgress?.totalConceptsExposed || 0}</div>
+                <div className="text-base sm:text-xl font-serif text-stone-200">{gamificationState?.conceptProgress?.totalConceptsExposed || 0}</div>
                 <div className="text-[10px] text-stone-600 uppercase mt-1">Known</div>
               </div>
             </div>
@@ -368,7 +368,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
           </div>
 
           {/* Domain Mastery Section */}
-          <div className="space-y-12">
+          <div className="space-y-8 sm:space-y-12">
             <div>
               <h2 className="text-sm font-bold text-stone-500 uppercase tracking-[0.2em] mb-6 flex items-center gap-3">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> Domains of Integration
@@ -406,7 +406,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
               </div>
 
               {/* RIGHT: Session Config */}
-              <div className="space-y-10 bg-stone-900/20 p-8 rounded-2xl border border-stone-800/30">
+              <div className="space-y-10 bg-stone-900/20 p-4 sm:p-8 rounded-2xl border border-stone-800/30">
                 <div className="space-y-4">
                   <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest flex items-center gap-2">
                     <Target size={14} /> Difficulty Level
@@ -436,7 +436,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
                           key={num}
                           disabled={isDisabled}
                           onClick={() => setNumQuestions(num)}
-                          className={`py-2 px-1 rounded-md text-sm font-mono transition-all border ${numQuestions === num ? 'bg-stone-800 border-stone-600 text-amber-500' : 'bg-stone-900/50 border-stone-800/50 text-stone-500'}`}
+                          className={`py-2 px-1 rounded-md text-sm font-mono transition-all border ${isDisabled ? 'opacity-30 cursor-not-allowed' : ''} ${numQuestions === num && !isDisabled ? 'bg-stone-800 border-stone-600 text-amber-500' : 'bg-stone-900/50 border-stone-800/50 text-stone-500'}`}
                         >
                           {num}
                         </button>
