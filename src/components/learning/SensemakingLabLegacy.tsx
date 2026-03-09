@@ -271,24 +271,16 @@ export default function SensemakingLab(props: {
 
   return (
     <div style={{
-      padding: spacing.lg,
+      padding: 'clamp(12px, 3vw, 24px)',
       display: 'flex',
       flexDirection: 'column',
       gap: spacing.lg,
       maxWidth: 1200,
       margin: '0 auto'
     }}>
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.md }}>
-        <div>
-          <div style={{ fontSize: 24, fontWeight: 700, color: colors.neutral[100] }}>
-            Sensemaking Lab
-          </div>
-          <div style={{ fontSize: 14, color: colors.neutral[400], marginTop: 4 }}>
-            Transform confusion into clarity through structured inquiry
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: spacing.sm }}>
+      {/* Action buttons */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: spacing.sm }}>
+        <div style={{ display: 'flex', gap: spacing.sm, flexWrap: 'wrap' }}>
           <button
             onClick={saveSession}
             type="button"
@@ -340,7 +332,7 @@ export default function SensemakingLab(props: {
         </div>
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
           gap: spacing.md,
           marginTop: spacing.md,
         }}>
@@ -414,7 +406,7 @@ export default function SensemakingLab(props: {
           borderRadius: 6,
           borderLeft: `3px solid ${colors.modules.mind.border}`,
         }}>
-          <strong>💡 Tip:</strong> Start messy. Your first attempt doesn't need to be perfect—that's what refinement is for. Good questions emerge through iteration.
+          <strong>Tip:</strong> Start messy. Your first attempt doesn't need to be perfect—that's what refinement is for. Good questions emerge through iteration.
         </div>
 
         <label style={{
@@ -434,6 +426,7 @@ export default function SensemakingLab(props: {
           rows={4}
           style={{
             width: '100%',
+            boxSizing: 'border-box',
             resize: 'vertical',
             padding: spacing.md,
             backgroundColor: colors.neutral[800],
@@ -466,6 +459,7 @@ export default function SensemakingLab(props: {
           maxLength={200}
           style={{
             width: '100%',
+            boxSizing: 'border-box',
             padding: spacing.md,
             backgroundColor: colors.neutral[800],
             border: `1px solid ${colors.neutral[600]}`,
@@ -484,7 +478,7 @@ export default function SensemakingLab(props: {
           borderRadius: 6,
           borderLeft: `3px solid ${colors.modules.mind.border}`,
         }}>
-          <strong>💡 Refinement Tip:</strong> A good focal question is specific, answerable, and opens inquiry rather than demanding a yes/no. Try asking "What...?" or "How...?" instead of "Should I...?"
+          <strong>Refinement Tip:</strong> A good focal question is specific, answerable, and opens inquiry rather than demanding a yes/no. Try asking "What...?" or "How...?" instead of "Should I...?"
         </div>
 
         {/* AI Insight Button */}
@@ -597,7 +591,7 @@ export default function SensemakingLab(props: {
           borderRadius: 6,
           borderLeft: `3px solid ${colors.modules.mind.border}`,
         }}>
-          <strong>📝 Purpose:</strong> Sensemaking isn't complete until it changes how you act. These fields help you integrate insights into your life by tracking shifts, next steps, and reality checks.
+          <strong>Purpose:</strong> Sensemaking isn't complete until it changes how you act. These fields help you integrate insights into your life by tracking shifts, next steps, and reality checks.
         </div>
 
         <label style={{ display: 'block', fontSize: 13, color: colors.neutral[400], marginBottom: spacing.sm, fontWeight: 500 }}>
@@ -611,6 +605,7 @@ export default function SensemakingLab(props: {
           rows={3}
           style={{
             width: '100%',
+            boxSizing: 'border-box',
             resize: 'vertical',
             padding: spacing.md,
             backgroundColor: colors.neutral[800],
@@ -635,6 +630,7 @@ export default function SensemakingLab(props: {
           rows={2}
           style={{
             width: '100%',
+            boxSizing: 'border-box',
             resize: 'vertical',
             padding: spacing.md,
             backgroundColor: colors.neutral[800],
@@ -660,7 +656,7 @@ export default function SensemakingLab(props: {
           borderRadius: 6,
           borderLeft: `3px solid ${colors.modules.mind.border}`,
         }}>
-          <strong>🔬 Science Tip:</strong> Karl Popper taught us that the best way to test an idea is to ask: "What evidence would prove me wrong?" This prevents confirmation bias and keeps you honest.
+          <strong>Science Tip:</strong> Karl Popper taught us that the best way to test an idea is to ask: "What evidence would prove me wrong?" This prevents confirmation bias and keeps you honest.
         </div>
         <textarea
           value={draft.falsifier}
@@ -670,6 +666,7 @@ export default function SensemakingLab(props: {
           rows={2}
           style={{
             width: '100%',
+            boxSizing: 'border-box',
             resize: 'vertical',
             padding: spacing.md,
             backgroundColor: colors.neutral[800],
@@ -701,12 +698,12 @@ export default function SensemakingLab(props: {
           borderRadius: 6,
           borderLeft: `3px solid ${colors.modules.mind.border}`,
         }}>
-          <strong>🔍 Why Multiple Lenses?</strong> Complex questions require multiple perspectives. Each lens below reveals different aspects of your situation. Use 2-3 lenses to get a more complete picture—like viewing a sculpture from different angles.
+          <strong>Why Multiple Lenses?</strong> Complex questions require multiple perspectives. Each lens below reveals different aspects of your situation. Use 2-3 lenses to get a more complete picture—like viewing a sculpture from different angles.
         </div>
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
           gap: spacing.md,
         }}>
           {/* Eight Zones */}
@@ -894,7 +891,7 @@ export default function SensemakingLab(props: {
             Saved Sessions ({sessions.length})
           </div>
           {sessions.length > 0 && (
-            <div style={{ position: 'relative', flex: '1 1 auto', maxWidth: 300 }}>
+            <div style={{ position: 'relative', flex: '1 1 auto', maxWidth: 300, minWidth: 0 }}>
               <Search
                 size={16}
                 style={{
@@ -912,6 +909,7 @@ export default function SensemakingLab(props: {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
                   width: '100%',
+                  boxSizing: 'border-box',
                   padding: `${spacing.sm} ${spacing.sm} ${spacing.sm} 36px`,
                   backgroundColor: colors.neutral[800],
                   border: `1px solid ${colors.neutral[600]}`,
@@ -1020,7 +1018,7 @@ export default function SensemakingLab(props: {
                     )}
                   </div>
 
-                  <div style={{ display: 'flex', gap: spacing.sm }}>
+                  <div style={{ display: 'flex', gap: spacing.sm, flexShrink: 0 }}>
                     <button
                       onClick={() => loadSession(s)}
                       type="button"
