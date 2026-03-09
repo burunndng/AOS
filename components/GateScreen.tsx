@@ -34,10 +34,13 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       removeGesture();
     };
     const removeGesture = () => {
-      document.removeEventListener('pointerdown', onGesture);
+      document.removeEventListener('touchstart', onGesture);
+      document.removeEventListener('click', onGesture);
       document.removeEventListener('keydown', onGesture);
     };
-    document.addEventListener('pointerdown', onGesture);
+    // touchstart + click cover mobile (Brave/Safari/Chrome); keydown covers desktop
+    document.addEventListener('touchstart', onGesture);
+    document.addEventListener('click', onGesture);
     document.addEventListener('keydown', onGesture);
 
     return () => {
