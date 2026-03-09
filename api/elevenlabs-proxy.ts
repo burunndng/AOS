@@ -34,7 +34,9 @@ const ALLOWED_OUTPUT_FORMATS = new Set(['mp3_44100_128', 'mp3_44100_64', 'pcm_16
 const ALLOWED_MIME_TYPES = new Set(['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mp4', 'audio/mpeg', 'audio/webm;codecs=opus']);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', 'https://auraos.space');
+  const origin = req.headers.origin || '';
+  const allowedOrigin = origin.endsWith('.vercel.app') || origin === 'https://auraos.space' ? origin : 'https://auraos.space';
+  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
