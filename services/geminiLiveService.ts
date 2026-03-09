@@ -22,6 +22,11 @@ interface LiveSetupMessage {
     systemInstruction?: {
       parts: Array<{ text: string }>;
     };
+    realtimeInputConfig?: {
+      automaticActivityDetection?: {
+        disabled: boolean;
+      };
+    };
   };
 }
 
@@ -235,6 +240,13 @@ export class GeminiLiveClient {
             },
           },
         },
+        // Enable server-side VAD so Gemini starts responding as soon as
+        // end-of-speech is detected, without waiting for turnComplete.
+        realtimeInputConfig: {
+          automaticActivityDetection: {
+            disabled: false,
+          },
+        },
       },
     };
 
@@ -314,8 +326,6 @@ export class GeminiLiveClient {
       const audioData = this.audioQueue.shift();
       if (audioData) {
         this.config.onAudioReceived?.(audioData);
-        // Small delay to prevent audio glitches
-        await new Promise((resolve) => setTimeout(resolve, 50));
       }
     }
 
