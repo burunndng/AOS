@@ -73,12 +73,12 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
     >
 
       {/* Main Content */}
-      <div style={{ position: 'relative', zIndex: 1, maxWidth: 1400, margin: '0 auto', padding: spacing.xl }}>
+      <div style={{ position: 'relative', zIndex: 1, maxWidth: 1400, margin: '0 auto', padding: 'clamp(12px, 3vw, 32px)' }}>
         {/* Header */}
         <div
           style={{
             marginBottom: spacing.xl,
-            padding: spacing.xl,
+            padding: 'clamp(16px, 3vw, 32px)',
             background: 'rgba(20, 20, 25, 0.6)',
             backdropFilter: 'blur(20px)',
             borderRadius: 24,
@@ -101,7 +101,7 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
           </div>
 
           <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.lg, marginBottom: spacing.md }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.lg, marginBottom: spacing.md, flexWrap: 'wrap' }}>
             <div
               style={{
                 width: 64,
@@ -120,7 +120,7 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
             <div>
               <h1
                 style={{
-                  fontSize: 42,
+                  fontSize: 'clamp(24px, 5vw, 42px)',
                   fontWeight: 700,
                   fontFamily: "'Cormorant Garamond', serif",
                   color: colors.neutral[100],
@@ -130,7 +130,7 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
               >
                 Sensemaking Lab
               </h1>
-              <p style={{ fontSize: 16, color: colors.neutral[400], margin: 0, marginTop: 8, letterSpacing: '0.02em' }}>
+              <p style={{ fontSize: 'clamp(13px, 2vw, 16px)', color: colors.neutral[400], margin: 0, marginTop: 8, letterSpacing: '0.02em' }}>
                 Transform confusion into clarity through structured inquiry and research-backed frameworks
               </p>
             </div>
@@ -142,6 +142,9 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
               display: 'flex',
               gap: spacing.sm,
               overflowX: 'auto',
+              WebkitOverflowScrolling: 'touch' as const,
+              scrollbarWidth: 'none' as const,
+              msOverflowStyle: 'none' as const,
               padding: spacing.sm,
               background: 'rgba(15, 15, 20, 0.6)',
               borderRadius: 16,
@@ -155,7 +158,7 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   style={{
-                    padding: `${spacing.md} ${spacing.lg}`,
+                    padding: 'clamp(8px, 2vw, 14px) clamp(10px, 2.5vw, 20px)',
                     background: isActive ? 'rgba(255, 255, 255, 0.06)' : 'transparent',
                     border: '1px solid transparent',
                     borderBottom: isActive ? '1px solid rgba(255,255,255,0.3)' : '1px solid transparent',
@@ -193,10 +196,10 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
         {/* Tab Content */}
         <div
           style={{
-            padding: spacing.xl,
+            padding: 'clamp(16px, 3vw, 32px)',
             background: 'rgba(20, 20, 25, 0.4)',
             backdropFilter: 'blur(16px)',
-            borderRadius: 24,
+            borderRadius: 16,
             border: '1px solid rgba(64, 64, 64, 0.3)',
             minHeight: 600,
           }}
@@ -256,7 +259,7 @@ function OverviewSection() {
           border: '1px solid rgba(59, 130, 246, 0.15)',
         }}
       >
-        <h2 style={{ fontSize: 32, fontWeight: 700, color: colors.neutral[100], margin: 0, marginBottom: spacing.md }}>
+        <h2 style={{ fontSize: 'clamp(20px, 4vw, 32px)', fontWeight: 700, color: colors.neutral[100], margin: 0, marginBottom: spacing.md }}>
           What is Sensemaking?
         </h2>
         <p style={{ fontSize: 16, color: colors.neutral[300], lineHeight: 1.8, margin: 0 }}>
@@ -267,7 +270,7 @@ function OverviewSection() {
       </div>
 
       {/* Feature Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: spacing.lg }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: spacing.lg }}>
         <FeatureCard
           icon={React.createElement(getIconComponent('PatternMandala') || 'div', { size: 24, color: '#a855f7' })}
           title="Recognize Patterns"

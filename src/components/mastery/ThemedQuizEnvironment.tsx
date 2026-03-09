@@ -14,27 +14,27 @@ interface ThemeConfig {
 const moduleThemes: Record<ILPGraphCategory, ThemeConfig> = {
   core: {
     background: 'linear-gradient(180deg, #1c1917 0%, #1a1816 50%, #171412 100%)',
-    accentColor: '#8B7355',
+    accentColor: '#d6a756',
   },
   body: {
     background: 'linear-gradient(180deg, #1c1917 0%, #1a1614 50%, #171210 100%)',
-    accentColor: '#8B4513',
+    accentColor: '#34d399',
   },
   mind: {
     background: 'linear-gradient(180deg, #1c1917 0%, #161a19 50%, #121615 100%)',
-    accentColor: '#2C5F5C',
+    accentColor: '#60a5fa',
   },
   spirit: {
     background: 'linear-gradient(180deg, #1c1917 0%, #191719 50%, #151315 100%)',
-    accentColor: '#5D4E6D',
+    accentColor: '#2dd4bf',
   },
   shadow: {
     background: 'linear-gradient(180deg, #1c1917 0%, #171717 50%, #121212 100%)',
-    accentColor: '#4A4A4A',
+    accentColor: '#c084fc',
   },
   'integral-theory': {
     background: 'linear-gradient(180deg, #1c1917 0%, #161a19 50%, #121615 100%)',
-    accentColor: '#2C5F5C',
+    accentColor: '#a78bfa',
   },
 };
 
@@ -46,7 +46,7 @@ export const ThemedQuizEnvironment: React.FC<ThemedQuizEnvironmentProps> = ({
 
   return (
     <div
-      className="relative min-h-screen w-full"
+      className="relative w-full"
       style={{
         background: theme.background,
       }}
