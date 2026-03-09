@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { JourneyCard } from '../../types.ts';
-import { CheckCircle2, Circle, ArrowRight, BookOpen, Sparkles } from 'lucide-react';
+import { CheckCircle2, Circle, ArrowRight, BookOpen } from 'lucide-react';
 
 interface LearningCardProps {
   card: JourneyCard;
@@ -11,6 +11,11 @@ interface LearningCardProps {
 export default function LearningCard({ card, isCompleted, onComplete }: LearningCardProps) {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [justCompleted, setJustCompleted] = useState(false);
+
+  useEffect(() => {
+    setSelectedAnswer(null);
+    setJustCompleted(false);
+  }, [card.id]);
 
   const handleQuizAnswer = (index: number) => {
     setSelectedAnswer(index);
@@ -24,15 +29,14 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
   };
 
   return (
-    <article className="animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
+    <article className="animate-in fade-in duration-500 ease-out">
       
       {/* 1. TITLE & CONCEPT */}
       <header className="mb-12">
         <h1 className="text-4xl md:text-5xl font-display font-bold text-stone-100 mb-6 leading-tight tracking-tight drop-shadow-sm">
           {card.title}
         </h1>
-        <div className="flex items-start gap-3 text-xl md:text-2xl text-amber-200/90 font-light leading-relaxed border-l-2 border-amber-500/40 pl-6">
-          <Sparkles className="flex-shrink-0 mt-1.5 text-amber-400 opacity-60" size={20} />
+        <div className="text-xl md:text-2xl text-amber-200/90 font-light leading-relaxed border-l-2 border-amber-500/40 pl-6">
           {card.keyIdea}
         </div>
       </header>
@@ -100,6 +104,9 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
               );
             })}
           </div>
+          {selectedAnswer !== null && selectedAnswer !== card.check.correctIndex && (
+            <p className="text-xs text-rose-400/70 pt-1">Not quite — try again.</p>
+          )}
         </div>
       </div>
 
