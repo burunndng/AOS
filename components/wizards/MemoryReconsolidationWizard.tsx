@@ -141,7 +141,7 @@ function ChipSelect({ options, selected, onToggle, single = false }: {
         const active = selected.includes(opt);
         return (
           <button key={opt} type="button" onClick={() => onToggle(opt)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-150 ${active
+            className={`px-3 py-2 min-h-[44px] rounded-lg text-xs font-medium border transition-all duration-150 ${active
               ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
               : 'bg-stone-900/60 border-stone-700/40 text-stone-400 hover:border-stone-600'
               }`}>

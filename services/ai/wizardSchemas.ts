@@ -149,18 +149,21 @@ export const relationalMomentSchema = z.object({
 // ============================================================================
 
 export const moralDilemmaSchema = z.object({
-  scenario: z.string().min(100).max(600),
-  domain: z.enum(['justice', 'care', 'honesty', 'loyalty', 'sanctity', 'liberty']),
-  probeQuestions: z.array(z.string()).min(3).max(5),
+  scenario: z.string().min(1),
+  domainTag: z.string().min(1),
+  stakeholders: z.array(z.string()).min(2),
+  coreConflict: z.string().min(1),
+  probe: z.string().min(1),
+  keyStakeholder: z.string().min(1),
 });
 
 export const moralAnalysisSchema = z.object({
-  dominantStage: z.string().min(50).max(200), // Descriptive string, NOT a stage number
-  structureDescription: z.string().min(200).max(500),
-  reasoningIndicators: z.array(z.string()).min(3).max(6),
-  justiceCareBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice, 0 = balanced
-  blindSpots: z.array(z.string()).min(0).max(3),
-  stretchExercise: z.string().min(100).max(400),
+  dominantStage: z.string().min(1), // Descriptive string, NEVER a number
+  structureDescription: z.string().min(1),
+  reasoningIndicators: z.array(z.string()).min(1),
+  justiceCareBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice
+  blindSpots: z.array(z.string()).min(1),
+  stretchExercise: z.string().min(1),
   stretchRationale: z.string().min(1),
   crossSituationalPattern: z.string().min(1),
   perspectiveTakingScore: z.number().min(0).max(1),
