@@ -186,8 +186,9 @@ export class StorageManager {
             const wrapped = { version: currentVersion, data: migrationResult.data };
             try {
               localStorage.setItem(key, JSON.stringify(wrapped));
-            } catch (_e) {
+            } catch (e) {
               // Non-critical: migration will re-run next load if save fails
+              console.warn(`[Storage] Failed to save migrated data for key '${key}':`, e);
             }
             return migrationResult.data;
           }
