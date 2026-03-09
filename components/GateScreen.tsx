@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import AethonGatewayIcon from './visualizations/SacredGeometryIcons/AethonGatewayIcon';
 
 const CORRECT_CODE = 'enter';
 
@@ -6,13 +7,31 @@ interface GateScreenProps {
   onAccessGranted: () => void;
 }
 
+const AUDIO_SRC = 'https://files.catbox.moe/kbn0ap.mp3';
+
 export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [phase, setPhase] = useState<'animating' | 'input' | 'granted'>('animating');
   const [inputVal, setInputVal] = useState('');
   const [error, setError] = useState(false);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
+
+  // Auto-play on mount; fall back to first interaction if blocked
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el) return;
+    el.volume = 0.35;
+    el.play().catch(() => {
+      // Browser blocked autoplay — play on first touch/click
+      const unlock = () => {
+        el.play().catch(() => {});
+        window.removeEventListener('pointerdown', unlock);
+      };
+      window.addEventListener('pointerdown', unlock, { once: true });
+    });
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -36,9 +55,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     resize();
 
     // ── Geometry ──────────────────────────────────────────────
-    function octoPts(cx: number, cy: number, r: number) {
+    function octoPts(cx: number, cy: number, r: number, rotOffset = 0) {
       return Array.from({ length: 8 }, (_, i) => {
-        const a = (Math.PI / 4) * i - Math.PI / 2;
+        const a = (Math.PI / 4) * i - Math.PI / 2 + rotOffset;
         return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
       });
     }
@@ -91,6 +110,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     let rays: Ray[] = [];
     let raysSpawned = false;
     let transitioned = false;
+    let idleFrame = 0; // counts after all rays are done
 
     // ~4s octogram draw at 60fps, 0.5s hold, then rays
     const DRAW_FRAMES = 240;
@@ -110,9 +130,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       ctx.fillStyle = 'rgba(2,2,3,0.08)';
       ctx.fillRect(0, 0, W(), H());
 
-      const pts = octoPts(cx, cy, r);
-
       if (frame <= DRAW_FRAMES) {
+        const pts = octoPts(cx, cy, r);
         const progress = frame / DRAW_FRAMES;
         const eDone = Math.floor(progress * totalEdges);
         const frac = (progress * totalEdges) - eDone;
@@ -163,6 +182,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       } else {
         holdFrame++;
         const pulse = 0.85 + 0.15 * Math.sin(holdFrame * 0.08);
+        // slow idle rotation after rays complete (idleFrame > 0)
+        const rotOffset = idleFrame > 0 ? idleFrame * 0.0003 : 0;
+        const pts = octoPts(cx, cy, r, rotOffset);
 
         ctx.save();
         edges.forEach(([a, b], i) => {
@@ -205,9 +227,33 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             ray.draw(ctx);
             if (!ray.done) allDone = false;
           }
-          if (allDone && !transitioned && phaseRef.current === 'animating') {
-            transitioned = true;
-            setTimeout(() => setPhase('input'), 300);
+          if (allDone) {
+            if (!transitioned && phaseRef.current === 'animating') {
+              transitioned = true;
+              setTimeout(() => setPhase('input'), 300);
+            }
+            // Idle breath: redraw rays at full length with slow opacity shimmer
+            idleFrame++;
+            const idleT = idleFrame * 0.012;
+            for (const ray of rays) {
+              const shimmer = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(idleT + ray.angle * 3.7));
+              const ex = ray.x + Math.cos(ray.angle) * ray.maxLen;
+              const ey = ray.y + Math.sin(ray.angle) * ray.maxLen;
+              const g = ctx.createLinearGradient(ray.x, ray.y, ex, ey);
+              const a = ray.opacity * shimmer * 0.6;
+              g.addColorStop(0, `rgba(225,200,140,${a})`);
+              g.addColorStop(0.5, `rgba(245,230,185,${a * 0.4})`);
+              g.addColorStop(1, 'rgba(255,250,230,0)');
+              ctx.beginPath();
+              ctx.moveTo(ray.x, ray.y);
+              ctx.lineTo(ex, ey);
+              ctx.strokeStyle = g;
+              ctx.lineWidth = ray.width;
+              ctx.shadowBlur = 3;
+              ctx.shadowColor = 'rgba(225,200,140,0.15)';
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+            }
           }
         }
       }
@@ -238,6 +284,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
   return (
     <div className="gate-root">
+      <audio ref={audioRef} src={AUDIO_SRC} loop preload="auto" />
       <div className="gate-vignette" />
       <div className="gate-noise" />
       <canvas ref={canvasRef} className="gate-canvas" />
@@ -258,6 +305,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             spellCheck={false}
             placeholder="..."
           />
+          <button type="submit" className="gate-submit" aria-label="Submit">
+            <AethonGatewayIcon size={28} color="rgba(210,185,115,0.85)" />
+          </button>
         </form>
         {error && <p className="gate-denied">denied</p>}
       </div>
@@ -320,7 +370,23 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           text-shadow: 0 0 20px rgba(220,195,130,0.3);
         }
 
-        .gate-form { display: flex; }
+        .gate-form { display: flex; align-items: center; gap: 10px; }
+
+        .gate-submit {
+          background: none;
+          border: none;
+          cursor: pointer;
+          padding: 6px;
+          display: flex; align-items: center; justify-content: center;
+          opacity: 0.75;
+          transition: opacity 0.3s, filter 0.3s;
+          filter: drop-shadow(0 0 6px rgba(210,185,115,0.2));
+        }
+        .gate-submit:hover {
+          opacity: 1;
+          filter: drop-shadow(0 0 12px rgba(220,195,130,0.5));
+        }
+        .gate-submit:active { transform: scale(0.93); }
 
         /* Input — visible border, warm tones */
         .gate-input {
