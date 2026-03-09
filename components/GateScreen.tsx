@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const CORRECT_CODE = 'enter';
+const AMBIENT_TRACK = 'https://files.catbox.moe/kbn0ap.mp3';
 
 interface GateScreenProps {
   onAccessGranted: () => void;
@@ -8,11 +9,36 @@ interface GateScreenProps {
 
 export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [phase, setPhase] = useState<'animating' | 'input' | 'granted'>('animating');
   const [inputVal, setInputVal] = useState('');
   const [error, setError] = useState(false);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
+
+  // Attempt autoplay on mount; browsers may block it silently
+  useEffect(() => {
+    const audio = new Audio(AMBIENT_TRACK);
+    audio.loop = true;
+    audio.volume = 0.35;
+    audioRef.current = audio;
+
+    audio.play().catch(() => {
+      // Autoplay blocked — will retry on first user interaction
+    });
+
+    return () => {
+      audio.pause();
+      audio.src = '';
+    };
+  }, []);
+
+  // Retry play on first focus/input interaction (satisfies browser autoplay policy)
+  const handleInputInteraction = () => {
+    if (audioRef.current && audioRef.current.paused) {
+      audioRef.current.play().catch(() => {});
+    }
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -226,6 +252,18 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     e.preventDefault();
     if (inputVal.trim().toLowerCase() === CORRECT_CODE) {
       setPhase('granted');
+      // Fade out and stop before handing off to the app
+      if (audioRef.current) {
+        const audio = audioRef.current;
+        const fadeOut = setInterval(() => {
+          if (audio.volume > 0.05) {
+            audio.volume = Math.max(0, audio.volume - 0.05);
+          } else {
+            audio.pause();
+            clearInterval(fadeOut);
+          }
+        }, 40);
+      }
       setTimeout(onAccessGranted, 800);
     } else {
       setError(true);
@@ -251,7 +289,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           <input
             type="password"
             value={inputVal}
-            onChange={e => setInputVal(e.target.value)}
+            onChange={e => { handleInputInteraction(); setInputVal(e.target.value); }}
+            onFocus={handleInputInteraction}
             className={`gate-input${error ? ' gate-input--error' : ''}`}
             autoFocus
             autoComplete="off"
