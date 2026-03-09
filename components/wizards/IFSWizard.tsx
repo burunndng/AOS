@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
-import { X, Save, Lightbulb, ChevronDown, ChevronUp, Mic } from 'lucide-react';
-import { VoiceChatModal } from '../shared/VoiceChatModal';
+import { X, Save, Lightbulb, ChevronDown, ChevronUp, Mic, Volume2, AlertCircle, Loader2 } from 'lucide-react';
+import { useVoiceIO } from '../../hooks/useVoiceIO';
+import { useConversation } from '@elevenlabs/react';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
@@ -122,7 +123,33 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [unburdenOffer, setUnburdenOffer] = useState('');
   const [somaticNote, setSomaticNote] = useState(''); // Phase guide somatic capture (IDENTIFY)
   const [unburdenReady, setUnburdenReady] = useState(false); // Readiness gate before ritual
-  const [showVoiceModal, setShowVoiceModal] = useState(false);
+  const [voiceIOError, setVoiceIOError] = useState<string | null>(null);
+  const [voiceMode, setVoiceMode] = useState<'text' | 'elevenlabs'>('text');
+
+  const { state: voiceIOState, startRecording, stopRecording, speakText, cancelSpeaking } = useVoiceIO({
+    onTranscript: (text) => sendText(text),
+    onError: (err) => setVoiceIOError(err),
+    voiceName: 'Kore',
+  });
+
+  const elevenLabs = useConversation({
+    onConnect: () => {},
+    onDisconnect: () => setVoiceMode('text'),
+    onMessage: ({ message, source }: { message: string; source: string }) => {
+      const role = source === 'ai' ? 'bot' : 'user';
+      if (!message?.trim()) return;
+      if (source === 'user') {
+        const level = detectCrisisLevel(message);
+        setCrisisLevel(level);
+        if (level === 'high') {
+          elevenLabs.endSession();
+          return;
+        }
+      }
+      updateTranscript(role as 'user' | 'bot', message, currentPhase);
+    },
+    onError: (err: unknown) => setError(String(err)),
+  });
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -373,6 +400,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
       // Clean bot response
       const cleanBotText = botResponse.replace(/\[SUGGEST_PHASE:\s*\w+\s*\]/g, '').trim();
+
+      // Speak bot response via integrated TTS (fire-and-forget)
+      speakText(cleanBotText).catch((err) => console.error('[IFS] TTS speak error:', err));
 
       // Add bot response to transcript
       setSession(prev => {
@@ -735,6 +765,20 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     </div>
   );
 
+  const startElevenLabsSession = async () => {
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    await elevenLabs.startSession({
+      agentId: 'agent_3801kka1m3nefaavhhb7r7r0v4fc',
+      connectionType: 'webrtc',
+    });
+    setVoiceMode('elevenlabs');
+  };
+
+  const stopElevenLabsSession = async () => {
+    await elevenLabs.endSession();
+    setVoiceMode('text');
+  };
+
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(88,28,135,0.08) 0%, transparent 60%)' }}>
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
@@ -807,6 +851,48 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             rows={2}
             disabled={isSending || isSaving || isClosing}
           />
+          {/* Integrated voice mic button */}
+          <button
+            onClick={() => {
+              if (voiceIOState === 'recording') {
+                stopRecording();
+              } else if (voiceIOState === 'speaking') {
+                cancelSpeaking();
+              } else if (voiceIOState === 'idle') {
+                setVoiceIOError(null);
+                startRecording();
+              }
+            }}
+            disabled={isSending || isSaving || isClosing || voiceIOState === 'transcribing'}
+            title={
+              voiceIOState === 'recording' ? 'Stop recording'
+              : voiceIOState === 'transcribing' ? 'Transcribing…'
+              : voiceIOState === 'speaking' ? 'Stop speaking'
+              : voiceIOState === 'error' ? 'Voice error — click to retry'
+              : 'Speak your response'
+            }
+            className={`self-end min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-all shrink-0 ${
+              voiceIOState === 'recording'
+                ? 'bg-red-950/60 border-red-500/50 text-red-400 animate-pulse'
+                : voiceIOState === 'transcribing'
+                ? 'bg-stone-900/60 border-stone-700/40 text-stone-400 cursor-not-allowed'
+                : voiceIOState === 'speaking'
+                ? 'bg-purple-950/60 border-purple-500/50 text-purple-400'
+                : voiceIOState === 'error'
+                ? 'bg-rose-950/60 border-rose-500/50 text-rose-400'
+                : 'bg-stone-900/60 border-stone-700/40 text-purple-400 hover:border-purple-500/40 hover:bg-purple-950/30'
+            }`}
+          >
+            {voiceIOState === 'transcribing' ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : voiceIOState === 'speaking' ? (
+              <Volume2 size={18} />
+            ) : voiceIOState === 'error' ? (
+              <AlertCircle size={18} />
+            ) : (
+              <Mic size={18} />
+            )}
+          </button>
           <button
             onClick={sendMessage}
             disabled={!userInput.trim() || isSending || isSaving}
@@ -815,7 +901,10 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             {isSending ? '...' : '→'}
           </button>
         </div>
-        <p className="text-[11px] text-stone-600 mt-2">Enter to send · Shift+Enter for new line</p>
+        {voiceIOError && (
+          <p className="text-[11px] text-rose-400 mt-1">{voiceIOError}</p>
+        )}
+        <p className="text-[11px] text-stone-600 mt-2">Enter to send · Shift+Enter for new line · mic to speak</p>
       </div>
     </div>
   );
@@ -969,12 +1058,17 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setShowVoiceModal(true)}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/40 hover:bg-purple-800/60 text-purple-400 hover:text-purple-200 transition-colors min-h-[44px] min-w-[44px]"
-              aria-label="Voice session"
-              title="Switch to voice"
+              onClick={voiceMode === 'elevenlabs' ? stopElevenLabsSession : startElevenLabsSession}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                voiceMode === 'elevenlabs'
+                  ? 'bg-purple-900/60 border-purple-500/40 text-purple-300'
+                  : 'bg-stone-800/60 border-stone-700/40 text-stone-400 hover:border-purple-500/30 hover:text-purple-300'
+              }`}
             >
-              <Mic size={18} />
+              <Mic size={12} />
+              {voiceMode === 'elevenlabs'
+                ? elevenLabs.isSpeaking ? 'Speaking…' : 'Listening…'
+                : 'Voice'}
             </button>
             <button
               onClick={() => handleClose(session)}
@@ -985,12 +1079,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               <X size={20} />
             </button>
           </div>
-          <VoiceChatModal
-            isOpen={showVoiceModal}
-            onClose={() => setShowVoiceModal(false)}
-            systemInstruction={getDynamicSystemInstruction(insightContext).parts[0].text}
-            practiceName="IFS Session"
-          />
         </div>
       </div>
       {/* Phase stepper */}
