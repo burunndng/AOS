@@ -16,29 +16,51 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
-  // Attempt autoplay on mount; browsers may block it silently
+  // Create audio on mount; play attempt happens on first user gesture (click/keydown)
   useEffect(() => {
     const audio = new Audio(AMBIENT_TRACK);
     audio.loop = true;
     audio.volume = 0.35;
     audioRef.current = audio;
 
-    audio.play().catch(() => {
-      // Autoplay blocked — will retry on first user interaction
-    });
+    // Try immediately — works if browser allows autoplay (e.g. returning visitor)
+    audio.play().catch(() => {});
+
+    // Also hook into the first real user gesture on the document
+    const onGesture = () => {
+      if (audio.paused) audio.play().catch(() => {});
+      document.removeEventListener('pointerdown', onGesture);
+      document.removeEventListener('keydown', onGesture);
+    };
+    document.addEventListener('pointerdown', onGesture);
+    document.addEventListener('keydown', onGesture);
 
     return () => {
+      document.removeEventListener('pointerdown', onGesture);
+      document.removeEventListener('keydown', onGesture);
       audio.pause();
       audio.src = '';
     };
   }, []);
 
-  // Retry play on first focus/input interaction (satisfies browser autoplay policy)
-  const handleInputInteraction = () => {
-    if (audioRef.current && audioRef.current.paused) {
-      audioRef.current.play().catch(() => {});
-    }
-  };
+  // Fade out when granted (useEffect for proper cleanup on unexpected unmount)
+  useEffect(() => {
+    if (phase !== 'granted' || !audioRef.current) return;
+
+    const audio = audioRef.current;
+    // 0.35 volume → 0 over ~800ms: step = 0.35 / (800 / 40) = ~0.0175
+    const STEP = 0.35 / (800 / 40);
+    const fadeOut = setInterval(() => {
+      if (audio.volume > STEP) {
+        audio.volume = Math.max(0, audio.volume - STEP);
+      } else {
+        audio.pause();
+        clearInterval(fadeOut);
+      }
+    }, 40);
+
+    return () => clearInterval(fadeOut);
+  }, [phase]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -251,19 +273,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (inputVal.trim().toLowerCase() === CORRECT_CODE) {
-      setPhase('granted');
-      // Fade out and stop before handing off to the app
-      if (audioRef.current) {
-        const audio = audioRef.current;
-        const fadeOut = setInterval(() => {
-          if (audio.volume > 0.05) {
-            audio.volume = Math.max(0, audio.volume - 0.05);
-          } else {
-            audio.pause();
-            clearInterval(fadeOut);
-          }
-        }, 40);
-      }
+      setPhase('granted'); // triggers fade-out via useEffect
       setTimeout(onAccessGranted, 800);
     } else {
       setError(true);
@@ -290,7 +300,6 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             type="password"
             value={inputVal}
             onChange={e => setInputVal(e.target.value)}
-            onFocus={handleInputInteraction}
             className={`gate-input${error ? ' gate-input--error' : ''}`}
             autoFocus
             autoComplete="off"
