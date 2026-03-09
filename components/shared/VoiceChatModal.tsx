@@ -91,7 +91,7 @@ export const VoiceChatModal: React.FC<VoiceChatModalProps> = ({
       // NOTE: createScriptProcessor is deprecated. Consider migrating to AudioWorklet for better performance.
       // AudioWorklet runs in a separate thread and won't block the UI thread.
       // Migration plan: Create audioWorklet.ts processor and use audioContext.audioWorklet.addModule()
-      const processor = audioContextRef.current.createScriptProcessor(4096, 1, 1);
+      const processor = audioContextRef.current.createScriptProcessor(256, 1, 1);
       processorRef.current = processor;
 
       processor.onaudioprocess = (event) => {

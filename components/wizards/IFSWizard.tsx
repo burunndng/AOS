@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
-import { X, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, Save, Lightbulb, ChevronDown, ChevronUp, Mic } from 'lucide-react';
+import { VoiceChatModal } from '../shared/VoiceChatModal';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
@@ -121,6 +122,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [unburdenOffer, setUnburdenOffer] = useState('');
   const [somaticNote, setSomaticNote] = useState(''); // Phase guide somatic capture (IDENTIFY)
   const [unburdenReady, setUnburdenReady] = useState(false); // Readiness gate before ritual
+  const [showVoiceModal, setShowVoiceModal] = useState(false);
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -965,14 +967,30 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               <p className="text-[11px] text-stone-500 leading-none mt-0.5">{PHASE_CONFIG[currentPhase].label}</p>
             </div>
           </div>
-          <button
-            onClick={() => handleClose(session)}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/60 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors min-h-[44px] min-w-[44px]"
-            aria-label="Close"
-            disabled={isClosing}
-          >
-            <X size={20} />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowVoiceModal(true)}
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/40 hover:bg-purple-800/60 text-purple-400 hover:text-purple-200 transition-colors min-h-[44px] min-w-[44px]"
+              aria-label="Voice session"
+              title="Switch to voice"
+            >
+              <Mic size={18} />
+            </button>
+            <button
+              onClick={() => handleClose(session)}
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/60 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors min-h-[44px] min-w-[44px]"
+              aria-label="Close"
+              disabled={isClosing}
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <VoiceChatModal
+            isOpen={showVoiceModal}
+            onClose={() => setShowVoiceModal(false)}
+            systemInstruction={getDynamicSystemInstruction(insightContext).parts[0].text}
+            practiceName="IFS Session"
+          />
         </div>
       </div>
       {/* Phase stepper */}
