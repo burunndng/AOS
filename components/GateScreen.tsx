@@ -289,7 +289,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           <input
             type="password"
             value={inputVal}
-            onChange={e => { handleInputInteraction(); setInputVal(e.target.value); }}
+            onChange={e => setInputVal(e.target.value)}
             onFocus={handleInputInteraction}
             className={`gate-input${error ? ' gate-input--error' : ''}`}
             autoFocus
