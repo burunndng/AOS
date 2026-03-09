@@ -3,7 +3,6 @@ import { X, ChevronRight, ChevronLeft, Save, AlertTriangle, Info, Loader2, Arrow
 import { v4 as uuidv4 } from 'uuid';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { callInceptionMercuryJson } from '../../services/ai/aiCore';
-import { z } from 'zod';
 import type {
   MemoryReconsolidationSession,
   ImplicitBelief,
@@ -12,6 +11,11 @@ import type {
   SessionCompletionSummary,
   IntegratedInsight
 } from '../../types';
+import {
+  memoryReconBeliefAnalysisSchema as beliefAnalysisSchema,
+  memoryReconContradictionSchema as contradictionStrengtheningSchema,
+  memoryReconSynthesisSchema as reconsolidationSynthesisSchema,
+} from '../../services/ai/wizardSchemas';
 
 // Icons
 import FocusApertureIcon from '../visualizations/SacredGeometryIcons/FocusApertureIcon';
@@ -19,31 +23,6 @@ import UmbraFragmentIcon from '../visualizations/SacredGeometryIcons/UmbraFragme
 import ParadoxGateIcon from '../visualizations/SacredGeometryIcons/ParadoxGateIcon';
 import SomaticPillarIcon from '../visualizations/SacredGeometryIcons/SomaticPillarIcon';
 import PatternMandalaIcon from '../visualizations/SacredGeometryIcons/PatternMandalaIcon';
-
-// ─── Zod Schemas ─────────────────────────────────────────────────────────────
-
-const beliefAnalysisSchema = z.object({
-  reflection: z.string(),
-  coreTheme: z.string(),
-  gentleChallenge: z.string(),
-});
-
-const contradictionStrengtheningSchema = z.object({
-  amplifiedTruth: z.string(),
-  somaticCue: z.string(),
-  flexibilityObservation: z.string(),
-});
-
-const reconsolidationSynthesisSchema = z.object({
-  shiftAnalysis: z.string(),
-  contradictionInsight: z.string(),
-  processReflection: z.string(),
-  weeklyPractice: z.string(),
-  routing: z.object({
-    domain: z.string(),
-    intensity: z.string(),
-  })
-});
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -767,7 +746,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch bg-stone-950/95 backdrop-blur-md" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex flex-col lg:flex-row items-stretch bg-stone-950/95 backdrop-blur-md" role="dialog" aria-modal="true">
       {/* Ambient glow - utilizing indigo as secondary accent */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] bg-amber-500/4 blur-[120px] rounded-full" />
@@ -832,6 +811,11 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
               {React.createElement(STEP_META[step].icon, { size: 16 })}
             </div>
             <span className="text-xs text-stone-400 font-serif">{STEP_META[step].label}</span>
+            <div className="flex gap-1 ml-1">
+              {Array.from({ length: 6 }, (_, i) => (
+                <div key={i} className={`h-0.5 w-4 rounded-full transition-all ${i <= step ? 'bg-amber-500' : 'bg-stone-800'}`} />
+              ))}
+            </div>
           </div>
           <div className="hidden lg:flex items-center gap-2">
             <span className="text-xs text-stone-500">Step {step + 1} of 6</span>

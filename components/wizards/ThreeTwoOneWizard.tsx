@@ -493,12 +493,19 @@ export default function ThreeTwoOneWizard({
       {/* MAIN CONTAINER */}
       <main className="flex-1 flex flex-col min-w-0 relative z-10">
         <header className="flex items-center justify-between px-5 py-3 border-b border-stone-800/60 shrink-0 bg-stone-950/80">
-          <div className="flex gap-1.5">
+          {/* Mobile: show current step label */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Shadow Tool</span>
+            <span className="text-stone-700">·</span>
+            <span className="text-xs text-amber-300/80 font-serif">{STEPS.find(s => s.id === step)?.label ?? ''}</span>
+          </div>
+          {/* Desktop: progress dots */}
+          <div className="hidden lg:flex gap-1.5">
             {STEPS.slice(0, 6).map((s, i) => (
               <div key={i} className={`h-0.5 w-6 rounded-full ${i <= stepIdx(step) ? 'bg-amber-600' : 'bg-stone-800'}`} />
             ))}
           </div>
-          <button onClick={onClose} className="p-2 text-stone-500 hover:text-stone-300 transition-colors">
+          <button onClick={onClose} className="p-2 text-stone-500 hover:text-stone-300 transition-colors" aria-label="Close">
             <X size={20} />
           </button>
         </header>
