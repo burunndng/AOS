@@ -410,13 +410,13 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
       if (!topic) return false;
 
       const { data: { session } } = await supabase.auth.getSession();
-      const response = await fetch('/api/forum-bot-create-thread', {
+      const response = await fetch('/api/forum-bot', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
         },
-        body: JSON.stringify(topic),
+        body: JSON.stringify({ action: 'create-thread', ...topic }),
       });
 
       if (!response.ok) {
@@ -494,13 +494,14 @@ Write a short forum thread opener as ${persona.name}. Return ONLY valid JSON (no
     try {
       // Use server-side API to bypass RLS — bot user_id ≠ auth.uid() in the browser
       const { data: { session } } = await supabase.auth.getSession();
-      const response = await fetch('/api/forum-bot-post', {
+      const response = await fetch('/api/forum-bot', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
         },
         body: JSON.stringify({
+          action: 'post',
           threadId,
           content,
           personaName,
