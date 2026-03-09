@@ -283,12 +283,16 @@ Granularity is defined by: specificity of sensation language, awareness of chang
 
 Return ONLY valid JSON matching this exact schema (no extra keys):
 {
-  "granularityScore": <number between 0.0 and 10.0>,
-  "feedbackText": "2-3 sentences of warm, specific, actionable feedback",
-  "strengthAreas": ["1 to 3 specific things they did well"],
-  "growthAreas": ["1 to 2 specific things to deepen next time"],
-  "crossModalInsight": "optional string — if you see a clear mind/emotion/body connection name it briefly; omit this key if nothing clear"
-}`;
+  "granularityScore": 7.5,
+  "feedbackText": "Your awareness of temperature differentials and micro-tremors shows strong proprioceptive discrimination. The emotional-body linkages you drew were particularly precise.",
+  "strengthAreas": ["Clear region discrimination between chest and abdomen", "Named emotional quality alongside physical sensation"],
+  "growthAreas": ["Deepen awareness of subtle transitions between breath phases", "Track how sensations evolve over 10+ seconds rather than snap descriptions"],
+  "crossModalInsight": "The tightness you noticed in your throat correlates with the verbal self-censoring you described — a mind-body link worth exploring further."
+}
+
+Note: crossModalInsight is optional — omit the key entirely if no clear mind/emotion/body connection is evident.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
   return callInceptionMercuryJson<InteroceptionFeedback>(
     'InteroceptionWizard.analyzeFeedback',
