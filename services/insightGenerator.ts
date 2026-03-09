@@ -226,7 +226,7 @@ export async function generateInsightFromSession(
           mindToolName: sessionName,
           mindToolReport: sessionReport,
           mindToolShortSummary: sessionSummary,
-          detectedPattern: 'Insufficient data for pattern analysis — AI services temporarily unavailable.',
+          detectedPattern: FALLBACK_PATTERN_MESSAGE,
           suggestedShadowWork: [],
           suggestedNextSteps: [],
           dateCreated: new Date().toISOString(),
