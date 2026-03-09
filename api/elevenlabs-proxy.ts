@@ -30,6 +30,8 @@ function checkRateLimit(ip: string): boolean {
 
 const DEFAULT_VOICE_ID = 'EXAVITQu4vr4xnSDxMaL'; // Sarah — mature, reassuring
 const DEFAULT_OUTPUT_FORMAT = 'mp3_44100_128';
+const ALLOWED_OUTPUT_FORMATS = new Set(['mp3_44100_128', 'mp3_44100_64', 'pcm_16000', 'pcm_22050', 'pcm_24000', 'ulaw_8000']);
+const ALLOWED_MIME_TYPES = new Set(['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mp4', 'audio/mpeg', 'audio/webm;codecs=opus']);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Access-Control-Allow-Origin', 'https://auraos.space');
@@ -61,12 +63,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const vid = voiceId || DEFAULT_VOICE_ID;
     const fmt = outputFormat || DEFAULT_OUTPUT_FORMAT;
 
+    if (!/^[a-zA-Z0-9]+$/.test(vid)) return res.status(400).json({ error: 'Invalid voiceId' });
+    if (!ALLOWED_OUTPUT_FORMATS.has(fmt)) return res.status(400).json({ error: 'Invalid outputFormat' });
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15_000);
 
     try {
       const upstream = await fetch(
-        `https://api.elevenlabs.io/v1/text-to-speech/${vid}?output_format=${fmt}`,
+        `https://api.elevenlabs.io/v1/text-to-speech/${vid}?${new URLSearchParams({ output_format: fmt }).toString()}`,
         {
           method: 'POST',
           headers: {
@@ -104,12 +109,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const { audioData, mimeType } = req.body as { audioData?: string; mimeType?: string };
     if (!audioData) return res.status(400).json({ error: 'audioData is required' });
 
+    const safeMime = (mimeType && ALLOWED_MIME_TYPES.has(mimeType)) ? mimeType : 'audio/webm';
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20_000);
 
     try {
       const audioBuffer = Buffer.from(audioData, 'base64');
-      const ext = (mimeType || 'audio/webm').split('/')[1]?.split(';')[0] || 'webm';
+      const ext = safeMime.split('/')[1]?.split(';')[0] || 'webm';
       const filename = `audio.${ext}`;
 
       // Build multipart/form-data manually (Node doesn't have FormData natively in older runtimes)
@@ -123,7 +130,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       // file field
       parts.push(Buffer.from(
-        `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${mimeType || 'audio/webm'}\r\n\r\n`
+        `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${safeMime}\r\n\r\n`
       ));
       parts.push(audioBuffer);
       parts.push(Buffer.from(`\r\n--${boundary}--\r\n`));
