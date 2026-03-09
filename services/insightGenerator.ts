@@ -515,6 +515,13 @@ function parsePracticeRecommendations(
           rationale,
           microHabit,
         });
+      } else {
+        // AI returned a practice name that doesn't match the library — silently dropped.
+        // Fix: add the exact practice ID to the prompt context so the AI uses correct names.
+        console.warn(
+          `[InsightGenerator] Practice "${practiceName}" not found in library — recommendation dropped. ` +
+          `If this recurs, inject practice IDs into the prompt so the AI returns exact names.`
+        );
       }
     }
   }
