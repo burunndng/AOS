@@ -23,35 +23,18 @@ const HIGH_CRISIS_KEYWORDS = [
   'no point in living'
 ];
 
-// Medium-concern keywords (elevated risk)
+// Medium-concern keywords (genuinely elevated risk only — not everyday distress language)
 const CONCERN_KEYWORDS = [
-  'hopeless',
-  'worthless',
-  'nobody cares',
-  'no one cares',
-  'hate myself',
-  'hating myself',
-  'want to disappear',
   'wish I was dead',
   'wish I were dead',
-  'can\'t take it anymore',
-  'unbearable',
-  'overwhelming pain',
+  'want to disappear',
   'end it all',
-  'give up',
-  'no way out',
-  'trapped',
-  'nothing matters',
-  'pointless',
   'better off without me',
-  'burden to everyone',
   'self-harm',
   'hurt myself',
   'hurting myself',
-  'cutting',
-  'harm',
-  'crisis',
-  'emergency'
+  'cut myself',
+  'cutting myself'
 ];
 
 /**
