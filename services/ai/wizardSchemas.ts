@@ -187,19 +187,52 @@ export type ContextAIRootCause = z.infer<typeof contextAIRootCauseSchema>;
 // ============================================================================
 
 export const interoceptionExerciseSchema = z.object({
-  exerciseType: z.string().min(20).max(100),
-  instructions: z.string().min(100).max(400),
-  targetRegions: z.array(z.string()).min(1).max(4),
-  difficulty: z.number().min(1).max(10),
+  title: z.string(),
+  duration: z.number().int().min(1).max(30),
+  difficulty: z.number().int().min(1).max(5),
+  instructions: z.string(),
+  targetRegions: z.array(z.string()).min(1).max(8),
+  focusPrompt: z.string(),
 });
 
 export const interoceptionFeedbackSchema = z.object({
   granularityScore: z.number().min(0).max(10),
-  feedbackText: z.string().min(100).max(400),
+  feedbackText: z.string(),
+  strengthAreas: z.array(z.string()),
+  growthAreas: z.array(z.string()),
   crossModalInsight: z.string().optional(),
-  strengthAreas: z.array(z.string()).min(0).max(3),
-  growthAreas: z.array(z.string()).min(0).max(2),
 });
+
+// ============================================================================
+// Memory Reconsolidation Wizard Schemas
+// ============================================================================
+
+export const memoryReconBeliefAnalysisSchema = z.object({
+  reflection: z.string(),
+  coreTheme: z.string(),
+  gentleChallenge: z.string(),
+});
+
+export const memoryReconContradictionSchema = z.object({
+  amplifiedTruth: z.string(),
+  somaticCue: z.string(),
+  flexibilityObservation: z.string(),
+});
+
+export const memoryReconSynthesisSchema = z.object({
+  shiftAnalysis: z.string(),
+  contradictionInsight: z.string(),
+  processReflection: z.string(),
+  weeklyPractice: z.string(),
+  routing: z.object({
+    domain: z.string(),
+    intensity: z.string(),
+  }),
+});
+
+export type MemoryReconBeliefAnalysis = z.infer<typeof memoryReconBeliefAnalysisSchema>;
+export type MemoryReconContradiction = z.infer<typeof memoryReconContradictionSchema>;
+export type MemoryReconSynthesis = z.infer<typeof memoryReconSynthesisSchema>;
 
 // ============================================================================
 // Ultimate Concern Wizard Schemas

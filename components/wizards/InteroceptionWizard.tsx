@@ -6,37 +6,18 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { z } from 'zod';
 import { IntegratedInsight } from '../../types';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { callInceptionMercuryJson } from '../../services/ai/aiCore';
 import { SenseMandalaIcon } from '../visualizations/SacredGeometryIcons';
-
-// ---------------------------------------------------------------------------
-// Zod schemas
-// ---------------------------------------------------------------------------
-
-const interoceptionExerciseSchema = z.object({
-  title: z.string(),
-  duration: z.number().int().min(1).max(30),
-  difficulty: z.number().int().min(1).max(5),
-  instructions: z.string(),
-  targetRegions: z.array(z.string()).min(1).max(8),
-  focusPrompt: z.string(),
-});
-
-const interoceptionFeedbackSchema = z.object({
-  granularityScore: z.number().min(0).max(10),
-  feedbackText: z.string(),
-  strengthAreas: z.array(z.string()),
-  growthAreas: z.array(z.string()),
-  crossModalInsight: z.string().optional(),
-});
-
-type InteroceptionExercise = z.infer<typeof interoceptionExerciseSchema>;
-type InteroceptionFeedback = z.infer<typeof interoceptionFeedbackSchema>;
+import {
+  interoceptionExerciseSchema,
+  interoceptionFeedbackSchema,
+  type InteroceptionExercise,
+  type InteroceptionFeedback,
+} from '../../services/ai/wizardSchemas';
 
 // ---------------------------------------------------------------------------
 // History entry stored in aura-interoceptionHistory
