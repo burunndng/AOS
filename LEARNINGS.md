@@ -1,5 +1,22 @@
 # LEARNINGS.md Index
 
+## Color & Design
+
+### [OKLCH perceptual uniformity required for multi-module cohesion — 2026-03-10]
+What: AOS module colors (Mind cyan/Shadow purple/Body orange/Spirit yellow) must use consistent lightness (L) values in OKLCH space, not hand-picked Tailwind hex steps. Equal L = equal perceived brightness despite different hues. Hand-picked hex (#facc15 vs #22d3ee at same step level) causes yellow to appear 30% brighter.
+Where: `theme.ts` (colors.modules, theme.modules), `index.css` (CSS variables, gradients)
+Reuse when: Designing multi-color semantic systems (especially spiritual/developmental frameworks) where hierarchy must be visually equal. Apply OKLCH seed values to all module primaries; derive 12-step Radix-style scales with algorithmic L stepping. Test with color-system skill.
+
+### [RGB gradients cause muddy midtones; use OKLCH interpolation — 2026-03-10]
+What: CSS `linear-gradient(135deg, #0a0a0f 0%, #14141f 50%, #0f0a14 100%)` interpolates in RGB space by default, causing gray washout in midtones. Use `linear-gradient(135deg in oklch, oklch(...) 0%, ...)` syntax for clean transitions.
+Where: `index.css` .bg-cosmic gradient
+Reuse when: Creating atmospheric/cosmic backgrounds with multiple color stops — always specify `in oklch` to prevent color muddy.
+
+### [Pure gray (#737373) disconnects from saturated module colors — 2026-03-10]
+What: Neutrals must be hue-tinted toward the primary module hue (e.g., cyan-tinted grays for Mind-first systems). Pure gray (C=0) alongside saturated hues creates visual tension and looks "cold". Tinting toward primary H harmonizes UI depth.
+Where: `theme.ts` neutral palette (now #737385 with cyan tint instead of #737373)
+Reuse when: Pairing neutral text/borders with saturated accent colors — adjust gray H to match primary module by ~5-10° tint.
+
 ## Database Patterns
 
 ### [Use database triggers for atomic counter maintenance — 2026-03-08]
