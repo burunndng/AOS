@@ -1080,9 +1080,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={voiceMode === 'elevenlabs' ? stopElevenLabsSession : startElevenLabsSession}
+              onClick={voiceMode === 'voice' ? stopVoiceSession : startVoiceSession}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                voiceMode === 'elevenlabs'
+                voiceMode === 'voice'
                   ? 'bg-purple-900/60 border-purple-500/40 text-purple-300'
                   : 'bg-stone-800/60 border-stone-700/40 text-stone-400 hover:border-purple-500/30 hover:text-purple-300'
               }`}
