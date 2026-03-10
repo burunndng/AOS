@@ -102,12 +102,14 @@ export default function LanguageSelector() {
       {open && (
         <div
           role="listbox"
-          className="absolute bottom-full left-0 mb-1 w-full rounded-xl overflow-hidden z-50"
+          className="absolute bottom-full left-0 mb-1 w-full rounded-xl z-50"
           style={{
             background: 'rgba(15,5,10,0.98)',
             border: '1px solid rgba(173,1,78,0.4)',
             boxShadow: '0 8px 32px rgba(0,0,0,0.7)',
             backdropFilter: 'blur(16px)',
+            maxHeight: 'min(280px, 60dvh)',
+            overflowY: 'auto',
           }}
         >
           {LANGUAGES.map(lang => (
