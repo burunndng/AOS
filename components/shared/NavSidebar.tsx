@@ -43,6 +43,7 @@ import {
 } from './SacredNavIcons';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 import { useIsMobile } from '../../hooks/useResponsive';
+import LanguageSelector from './LanguageSelector';
 
 interface NavSidebarProps {
     activeTab: ActiveTab;
@@ -538,6 +539,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                             background: 'linear-gradient(135deg, rgba(50,40,60,0.2), rgba(40,50,60,0.1))',
                             border: '1px solid rgba(192,132,252,0.12)'
                         }}>
+                            <LanguageSelector />
                             <button
                                 onClick={onExport}
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-amber-300 hover:bg-amber-900/20 hover:border hover:border-amber-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
@@ -670,6 +672,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     background: 'linear-gradient(135deg, rgba(50,40,60,0.2), rgba(40,50,60,0.1))',
                     border: '1px solid rgba(192,132,252,0.12)'
                 }}>
+                    <LanguageSelector />
                     <button
                         onClick={onExport}
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-amber-300 hover:bg-amber-900/20 hover:border hover:border-amber-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
