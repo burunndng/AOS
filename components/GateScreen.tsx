@@ -58,14 +58,23 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     }
   }, []);
 
-  // ── Mouse tracking for parallax (lerped for smoothness) ─────────────────
+  // ── Mouse + touch tracking for parallax (lerped for smoothness) ─────────
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       mouse.current.targetX = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.current.targetY = (e.clientY / window.innerHeight) * 2 - 1;
     };
+    const onTouchMove = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      mouse.current.targetX = (touch.clientX / window.innerWidth) * 2 - 1;
+      mouse.current.targetY = (touch.clientY / window.innerHeight) * 2 - 1;
+    };
     window.addEventListener('mousemove', onMove, { passive: true });
-    return () => window.removeEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('touchmove', onTouchMove);
+    };
   }, []);
 
   // ── Audio: create on mount, autoplay with gesture fallback ──────────────
@@ -147,9 +156,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const playDenyTone = useCallback(() => {
     try {
       if (!audioCtxRef.current) {
-        audioCtxRef.current = new (
-          window.AudioContext || (window as any).webkitAudioContext
-        )();
+        const AudioCtx = window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioCtxRef.current = new AudioCtx();
       }
       const ac = audioCtxRef.current;
 
@@ -527,10 +536,21 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       rafId = requestAnimationFrame(animate);
     };
 
+    // ── Pause RAF when tab is hidden (saves CPU/battery) ──────
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+      } else {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     animate();
 
     return () => {
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       cancelAnimationFrame(rafId);
     };
   }, []);
@@ -556,9 +576,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   };
 
   const handleSkip = () => {
-    if (phase === 'animating') {
-      frameControl.current.skip = true;
-    }
+    if (phase === 'animating') frameControl.current.skip = true;
+    // no-op for 'input' and 'granted' phases
   };
 
   // ── Focus trap: keep focus within dialog ───────────────────────────────
