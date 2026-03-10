@@ -13,12 +13,27 @@ const FADE_STEP = FADE_INITIAL_VOLUME / (FADE_DURATION_MS / FADE_INTERVAL_MS);
 const DRAW_FRAMES = 240;      // ~4s at 60fps — octagram drawing duration
 const HOLD_FRAMES = 30;       // ~0.5s pause before rays spawn
 const PARALLAX_PX = 8;        // max mouse-parallax offset in pixels
-const IDLE_THROTTLE = 3;      // render 1 of every N frames during idle shimmer
+const IDLE_THROTTLE = 1;      // render every frame for smooth shimmer (was 3)
 const OCTAGRAM_SCALE = 0.16;  // radius as fraction of min(W,H)
 const OCTAGRAM_Y_OFFSET = 0.44; // vertical center as fraction of height
 const RAYS_PER_VERTEX = 4;
 const RAYS_FROM_CENTER = 10;
 const RAY_SPREAD = 1.3;       // radians of angular spread per vertex ray
+
+// ── Canonical Gold Palette (Tier 1: structural) ────────────────────────────
+const GOLD = {
+  DARK: { r: 210, g: 185, b: 115 },    // structure, shadows
+  MID: { r: 220, g: 195, b: 130 },     // primary strokes, glows
+  LIGHT: { r: 240, g: 225, b: 165 },   // active edges, highlights
+  WHITE: { r: 255, g: 248, b: 220 },   // glint, peak luminance
+};
+
+// Cool countertemperature for darks (Tier 1: structural)
+const DARK_BG = { r: 4, g: 5, b: 12 };   // cool navy instead of pure black
+const DARK_VIGNETTE_BASE = { r: 2, g: 3, b: 8 }; // barely-perceptible navy
+
+// Deny tone base frequency (Tier 3: technical)
+const DENY_TONE_START_HZ = 240; // raised from 160 for audibility
 
 // Easing for organic octagram drawing — fast start, gentle end
 const easeInOutSine = (x: number): number => -(Math.cos(Math.PI * x) - 1) / 2;
@@ -41,6 +56,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const transitionedRef = useRef(false);
   const mouse = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const frameControl = useRef({ frame: 0, skip: false });
+  const dimRef = useRef({ pulse: 1.0, scale: 1.0 }); // Tier 2: interpolated dimming
+  const errorFlashRef = useRef({ active: false, frame: 0 }); // Tier 1: error feedback
 
   const [phase, setPhase] = useState<Phase>('animating');
   const [inputVal, setInputVal] = useState('');
@@ -172,9 +189,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       osc.connect(gain);
       gain.connect(ac.destination);
 
-      // Frequency sweep: ominous descent
-      osc.frequency.setValueAtTime(160, ac.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(80, ac.currentTime + 0.3);
+      // Frequency sweep: ominous descent (raised for audibility on laptop speakers)
+      osc.frequency.setValueAtTime(DENY_TONE_START_HZ, ac.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(100, ac.currentTime + 0.3);
 
       gain.gain.setValueAtTime(0.1, ac.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.4);
@@ -235,7 +252,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         this.speed = Math.random() * 4 + 2;
         this.maxLen = Math.random() * Math.max(W(), H()) * 0.5 + 80;
         this.opacity = Math.random() * 0.4 + 0.15;
-        this.width = Math.random() < 0.15 ? 1.0 : 0.5;
+        // Tier 2, item 10: Third ray width for depth perception (70% thin, 22% mid, 8% thick)
+        const r = Math.random();
+        this.width = r < 0.7 ? 0.4 : r < 0.92 ? 0.8 : 1.2;
       }
 
       update() {
@@ -248,16 +267,16 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         const ey = this.y + Math.sin(this.angle) * this.maxLen;
         const a = this.opacity * shimmer * 0.6;
         const g = c.createLinearGradient(this.x, this.y, ex, ey);
-        g.addColorStop(0, `rgba(225,200,140,${a})`);
-        g.addColorStop(0.5, `rgba(245,230,185,${a * 0.4})`);
-        g.addColorStop(1, 'rgba(255,250,230,0)');
+        g.addColorStop(0, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${a})`);
+        g.addColorStop(0.5, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${a * 0.4})`);
+        g.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
         c.beginPath();
         c.moveTo(this.x, this.y);
         c.lineTo(ex, ey);
         c.strokeStyle = g;
         c.lineWidth = this.width;
-        c.shadowBlur = 3;
-        c.shadowColor = 'rgba(225,200,140,0.15)';
+        c.shadowBlur = 4; // Tier 2: raised from 3 (structural haze tier)
+        c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.15)`;
         c.stroke();
         c.shadowBlur = 0;
       }
@@ -266,16 +285,16 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         const ex = this.x + Math.cos(this.angle) * this.len;
         const ey = this.y + Math.sin(this.angle) * this.len;
         const g = c.createLinearGradient(this.x, this.y, ex, ey);
-        g.addColorStop(0, `rgba(225,200,140,${this.opacity})`);
-        g.addColorStop(0.5, `rgba(245,230,185,${this.opacity * 0.5})`);
-        g.addColorStop(1, 'rgba(255,250,230,0)');
+        g.addColorStop(0, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${this.opacity})`);
+        g.addColorStop(0.5, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${this.opacity * 0.5})`);
+        g.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
         c.beginPath();
         c.moveTo(this.x, this.y);
         c.lineTo(ex, ey);
         c.strokeStyle = g;
         c.lineWidth = this.width;
-        c.shadowBlur = 4;
-        c.shadowColor = 'rgba(225,200,140,0.2)';
+        c.shadowBlur = 10; // Tier 2: raised from 4 (active heat tier)
+        c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.2)`;
         c.stroke();
         c.shadowBlur = 0;
       }
@@ -287,9 +306,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         const a = this.opacity * (1 - progress) * 0.8;
         if (a <= 0) return;
         const g = c.createLinearGradient(this.x, this.y, ex, ey);
-        g.addColorStop(0, `rgba(225,200,140,${a})`);
-        g.addColorStop(0.5, `rgba(245,230,185,${a * 0.3})`);
-        g.addColorStop(1, 'rgba(255,250,230,0)');
+        g.addColorStop(0, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${a})`);
+        g.addColorStop(0.5, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${a * 0.3})`);
+        g.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
         c.beginPath();
         c.moveTo(this.x, this.y);
         c.lineTo(ex, ey);
@@ -339,7 +358,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         dissolveFrame++;
         const dissolveProgress = Math.min(dissolveFrame / 48, 1); // ~0.8s at 60fps
 
-        ctx.fillStyle = `rgba(2,2,3,${0.08 + dissolveProgress * 0.12})`;
+        ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},${0.08 + dissolveProgress * 0.12})`;
         ctx.fillRect(0, 0, W(), H());
 
         // Octagram scales up and fades
@@ -356,12 +375,12 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             const inner = i < 8;
             ctx.lineWidth = inner ? 1.0 : 0.7;
             ctx.strokeStyle = inner
-              ? `rgba(220,190,115,${0.8 * dissolveAlpha})`
-              : `rgba(200,195,170,${0.5 * dissolveAlpha})`;
-            ctx.shadowBlur = (inner ? 10 : 4) * dissolveAlpha;
+              ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${0.8 * dissolveAlpha})`
+              : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.5 * dissolveAlpha})`;
+            ctx.shadowBlur = (inner ? 14 : 6) * dissolveAlpha; // Tier 2: widened (10→14, 4→6)
             ctx.shadowColor = inner
-              ? 'rgba(220,190,115,0.25)'
-              : 'rgba(200,195,170,0.1)';
+              ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.25)`
+              : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.1)`;
             ctx.beginPath();
             ctx.moveTo(pts[a].x, pts[a].y);
             ctx.lineTo(pts[b].x, pts[b].y);
@@ -381,12 +400,16 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         return;
       }
 
-      // ── Normal gentle fade ──────────────────────────────────
-      ctx.fillStyle = 'rgba(2,2,3,0.08)';
+      // ── Normal gentle fade (with cool countertemperature) ──────────────────
+      ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},0.08)`;
       ctx.fillRect(0, 0, W(), H());
 
       // ── Drawing phase ───────────────────────────────────────
       if (frame <= DRAW_FRAMES) {
+        // Tier 2, item 8: Crisper draw-phase trail (increased alpha)
+        ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},0.11)`;
+        ctx.fillRect(0, 0, W(), H());
+
         const pts = octoPts(cx, cy, r);
         const rawProgress = frame / DRAW_FRAMES;
         const progress = easeInOutSine(rawProgress);
@@ -400,12 +423,12 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           const inner = i < 8;
           ctx.lineWidth = inner ? 1.0 : 0.7;
           ctx.strokeStyle = inner
-            ? 'rgba(220,190,115,0.8)'
-            : 'rgba(200,195,170,0.5)';
-          ctx.shadowBlur = inner ? 10 : 5;
+            ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.8)`
+            : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.5)`;
+          ctx.shadowBlur = inner ? 10 : 5; // Tier 2: structural blur (4→5 for ring)
           ctx.shadowColor = inner
-            ? 'rgba(220,190,115,0.3)'
-            : 'rgba(200,195,170,0.15)';
+            ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.3)`
+            : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.15)`;
           ctx.beginPath();
           ctx.moveTo(pts[a].x, pts[a].y);
           ctx.lineTo(pts[b].x, pts[b].y);
@@ -417,9 +440,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           const ex = pts[a].x + (pts[b].x - pts[a].x) * frac;
           const ey = pts[a].y + (pts[b].y - pts[a].y) * frac;
           ctx.lineWidth = 1.0;
-          ctx.strokeStyle = 'rgba(245,225,150,0.95)';
+          ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.95)`;
           ctx.shadowBlur = 8;
-          ctx.shadowColor = 'rgba(245,225,150,0.35)';
+          ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.35)`;
           ctx.beginPath();
           ctx.moveTo(pts[a].x, pts[a].y);
           ctx.lineTo(ex, ey);
@@ -428,17 +451,17 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           // Glint dot
           ctx.beginPath();
           ctx.arc(ex, ey, 1.8, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,250,225,0.95)';
+          ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.95)`;
           ctx.shadowBlur = 16;
-          ctx.shadowColor = 'rgba(255,240,180,0.6)';
+          ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.6)`;
           ctx.fill();
 
           // Bloom halo behind glint
           ctx.beginPath();
           ctx.arc(ex, ey, 18, 0, Math.PI * 2);
           const halo = ctx.createRadialGradient(ex, ey, 0, ex, ey, 18);
-          halo.addColorStop(0, 'rgba(255,240,180,0.2)');
-          halo.addColorStop(1, 'rgba(255,240,180,0)');
+          halo.addColorStop(0, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.2)`);
+          halo.addColorStop(1, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
           ctx.fillStyle = halo;
           ctx.shadowBlur = 0;
           ctx.fill();
@@ -451,10 +474,30 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         // ── Hold + rays + idle phase ──────────────────────────────
         holdFrame++;
 
-        // Phase-aware modulation: dim and contract when input is visible
-        const pulseMod = inInput ? 0.65 : 1.0;
-        const scaleMod = inInput ? 0.95 : 1.0;
+        // Tier 1, item 4: Update error flash state
+        if (errorFlashRef.current.active) {
+          errorFlashRef.current.frame++;
+          if (errorFlashRef.current.frame > 12) { // ~200ms at 60fps
+            errorFlashRef.current.active = false;
+          }
+        }
+
+        // Tier 2, item 5: Interpolate dimming over 600ms when input is visible
+        const targetPulseMod = inInput ? 0.65 : 1.0;
+        const targetScaleMod = inInput ? 0.95 : 1.0;
+        dimRef.current.pulse += (targetPulseMod - dimRef.current.pulse) * 0.06; // lerp over ~36 frames
+        dimRef.current.scale += (targetScaleMod - dimRef.current.scale) * 0.06;
+
+        let pulseMod = dimRef.current.pulse;
+        let scaleMod = dimRef.current.scale;
         const rayDim = inInput ? 0.5 : 1.0;
+
+        // Tier 1, item 4: Contract octagram on error flash
+        if (errorFlashRef.current.active) {
+          const flashProgress = errorFlashRef.current.frame / 12;
+          scaleMod *= (0.97 + (1 - flashProgress) * 0.03); // contracts from 1.0 to 0.97
+        }
+
         const pulse = (0.85 + 0.15 * Math.sin(holdFrame * 0.08)) * pulseMod;
         const rotOffset = idleFrame > 0 ? idleFrame * 0.0003 : 0;
         const pts = octoPts(cx, cy, r * scaleMod, rotOffset);
@@ -464,12 +507,13 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           const inner = i < 8;
           ctx.lineWidth = inner ? 1.0 : 0.7;
           ctx.strokeStyle = inner
-            ? `rgba(220,190,115,${0.75 * pulse})`
-            : `rgba(200,195,170,${0.45 * pulse})`;
-          ctx.shadowBlur = inner ? 10 * pulse : 4 * pulse;
+            ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${0.75 * pulse})`
+            : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.45 * pulse})`;
+          // Tier 2, item 6: Widen shadowBlur hierarchy (ring: 4→10, star remains 10)
+          ctx.shadowBlur = inner ? 10 * pulse : 10 * pulse;
           ctx.shadowColor = inner
-            ? 'rgba(220,190,115,0.25)'
-            : 'rgba(200,195,170,0.1)';
+            ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.25)`
+            : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.1)`;
           ctx.beginPath();
           ctx.moveTo(pts[a].x, pts[a].y);
           ctx.lineTo(pts[b].x, pts[b].y);
@@ -481,9 +525,22 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         // Ambient glow from octagram center
         const glowR = r * 1.8;
         const glowAlpha = 0.03 * pulse;
+
+        // Tier 1, item 4: Flash glow from gold to error terracotta on error
+        let glowColor = { r: GOLD.MID.r, g: GOLD.MID.g, b: GOLD.MID.b };
+        if (errorFlashRef.current.active) {
+          const flashProgress = errorFlashRef.current.frame / 12;
+          const t = 1 - flashProgress; // 1 at start, 0 at end (recovers to gold)
+          glowColor = {
+            r: Math.round(GOLD.MID.r * t + 190 * (1 - t)),
+            g: Math.round(GOLD.MID.g * t + 90 * (1 - t)),
+            b: Math.round(GOLD.MID.b * t + 70 * (1 - t)),
+          };
+        }
+
         const ambientGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
-        ambientGlow.addColorStop(0, `rgba(220,190,115,${glowAlpha})`);
-        ambientGlow.addColorStop(1, 'rgba(220,190,115,0)');
+        ambientGlow.addColorStop(0, `rgba(${glowColor.r},${glowColor.g},${glowColor.b},${glowAlpha})`);
+        ambientGlow.addColorStop(1, `rgba(${glowColor.r},${glowColor.g},${glowColor.b},0)`);
         ctx.beginPath();
         ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
         ctx.fillStyle = ambientGlow;
@@ -521,13 +578,18 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
             idleFrame++;
 
-            // Throttle idle rendering for performance
-            if (idleFrame % IDLE_THROTTLE === 0) {
-              const idleT = idleFrame * 0.012;
-              for (const ray of rays) {
-                const shimmer = (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(idleT + ray.angle * 3.7))) * rayDim;
-                ray.drawIdle(ctx, shimmer);
+            // Tier 3, item 11: Continuous rendering with time-smoothed shimmer (no frame-skip)
+            const idleT = idleFrame * 0.012;
+            for (const ray of rays) {
+              let shimmer = (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(idleT + ray.angle * 3.7))) * rayDim;
+
+              // Tier 1, item 4: Flicker rays arrhythmically during error flash (~400ms)
+              if (errorFlashRef.current.active) {
+                const flickerSeed = (ray.angle * 1000 + errorFlashRef.current.frame * 137) % 1;
+                shimmer *= flickerSeed < 0.5 ? 0.3 : 0.8; // arrhythmic flicker pattern
               }
+
+              ray.drawIdle(ctx, shimmer);
             }
           }
         }
@@ -567,6 +629,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       setError(true);
       setInputVal('');
       playDenyTone();
+      // Tier 1, item 4: Trigger octagram error flash (canvas feedback)
+      errorFlashRef.current = { active: true, frame: 0 };
     }
   };
 
@@ -646,12 +710,13 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                 placeholder="..."
                 aria-label="Access code"
                 aria-invalid={error}
+                /* Tier 1, item 4: Replace horizontal shake with scale pulse (subtler rejection) */
                 animate={
                   error
-                    ? { x: [0, -8, 8, -5, 5, -2, 2, 0] }
-                    : { x: 0 }
+                    ? { scale: [1, 0.98, 1] }
+                    : { scale: 1 }
                 }
-                transition={{ duration: 0.5, ease: [0.36, 0.07, 0.19, 0.97] }}
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
               />
               <button
                 ref={submitRef}
@@ -710,11 +775,13 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           inset: 0;
           z-index: 3;
           pointer-events: none;
+          /* Tier 1: cool countertemperature + Tier 2, item 9: vignette mid-stop for smoother falloff */
           background: radial-gradient(
             ellipse at center,
             transparent 25%,
-            rgba(0, 0, 0, 0.5) 65%,
-            rgba(0, 0, 0, 0.85) 100%
+            rgba(4, 5, 12, 0.2) 45%,
+            rgba(4, 5, 12, 0.5) 65%,
+            rgba(4, 5, 12, 0.85) 100%
           );
         }
 
@@ -735,36 +802,33 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           flex-direction: column;
           align-items: center;
           gap: 18px;
-          margin-top: 6vh;
+          /* Tier 3, item 14: Bind octagram-to-input vertical relationship */
+          margin-top: calc(44vh + 80px);
         }
 
-        /* Frosted backdrop with solid fallback for older browsers */
+        /* Tier 1, item 3: Sacred geometry backdrop — elliptical veil, no visible boundary */
         .gate-backdrop {
           position: absolute;
           inset: -28px -48px;
-          background: rgba(8, 8, 10, 0.6);
-          border-radius: 8px;
           z-index: -1;
           pointer-events: none;
-        }
-        @supports (backdrop-filter: blur(4px)) {
-          .gate-backdrop {
-            background: radial-gradient(
-              ellipse at center,
-              rgba(10, 10, 12, 0.45) 0%,
-              rgba(5, 5, 8, 0.2) 70%,
-              transparent 100%
-            );
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-          }
+          /* Radial veil with cool temperature — UI floats in a pool of shadow */
+          background: radial-gradient(
+            ellipse 400px 200px at center,
+            rgba(4, 5, 12, 0.15) 0%,
+            rgba(4, 5, 12, 0.35) 40%,
+            rgba(4, 5, 12, 0.6) 100%
+          );
+          backdrop-filter: blur(3px);
+          -webkit-backdrop-filter: blur(3px);
         }
 
         .gate-label {
           font-family: 'Cormorant Garamond', Georgia, serif;
           font-size: 16px;
           font-weight: 400;
-          letter-spacing: 8px;
+          /* Tier 2, item 7: Reduce letter-spacing for readability (still ceremonial) */
+          letter-spacing: 5px;
           text-transform: uppercase;
           color: rgba(240, 230, 200, 0.95);
           margin: 0;
@@ -798,15 +862,17 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         }
         .gate-input::placeholder {
           color: rgba(200, 185, 140, 0.35);
-          letter-spacing: 12px;
+          /* Tier 2, item 7: Reduce placeholder letter-spacing (still spacious) */
+          letter-spacing: 8px;
         }
         .gate-input:focus {
           border-color: rgba(220, 195, 130, 0.65);
           box-shadow: 0 0 20px rgba(220, 195, 130, 0.1);
         }
-        .gate-input--error {
-          border-color: rgba(190, 90, 70, 0.65) !important;
-          box-shadow: 0 0 16px rgba(190, 90, 70, 0.15) !important;
+        /* Tier 3, item 13: Remove !important — increase specificity naturally */
+        .gate-form .gate-input.gate-input--error {
+          border-color: rgba(190, 90, 70, 0.65);
+          box-shadow: 0 0 16px rgba(190, 90, 70, 0.15);
         }
 
         /* ── Submit Button ────────────────────────────────────── */
