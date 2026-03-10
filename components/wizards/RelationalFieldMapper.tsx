@@ -723,7 +723,7 @@ ${session.analysis?.fieldPortrait || 'Not generated'}`;
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
           <div className="max-w-2xl mx-auto px-5 py-8">
             {error && (
-              <div className="mb-4 bg-red-950/30 border border-red-700/30 rounded-xl p-3 text-xs text-red-300">{error}</div>
+              <div className="mb-4 bg-purple-950/30 border border-purple-700/30 rounded-xl p-3 text-xs text-purple-300">{error}</div>
             )}
             {stepContent[currentStep]?.()}
           </div>

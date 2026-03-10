@@ -30,7 +30,7 @@ export default function Button({
     lg: 'px-6 py-3 text-lg',
   };
 
-  const baseClasses = `${variantClasses[variant]} ${sizeClasses[size]} disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400`;
+  const baseClasses = `${variantClasses[variant]} ${sizeClasses[size]} disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950 focus-visible:ring-purple-500/60`;
 
   return (
     <button
@@ -40,7 +40,12 @@ export default function Button({
       aria-busy={loading}
       {...props}
     >
-      {loading ? '...' : children}
+      {loading ? (
+        <>
+          <span className="sr-only">Loading, please wait</span>
+          <span aria-hidden="true">...</span>
+        </>
+      ) : children}
     </button>
   );
 }

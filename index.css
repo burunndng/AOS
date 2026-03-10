@@ -348,6 +348,11 @@ h1, h2, h3, h4, h5, h6, .font-display {
   font-weight: 300;
   letter-spacing: -0.01em;
   line-height: 1.2;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .font-display {
@@ -504,7 +509,7 @@ code, pre, .font-mono {
   --bg-deep: #0a0a0f;
   --bg-elevated: #14141f;
   --bg-card: #1a1a24;
-  --border-base: rgba(64, 64, 64, 0.3);
+  --border-base: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(115, 115, 115, 0.5);
 
   /* Mind Module - Cyan/Blue (Clarity) */
@@ -621,6 +626,32 @@ code, pre, .font-mono {
   border-color: var(--mind-border-hover);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9), 0 0 32px var(--mind-glow);
   transform: translateY(-3px);
+}
+
+/* Module Inner Glow Utilities */
+.glow-mind {
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.15), inset 0 0 16px rgba(245, 158, 11, 0.06);
+}
+.glow-mind:hover {
+  box-shadow: 0 0 40px rgba(245, 158, 11, 0.25), inset 0 0 24px rgba(245, 158, 11, 0.10);
+}
+.glow-body {
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.15), inset 0 0 16px rgba(16, 185, 129, 0.06);
+}
+.glow-body:hover {
+  box-shadow: 0 0 40px rgba(16, 185, 129, 0.25), inset 0 0 24px rgba(16, 185, 129, 0.10);
+}
+.glow-shadow {
+  box-shadow: 0 0 24px rgba(192, 132, 252, 0.15), inset 0 0 16px rgba(192, 132, 252, 0.06);
+}
+.glow-shadow:hover {
+  box-shadow: 0 0 40px rgba(192, 132, 252, 0.25), inset 0 0 24px rgba(192, 132, 252, 0.10);
+}
+.glow-spirit {
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.15), inset 0 0 16px rgba(45, 212, 191, 0.06);
+}
+.glow-spirit:hover {
+  box-shadow: 0 0 40px rgba(45, 212, 191, 0.25), inset 0 0 24px rgba(45, 212, 191, 0.10);
 }
 
 /* Touch Target Utilities - WCAG 2.1 AA Compliance */

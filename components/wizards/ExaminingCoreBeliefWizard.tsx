@@ -171,12 +171,12 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
               <h4 className="text-sm font-semibold text-slate-200 mb-3">Evidence FOR this belief</h4>
               <div className="space-y-2 mb-3">
                 {session.evidenceFor.map((evidence, idx) => (
-                  <div key={idx} className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 rounded p-2">
-                    <span className="text-red-400 mt-0.5">•</span>
+                  <div key={idx} className="flex items-start gap-2 bg-purple-500/10 border border-purple-500/30 rounded p-2">
+                    <span className="text-purple-400 mt-0.5">•</span>
                     <span className="text-sm text-slate-300 flex-1">{evidence}</span>
                     <button
                       onClick={() => handleRemoveEvidence('for', idx)}
-                      className="text-red-400 hover:text-red-300 text-xs"
+                      className="text-purple-400 hover:text-purple-300 text-xs"
                     >
                       ✕
                     </button>
@@ -352,9 +352,9 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
             </div>
 
             {session.status === 'error' && (
-              <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 flex gap-3">
-                <AlertCircle size={20} className="text-red-400 flex-shrink-0 mt-0.5" />
-                <p className="text-red-300 text-sm">{session.error}</p>
+              <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-4 flex gap-3">
+                <AlertCircle size={20} className="text-purple-400 flex-shrink-0 mt-0.5" />
+                <p className="text-purple-300 text-sm">{session.error}</p>
               </div>
             )}
 

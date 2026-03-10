@@ -14,7 +14,7 @@ export const cardClasses = {
 
 // Button styles - Sophisticated with personality
 export const buttonClasses = {
-  primary: 'bg-neutral-800/80 hover:bg-neutral-700/90 text-neutral-50 px-4 py-2.5 rounded-lg font-medium font-sans border border-neutral-600/50 shadow-lg hover:shadow-2xl transition-all duration-500 hover:scale-[1.03] backdrop-blur-sm',
+  primary: 'bg-neutral-800/80 hover:bg-neutral-700/90 text-neutral-50 px-4 py-2.5 rounded-lg font-medium font-sans border border-neutral-600/50 shadow-lg hover:shadow-[0_8px_24px_rgba(0,0,0,0.6)] hover:brightness-110 transition-[background-color,box-shadow,filter] duration-[180ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] backdrop-blur-sm',
   secondary: 'bg-neutral-900/40 hover:bg-neutral-800/60 text-neutral-200 px-4 py-2.5 rounded-lg font-medium font-sans border border-neutral-700/40 backdrop-blur-sm transition-all duration-500',
   ghost: 'bg-transparent hover:bg-neutral-800/30 text-neutral-300 hover:text-neutral-100 px-4 py-2.5 rounded-lg font-medium font-sans border border-transparent hover:border-neutral-700/40 transition-all duration-500',
 };
@@ -33,10 +33,10 @@ export const flexColCenter = 'flex flex-col items-center justify-center';
  */
 export const getModuleClasses = (module: 'mind' | 'shadow' | 'body' | 'spirit') => {
   const colorMap = {
-    mind: 'text-cyan-400 bg-cyan-950/30 border-cyan-500/30 hover:border-cyan-400/50 hover:shadow-[0_0_24px_rgba(34,211,238,0.2)]',
-    shadow: 'text-purple-400 bg-purple-950/30 border-purple-500/30 hover:border-purple-400/50 hover:shadow-[0_0_24px_rgba(192,132,252,0.2)]',
-    body: 'text-orange-400 bg-orange-950/30 border-orange-500/30 hover:border-orange-400/50 hover:shadow-[0_0_24px_rgba(251,146,60,0.2)]',
-    spirit: 'text-yellow-400 bg-yellow-950/30 border-yellow-500/30 hover:border-yellow-400/50 hover:shadow-[0_0_24px_rgba(250,204,21,0.2)]',
+    mind: 'text-amber-500 bg-amber-950/30 border-amber-500/30 hover:border-amber-400/50 hover:shadow-[0_0_24px_rgba(245,158,11,0.2)]',
+    shadow: 'text-purple-500 bg-purple-950/30 border-purple-500/30 hover:border-purple-400/50 hover:shadow-[0_0_24px_rgba(192,132,252,0.2)]',
+    body: 'text-emerald-500 bg-emerald-950/30 border-emerald-500/30 hover:border-emerald-400/50 hover:shadow-[0_0_24px_rgba(16,185,129,0.2)]',
+    spirit: 'text-teal-400 bg-teal-950/30 border-teal-500/30 hover:border-teal-400/50 hover:shadow-[0_0_24px_rgba(45,212,191,0.2)]',
   };
   return colorMap[module];
 };

@@ -74,7 +74,7 @@ const categoryConfig: Record<
 
 export default function ForumTab({ setActiveTab }: ForumTabProps) {
   const { isAuthenticated, user } = useAuth();
-  const isAdmin = (user as any)?.isAdmin === true;
+  const isAdmin = user?.isAdmin === true;
   const [selectedCategory, setSelectedCategory] = useState<ForumCategory | 'all'>('all');
   const [threads, setThreads] = useState<ForumThread[]>([]);
   const [loading, setLoading] = useState(true);
@@ -201,7 +201,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
   // Notification polling
   useEffect(() => {
     if (!isAuthenticated || !user) return;
-    const userId = (user as any)?.id;
+    const userId = user?.id;
     if (!userId) return;
 
     const fetchNotifs = async () => {
@@ -214,7 +214,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
   }, [isAuthenticated, user]);
 
   const handleOpenNotifications = async () => {
-    const userId = (user as any)?.id;
+    const userId = user?.id;
     if (!userId) return;
     if (notifOpen) {
       setNotifOpen(false);
@@ -306,7 +306,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
   const displayedThreads = searchResults !== null ? searchResults : threads;
 
   return (
-    <div className="bg-black min-h-[100dvh]">
+    <div className="bg-stone-950 min-h-[100dvh]">
       {/* Ambient gradient overlay */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-900/5 via-black/0 to-black/0 pointer-events-none" />
 
