@@ -1,6 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
 import * as aiService from '../../services/aiService.ts';
-import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
+import { base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
+
+async function generateAudioWithKokoro(text: string): Promise<string> {
+  const response = await fetch('/api/deepinfra-proxy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'tts', text, voice: 'af_bella', format: 'mp3' }),
+  });
+  if (!response.ok) {
+    const err = await response.text();
+    throw new Error(`TTS error: ${err}`);
+  }
+  const { audioData } = await response.json();
+  return audioData; // base64 mp3
+}
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { X, Sparkles, Play, Pause, BookCheck, Download, RotateCcw, Clock, Volume2, History, ChevronDown, AlertCircle } from 'lucide-react';
 
@@ -426,12 +440,8 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
         setIsLoading(true);
         setError('');
         try {
-          // Generate audio using Gemini 2.5 Flash TTS
-          // Using default "Kore" voice (calm, therapeutic tone)
-          const audioBuffer = await generateAudioWithGemini(currentPractice.script, { voiceName: 'Kore' });
-
-          // Convert to base64 for storage
-          const newAudioBase64 = arrayBufferToBase64(audioBuffer);
+          // Generate audio using Kokoro-82M via DeepInfra
+          const newAudioBase64 = await generateAudioWithKokoro(currentPractice.script);
           audioDataToPlay = newAudioBase64;
 
           const updatedPractice = { ...currentPractice, audioBase64: newAudioBase64 };
@@ -500,12 +510,12 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
 
     // Gemini returns proper audio format (likely MP3/WAV), just decode and download
     const audioArrayBuffer = base64ToArrayBuffer(currentPractice.audioBase64);
-    const blob = new Blob([audioArrayBuffer], { type: 'audio/wav' });
+    const blob = new Blob([audioArrayBuffer], { type: 'audio/mpeg' });
 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${currentPractice.title.replace(/\s+/g, '_')}.wav`;
+    a.download = `${currentPractice.title.replace(/\s+/g, '_')}.mp3`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
