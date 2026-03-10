@@ -143,7 +143,7 @@ export default function ExplanationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-stone-950/70 z-50 flex items-center justify-center p-4">
       <motion.div
         className="bg-slate-900 border border-slate-700 rounded-lg shadow-2xl max-w-2xl w-full max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh] overflow-y-auto"
         initial={prefersReducedMotion ? {} : { opacity: 0, scale: 0.95 }}

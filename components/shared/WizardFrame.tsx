@@ -90,7 +90,7 @@ export function WizardFrame({
   }, [errorMessage, lastToastedError, addToast]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden" style={{ height: '100dvh' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden" style={{ height: '100dvh' }}>
       <div className="w-full sm:max-w-2xl lg:max-w-4xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden">
 
         {/* Header - Truly sticky because it is a direct flex child */}
