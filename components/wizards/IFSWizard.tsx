@@ -163,10 +163,10 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [voiceIOError, setVoiceIOError] = useState<string | null>(null);
   const [voiceMode, setVoiceMode] = useState<'text' | 'voice'>('text');
 
-  const { state: voiceIOState, startRecording, stopRecording, speakText, cancelSpeaking } = useVoiceIO({
+  const voiceIO = useVoiceIO({
     onTranscript: (text) => sendText(text),
     onError: (err) => setVoiceIOError(err),
-    voiceName: 'Kore',
+    voiceId: 'af_bella',
   });
 
   // Crisis level detection for transcribed messages
@@ -178,8 +178,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       stopVoiceSession();
     }
   };
-    onError: (err: unknown) => setError(String(err)),
-  });
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
