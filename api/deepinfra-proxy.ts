@@ -1,13 +1,15 @@
 /**
- * Vercel Serverless Function: DeepInfra TTS Proxy
+ * Vercel Serverless Function: DeepInfra TTS + STT Proxy
  *
- * Proxies TTS calls to DeepInfra Kokoro-82M model via OpenAI-compatible API
+ * Proxies TTS and STT calls to DeepInfra via OpenAI-compatible API
  * Keeps DEEPINFRA_API_KEY server-side.
  *
  * Endpoint: POST /api/deepinfra-proxy
  * Actions:
  *   { action: 'tts', text: string, voice?: string, format?: string }
  *     → returns { audioData: base64, mimeType: string }
+ *   { action: 'stt', audioData: base64, mimeType: string }
+ *     → returns { transcript: string }
  */
 
 import { VercelRequest, VercelResponse } from '@vercel/node';
@@ -120,5 +122,61 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  return res.status(400).json({ error: 'Unknown action. Use "tts".' });
+  // --- STT ---
+  if (action === 'stt') {
+    const { audioData, mimeType } = req.body as { audioData?: string; mimeType?: string };
+    if (!audioData) return res.status(400).json({ error: 'audioData is required' });
+
+    const ALLOWED_MIME_TYPES = new Set(['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mp4', 'audio/mpeg', 'audio/webm;codecs=opus']);
+    const safeMime = (mimeType && ALLOWED_MIME_TYPES.has(mimeType)) ? mimeType : 'audio/webm';
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20_000);
+
+    try {
+      const audioBuffer = Buffer.from(audioData, 'base64');
+      const ext = safeMime.split('/')[1]?.split(';')[0] || 'webm';
+
+      const boundary = `----DeepInfraBoundary${Date.now()}`;
+      const parts: Buffer[] = [];
+
+      // model field
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\nopenai/whisper-large-v3-turbo\r\n`));
+      // response_format field
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="response_format"\r\n\r\njson\r\n`));
+      // file field
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="audio.${ext}"\r\nContent-Type: ${safeMime}\r\n\r\n`));
+      parts.push(audioBuffer);
+      parts.push(Buffer.from(`\r\n--${boundary}--\r\n`));
+
+      const body = Buffer.concat(parts);
+
+      const response = await fetch('https://api.deepinfra.com/v1/openai/audio/transcriptions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': `multipart/form-data; boundary=${boundary}`,
+          'Content-Length': String(body.length),
+        },
+        body,
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        const err = await response.text();
+        return res.status(response.status).json({ error: 'DeepInfra STT error', details: err });
+      }
+
+      const data = await response.json() as { text?: string };
+      return res.status(200).json({ transcript: data.text || '' });
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError')
+        return res.status(504).json({ error: 'Gateway Timeout' });
+      return res.status(500).json({ error: String(err) });
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  return res.status(400).json({ error: 'Unknown action. Use "tts" or "stt".' });
 }

@@ -1,9 +1,8 @@
 // hooks/useVoiceIO.ts
 // Integrated voice IO for IFS wizard:
-//   mic → silence detection → MediaRecorder → Web Speech API STT → onTranscript()
+//   mic → silence detection → MediaRecorder → DeepInfra STT (Whisper large v3) → onTranscript()
 //   speakText() → DeepInfra TTS (Kokoro-82M) → AudioContext playback
-// TTS via /api/deepinfra-proxy (DEEPINFRA_API_KEY kept server-side)
-// STT via browser's Web Speech API
+// Both routes via /api/deepinfra-proxy (DEEPINFRA_API_KEY kept server-side)
 
 import { useState, useRef, useCallback } from 'react';
 
@@ -39,57 +38,26 @@ export function useVoiceIO({ onTranscript, onError, voiceId }: UseVoiceIOOptions
   }, []);
 
   const transcribeAudio = useCallback(async (audioBlob: Blob): Promise<string> => {
-    // Use Web Speech API (SpeechRecognition) for STT
-    // This is browser-native and doesn't require an external service
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const arrayBuffer = await audioBlob.arrayBuffer();
+    const bytes = new Uint8Array(arrayBuffer);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    const base64Audio = btoa(binary);
 
-    if (!SpeechRecognition) {
-      throw new Error('Web Speech API not supported in this browser');
-    }
-
-    // For Web Speech API, we need to use the audio stream directly
-    // Since we have a blob, we'll create a simple fallback message
-    // In production, consider using a dedicated STT service or Whisper API
-    return new Promise((resolve, reject) => {
-      const recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-
-      let finalTranscript = '';
-
-      recognition.onstart = () => {
-        // Recognition started
-      };
-
-      recognition.onresult = (event: any) => {
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript + ' ';
-          }
-        }
-      };
-
-      recognition.onerror = (event: any) => {
-        reject(new Error(`Speech recognition error: ${event.error}`));
-      };
-
-      recognition.onend = () => {
-        resolve(finalTranscript.trim());
-      };
-
-      // Note: Web Speech API doesn't directly accept Blob input.
-      // This implementation captures live speech. For Blob transcription,
-      // consider using a service like Whisper API or keeping ElevenLabs for STT.
-      // For now, we'll just trigger recognition without the blob.
-      recognition.start();
-
-      // Auto-stop after 10 seconds
-      setTimeout(() => {
-        recognition.stop();
-      }, 10000);
+    const response = await fetch(DEEPINFRA_PROXY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'stt',
+        audioData: base64Audio,
+        mimeType: audioBlob.type || 'audio/webm',
+      }),
     });
+
+    if (!response.ok) throw new Error(`STT error: ${response.status}`);
+    const data = await response.json() as { transcript?: string; error?: string };
+    if (data.error) throw new Error(data.error);
+    return data.transcript?.trim() || '';
   }, []);
 
   const speakText = useCallback(async (text: string): Promise<void> => {
