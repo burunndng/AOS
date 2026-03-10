@@ -100,7 +100,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           {/* Primary action button */}
           <button
             onClick={openGuidedPracticeGenerator}
-            className="group relative btn-luminous font-bold py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 transform hover:scale-105 overflow-hidden"
+            className="group relative btn-luminous font-bold py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:brightness-105 overflow-hidden"
             style={{
               boxShadow: '0 0 20px rgba(168, 85, 247, 0.2), 0 0 40px rgba(34, 197, 233, 0.1)'
             }}
@@ -114,7 +114,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           {/* Secondary action button */}
           <button
             onClick={() => setActiveTab('browse')}
-            className="group relative font-semibold py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 transform hover:scale-105"
+            className="group relative font-semibold py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:brightness-105"
             style={{
               background: 'rgba(51, 65, 85, 0.4)',
               border: '1px solid rgba(34, 197, 233, 0.3)',
@@ -149,7 +149,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
             <div className="flex flex-col items-center justify-center py-20">
               <button
                 onClick={() => setShow3DVisualization(true)}
-                className="group relative btn-luminous font-bold py-4 px-8 rounded-lg flex items-center justify-center gap-3 transition-all duration-300 transform hover:scale-105"
+                className="group relative btn-luminous font-bold py-4 px-8 rounded-lg flex items-center justify-center gap-3 transition-all duration-300 hover:brightness-105"
                 style={{
                   boxShadow: '0 0 20px rgba(96, 165, 250, 0.2), 0 0 40px rgba(139, 92, 246, 0.1)'
                 }}
@@ -182,7 +182,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           <div className="max-w-2xl mx-auto mt-16 text-center">
             <button
               onClick={() => setShowPDF(true)}
-              className="group relative font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 mx-auto transition-all duration-300 transform hover:scale-105"
+              className="group relative font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 mx-auto transition-all duration-300 hover:brightness-105"
               style={{
                 background: 'rgba(51, 65, 85, 0.4)',
                 border: '1px solid rgba(34, 197, 233, 0.3)',

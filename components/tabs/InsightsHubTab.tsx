@@ -59,7 +59,7 @@ export default function InsightsHubTab({ setActiveTab }: InsightsHubTabProps) {
                     <button
                         key={item.id}
                         onClick={() => setActiveTab(item.id as ActiveTab)}
-                        className="group relative p-6 rounded-2xl text-left transition-all duration-500 transform hover:scale-[1.02] active:scale-[0.98] w-full"
+                        className="group relative p-6 rounded-2xl text-left transition-all duration-500 hover:-translate-y-0.5 active:scale-[0.98] w-full"
                         style={{
                             background: `linear-gradient(145deg, rgba(10, 10, 16, 0.97), rgba(8, 8, 14, 0.99))`,
                             border: `1px solid ${item.borderColor}`,
