@@ -38,7 +38,7 @@ export function AutonomicLadder({ value, onChange, disabled = false }: Props) {
             <p className="text-sm text-stone-300 mt-1 italic leading-relaxed">{marker.somatic}</p>
             <div className="flex flex-wrap gap-1 mt-2">
               {marker.body_cues.map(cue => (
-                <span key={cue} className="text-xs bg-black/30 rounded px-2 py-0.5 text-stone-400">{cue}</span>
+                <span key={cue} className="text-xs bg-stone-950/30 rounded px-2 py-0.5 text-stone-400">{cue}</span>
               ))}
             </div>
           </button>

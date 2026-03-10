@@ -604,7 +604,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
   const selectedData = selectedLevel !== null ? CONSCIOUSNESS_DATA[selectedLevel - 1] : null;
 
   return (
-    <div className="fixed inset-0 bg-black z-50 overflow-y-auto">
+    <div className="fixed inset-0 bg-stone-950 z-50 overflow-y-auto">
       {/* Three.js Background */}
       <div className="fixed inset-0 -z-10">
         <ThreeScene activeLevel={selectedLevel} />
@@ -613,7 +613,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
       {/* Overlay Content */}
       <div className="relative z-10">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-b from-black via-black/90 to-transparent backdrop-blur-sm border-b border-slate-800/30 p-4 sm:p-6 flex justify-between items-center z-10">
+        <div className="sticky top-0 bg-gradient-to-b from-stone-950 via-stone-950/90 to-transparent backdrop-blur-sm border-b border-slate-800/30 p-4 sm:p-6 flex justify-between items-center z-10">
           <div>
             <h1 className="text-xl sm:text-2xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter flex items-center gap-2">
               <Brain size={24} className="sm:w-7 sm:h-7" />
@@ -630,7 +630,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
         </div>
 
         {/* Mode Selector */}
-        <div className="sticky top-16 bg-black/50 backdrop-blur-sm border-b border-slate-800/20 p-3 sm:p-4 flex gap-2 flex-wrap z-10">
+        <div className="sticky top-16 bg-stone-950/50 backdrop-blur-sm border-b border-slate-800/20 p-3 sm:p-4 flex gap-2 flex-wrap z-10">
           <button
             onClick={() => setViewMode('both')}
             className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${viewMode === 'both' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'

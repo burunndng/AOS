@@ -314,7 +314,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 z-[60]"
+        className="fixed inset-0 bg-stone-950/60 z-[60]"
         onClick={onClose}
         aria-hidden="true"
       />

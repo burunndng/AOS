@@ -413,7 +413,7 @@ export const ILPGraphQuiz: React.FC = () => {
 
               {/* Explanation Modal */}
               {showExplanation && selectedAnswerId && (
-                <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                <div className="fixed inset-0 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
                   <div className="bg-stone-900 rounded-xl border border-stone-800 max-w-xl w-full p-4 sm:p-8 space-y-6">
                     {/* Result Indicator */}
                     <div className="flex items-center gap-3">

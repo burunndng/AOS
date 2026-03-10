@@ -684,7 +684,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                             </div>
                         )}
                         {aiError && (
-                            <div className="mb-4 bg-red-950/30 border border-red-700/30 rounded-xl p-3 text-xs text-red-300">{aiError}</div>
+                            <div className="mb-4 bg-purple-950/30 border border-purple-700/30 rounded-xl p-3 text-xs text-purple-300">{aiError}</div>
                         )}
                         {stepContent[step]?.()}
                     </div>
