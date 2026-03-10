@@ -76,24 +76,37 @@ export default function LanguageSelector() {
     <div ref={ref} className="relative w-full">
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-teal-300 hover:bg-teal-900/20 hover:border hover:border-teal-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
-        style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.15), inset 0 1px 2px rgba(255,255,255,0.03)', backdropFilter: 'blur(8px)' }}
+        className="w-full flex items-center gap-3 p-4 rounded-xl text-left transition-all duration-300 hover:brightness-110"
+        style={{
+          background: 'rgba(173,1,78,0.15)',
+          border: '1px solid rgba(173,1,78,0.4)',
+        }}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <AstralCompassIcon size={16} className="flex-shrink-0 group-hover:scale-110 transition-transform duration-500 text-neutral-400 group-hover:text-teal-300" />
-        <span className="flex-1 text-left">{currentLabel}</span>
-        <span className={`text-neutral-600 text-xs transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>▾</span>
+        <div
+          className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+          style={{ background: 'linear-gradient(135deg, #AD014E, #7a0137)' }}
+        >
+          <AstralCompassIcon size={20} color="#F0D77A" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h4 className="font-medium" style={{ color: '#F0D77A' }}>Language</h4>
+          <p className="text-xs" style={{ color: 'rgba(240,215,122,0.6)' }}>{currentLabel}</p>
+        </div>
+        <span className={`text-xs transition-transform duration-200`} style={{ color: '#F0D77A' }}>
+          {open ? '▴' : '▾'}
+        </span>
       </button>
 
       {open && (
         <div
           role="listbox"
-          className="absolute bottom-full left-0 mb-1 w-full rounded-lg overflow-hidden z-50"
+          className="absolute bottom-full left-0 mb-1 w-full rounded-xl overflow-hidden z-50"
           style={{
-            background: 'rgba(15,12,20,0.97)',
-            border: '1px solid rgba(94,234,212,0.2)',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+            background: 'rgba(15,5,10,0.98)',
+            border: '1px solid rgba(173,1,78,0.4)',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.7)',
             backdropFilter: 'blur(16px)',
           }}
         >
@@ -103,11 +116,13 @@ export default function LanguageSelector() {
               role="option"
               aria-selected={current === lang.code}
               onClick={() => select(lang.code)}
-              className={`w-full text-left px-4 py-2.5 text-xs font-sans transition-colors duration-150 ${
-                current === lang.code
-                  ? 'text-teal-300 bg-teal-900/30'
-                  : 'text-neutral-400 hover:text-teal-200 hover:bg-teal-900/20'
-              }`}
+              className="w-full text-left px-4 py-2.5 text-sm font-sans transition-colors duration-150"
+              style={{
+                color: current === lang.code ? '#F0D77A' : 'rgba(240,215,122,0.5)',
+                background: current === lang.code ? 'rgba(173,1,78,0.2)' : 'transparent',
+              }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(173,1,78,0.15)'; (e.currentTarget as HTMLElement).style.color = '#F0D77A'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = current === lang.code ? 'rgba(173,1,78,0.2)' : 'transparent'; (e.currentTarget as HTMLElement).style.color = current === lang.code ? '#F0D77A' : 'rgba(240,215,122,0.5)'; }}
             >
               {lang.label}
             </button>
