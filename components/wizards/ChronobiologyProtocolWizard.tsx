@@ -1107,8 +1107,8 @@ Return ONLY valid JSON (no markdown):
       onNext={handleNext}
     >
       {error && (
-        <div className="mb-4 p-3 bg-red-950 border border-red-700 rounded-lg">
-          <p className="text-sm text-red-200">{error}</p>
+        <div className="mb-4 p-3 bg-purple-950/60 border border-purple-700 rounded-lg">
+          <p className="text-sm text-purple-200">{error}</p>
         </div>
       )}
 

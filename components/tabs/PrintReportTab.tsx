@@ -95,7 +95,7 @@ export default function PrintReportTab() {
   return (
     <div
       ref={containerRef}
-      className="relative h-[100dvh] w-full overflow-hidden bg-black text-slate-200 selection:bg-purple-500/30"
+      className="relative h-[100dvh] w-full overflow-hidden bg-stone-950 text-slate-200 selection:bg-purple-500/30"
     >
       {/* Dynamic Background System */}
       <div className="absolute inset-0 z-0">

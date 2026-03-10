@@ -408,7 +408,7 @@ const renderWelcome = () => (
         </p>
 
         <div className="bg-stone-900/40 border border-stone-800/60 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl shadow-stone-950/50 max-w-xl mx-auto text-left">
-            <h3 className="text-sm font-sans font-semibold text-amber-300 flex items-center gap-2">
+            <h3 className="text-sm font-serif font-semibold text-amber-300 flex items-center gap-2">
                 <span className="text-amber-500 font-serif">✦</span> Your Journey Starts Here
             </h3>
             <div className="bg-gradient-to-br from-stone-950/60 to-stone-900/40 border border-amber-500/20 rounded-xl p-4 sm:p-5 relative overflow-hidden">

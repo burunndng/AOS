@@ -610,9 +610,9 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
       {/* Conservation flag */}
       {d.currentIntensity >= 8 && d.baselineIntensity < 8 && (
-        <div className="bg-red-950/30 border border-red-500/30 rounded-xl p-3 flex items-start gap-2">
-          <AlertTriangle size={14} className="text-red-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-red-300 leading-relaxed">Your activation has actually increased. This is a sign the nervous system is guarding. It is strongly recommended to pause the exercise here and return to grounding.</p>
+        <div className="bg-purple-950/30 border border-purple-500/30 rounded-xl p-3 flex items-start gap-2">
+          <AlertTriangle size={14} className="text-purple-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-purple-300 leading-relaxed">Your activation has actually increased. This is a sign the nervous system is guarding. It is strongly recommended to pause the exercise here and return to grounding.</p>
         </div>
       )}
       {d.currentIntensity >= d.baselineIntensity && d.currentIntensity < 8 && (
