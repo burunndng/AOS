@@ -366,7 +366,7 @@ code, pre, .font-mono {
 
 /* Atmospheric Backgrounds */
 .bg-cosmic {
-  background: linear-gradient(135deg, #0a0a0f 0%, #14141f 50%, #0f0a14 100%);
+  background: linear-gradient(135deg in oklch, oklch(0.06 0.01 270°) 0%, oklch(0.12 0.02 270°) 50%, oklch(0.08 0.01 300°) 100%);
   background-attachment: fixed;
 }
 
@@ -534,11 +534,11 @@ code, pre, .font-mono {
   --body-border-hover: rgba(251, 146, 60, 0.6);
 
   /* Spirit Module - Gold/Teal (Transcendence) */
-  --spirit-primary: #facc15;
+  --spirit-primary: #d4a90e;
   --spirit-secondary: #14b8a6;
-  --spirit-glow: rgba(250, 204, 21, 0.25);
-  --spirit-border: rgba(250, 204, 21, 0.3);
-  --spirit-border-hover: rgba(250, 204, 21, 0.6);
+  --spirit-glow: rgba(212, 169, 14, 0.25);
+  --spirit-border: rgba(212, 169, 14, 0.3);
+  --spirit-border-hover: rgba(212, 169, 14, 0.6);
 }
 
 /* Card with Module-Specific Accent Colors */
