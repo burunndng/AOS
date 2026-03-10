@@ -589,7 +589,7 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
 
             {/* Error message display */}
             {userInput && userInput.startsWith('ERROR:') && (
-              <div className="mb-3 sm:mb-4 p-2 sm:p-3 bg-red-50 border border-red-300 rounded-lg text-red-700 text-xs sm:text-sm">
+              <div className="mb-3 sm:mb-4 p-2 sm:p-3 bg-purple-950/30 border border-purple-500/30 rounded-lg text-purple-300 text-xs sm:text-sm">
                 {userInput.replace('ERROR:', '').trim()}
               </div>
             )}

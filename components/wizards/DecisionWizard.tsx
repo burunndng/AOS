@@ -626,7 +626,7 @@ ${completedSession.analysis.integralFraming}
 
   const renderError = () => (
     <div className="flex flex-col items-center justify-center py-20">
-      <p className="text-red-400 text-center mb-6">{session.error}</p>
+      <p className="text-purple-400 text-center mb-6">{session.error}</p>
       <button
         onClick={() => setSession(prev => ({ ...prev, status: 'input', error: undefined }))}
         className="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-6 rounded-xl transition"

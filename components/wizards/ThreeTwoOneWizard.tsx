@@ -124,10 +124,10 @@ function WarningBanner({ variant, children }: { variant: 'info' | 'danger'; chil
   return (
     <div className={`flex items-start gap-3 p-4 rounded-xl border ${
       variant === 'danger'
-        ? 'bg-red-950/30 border-red-500/30 text-red-300'
+        ? 'bg-purple-950/30 border-purple-500/30 text-purple-300'
         : 'bg-amber-950/20 border-amber-500/20 text-stone-300'
     }`}>
-      <Icon size={16} className={`${variant === 'danger' ? 'text-red-400' : 'text-amber-500'} shrink-0 mt-0.5`} />
+      <Icon size={16} className={`${variant === 'danger' ? 'text-purple-400' : 'text-amber-500'} shrink-0 mt-0.5`} />
       <div className="text-sm leading-relaxed">{children}</div>
     </div>
   );
