@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import AethonGatewayIcon from './visualizations/SacredGeometryIcons/AethonGatewayIcon';
 
+// ── Configuration ──────────────────────────────────────────────────────────
 const CORRECT_CODE = 'enter';
 const AMBIENT_TRACK = 'https://files.catbox.moe/kbn0ap.mp3';
 const FADE_INITIAL_VOLUME = 0.35;
@@ -8,40 +10,92 @@ const FADE_DURATION_MS = 800;
 const FADE_INTERVAL_MS = 40;
 const FADE_STEP = FADE_INITIAL_VOLUME / (FADE_DURATION_MS / FADE_INTERVAL_MS);
 
+const DRAW_FRAMES = 240;      // ~4s at 60fps — octagram drawing duration
+const HOLD_FRAMES = 30;       // ~0.5s pause before rays spawn
+const PARALLAX_PX = 8;        // max mouse-parallax offset in pixels
+const IDLE_THROTTLE = 3;      // render 1 of every N frames during idle shimmer
+const OCTAGRAM_SCALE = 0.16;  // radius as fraction of min(W,H)
+const OCTAGRAM_Y_OFFSET = 0.44; // vertical center as fraction of height
+const RAYS_PER_VERTEX = 4;
+const RAYS_FROM_CENTER = 10;
+const RAY_SPREAD = 1.3;       // radians of angular spread per vertex ray
+
+// Easing for organic octagram drawing — fast start, gentle end
+const easeInOutSine = (x: number): number => -(Math.cos(Math.PI * x) - 1) / 2;
+
+// ── Types ──────────────────────────────────────────────────────────────────
 interface GateScreenProps {
   onAccessGranted: () => void;
 }
 
+type Phase = 'animating' | 'input' | 'granted';
 
+// ── Component ──────────────────────────────────────────────────────────────
 export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [phase, setPhase] = useState<'animating' | 'input' | 'granted'>('animating');
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const transitionedRef = useRef(false);
+  const mouse = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+  const frameControl = useRef({ frame: 0, skip: false });
+
+  const [phase, setPhase] = useState<Phase>('animating');
   const [inputVal, setInputVal] = useState('');
   const [error, setError] = useState(false);
+
+  // Keep phase accessible in animation closure
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
-  // Create audio on mount; autoplay attempted immediately, falls back to first gesture
+  // ── Reduced motion: skip straight to input ──────────────────────────────
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      frameControl.current.skip = true;
+      setPhase('input');
+    }
+  }, []);
+
+  // ── Mouse tracking for parallax (lerped for smoothness) ─────────────────
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      mouse.current.targetX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.current.targetY = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => window.removeEventListener('mousemove', onMove);
+  }, []);
+
+  // ── Audio: create on mount, autoplay with gesture fallback ──────────────
   useEffect(() => {
     const audio = new Audio(AMBIENT_TRACK);
     audio.loop = true;
     audio.volume = FADE_INITIAL_VOLUME;
     audioRef.current = audio;
 
-    audio.play().catch(() => {});
+    let started = false;
 
-    const onGesture = () => {
-      if (audio.paused) audio.play().catch(() => {});
-      removeGesture();
-    };
     const removeGesture = () => {
       document.removeEventListener('touchstart', onGesture);
       document.removeEventListener('click', onGesture);
       document.removeEventListener('keydown', onGesture);
     };
-    // touchstart + click cover mobile (Brave/Safari/Chrome); keydown covers desktop
-    document.addEventListener('touchstart', onGesture);
+
+    const tryPlay = () => {
+      if (started) return;
+      audio.play().then(() => {
+        started = true;
+        removeGesture();
+      }).catch(() => {});
+    };
+
+    const onGesture = () => tryPlay();
+
+    tryPlay();
+
+    document.addEventListener('touchstart', onGesture, { passive: true });
     document.addEventListener('click', onGesture);
     document.addEventListener('keydown', onGesture);
 
@@ -49,11 +103,11 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       removeGesture();
       audio.pause();
       audio.src = '';
-      audio.load(); // releases cached resource
+      audio.load();
     };
   }, []);
 
-  // Fade out to silence when access is granted
+  // ── Audio fade-out when access granted ──────────────────────────────────
   useEffect(() => {
     if (phase !== 'granted' || !audioRef.current) return;
 
@@ -71,16 +125,66 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     return () => clearInterval(fadeOut);
   }, [phase]);
 
+  // ── Focus input when phase transitions to 'input' ──────────────────────
+  useEffect(() => {
+    if (phase === 'input') {
+      const timer = setTimeout(() => inputRef.current?.focus(), 150);
+      return () => clearTimeout(timer);
+    }
+  }, [phase]);
+
+  // ── Cleanup pending timers and AudioContext on unmount ──────────────────
+  useEffect(() => {
+    return () => {
+      clearTimeout(timerRef.current);
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
+
+  // ── Error deny sound via Web Audio (reuses single context) ──────────────
+  const playDenyTone = useCallback(() => {
+    try {
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new (
+          window.AudioContext || (window as any).webkitAudioContext
+        )();
+      }
+      const ac = audioCtxRef.current;
+
+      // Resume if suspended (required on mobile/Safari after tab switch)
+      if (ac.state === 'suspended') {
+        ac.resume();
+      }
+
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.connect(gain);
+      gain.connect(ac.destination);
+
+      // Frequency sweep: ominous descent
+      osc.frequency.setValueAtTime(160, ac.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(80, ac.currentTime + 0.3);
+
+      gain.gain.setValueAtTime(0.1, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.4);
+
+      osc.start(ac.currentTime);
+      osc.stop(ac.currentTime + 0.4);
+    } catch {
+      // Web Audio not available — silent fail
+    }
+  }, []);
+
+  // ── Canvas animation ───────────────────────────────────────────────────
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d')!;
 
     let rafId: number;
-    let frame = 0;
-
-    // HiDPI support
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2); // Cap at 2x for perf
 
     const resize = () => {
       canvas.width = window.innerWidth * dpr;
@@ -92,29 +196,31 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     window.addEventListener('resize', resize);
     resize();
 
-    // ── Geometry ──────────────────────────────────────────────
-    function octoPts(cx: number, cy: number, r: number, rotOffset = 0) {
+    // ── Geometry helpers ──────────────────────────────────────
+    const octoPts = (cx: number, cy: number, r: number, rotOffset = 0) => {
       return Array.from({ length: 8 }, (_, i) => {
         const a = (Math.PI / 4) * i - Math.PI / 2 + rotOffset;
         return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
       });
-    }
+    };
 
-    function octoEdges() {
+    const octoEdges = (): [number, number][] => {
       const e: [number, number][] = [];
       for (let i = 0; i < 8; i++) e.push([i, (i + 2) % 8]); // star
       for (let i = 0; i < 8; i++) e.push([i, (i + 1) % 8]); // ring
       return e;
-    }
+    };
 
-    // ── Fracture rays ─────────────────────────────────────────
+    // ── Screen dimensions ─────────────────────────────────────
     const W = () => window.innerWidth;
     const H = () => window.innerHeight;
 
+    // ── Ray class ─────────────────────────────────────────────
     class Ray {
       x: number; y: number; angle: number;
       speed: number; len = 0; maxLen: number; done = false;
       opacity: number; width: number;
+
       constructor(x: number, y: number, angle: number) {
         this.x = x; this.y = y; this.angle = angle;
         this.speed = Math.random() * 4 + 2;
@@ -122,10 +228,12 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         this.opacity = Math.random() * 0.4 + 0.15;
         this.width = Math.random() < 0.15 ? 1.0 : 0.5;
       }
+
       update() {
         if (this.len < this.maxLen) this.len += this.speed;
         else this.done = true;
       }
+
       drawIdle(c: CanvasRenderingContext2D, shimmer: number) {
         const ex = this.x + Math.cos(this.angle) * this.maxLen;
         const ey = this.y + Math.sin(this.angle) * this.maxLen;
@@ -144,12 +252,13 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         c.stroke();
         c.shadowBlur = 0;
       }
+
       draw(c: CanvasRenderingContext2D) {
         const ex = this.x + Math.cos(this.angle) * this.len;
         const ey = this.y + Math.sin(this.angle) * this.len;
         const g = c.createLinearGradient(this.x, this.y, ex, ey);
-        g.addColorStop(0, `rgba(225, 200, 140, ${this.opacity})`);
-        g.addColorStop(0.5, `rgba(245, 230, 185, ${this.opacity * 0.5})`);
+        g.addColorStop(0, `rgba(225,200,140,${this.opacity})`);
+        g.addColorStop(0.5, `rgba(245,230,185,${this.opacity * 0.5})`);
         g.addColorStop(1, 'rgba(255,250,230,0)');
         c.beginPath();
         c.moveTo(this.x, this.y);
@@ -161,34 +270,117 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         c.stroke();
         c.shadowBlur = 0;
       }
+
+      drawDissolve(c: CanvasRenderingContext2D, progress: number) {
+        const extendedLen = this.maxLen * (1 + progress * 2);
+        const ex = this.x + Math.cos(this.angle) * extendedLen;
+        const ey = this.y + Math.sin(this.angle) * extendedLen;
+        const a = this.opacity * (1 - progress) * 0.8;
+        if (a <= 0) return;
+        const g = c.createLinearGradient(this.x, this.y, ex, ey);
+        g.addColorStop(0, `rgba(225,200,140,${a})`);
+        g.addColorStop(0.5, `rgba(245,230,185,${a * 0.3})`);
+        g.addColorStop(1, 'rgba(255,250,230,0)');
+        c.beginPath();
+        c.moveTo(this.x, this.y);
+        c.lineTo(ex, ey);
+        c.strokeStyle = g;
+        c.lineWidth = this.width;
+        c.stroke();
+      }
     }
 
+    // ── Animation state ───────────────────────────────────────
     let rays: Ray[] = [];
     let raysSpawned = false;
-    let transitioned = false;
-    let idleFrame = 0; // counts after all rays are done
-
-    // ~4s octogram draw at 60fps, 0.5s hold, then rays
-    const DRAW_FRAMES = 240;
-    const HOLD_FRAMES = 30;
+    let idleFrame = 0;
     let holdFrame = 0;
+    let dissolveFrame = 0;
 
     const edges = octoEdges();
     const totalEdges = edges.length;
 
     const animate = () => {
-      frame++;
-      const cx = W() / 2;
-      const cy = H() / 2;
-      const r = Math.min(W(), H()) * 0.16;
+      // Skip-animation support
+      if (frameControl.current.skip && frameControl.current.frame < DRAW_FRAMES) {
+        frameControl.current.frame = DRAW_FRAMES;
+      } else {
+        frameControl.current.frame++;
+      }
 
-      // Gentle fade
+      // Lerp mouse for smooth parallax
+      mouse.current.x += (mouse.current.targetX - mouse.current.x) * 0.1;
+      mouse.current.y += (mouse.current.targetY - mouse.current.y) * 0.1;
+
+      const frame = frameControl.current.frame;
+      const baseCx = W() / 2;
+      const baseCy = H() * OCTAGRAM_Y_OFFSET;
+      const r = Math.min(W(), H()) * OCTAGRAM_SCALE;
+
+      // Parallax offset
+      const cx = baseCx + mouse.current.x * PARALLAX_PX;
+      const cy = baseCy + mouse.current.y * PARALLAX_PX;
+
+      // Phase-aware modulation
+      const inInput = phaseRef.current === 'input';
+      const inGranted = phaseRef.current === 'granted';
+
+      // ── Granted dissolve phase ──────────────────────────────
+      if (inGranted) {
+        dissolveFrame++;
+        const dissolveProgress = Math.min(dissolveFrame / 48, 1); // ~0.8s at 60fps
+
+        ctx.fillStyle = `rgba(2,2,3,${0.08 + dissolveProgress * 0.12})`;
+        ctx.fillRect(0, 0, W(), H());
+
+        // Octagram scales up and fades
+        const dissolveScale = 1 + dissolveProgress * 0.4;
+        const dissolveR = r * dissolveScale;
+        const dissolveAlpha = 1 - dissolveProgress;
+        const rotOffset = idleFrame * 0.0003 + dissolveFrame * 0.004;
+        const pts = octoPts(cx, cy, dissolveR, rotOffset);
+
+        if (dissolveAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = dissolveAlpha;
+          edges.forEach(([a, b], i) => {
+            const inner = i < 8;
+            ctx.lineWidth = inner ? 1.0 : 0.7;
+            ctx.strokeStyle = inner
+              ? `rgba(220,190,115,${0.8 * dissolveAlpha})`
+              : `rgba(200,195,170,${0.5 * dissolveAlpha})`;
+            ctx.shadowBlur = (inner ? 10 : 4) * dissolveAlpha;
+            ctx.shadowColor = inner
+              ? 'rgba(220,190,115,0.25)'
+              : 'rgba(200,195,170,0.1)';
+            ctx.beginPath();
+            ctx.moveTo(pts[a].x, pts[a].y);
+            ctx.lineTo(pts[b].x, pts[b].y);
+            ctx.stroke();
+          });
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1;
+          ctx.restore();
+        }
+
+        // Rays accelerate outward and fade
+        for (const ray of rays) {
+          ray.drawDissolve(ctx, dissolveProgress);
+        }
+
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+
+      // ── Normal gentle fade ──────────────────────────────────
       ctx.fillStyle = 'rgba(2,2,3,0.08)';
       ctx.fillRect(0, 0, W(), H());
 
+      // ── Drawing phase ───────────────────────────────────────
       if (frame <= DRAW_FRAMES) {
         const pts = octoPts(cx, cy, r);
-        const progress = frame / DRAW_FRAMES;
+        const rawProgress = frame / DRAW_FRAMES;
+        const progress = easeInOutSine(rawProgress);
         const eDone = Math.floor(progress * totalEdges);
         const frac = (progress * totalEdges) - eDone;
 
@@ -224,23 +416,39 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           ctx.lineTo(ex, ey);
           ctx.stroke();
 
-          // glint
+          // Glint dot
           ctx.beginPath();
           ctx.arc(ex, ey, 1.8, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255,250,225,0.95)';
           ctx.shadowBlur = 16;
           ctx.shadowColor = 'rgba(255,240,180,0.6)';
           ctx.fill();
+
+          // Bloom halo behind glint
+          ctx.beginPath();
+          ctx.arc(ex, ey, 18, 0, Math.PI * 2);
+          const halo = ctx.createRadialGradient(ex, ey, 0, ex, ey, 18);
+          halo.addColorStop(0, 'rgba(255,240,180,0.2)');
+          halo.addColorStop(1, 'rgba(255,240,180,0)');
+          ctx.fillStyle = halo;
+          ctx.shadowBlur = 0;
+          ctx.fill();
         }
+
         ctx.shadowBlur = 0;
         ctx.restore();
 
       } else {
+        // ── Hold + rays + idle phase ──────────────────────────────
         holdFrame++;
-        const pulse = 0.85 + 0.15 * Math.sin(holdFrame * 0.08);
-        // slow idle rotation after rays complete (idleFrame > 0)
+
+        // Phase-aware modulation: dim and contract when input is visible
+        const pulseMod = inInput ? 0.65 : 1.0;
+        const scaleMod = inInput ? 0.95 : 1.0;
+        const rayDim = inInput ? 0.5 : 1.0;
+        const pulse = (0.85 + 0.15 * Math.sin(holdFrame * 0.08)) * pulseMod;
         const rotOffset = idleFrame > 0 ? idleFrame * 0.0003 : 0;
-        const pts = octoPts(cx, cy, r, rotOffset);
+        const pts = octoPts(cx, cy, r * scaleMod, rotOffset);
 
         ctx.save();
         edges.forEach(([a, b], i) => {
@@ -261,15 +469,27 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         ctx.shadowBlur = 0;
         ctx.restore();
 
+        // Ambient glow from octagram center
+        const glowR = r * 1.8;
+        const glowAlpha = 0.03 * pulse;
+        const ambientGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+        ambientGlow.addColorStop(0, `rgba(220,190,115,${glowAlpha})`);
+        ambientGlow.addColorStop(1, 'rgba(220,190,115,0)');
+        ctx.beginPath();
+        ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+        ctx.fillStyle = ambientGlow;
+        ctx.fill();
+
+        // Spawn rays after hold
         if (holdFrame >= HOLD_FRAMES && !raysSpawned) {
           raysSpawned = true;
           pts.forEach(p => {
-            for (let k = 0; k < 4; k++) {
+            for (let k = 0; k < RAYS_PER_VERTEX; k++) {
               const base = Math.atan2(p.y - cy, p.x - cx);
-              rays.push(new Ray(p.x, p.y, base + (Math.random() - 0.5) * 1.3));
+              rays.push(new Ray(p.x, p.y, base + (Math.random() - 0.5) * RAY_SPREAD));
             }
           });
-          for (let k = 0; k < 10; k++) {
+          for (let k = 0; k < RAYS_FROM_CENTER; k++) {
             const a = Math.random() * Math.PI * 2;
             const d = Math.random() * r * 0.3;
             rays.push(new Ray(cx + Math.cos(a) * d, cy + Math.sin(a) * d, a));
@@ -283,17 +503,22 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             ray.draw(ctx);
             if (!ray.done) allDone = false;
           }
+
           if (allDone) {
-            if (!transitioned && phaseRef.current === 'animating') {
-              transitioned = true;
+            if (!transitionedRef.current && phaseRef.current === 'animating') {
+              transitionedRef.current = true;
               setTimeout(() => setPhase('input'), 300);
             }
-            // Idle breath: redraw rays at full length with slow opacity shimmer
+
             idleFrame++;
-            const idleT = idleFrame * 0.012;
-            for (const ray of rays) {
-              const shimmer = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(idleT + ray.angle * 3.7));
-              ray.drawIdle(ctx, shimmer);
+
+            // Throttle idle rendering for performance
+            if (idleFrame % IDLE_THROTTLE === 0) {
+              const idleT = idleFrame * 0.012;
+              for (const ray of rays) {
+                const shimmer = (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(idleT + ray.angle * 3.7))) * rayDim;
+                ray.drawIdle(ctx, shimmer);
+              }
             }
           }
         }
@@ -303,101 +528,219 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     };
 
     animate();
+
     return () => {
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(rafId);
     };
   }, []);
 
+  // ── Form submission ────────────────────────────────────────────────────
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (phase === 'granted') return;
+
     if (inputVal.trim().toLowerCase() === CORRECT_CODE) {
-      setPhase('granted'); // triggers fade-out via useEffect
-      setTimeout(onAccessGranted, 800);
+      setPhase('granted');
+      timerRef.current = setTimeout(onAccessGranted, FADE_DURATION_MS + 200);
     } else {
       setError(true);
       setInputVal('');
-      setTimeout(() => setError(false), 700);
+      playDenyTone();
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputVal(e.target.value);
+    if (error) setError(false);
+  };
+
+  const handleSkip = () => {
+    if (phase === 'animating') {
+      frameControl.current.skip = true;
+    }
+  };
+
+  // ── Focus trap: keep focus within dialog ───────────────────────────────
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Tab' && phase === 'input') {
+      const focusables = [inputRef.current, submitRef.current].filter(
+        Boolean
+      ) as HTMLElement[];
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   };
 
   const show = phase === 'input' || phase === 'granted';
 
   return (
-    <div className="gate-root">
-<div className="gate-vignette" />
+    <div
+      className={`gate-root${phase === 'granted' ? ' gate-root--granted' : ''}`}
+      onClick={handleSkip}
+      onKeyDown={handleKeyDown}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Access gate"
+    >
+      <div className="gate-vignette" />
       <div className="gate-noise" />
-      <canvas ref={canvasRef} className="gate-canvas" />
+      <canvas ref={canvasRef} aria-hidden="true" className="gate-canvas" />
 
-      <div className={`gate-ui${show ? ' gate-ui--show' : ''}`}
-           style={{ pointerEvents: phase === 'input' ? 'auto' : 'none' }}>
-        {/* Dark backing so text is always legible */}
-        <div className="gate-backdrop" />
-        <p className="gate-label">Enter Code</p>
-        <form onSubmit={handleSubmit} className="gate-form">
-          <input
-            type="password"
-            value={inputVal}
-            onChange={e => setInputVal(e.target.value)}
-            className={`gate-input${error ? ' gate-input--error' : ''}`}
-            autoFocus
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="..."
-          />
-          <button type="submit" className="gate-submit" aria-label="Submit">
-            <AethonGatewayIcon size={28} color="rgba(210,185,115,0.85)" />
-          </button>
-        </form>
-        {error && <p className="gate-denied">denied</p>}
-      </div>
+      <AnimatePresence>
+        {show && (
+          <motion.div
+            className="gate-ui"
+            style={{ pointerEvents: phase === 'input' ? 'auto' : 'none' }}
+            initial={{ opacity: 0, y: 14, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 1.02 }}
+            transition={{
+              type: 'spring',
+              stiffness: 80,
+              damping: 18,
+              mass: 0.6,
+            }}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          >
+            <div className="gate-backdrop" />
+            <p className="gate-label">Enter Code</p>
+            <form onSubmit={handleSubmit} className="gate-form">
+              <motion.input
+                ref={inputRef}
+                type="password"
+                value={inputVal}
+                onChange={handleChange}
+                className={`gate-input${error ? ' gate-input--error' : ''}`}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="..."
+                aria-label="Access code"
+                aria-invalid={error}
+                animate={
+                  error
+                    ? { x: [0, -8, 8, -5, 5, -2, 2, 0] }
+                    : { x: 0 }
+                }
+                transition={{ duration: 0.5, ease: [0.36, 0.07, 0.19, 0.97] }}
+              />
+              <button
+                ref={submitRef}
+                type="submit"
+                className="gate-submit"
+                aria-label="Submit code"
+              >
+                <AethonGatewayIcon size={28} color="rgba(210,185,115,0.85)" />
+              </button>
+            </form>
+            <AnimatePresence>
+              {error && (
+                <motion.p
+                  className="gate-denied"
+                  role="alert"
+                  aria-live="assertive"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  denied
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&display=swap');
-
         .gate-root {
-          position: fixed; inset: 0;
+          position: fixed;
+          inset: 0;
           background: #020203;
-          display: flex; justify-content: center; align-items: center;
-          z-index: 9999; overflow: hidden;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          z-index: 9999;
+          overflow: hidden;
+          transition: opacity ${FADE_DURATION_MS}ms ease;
         }
+        .gate-root--granted {
+          opacity: 0;
+          pointer-events: none;
+        }
+
         .gate-canvas {
-          position: absolute; inset: 0; z-index: 1;
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          will-change: transform;
         }
+
         .gate-vignette {
-          position: absolute; inset: 0; z-index: 3; pointer-events: none;
-          background: radial-gradient(ellipse at center, transparent 25%, rgba(0,0,0,0.5) 65%, rgba(0,0,0,0.85) 100%);
+          position: absolute;
+          inset: 0;
+          z-index: 3;
+          pointer-events: none;
+          background: radial-gradient(
+            ellipse at center,
+            transparent 25%,
+            rgba(0, 0, 0, 0.5) 65%,
+            rgba(0, 0, 0, 0.85) 100%
+          );
         }
+
         .gate-noise {
-          position: absolute; inset: 0; z-index: 2; pointer-events: none;
+          position: absolute;
+          inset: 0;
+          z-index: 2;
+          pointer-events: none;
           opacity: 0.03;
           background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
 
-        /* UI container */
+        /* ── UI Container ─────────────────────────────────────── */
         .gate-ui {
-          position: relative; z-index: 10;
-          display: flex; flex-direction: column; align-items: center;
+          position: relative;
+          z-index: 10;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
           gap: 18px;
-          opacity: 0;
-          transform: translateY(8px);
-          transition: opacity 0.7s ease, transform 0.7s ease;
-        }
-        .gate-ui--show {
-          opacity: 1;
-          transform: translateY(0);
+          margin-top: 6vh;
         }
 
-        /* Dark semi-transparent backdrop behind label+input */
+        /* Frosted backdrop with solid fallback for older browsers */
         .gate-backdrop {
           position: absolute;
           inset: -28px -48px;
-          background: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.4) 70%, transparent 100%);
+          background: rgba(8, 8, 10, 0.6);
           border-radius: 8px;
           z-index: -1;
+          pointer-events: none;
+        }
+        @supports (backdrop-filter: blur(4px)) {
+          .gate-backdrop {
+            background: radial-gradient(
+              ellipse at center,
+              rgba(10, 10, 12, 0.45) 0%,
+              rgba(5, 5, 8, 0.2) 70%,
+              transparent 100%
+            );
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+          }
         }
 
-        /* Label — bright warm white, clearly visible */
         .gate-label {
           font-family: 'Cormorant Garamond', Georgia, serif;
           font-size: 16px;
@@ -407,33 +750,22 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           color: rgba(240, 230, 200, 0.95);
           margin: 0;
           user-select: none;
-          text-shadow: 0 0 20px rgba(220,195,130,0.3);
+          text-shadow: 0 0 20px rgba(220, 195, 130, 0.3);
+          pointer-events: none;
         }
 
-        .gate-form { display: flex; align-items: center; gap: 10px; }
-
-        .gate-submit {
-          background: none;
-          border: none;
-          cursor: pointer;
-          padding: 6px;
-          display: flex; align-items: center; justify-content: center;
-          opacity: 0.75;
-          transition: opacity 0.3s, filter 0.3s;
-          filter: drop-shadow(0 0 6px rgba(210,185,115,0.2));
+        .gate-form {
+          display: flex;
+          align-items: center;
+          gap: 10px;
         }
-        .gate-submit:hover {
-          opacity: 1;
-          filter: drop-shadow(0 0 12px rgba(220,195,130,0.5));
-        }
-        .gate-submit:active { transform: scale(0.93); }
 
-        /* Input — visible border, warm tones */
+        /* ── Input ────────────────────────────────────────────── */
         .gate-input {
-          background: rgba(10,10,12,0.7);
-          border: 1px solid rgba(200,175,110,0.4);
+          background: rgba(10, 10, 12, 0.7);
+          border: 1px solid rgba(200, 175, 110, 0.4);
           border-radius: 4px;
-          color: rgba(245,235,200,0.95);
+          color: rgba(245, 235, 200, 0.95);
           padding: 12px 24px;
           font-family: 'Cormorant Garamond', Georgia, serif;
           font-size: 16px;
@@ -441,41 +773,82 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           outline: none;
           text-align: center;
           width: 220px;
-          caret-color: rgba(230,210,150,0.8);
+          caret-color: rgba(230, 210, 150, 0.8);
           transition: border-color 0.3s, box-shadow 0.3s;
+          -webkit-font-smoothing: antialiased;
         }
         .gate-input::placeholder {
-          color: rgba(200,185,140,0.35);
+          color: rgba(200, 185, 140, 0.35);
           letter-spacing: 12px;
         }
         .gate-input:focus {
-          border-color: rgba(220,195,130,0.65);
-          box-shadow: 0 0 20px rgba(220,195,130,0.1);
+          border-color: rgba(220, 195, 130, 0.65);
+          box-shadow: 0 0 20px rgba(220, 195, 130, 0.1);
         }
         .gate-input--error {
-          border-color: rgba(190,90,70,0.65) !important;
-          box-shadow: 0 0 16px rgba(190,90,70,0.15) !important;
-          animation: gate-shake 0.5s ease;
+          border-color: rgba(190, 90, 70, 0.65) !important;
+          box-shadow: 0 0 16px rgba(190, 90, 70, 0.15) !important;
         }
 
+        /* ── Submit Button ────────────────────────────────────── */
+        .gate-submit {
+          background: none;
+          border: none;
+          cursor: pointer;
+          padding: 6px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0.75;
+          transition: opacity 0.3s, filter 0.3s, transform 0.15s;
+          filter: drop-shadow(0 0 6px rgba(210, 185, 115, 0.2));
+          border-radius: 4px;
+        }
+        .gate-submit:hover {
+          opacity: 1;
+          filter: drop-shadow(0 0 12px rgba(220, 195, 130, 0.5));
+        }
+        .gate-submit:active {
+          transform: scale(0.93);
+        }
+        .gate-submit:focus-visible {
+          outline: 1px solid rgba(220, 195, 130, 0.6);
+          outline-offset: 2px;
+          opacity: 1;
+        }
+
+        /* ── Denied Message ───────────────────────────────────── */
         .gate-denied {
           font-family: 'Cormorant Garamond', Georgia, serif;
-          font-size: 11px; font-weight: 300; letter-spacing: 5px;
-          color: rgba(200,100,80,0.8);
+          font-size: 11px;
+          font-weight: 300;
+          letter-spacing: 5px;
+          color: rgba(200, 100, 80, 0.8);
           margin: 0;
           text-transform: lowercase;
-          animation: gate-fade 0.3s ease;
         }
 
-        @keyframes gate-shake {
-          0%,100% { transform: translateX(0); }
-          20% { transform: translateX(-7px); }
-          40% { transform: translateX(7px); }
-          60% { transform: translateX(-4px); }
-          80% { transform: translateX(4px); }
+        /* ── Responsive ───────────────────────────────────────── */
+        @media (max-width: 640px) {
+          .gate-ui {
+            margin-top: 5vh;
+          }
+          .gate-input {
+            width: 160px;
+            padding: 12px 20px;
+            font-size: 16px;
+          }
+          .gate-label {
+            letter-spacing: 6px;
+            font-size: 14px;
+          }
         }
-        @keyframes gate-fade {
-          from { opacity: 0; } to { opacity: 1; }
+
+        /* ── Reduced motion ───────────────────────────────────── */
+        @media (prefers-reduced-motion: reduce) {
+          .gate-root {
+            transition: none;
+          }
         }
       `}</style>
     </div>
