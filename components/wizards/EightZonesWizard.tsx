@@ -562,12 +562,12 @@ export default function EightZonesWizard({
                   </p>
                 </div>
 
-                <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 space-y-2">
-                  <p className="font-semibold text-red-300 mb-2">Blind Spots (Missing Perspectives):</p>
+                <div className="bg-purple-900/20 border border-purple-500/30 rounded-lg p-4 space-y-2">
+                  <p className="font-semibold text-purple-300 mb-2">Blind Spots (Missing Perspectives):</p>
                   <ul className="space-y-1">
                     {synthesisData.blindSpots.map((spot: string, idx: number) => (
                       <li key={idx} className="text-slate-300 text-sm flex items-start gap-2">
-                        <span className="text-red-400 mt-1">•</span>
+                        <span className="text-purple-400 mt-1">•</span>
                         <span>{spot}</span>
                       </li>
                     ))}
@@ -688,12 +688,12 @@ export default function EightZonesWizard({
 
         <div className="p-3 sm:p-8 max-h-[calc(100dvh-16rem)] overflow-y-auto">
           {error && (
-            <div className="mb-4 sm:mb-6 bg-red-500/10 border border-red-500/30 rounded-lg p-3 sm:p-4">
-              <div className="text-red-200 font-medium mb-2 text-sm sm:text-base">Error</div>
-              <div className="text-red-300 text-xs sm:text-sm">{error}</div>
+            <div className="mb-4 sm:mb-6 bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 sm:p-4">
+              <div className="text-purple-200 font-medium mb-2 text-sm sm:text-base">Error</div>
+              <div className="text-purple-300 text-xs sm:text-sm">{error}</div>
               <button
                 onClick={() => setError(null)}
-                className="mt-3 px-3 sm:px-4 py-1.5 sm:py-2 bg-red-900/30 hover:bg-red-900/50 rounded text-red-200 text-xs sm:text-sm transition"
+                className="mt-3 px-3 sm:px-4 py-1.5 sm:py-2 bg-purple-900/30 hover:bg-purple-900/50 rounded text-purple-200 text-xs sm:text-sm transition"
               >
                 Retry
               </button>

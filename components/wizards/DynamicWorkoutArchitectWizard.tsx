@@ -408,7 +408,7 @@ function BlueprintStep(props: BlueprintStepProps) {
       </div>
 
       {error && (
-        <div className="bg-red-900/30 border border-red-700/50 p-3 sm:p-4 rounded-md text-red-300 flex gap-2 sm:gap-3 text-xs sm:text-sm">
+        <div className="bg-purple-900/30 border border-purple-700/50 p-3 sm:p-4 rounded-md text-purple-300 flex gap-2 sm:gap-3 text-xs sm:text-sm">
           <AlertCircle size={18} className="flex-shrink-0 mt-0.5" />
           <p>{error}</p>
         </div>
