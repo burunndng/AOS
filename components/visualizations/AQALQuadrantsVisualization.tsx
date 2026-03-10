@@ -366,7 +366,7 @@ interface AQALSceneProps {
 
 function AQALScene({ onQuadrantClick, onHoverChange, cameraResetRef, autoRotate, isMobile }: AQALSceneProps) {
   const { camera } = useThree()
-  const controlsRef = useRef<any>(null)
+  const controlsRef = useRef<import('three-stdlib').OrbitControls>(null)
   const mainGroupRef = useRef<THREE.Group>(null)
   const timeRef = useRef(0)
 
