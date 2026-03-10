@@ -3,6 +3,7 @@ import { Settings, Download, Upload, X, LogIn, LogOut, User, Shield, Scale } fro
 import { useAuth } from '../../contexts/AuthContext';
 import PrivacyPolicyModal from '../legal/PrivacyPolicyModal';
 import TermsOfServiceModal from '../legal/TermsOfServiceModal';
+import LanguageSelector from './LanguageSelector';
 
 interface SettingsFloatingButtonProps {
     onExport: () => void;
@@ -47,6 +48,8 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                     </div>
 
                     <div className="space-y-3">
+                        <LanguageSelector />
+
                         <button
                             onClick={() => {
                                 onExport();
