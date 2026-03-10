@@ -3,7 +3,6 @@ import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
 import { X, Save, Lightbulb, ChevronDown, ChevronUp, Mic, Volume2, AlertCircle, Loader2 } from 'lucide-react';
 import { useVoiceIO } from '../../hooks/useVoiceIO';
-import { useConversation } from '@elevenlabs/react';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
@@ -162,7 +161,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [somaticNote, setSomaticNote] = useState(''); // Phase guide somatic capture (IDENTIFY)
   const [unburdenReady, setUnburdenReady] = useState(false); // Readiness gate before ritual
   const [voiceIOError, setVoiceIOError] = useState<string | null>(null);
-  const [voiceMode, setVoiceMode] = useState<'text' | 'elevenlabs'>('text');
+  const [voiceMode, setVoiceMode] = useState<'text' | 'voice'>('text');
 
   const { state: voiceIOState, startRecording, stopRecording, speakText, cancelSpeaking } = useVoiceIO({
     onTranscript: (text) => sendText(text),
@@ -170,22 +169,15 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     voiceName: 'Kore',
   });
 
-  const elevenLabs = useConversation({
-    onConnect: () => {},
-    onDisconnect: () => setVoiceMode('text'),
-    onMessage: ({ message, source }: { message: string; source: string }) => {
-      const role = source === 'ai' ? 'bot' : 'user';
-      if (!message?.trim()) return;
-      if (source === 'user') {
-        const level = detectCrisisLevel(message);
-        setCrisisLevel(level);
-        if (level === 'high') {
-          elevenLabs.endSession();
-          return;
-        }
-      }
-      updateTranscript(role as 'user' | 'bot', message, currentPhase);
-    },
+  // Crisis level detection for transcribed messages
+  const detectAndHandleCrisis = (message: string) => {
+    if (!message?.trim()) return;
+    const level = detectCrisisLevel(message);
+    setCrisisLevel(level);
+    if (level === 'high') {
+      stopVoiceSession();
+    }
+  };
     onError: (err: unknown) => setError(String(err)),
   });
 
@@ -796,17 +788,18 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     </div>
   );
 
-  const startElevenLabsSession = async () => {
-    await navigator.mediaDevices.getUserMedia({ audio: true });
-    await elevenLabs.startSession({
-      agentId: 'agent_5401kka70peye8488ka25w0pd99k',
-      connectionType: 'webrtc',
-    });
-    setVoiceMode('elevenlabs');
+  const startVoiceSession = () => {
+    try {
+      voiceIO.startRecording();
+      setVoiceMode('voice');
+    } catch (err) {
+      console.error('[IFS] Voice session start error:', err);
+      onError?.('Failed to start voice mode');
+    }
   };
 
-  const stopElevenLabsSession = async () => {
-    await elevenLabs.endSession();
+  const stopVoiceSession = () => {
+    voiceIO.stopRecording();
     setVoiceMode('text');
   };
 
@@ -1097,8 +1090,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               }`}
             >
               <Mic size={12} />
-              {voiceMode === 'elevenlabs'
-                ? elevenLabs.isSpeaking ? 'Speaking…' : 'Listening…'
+              {voiceMode === 'voice'
+                ? voiceIO.state === 'speaking' ? 'Speaking…' : 'Listening…'
                 : 'Voice'}
             </button>
             <button
