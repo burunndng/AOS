@@ -261,15 +261,22 @@ function EnergyParticles({ isMobile }: { isMobile: boolean }) {
   const pointsRef = useRef<THREE.Points>(null)
   const COUNT = isMobile ? 1000 : 2000
   const timeRef = useRef(0)
+  // Pre-computed per-particle orbital state — avoids atan2 + sqrt every frame
+  const anglesRef = useRef<Float32Array>(new Float32Array(0))
+  const radiiRef  = useRef<Float32Array>(new Float32Array(0))
 
   const geometry = useMemo(() => {
     const geo = new THREE.BufferGeometry()
     const positions = new Float32Array(COUNT * 3)
-    const colors = new Float32Array(COUNT * 3)
+    const colors    = new Float32Array(COUNT * 3)
+    const angles    = new Float32Array(COUNT)
+    const radii     = new Float32Array(COUNT)
 
     for (let i = 0; i < COUNT; i++) {
-      const angle = Math.random() * Math.PI * 2
+      const angle  = Math.random() * Math.PI * 2
       const radius = 8 + Math.random() * 4
+      angles[i] = angle
+      radii[i]  = radius
       positions[i * 3]     = Math.cos(angle) * radius
       positions[i * 3 + 1] = (Math.random() - 0.5) * 6
       positions[i * 3 + 2] = Math.sin(angle) * radius
@@ -279,8 +286,10 @@ function EnergyParticles({ isMobile }: { isMobile: boolean }) {
       colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b
     }
 
+    anglesRef.current = angles
+    radiiRef.current  = radii
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3))
-    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3))
+    geo.setAttribute("color",    new THREE.BufferAttribute(colors, 3))
     return geo
   }, [COUNT])
 
@@ -288,16 +297,17 @@ function EnergyParticles({ isMobile }: { isMobile: boolean }) {
     if (!pointsRef.current) return
     timeRef.current += delta
     const positions = pointsRef.current.geometry.attributes.position.array as Float32Array
+    const angles    = anglesRef.current
+    const radii     = radiiRef.current
+    const t         = timeRef.current
 
     for (let i = 0; i < COUNT; i++) {
-      const x = positions[i * 3]
-      const z = positions[i * 3 + 2]
-      const angle = Math.atan2(z, x)
-      const radius = Math.sqrt(x * x + z * z)
-      const newAngle = angle + 0.003
-      positions[i * 3]     = Math.cos(newAngle) * radius
-      positions[i * 3 + 2] = Math.sin(newAngle) * radius
-      positions[i * 3 + 1] += Math.sin(timeRef.current * 2 + i) * 0.01
+      angles[i] += 0.003
+      const a = angles[i]
+      const r = radii[i]
+      positions[i * 3]     = Math.cos(a) * r
+      positions[i * 3 + 2] = Math.sin(a) * r
+      positions[i * 3 + 1] += Math.sin(t * 2 + i) * 0.01
       if (positions[i * 3 + 1] > 3)  positions[i * 3 + 1] = -3
       if (positions[i * 3 + 1] < -3) positions[i * 3 + 1] = 3
     }
