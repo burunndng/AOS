@@ -429,7 +429,7 @@ export default function BigMindProcessWizard({
         return (
           <div className="flex flex-col h-full space-y-4 animate-fade-in">
             {/* Conversation pane */}
-            <div className={`flex-1 overflow-y-auto space-y-6 rounded-2xl p-4 sm:p-6 border transition-all duration-1000 ${currentStage === 'WITNESS' || currentStage === 'INTEGRATION'
+            <div className={`flex-1 overflow-y-auto space-y-6 rounded-2xl p-4 sm:p-6 border transition-all duration-600 ${currentStage === 'WITNESS' || currentStage === 'INTEGRATION'
                 ? 'bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-stone-900/40 via-transparent to-transparent border-emerald-900/30 shadow-[inset_0_0_50px_rgba(16,185,129,0.03)]'
                 : 'bg-stone-950/30 border-stone-800/40'
               }`}>
@@ -496,7 +496,7 @@ export default function BigMindProcessWizard({
                     </div>
                     <div className="bg-transparent border-l-2 border-emerald-500/20 pl-5 py-2">
                       <div className="flex gap-1.5">
-                        <motion.div className="w-1 h-1 bg-emerald-500/40 rounded-full" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity }} />
+                        <motion.div className="w-1 h-1 bg-emerald-500/40 rounded-full" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.6, repeat: Infinity }} />
                         <motion.div className="w-1 h-1 bg-emerald-500/40 rounded-full" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: 0.2 }} />
                         <motion.div className="w-1 h-1 bg-emerald-500/40 rounded-full" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: 0.4 }} />
                       </div>
@@ -818,7 +818,7 @@ export default function BigMindProcessWizard({
                 <motion.div
                   className="absolute inset-0 border-2 border-purple-500/40 rounded-full border-t-transparent"
                   animate={{ rotate: 360 }}
-                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                  transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
                 />
               </div>
               <p className="text-[10px] uppercase tracking-widest font-bold">Synthesizing Fields...</p>
