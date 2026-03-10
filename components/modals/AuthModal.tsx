@@ -314,7 +314,7 @@ export default function AuthModal() {
   if (!showAuthModal) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/80 backdrop-blur-sm">
       <div
         className="relative w-full max-w-md mx-4 bg-stone-950 border border-stone-800 rounded-lg shadow-2xl"
         role="dialog"

@@ -652,7 +652,7 @@ export const SpiralDynamicsVisualization: React.FC<
   return (
     <div
       ref={mountRef}
-      className="fixed inset-0 z-0 bg-black overflow-hidden select-none"
+      className="fixed inset-0 z-0 bg-stone-950 overflow-hidden select-none"
     >
       {/* Close button */}
       {onClose && (

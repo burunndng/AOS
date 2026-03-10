@@ -583,21 +583,21 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
       {/* Control Buttons */}
       <div className="absolute top-4 left-4 flex gap-2">
         {onClose && (
-          <button onClick={onClose} className="p-2.5 bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/20 rounded-lg text-white/80 hover:text-white transition-all" title="Close">
+          <button onClick={onClose} className="p-2.5 bg-stone-950/50 hover:bg-stone-950/70 backdrop-blur-md border border-white/20 rounded-lg text-white/80 hover:text-white transition-all" title="Close">
             <X className="w-5 h-5" />
           </button>
         )}
-        <button onClick={() => cameraResetRef.current()} className="p-2.5 bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/20 rounded-lg text-white/80 hover:text-white transition-all" title="Reset View">
+        <button onClick={() => cameraResetRef.current()} className="p-2.5 bg-stone-950/50 hover:bg-stone-950/70 backdrop-blur-md border border-white/20 rounded-lg text-white/80 hover:text-white transition-all" title="Reset View">
           <RotateCcw className="w-5 h-5" />
         </button>
-        <button onClick={toggleFullscreen} className="p-2.5 bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/20 rounded-lg text-white/80 hover:text-white transition-all" title="Toggle Fullscreen">
+        <button onClick={toggleFullscreen} className="p-2.5 bg-stone-950/50 hover:bg-stone-950/70 backdrop-blur-md border border-white/20 rounded-lg text-white/80 hover:text-white transition-all" title="Toggle Fullscreen">
           <Maximize2 className="w-5 h-5" />
         </button>
       </div>
 
       {/* Interaction Hint */}
       {showHint && (
-        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 px-6 py-3 bg-black/60 backdrop-blur-md border border-cyan-500/30 rounded-full text-white/90 text-sm flex items-center gap-2">
+        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 px-6 py-3 bg-stone-950/60 backdrop-blur-md border border-cyan-500/30 rounded-full text-white/90 text-sm flex items-center gap-2">
           <span className="animate-pulse">◉</span>
           Drag to rotate • Click quadrants to explore • Scroll to zoom
         </div>
@@ -613,7 +613,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
 
       {/* Hovered label */}
       {hoveredQuadrantDef && (
-        <div className="absolute bottom-6 right-6 px-4 py-2 bg-black/60 backdrop-blur-md border border-white/20 rounded-lg">
+        <div className="absolute bottom-6 right-6 px-4 py-2 bg-stone-950/60 backdrop-blur-md border border-white/20 rounded-lg">
           <p className="text-white/90 text-sm font-medium">{hoveredQuadrantDef.fullName}</p>
           <p className="text-white/50 text-xs">{hoveredQuadrantDef.subtitle}</p>
         </div>
@@ -626,7 +626,7 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
           return (
             <div
               key={q.name}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${hoveredName === q.name ? "bg-white/10" : "bg-black/40"}`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${hoveredName === q.name ? "bg-white/10" : "bg-stone-950/40"}`}
               onClick={() => handleQuadrantClick(q)}
             >
               <div className="w-3 h-3 rounded-full" style={{ backgroundColor: hex, boxShadow: `0 0 8px ${hex}` }} />
