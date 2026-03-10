@@ -430,7 +430,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       const cleanBotText = botResponse.replace(/\[SUGGEST_PHASE:\s*\w+\s*\]/g, '').trim();
 
       // Speak bot response via integrated TTS (fire-and-forget)
-      speakText(cleanBotText).catch((err) => console.error('[IFS] TTS speak error:', err));
+      voiceIO.speakText(cleanBotText).catch((err) => console.error('[IFS] TTS speak error:', err));
 
       // Add bot response to transcript
       setSession(prev => {
@@ -797,7 +797,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   };
 
   const stopVoiceSession = () => {
-    voiceIO.stopRecording();
+    voiceIO.voiceIO.stopRecording();
     setVoiceMode('text');
   };
 
@@ -876,40 +876,40 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           {/* Integrated voice mic button */}
           <button
             onClick={() => {
-              if (voiceIOState === 'recording') {
-                stopRecording();
-              } else if (voiceIOState === 'speaking') {
-                cancelSpeaking();
-              } else if (voiceIOState === 'idle') {
+              if (voiceIO.state === 'recording') {
+                voiceIO.stopRecording();
+              } else if (voiceIO.state === 'speaking') {
+                voiceIO.cancelSpeaking();
+              } else if (voiceIO.state === 'idle') {
                 setVoiceIOError(null);
-                startRecording();
+                voiceIO.startRecording();
               }
             }}
-            disabled={isSending || isSaving || isClosing || voiceIOState === 'transcribing'}
+            disabled={isSending || isSaving || isClosing || voiceIO.state === 'transcribing'}
             title={
-              voiceIOState === 'recording' ? 'Stop recording'
-              : voiceIOState === 'transcribing' ? 'Transcribing…'
-              : voiceIOState === 'speaking' ? 'Stop speaking'
-              : voiceIOState === 'error' ? 'Voice error — click to retry'
+              voiceIO.state === 'recording' ? 'Stop recording'
+              : voiceIO.state === 'transcribing' ? 'Transcribing…'
+              : voiceIO.state === 'speaking' ? 'Stop speaking'
+              : voiceIO.state === 'error' ? 'Voice error — click to retry'
               : 'Speak your response'
             }
             className={`self-end min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-all shrink-0 ${
-              voiceIOState === 'recording'
+              voiceIO.state === 'recording'
                 ? 'bg-red-950/60 border-red-500/50 text-red-400 animate-pulse'
-                : voiceIOState === 'transcribing'
+                : voiceIO.state === 'transcribing'
                 ? 'bg-stone-900/60 border-stone-700/40 text-stone-400 cursor-not-allowed'
-                : voiceIOState === 'speaking'
+                : voiceIO.state === 'speaking'
                 ? 'bg-purple-950/60 border-purple-500/50 text-purple-400'
-                : voiceIOState === 'error'
+                : voiceIO.state === 'error'
                 ? 'bg-rose-950/60 border-rose-500/50 text-rose-400'
                 : 'bg-stone-900/60 border-stone-700/40 text-purple-400 hover:border-purple-500/40 hover:bg-purple-950/30'
             }`}
           >
-            {voiceIOState === 'transcribing' ? (
+            {voiceIO.state === 'transcribing' ? (
               <Loader2 size={18} className="animate-spin" />
-            ) : voiceIOState === 'speaking' ? (
+            ) : voiceIO.state === 'speaking' ? (
               <Volume2 size={18} />
-            ) : voiceIOState === 'error' ? (
+            ) : voiceIO.state === 'error' ? (
               <AlertCircle size={18} />
             ) : (
               <Mic size={18} />
