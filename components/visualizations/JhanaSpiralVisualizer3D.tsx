@@ -182,7 +182,7 @@ interface SpiralSceneProps {
 
 function SpiralScene({ selectedJhana, onSelectJhana }: SpiralSceneProps) {
   const { camera } = useThree();
-  const controlsRef = useRef<any>(null);
+  const controlsRef = useRef<import('three-stdlib').OrbitControls>(null);
   const spiralGroupRef = useRef<THREE.Group>(null);
   const spiralMeshRef = useRef<THREE.Mesh>(null);
   const animTimeRef = useRef(0);
