@@ -346,10 +346,13 @@ export async function generateCoachResponse(
       : buildCoachPrompt(context, userMessage, knowledgeBaseContext);
 
     // OpenRouter messages: keep only user-visible content; do NOT store DeepSeek reasoning_content.
-    const chatMessages = conversationHistory.map((msg) => ({
-      role: msg.role === 'coach' ? ('assistant' as const) : ('user' as const),
-      content: msg.text,
-    }));
+    // Filter out empty-text messages — proxy Zod schema requires content.length >= 1.
+    const chatMessages = conversationHistory
+      .filter((msg) => msg.text.trim().length > 0)
+      .map((msg) => ({
+        role: msg.role === 'coach' ? ('assistant' as const) : ('user' as const),
+        content: msg.text,
+      }));
 
     // Add the current user message (only if not using alternate prompt, which already includes it)
     if (!useAlternatePrompt) {
