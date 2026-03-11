@@ -150,23 +150,11 @@ const calculateModuleMastery = (
   };
 };
 
-const depthLabels = {
-  beginner: {
-    label: 'Foundation',
-    description: 'Essential concepts and terminology',
-  },
-  intermediate: {
-    label: 'Practitioner',
-    description: 'Applied understanding and connections',
-  },
-  advanced: {
-    label: 'Integration',
-    description: 'Nuanced comprehension and synthesis',
-  },
-  ultra: {
-    label: 'Contemplative',
-    description: 'Deep inquiry and subtle distinctions',
-  },
+const depthLabels: Record<DifficultyLevel, string> = {
+  beginner: 'Foundation',
+  intermediate: 'Practitioner',
+  advanced: 'Integration',
+  ultra: 'Contemplative',
 };
 
 export const MissionControlHub: React.FC<MissionControlHubProps> = ({
@@ -222,7 +210,6 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
       setModuleMasteries(masteries);
     }
 
-    // Load gamification state
     setGamificationState(getUserGamificationProfile());
   }, []);
 
@@ -231,80 +218,78 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
   };
 
   return (
-    <div className="space-y-6 sm:space-y-10">
-      {/* Header and Level Card */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-3 flex-1">
-          <h1 className={typography.h3}>
-            Aura Academy
+    <div className="space-y-8 sm:space-y-12">
+
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:gap-6">
+        <div className="space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-serif font-light text-stone-100">
+            ILP Quiz
           </h1>
-          <p className={typography.body + ' text-stone-500 max-w-xl'}>
+          <p className="text-stone-500 text-sm max-w-xl leading-relaxed">
             Deepen your understanding of Integral Life Practice through contemplative inquiry and mastery tracking.
           </p>
         </div>
 
+        {/* Gamification Card */}
         {gamificationState && (
-          <div className="bg-stone-900/40 backdrop-blur-sm px-6 py-4 rounded-xl border border-stone-800/50 flex items-center gap-6 min-w-[300px]">
-            <div className="flex flex-col items-center">
-              <div className="relative">
-                <div className="w-12 h-12 rounded-full bg-amber-900/20 border border-amber-500/30 flex items-center justify-center text-amber-500">
-                  <span className="text-lg font-serif">L{gamificationState.level}</span>
-                </div>
+          <div className="bg-stone-900/40 backdrop-blur-sm px-5 py-4 rounded-xl border border-stone-800/50 flex items-center gap-5 w-full sm:w-auto sm:self-start">
+            <div className="flex flex-col items-center shrink-0">
+              <div className="w-11 h-11 rounded-full bg-amber-900/20 border border-amber-500/30 flex items-center justify-center text-amber-500">
+                <span className="text-base font-serif">L{gamificationState.level}</span>
               </div>
-              <span className="text-[10px] text-stone-600 uppercase mt-2 font-mono">Pioneer Level</span>
+              <span className="text-[9px] text-stone-600 uppercase mt-1.5 font-mono tracking-wider">Level</span>
             </div>
 
-            <div className="flex-1 space-y-3">
+            <div className="flex-1 min-w-0 space-y-2.5">
               <div className="flex justify-between text-[10px] uppercase font-mono">
-                <span className="text-stone-500">Mastery Progress</span>
-                <span className="text-amber-500/70">{gamificationState.totalXP} XP</span>
+                <span className="text-stone-500 truncate">Mastery Progress</span>
+                <span className="text-amber-500/70 shrink-0 ml-2">{gamificationState.totalXP} XP</span>
               </div>
-              <div className="h-1.5 w-full bg-stone-800 rounded-full overflow-hidden">
+              <div className="h-1 w-full bg-stone-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-amber-600 rounded-full transition-all duration-1000"
                   style={{ width: `${Math.min((gamificationState.totalXP / gamificationState.nextLevelXP) * 100, 100)}%` }}
                 />
               </div>
-              <div className="flex items-center gap-2 text-[10px] text-orange-500 font-mono">
-                <Flame size={12} fill="currentColor" />
-                <span>{gamificationState.streakDays} DAY STREAK</span>
-              </div>
+              {gamificationState.streakDays > 0 && (
+                <div className="flex items-center gap-1.5 text-[10px] text-orange-500 font-mono">
+                  <Flame size={11} fill="currentColor" />
+                  <span>{gamificationState.streakDays} day streak</span>
+                </div>
+              )}
             </div>
           </div>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 border-b border-stone-800/50 p-1">
-        <button
-          onClick={() => setActiveTab('hub')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'hub' ? 'bg-stone-800 text-amber-500' : 'text-stone-500 hover:text-stone-300'}`}
-        >
-          <CompassRoseIcon size={14} /> Practice
-        </button>
-        <button
-          onClick={() => setActiveTab('history')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'history' ? 'bg-stone-800 text-amber-500' : 'text-stone-500 hover:text-stone-300'}`}
-        >
-          <ScrollIcon size={14} /> History
-        </button>
-        <button
-          onClick={() => setActiveTab('arena')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'arena' ? 'bg-stone-800 text-amber-500' : 'text-stone-500 hover:text-stone-300'}`}
-        >
-          <OctagramIcon size={14} /> Mastery
-        </button>
-        <button
-          onClick={() => setActiveTab('archives')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest rounded-md transition-all ${activeTab === 'archives' ? 'bg-stone-800 text-amber-500' : 'text-stone-500 hover:text-stone-300'}`}
-        >
-          <GrowthSpiralIcon size={14} /> Lore
-        </button>
+      <div className="flex items-center gap-1 border-b border-stone-800/50 overflow-x-auto pb-px scrollbar-none">
+        {([
+          { id: 'hub', icon: CompassRoseIcon, label: 'Practice' },
+          { id: 'history', icon: ScrollIcon, label: 'History' },
+          { id: 'arena', icon: OctagramIcon, label: 'Mastery' },
+          { id: 'archives', icon: GrowthSpiralIcon, label: 'Lore' },
+        ] as const).map(({ id, icon: Icon, label }) => (
+          <button
+            key={id}
+            onClick={() => setActiveTab(id)}
+            className={`flex items-center gap-1.5 px-3 py-2 text-xs uppercase tracking-widest rounded-t-md whitespace-nowrap transition-all shrink-0 ${
+              activeTab === id
+                ? 'bg-stone-800 text-amber-500 border-b-2 border-amber-600'
+                : 'text-stone-500 hover:text-stone-300'
+            }`}
+          >
+            <Icon size={13} />
+            <span className="hidden sm:inline">{label}</span>
+          </button>
+        ))}
       </div>
 
       {/* Hub View */}
       {activeTab === 'hub' && (
-        <div className="space-y-6 sm:space-y-10">
+        <div className="space-y-8 sm:space-y-12">
+
           {/* Daily Challenge */}
           {dailyChallenge && onStartDailyChallenge && (
             <div className="max-w-2xl">
@@ -315,43 +300,37 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
             </div>
           )}
 
-          {/* Quick Stats & Weak Spot Button */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="md:col-span-3 bg-stone-900/40 backdrop-blur-sm rounded-xl p-6 border border-stone-800/50 grid grid-cols-4 gap-4">
+          {/* Quick Stats */}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="sm:col-span-3 bg-stone-900/40 rounded-xl p-5 border border-stone-800/50 grid grid-cols-4 gap-3">
               <div className="text-center">
-                <div className="text-base sm:text-xl font-serif text-stone-200">{stats?.totalTaken || 0}</div>
-                <div className="text-[10px] text-stone-600 uppercase mt-1">Sessions</div>
+                <div className="text-lg sm:text-xl font-serif text-stone-200">{stats?.totalTaken || 0}</div>
+                <div className="text-[10px] text-stone-600 uppercase mt-1 tracking-wider">Sessions</div>
               </div>
               <div className="text-center border-l border-stone-800/50">
-                <div className="text-base sm:text-xl font-serif text-stone-200">{stats?.averageScore || 0}%</div>
-                <div className="text-[10px] text-stone-600 uppercase mt-1">Accuracy</div>
+                <div className="text-lg sm:text-xl font-serif text-stone-200">{stats?.averageScore || 0}%</div>
+                <div className="text-[10px] text-stone-600 uppercase mt-1 tracking-wider">Accuracy</div>
               </div>
               <div className="text-center border-l border-stone-800/50">
-                <div className="text-base sm:text-xl font-serif text-stone-200">{gamificationState?.conceptProgress?.totalConceptsMastered || 0}</div>
-                <div className="text-[10px] text-stone-600 uppercase mt-1">Mastered</div>
+                <div className="text-lg sm:text-xl font-serif text-stone-200">
+                  {gamificationState?.conceptProgress?.totalConceptsMastered || 0}
+                </div>
+                <div className="text-[10px] text-stone-600 uppercase mt-1 tracking-wider">Mastered</div>
               </div>
               <div className="text-center border-l border-stone-800/50">
-                <div className="text-base sm:text-xl font-serif text-stone-200">{gamificationState?.conceptProgress?.totalConceptsExposed || 0}</div>
-                <div className="text-[10px] text-stone-600 uppercase mt-1">Known</div>
+                <div className="text-lg sm:text-xl font-serif text-stone-200">
+                  {gamificationState?.conceptProgress?.totalConceptsExposed || 0}
+                </div>
+                <div className="text-[10px] text-stone-600 uppercase mt-1 tracking-wider">Explored</div>
               </div>
             </div>
 
             <button
               onClick={() => {
-                // Determine lowest mastery concept
                 const progress = gamificationState?.conceptProgress;
-                if (!progress) {
-                  handleStartQuiz(); // Fallback if no progress
-                  return;
-                }
-
-                // Ensure progress.concepts is treated as a record for Object.values
+                if (!progress) { handleStartQuiz(); return; }
                 const conceptList = Object.values(progress.concepts as Record<string, any>);
-                if (conceptList.length === 0) {
-                  handleStartQuiz();
-                  return;
-                }
-
+                if (conceptList.length === 0) { handleStartQuiz(); return; }
                 const weakQuestions = getWeakSpotQuestions(progress, 10);
                 if (weakQuestions.length > 0 && onStartDailyChallenge) {
                   onStartDailyChallenge(weakQuestions);
@@ -359,100 +338,126 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
                   handleStartQuiz();
                 }
               }}
-              className="bg-stone-900/20 border border-stone-800/50 hover:bg-amber-900/20 hover:border-amber-900/50 transition-all rounded-xl p-4 flex flex-col items-center justify-center text-center group"
+              className="bg-stone-900/20 border border-stone-800/50 hover:bg-amber-900/20 hover:border-amber-900/50 transition-all rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 group min-h-[80px]"
             >
-              <PlayCircle className="text-stone-600 group-hover:text-amber-500 mb-2" size={24} />
-              <span className="text-[10px] font-bold text-stone-500 group-hover:text-amber-500 uppercase tracking-widest">Targeted Practice</span>
-              <span className="text-[9px] text-stone-700 mt-1 uppercase">Recommended for integration</span>
+              <PlayCircle className="text-stone-600 group-hover:text-amber-500 transition-colors" size={22} />
+              <div>
+                <div className="text-[10px] font-bold text-stone-500 group-hover:text-amber-500 uppercase tracking-widest transition-colors">
+                  Targeted
+                </div>
+                <div className="text-[9px] text-stone-700 mt-0.5 uppercase tracking-wider">Practice</div>
+              </div>
             </button>
           </div>
 
-          {/* Domain Mastery Section */}
-          <div className="space-y-8 sm:space-y-12">
-            <div>
-              <h2 className="text-sm font-bold text-stone-500 uppercase tracking-[0.2em] mb-6 flex items-center gap-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> Domains of Integration
+          {/* Domain Mastery */}
+          <div className="space-y-6">
+            <h2 className="text-xs font-medium text-stone-500 uppercase tracking-[0.2em] flex items-center gap-2.5">
+              <span className="w-1 h-1 rounded-full bg-amber-600 shrink-0" />
+              Domains of Integration
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+              {(Object.keys(moduleConfigs) as ILPGraphCategory[]).map((category) => {
+                const config = moduleConfigs[category];
+                return (
+                  <ModulePod
+                    key={category}
+                    id={category}
+                    name={config.name}
+                    description={config.description}
+                    icon={config.icon}
+                    mastery={moduleMasteries[category]}
+                    color={config.color}
+                    isSelected={selectedCategory === category}
+                    onSelect={() => setSelectedCategory(category)}
+                  />
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Concepts + Session Config */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+
+            {/* LEFT: Concepts */}
+            <div className="space-y-4">
+              <h2 className="text-xs font-medium text-stone-500 uppercase tracking-[0.2em] flex items-center gap-2.5">
+                <span className="w-1 h-1 rounded-full bg-amber-600 shrink-0" />
+                {moduleConfigs[selectedCategory].name} Concepts
               </h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {(Object.keys(moduleConfigs) as ILPGraphCategory[]).map((category) => {
-                  const config = moduleConfigs[category];
-                  return (
-                    <ModulePod
-                      key={category}
-                      id={category}
-                      name={config.name}
-                      description={config.description}
-                      icon={config.icon}
-                      mastery={moduleMasteries[category]}
-                      color={config.color}
-                      isSelected={selectedCategory === category}
-                      onSelect={() => setSelectedCategory(category)}
-                    />
-                  );
-                })}
-              </div>
+              <ConceptMasteryGrid
+                category={selectedCategory}
+                color={moduleConfigs[selectedCategory].color.primary}
+              />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 pt-4">
-              {/* LEFT: Concepts */}
-              <div className="space-y-6">
-                <h2 className="text-sm font-bold text-stone-500 uppercase tracking-[0.2em] flex items-center gap-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> {moduleConfigs[selectedCategory].name} Concepts
-                </h2>
-                <ConceptMasteryGrid
-                  category={selectedCategory}
-                  color={moduleConfigs[selectedCategory].color.primary}
-                />
+            {/* RIGHT: Session Config */}
+            <div className="bg-stone-900/30 p-5 sm:p-7 rounded-2xl border border-stone-800/40 space-y-7">
+
+              {/* Difficulty */}
+              <div className="space-y-3">
+                <h3 className="text-[11px] font-medium text-stone-400 uppercase tracking-widest flex items-center gap-2">
+                  <Target size={13} className="shrink-0" />
+                  Depth Level
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['beginner', 'intermediate', 'advanced', 'ultra'] as DifficultyLevel[]).map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => setSelectedDifficulty(d)}
+                      className={`px-3 py-2.5 rounded-lg text-left transition-all border ${
+                        selectedDifficulty === d
+                          ? 'bg-stone-800 border-stone-600 text-amber-400'
+                          : 'bg-stone-900/60 border-stone-800/60 text-stone-500 hover:text-stone-300 hover:border-stone-700'
+                      }`}
+                    >
+                      <div className="text-[11px] font-medium leading-none truncate">
+                        {depthLabels[d]}
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* RIGHT: Session Config */}
-              <div className="space-y-10 bg-stone-900/20 p-4 sm:p-8 rounded-2xl border border-stone-800/30">
-                <div className="space-y-4">
-                  <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest flex items-center gap-2">
-                    <Target size={14} /> Difficulty Level
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(['beginner', 'intermediate', 'advanced', 'ultra'] as DifficultyLevel[]).map((d) => (
+              {/* Session Length */}
+              <div className="space-y-3">
+                <h3 className="text-[11px] font-medium text-stone-400 uppercase tracking-widest flex items-center gap-2">
+                  <PlayCircle size={13} className="shrink-0" />
+                  Questions
+                </h3>
+                <div className="grid grid-cols-4 gap-2">
+                  {[5, 10, 15, 20].map((num) => {
+                    const isDisabled = num > availableQuestionCount;
+                    return (
                       <button
-                        key={d}
-                        onClick={() => setSelectedDifficulty(d)}
-                        className={`px-4 py-3 rounded-lg text-left transition-all border ${selectedDifficulty === d ? 'bg-stone-800 border-stone-600 text-amber-500' : 'bg-stone-900/50 border-stone-800/50 text-stone-500 hover:text-stone-300'}`}
+                        key={num}
+                        disabled={isDisabled}
+                        onClick={() => setNumQuestions(num)}
+                        className={`py-2 rounded-lg text-sm font-mono transition-all border ${
+                          isDisabled ? 'opacity-25 cursor-not-allowed border-stone-800/40 text-stone-700' : ''
+                        } ${
+                          numQuestions === num && !isDisabled
+                            ? 'bg-stone-800 border-stone-600 text-amber-400'
+                            : !isDisabled
+                            ? 'bg-stone-900/60 border-stone-800/60 text-stone-500 hover:text-stone-300 hover:border-stone-700'
+                            : ''
+                        }`}
                       >
-                        <div className="text-xs font-bold uppercase tracking-tighter">{depthLabels[d].label}</div>
+                        {num}
                       </button>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-
-                <div className="space-y-4">
-                  <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest flex items-center gap-2">
-                    <PlayCircle size={14} /> Session Length
-                  </h3>
-                  <div className="grid grid-cols-4 gap-2">
-                    {[5, 10, 15, 20].map((num) => {
-                      const isDisabled = num > availableQuestionCount;
-                      return (
-                        <button
-                          key={num}
-                          disabled={isDisabled}
-                          onClick={() => setNumQuestions(num)}
-                          className={`py-2 px-1 rounded-md text-sm font-mono transition-all border ${isDisabled ? 'opacity-30 cursor-not-allowed' : ''} ${numQuestions === num && !isDisabled ? 'bg-stone-800 border-stone-600 text-amber-500' : 'bg-stone-900/50 border-stone-800/50 text-stone-500'}`}
-                        >
-                          {num}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleStartQuiz}
-                  disabled={availableQuestionCount === 0 || isLoading}
-                  className="w-full py-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-30 disabled:grayscale transition-all text-black font-bold uppercase tracking-widest text-sm flex items-center justify-center gap-2"
-                >
-                  Begin Practice <ChevronRight size={18} />
-                </button>
               </div>
+
+              {/* Start Button */}
+              <button
+                onClick={handleStartQuiz}
+                disabled={availableQuestionCount === 0 || isLoading}
+                className="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-30 disabled:grayscale transition-all text-stone-950 font-semibold uppercase tracking-widest text-sm flex items-center justify-center gap-2"
+              >
+                Begin Practice <ChevronRight size={16} />
+              </button>
             </div>
           </div>
         </div>
@@ -460,12 +465,14 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
 
       {/* Other Tabs */}
       {activeTab === 'history' && <SessionHistory results={allResults} />}
-      {activeTab === 'arena' && <Leaderboard userXP={gamificationState?.totalXP || 0} userLevel={gamificationState?.level || 1} />}
+      {activeTab === 'arena' && (
+        <Leaderboard userXP={gamificationState?.totalXP || 0} userLevel={gamificationState?.level || 1} />
+      )}
       {activeTab === 'archives' && <LoreLog userLevel={gamificationState?.level || 1} />}
 
       {/* Footer */}
-      <div className="pt-10 border-t border-stone-800/30 flex justify-center">
-        <p className="text-[10px] text-stone-600 uppercase tracking-[0.3em]">
+      <div className="pt-8 border-t border-stone-800/30 flex justify-center">
+        <p className="text-[10px] text-stone-700 uppercase tracking-[0.3em]">
           ILP Knowledge · Integral Life Practice
         </p>
       </div>
