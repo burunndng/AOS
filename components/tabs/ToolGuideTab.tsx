@@ -105,21 +105,18 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
         <AnimatePresence>
           {expandedModuleData && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
               className="max-w-4xl mx-auto"
             >
               <div className="space-y-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-slate-100 mb-2 flex items-center gap-3">
-                    <span className="text-3xl">
-                      {expandedModuleData.tools[0] && React.createElement(getIconComponent(expandedModuleData.tools[0].iconName) || 'div', { size: 32 })}
-                    </span>
+                  <h2 className="text-xl font-serif font-light text-stone-100 mb-1 flex items-center gap-3">
                     {expandedModuleData.label}
                   </h2>
-                  <p className="text-slate-300 text-sm">
+                  <p className="text-stone-400 text-sm">
                     {expandedModuleData.description}
                   </p>
                 </div>
@@ -128,25 +125,24 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
                   {expandedModuleData.tools.map((tool, idx) => (
                     <motion.button
                       key={tool.id}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.05 }}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.04, duration: 0.2 }}
                       onClick={() => handleToolSelect(tool)}
-                      whileHover={{ x: 4 }}
-                      className={`text-left p-4 rounded-lg border bg-slate-800/30 hover:bg-slate-800/60 transition-all group ${tool.id === 'axis'
-                        ? 'border-red-700/40 shadow-[0_0_20px_rgba(108,36,36,0.4)]'
-                        : 'border-slate-700/50 hover:border-slate-600'
+                      className={`text-left p-4 rounded-xl border transition-all group ${tool.id === 'axis'
+                        ? 'bg-stone-900/60 border-red-800/40 shadow-[0_0_16px_rgba(108,36,36,0.3)] hover:border-red-700/60'
+                        : 'bg-stone-900/50 border-stone-800/60 hover:bg-stone-800/60 hover:border-stone-700'
                         }`}
                     >
                       <div className="flex items-start gap-3">
-                        <div className="text-slate-300 group-hover:text-slate-300 transition-colors flex-shrink-0 mt-1">
-                          {React.createElement(getIconComponent(tool.iconName) || 'div', { size: 20 })}
+                        <div className="text-stone-400 group-hover:text-stone-200 transition-colors flex-shrink-0 mt-0.5">
+                          {React.createElement(getIconComponent(tool.iconName) || 'div', { size: 18 })}
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-semibold text-slate-100 text-sm leading-tight">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-medium text-stone-200 text-sm leading-snug group-hover:text-stone-100 transition-colors">
                             {tool.name}
                           </h3>
-                          <p className="text-xs text-slate-300 mt-1 line-clamp-2">
+                          <p className="text-xs text-stone-500 mt-1 line-clamp-2 leading-relaxed">
                             {tool.description}
                           </p>
                         </div>
@@ -177,12 +173,12 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="max-w-4xl mx-auto bg-slate-800/30 border border-slate-700/50 rounded-2xl p-8 text-center space-y-4"
+            className="max-w-4xl mx-auto bg-stone-900/30 border border-stone-800/50 rounded-2xl p-8 text-center space-y-4"
           >
-            <h3 className="text-xl font-bold text-slate-100">
+            <h3 className="text-xl font-serif font-light text-stone-100">
               Explore the Four Domains of Integral Development
             </h3>
-            <p className="text-slate-300 max-w-2xl mx-auto">
+            <p className="text-stone-400 max-w-2xl mx-auto text-sm leading-relaxed">
               Click any module above to see all available tools. Each tool is designed to support specific growth
               edges and transformation goals across mind, shadow, body, and spirit.
             </p>
