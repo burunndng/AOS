@@ -285,6 +285,19 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     axisSynthesisSchema
   );
 
+  // Validate persistentCoreTruths accumulation — never remove prior truths
+  if (previousBrief?.persistentCoreTruths && previousBrief.persistentCoreTruths.length > 0) {
+    const priorTruthsSet = new Set(previousBrief.persistentCoreTruths.map(t => t.toLowerCase()));
+    const newTruthsSet = new Set(result.persistentCoreTruths.map(t => t.toLowerCase()));
+
+    const missingTruths = previousBrief.persistentCoreTruths.filter(t => !newTruthsSet.has(t.toLowerCase()));
+    if (missingTruths.length > 0) {
+      console.warn('[AXIS] persistentCoreTruths lost in synthesis:', missingTruths);
+      // Restore missing truths
+      result.persistentCoreTruths = [...new Set([...result.persistentCoreTruths, ...missingTruths])];
+    }
+  }
+
   return {
     userPatterns: result.userPatterns,
     sessionFindings: result.sessionFindings,
