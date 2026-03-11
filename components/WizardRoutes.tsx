@@ -455,7 +455,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 />
               );
             case 'dbt-coach':
-              return <DBTCoachWizard onClose={() => navigateBack()} />;
+              return <DBTCoachWizard onClose={() => navigateBack()} userId={userId} />;
 
             case 'advaita':
               return (
