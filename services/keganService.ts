@@ -55,9 +55,9 @@ Requirements:
 Return JSON only:
 {
   "options": [
-    "Stage 3 option, written in first person, specific to their dilemma",
-    "Stage 4 option, written in first person, specific to their dilemma",
-    "Stage 5 option, written in first person, specific to their dilemma"
+    "I need to preserve this relationship, so I'll go along with what they want even though part of me disagrees.",
+    "I have to be honest about where I actually stand, even if it creates tension or disappointment.",
+    "I wonder if there's something underneath both of these positions that I'm not seeing yet — some assumption I'm making about what has to happen."
   ]
 }
 
