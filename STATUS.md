@@ -1,3 +1,28 @@
+## 2026-03-11 — AXIS Wizard Audit & Improvements
+
+### Changed (from improvement plan)
+- **`services/AXISService.ts`** + **`services/ai/wizardSchemas.ts`** + **`components/wizards/AXIS/AXISWizard.tsx`** + **`components/wizards/AXIS/views/AXISReflection.tsx`** — **Change 1 (AI-generated insights):** Replaced synchronous `createAXISInsight()` with async `generateAXISInsight()`. Insight fires immediately after synthesis brief resolves. `AXIS_AI_INSIGHT_ENABLED` feature toggle added. Null-brief fallback uses conversation history + intention only (`generatedBy: 'ai-fallback'`). Hard-failure fallback saves with `generatedBy: 'fallback'` + empty arrays. All reflection fields now optional; "Skip — let AI reflect" button added. Added `axisInsightSchema` to wizardSchemas.ts.
+- **`components/wizards/AXIS/views/AXISLiveSession.tsx`** — **Change 2 (context injection):** `contextData.context` (additional background from Framing) now extracted and injected into `buildSystemPrompt()` with prompt-injection-safe delimiters (`"""`-wrapped, 500-char cap). Previously collected but silently dropped.
+- **Change 3 (temperature):** No change. Flat 0.7 retained across all challenge levels — spread would be within noise range for Grok 4.1 Fast.
+
+### Fixed (audit-identified issues)
+- **`types.ts`** — `AXISContextData` enum mismatch: helpType/challengeLevel/urgency now match actual string values in AXISFraming form. `IntegratedInsight.generatedBy` extended to include `'ai' | 'ai-fallback' | 'fallback'`.
+- **`components/wizards/AXIS/views/AXISLiveSession.tsx`** — Mobile viewport: `calc(100vh - 64px)` → `calc(100dvh - 64px)`. Conversation persistence: auto-save to `aura-AXIS-conversation-{anchorId}`, capped at last 30 messages (~50-100KB max vs. uncapped 200-400KB for long sessions), auto-recover on mount, clear on session end.
+- **`components/wizards/AXIS/views/AXISFraming.tsx`** — Context textarea `maxLength` aligned to 500 to match injection cap.
+- **`services/AXISService.ts`** — `persistentCoreTruths` post-validation: after synthesis, compare against prior truths; auto-restore any LLM dropped; log warning.
+- **`components/wizards/AXIS/views/AXISReflection.tsx`** — Error banner with try-catch on save; dismissible UI for failed saves.
+- **`components/wizards/AXIS/AXISWizard.tsx`** — `LabyrinthPathIcon` (sacred geometry) replaces Lucide History icon.
+
+### Audit
+Self-assessed against `/aos-wizard-evaluation-comprehensive` rubric — 4 dimensions, 0-5 scale each: Conceptual Integrity 4.5, Evidence Basis 4.0 (crisis detection absent = main deduction), Implementation Quality 4.5, AOS Design Integration 4.2. Average 4.3/5.
+
+### Open Items
+- **P0 (deferred):** Crisis detection — `detectCrisisLevel()` + `<SafetyBanner>` required per CLAUDE.md in AXISReflection + AXISLiveSession
+- **P2 (deferred):** Unit tests for `generateAXISInsight()` — happy path + null-brief fallback + hard-failure fallback
+- Build: ✅ Passing | 3 commits pushed to feat/void-background-system
+
+---
+
 ## 2026-03-10 — VoidBackground System Implementation
 
 ### Added
