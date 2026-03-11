@@ -186,9 +186,14 @@ export default function AXISReflection({ session, anchorMode, insightGenerating,
         placeholder="What are you now noticing on your own that AXIS used to surface for you?"
       />
 
-      {/* Generating indicator */}
+      {/* Generating indicator — shown prominently above footer when insight is still resolving */}
       {insightGenerating && (
-        <p className="text-xs text-stone-500 italic text-center">Generating insight…</p>
+        <div className="flex items-center gap-2 px-4 py-3 bg-violet-500/10 border border-violet-500/20 rounded-xl text-sm text-violet-400">
+          <svg className="animate-spin shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+          </svg>
+          <span>Generating insight from your session — you can write or skip once it's ready.</span>
+        </div>
       )}
 
       {/* Footer */}
@@ -203,14 +208,15 @@ export default function AXISReflection({ session, anchorMode, insightGenerating,
           {onSkip && (
             <button
               onClick={handleSkip}
-              className="px-4 py-2.5 rounded-xl text-sm text-stone-500 hover:text-stone-300 hover:bg-stone-800/40 transition-all"
+              disabled={insightGenerating}
+              className="px-4 py-2.5 rounded-xl text-sm text-stone-500 hover:text-stone-300 hover:bg-stone-800/40 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
               Skip — let AI reflect
             </button>
           )}
           <button
             onClick={handleContinue}
-            disabled={!hasAnyContent}
+            disabled={!hasAnyContent || insightGenerating}
             className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20"
           >
             Save Reflection
