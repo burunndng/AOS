@@ -1,3 +1,20 @@
+## 2026-03-11 — AXIS Wizard Audit & P1 Improvements
+
+### Fixed
+- **`types.ts`** — `AXISContextData` enum mismatch: helpType/challengeLevel/urgency now match actual string values used in AXISFraming form (`'Analysis & clarity'`, `'Gentle & supportive'`, etc. instead of abstract enums).
+- **`components/wizards/AXIS/views/AXISLiveSession.tsx`** — Mobile viewport fix: `calc(100vh - 64px)` → `calc(100dvh - 64px)` prevents layout shift when mobile keyboard appears. Added conversation persistence: auto-save messages to localStorage key `aura-AXIS-conversation-{anchorId}` on every message, auto-recover on mount, clear on session end.
+- **`services/AXISService.ts`** — Enforce `persistentCoreTruths` immutability: after synthesis generation, validate that all prior session truths are present; auto-restore missing truths with warning log if LLM dropped them.
+- **`components/wizards/AXIS/views/AXISReflection.tsx`** — Add error banner with try-catch wrapper on save. User now sees dismissible error UI if reflection save fails instead of silent failure.
+- **`components/wizards/AXIS/AXISWizard.tsx`** — Replace History icon with `LabyrinthPathIcon` (sacred geometry) for visual coherence with Alchemical Void aesthetic.
+
+### Audit Summary
+Comprehensive 4-dimensional audit performed (Conceptual Integrity 4.5, Evidence Basis 4.0, Implementation Quality 4.5, AOS Design Integration 4.2 = **4.3/5 overall**).
+- P0 blocker identified: Crisis detection missing (detectCrisisLevel + SafetyBanner required per CLAUDE.md for Shadow/Spirit content) — deferred for next session
+- P1 fixes implemented: type alignment, mobile responsiveness, data persistence, integrity validation, error UX, visual integration
+- Build: ✅ Passing | 2 commits pushed to feat/void-background-system
+
+---
+
 ## 2026-03-10 — VoidBackground System Implementation
 
 ### Added

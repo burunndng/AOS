@@ -17,6 +17,18 @@ What: Neutrals must be hue-tinted toward the primary module hue (e.g., cyan-tint
 Where: `theme.ts` neutral palette (now #737385 with cyan tint instead of #737373)
 Reuse when: Pairing neutral text/borders with saturated accent colors — adjust gray H to match primary module by ~5-10° tint.
 
+## AI & Insight Generation
+
+### [Async insight generation fires immediately after synthesis brief; reflection is enrichment not blocker — 2026-03-11]
+What: In AXIS wizard, `generateAXISInsight()` fires the moment synthesis brief resolves (while user is still reading synthesis screen). By the time user reaches reflection screen, insight already exists. Reflection fields (salience, delta, residue) become optional enrichment: if filled, merged into stored insight; if skipped, insight saves as-is with "let AI reflect" UX pattern.
+Where: `services/AXISService.ts` (generateAXISInsight), `components/wizards/AXIS/AXISWizard.tsx` (handleSynthesisComplete + handleReflectionComplete), `components/wizards/AXIS/views/AXISReflection.tsx`
+Reuse when: Async AI pipelines where final output depends on intermediate results but user attention is elsewhere. Fire second-stage generation during user's interaction with first stage; don't wait for explicit confirmation. Enrichment pattern avoids blocking UX while preserving user agency.
+
+### [persistentCoreTruths accumulation requires post-generation validation — 2026-03-11]
+What: LLM synthesis prompt says "MUST carry all prior truths forward — only add, never remove", but LLM can violate this if context is tight or token limit is hit. Post-validation (comparing prior truths case-insensitively against new truths) detects missing truths; auto-restore with warning log prevents silent data loss across sessions.
+Where: `services/AXISService.ts` generateSynthesisBrief (lines 288-300)
+Reuse when: Any accumulating state in AI-generated output (knowledge bases, confirmed facts, user preferences) — always post-validate against prior state even if prompt says "never remove".
+
 ## Database Patterns
 
 ### [Use database triggers for atomic counter maintenance — 2026-03-08]
