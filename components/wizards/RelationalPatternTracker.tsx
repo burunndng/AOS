@@ -209,7 +209,12 @@ ${draft.integrationReflection}
         sessionReport,
         sessionSummary: draft.integrationReflection.substring(0, 150) + '...',
         userId: user?.id,
-        availablePractices: []
+        availablePractices: [],
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
       });
 
       if (insight) {

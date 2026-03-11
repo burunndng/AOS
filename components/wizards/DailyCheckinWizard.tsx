@@ -318,6 +318,11 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
           availablePractices: Object.values(practices).flatMap(cat =>
             Array.isArray(cat) ? cat.map(p => ({ id: p.id, name: p.name })) : []
           ),
+          dataContext: {
+            totalSessions: 1,
+            sessionsInLastWeek: 1,
+            existingInsights: 0,
+          },
         });
       } catch (err) {
         console.error('[DailyCheckin] Insight generation failed:', err);

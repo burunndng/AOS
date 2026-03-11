@@ -375,7 +375,12 @@ export default function SchemaDetectiveWizard({
         sessionReport: `Completed tests: ${completedTests.join(', ')}\\nActivated schemas: ${schemas || 'none'}`,
         sessionSummary: `Schema therapy assessment with ${completedTests.length} tests`,
         userId: userId || 'anonymous',
-        availablePractices: Object.values(practices).flatMap(cat => Array.isArray(cat) ? cat.map(p => ({ id: p.id, name: p.name })) : [])
+        availablePractices: Object.values(practices).flatMap(cat => Array.isArray(cat) ? cat.map(p => ({ id: p.id, name: p.name })) : []),
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
       });
       setIntegratedInsights(prev => [...prev, insight]);
     } catch {}
