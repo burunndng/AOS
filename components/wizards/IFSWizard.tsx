@@ -146,14 +146,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isClosing, setIsClosing] = useState(false); // Track if user clicked FINISH and wizard is closing
   const [priorSessions, setPriorSessions] = useState<any[]>([]);
   const [showPriorSessions, setShowPriorSessions] = useState(false);
-
-  useEffect(() => {
-    if (!hasStartedSession && userId) {
-      wizardSessionService.getSessionsByType(userId, 'IFS Session').then(sessions => {
-        setPriorSessions(sessions.slice(0, 5));
-      });
-    }
-  }, [hasStartedSession, userId]);
   const [phaseGuideDismissed, setPhaseGuideDismissed] = useState(false); // Task 1: Phase guide dismissal
   const [unburdenRelease, setUnburdenRelease] = useState(''); // Task 5: Unburdening ritual fields
   const [unburdenElement, setUnburdenElement] = useState('light');
@@ -162,6 +154,14 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [unburdenReady, setUnburdenReady] = useState(false); // Readiness gate before ritual
   const [voiceIOError, setVoiceIOError] = useState<string | null>(null);
   const [voiceMode, setVoiceMode] = useState<'text' | 'voice'>('text');
+
+  useEffect(() => {
+    if (!hasStartedSession && userId) {
+      wizardSessionService.getSessionsByType(userId, 'IFS Session').then(sessions => {
+        setPriorSessions(sessions.slice(0, 5));
+      });
+    }
+  }, [hasStartedSession, userId]);
 
   const voiceIO = useVoiceIO({
     onTranscript: (text) => sendText(text),
