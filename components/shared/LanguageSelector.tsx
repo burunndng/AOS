@@ -102,7 +102,7 @@ export default function LanguageSelector() {
       {open && (
         <div
           role="listbox"
-          className="absolute bottom-full left-0 mb-1 w-full rounded-xl z-50"
+          className="absolute top-full left-0 mt-1 w-full rounded-xl z-50"
           style={{
             background: 'rgba(15,5,10,0.98)',
             border: '1px solid rgba(173,1,78,0.4)',
