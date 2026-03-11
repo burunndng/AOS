@@ -56,6 +56,8 @@ interface NavSidebarProps {
     hasUnlockedFlabbergaster?: boolean;
     isOpen?: boolean; // External control for mobile drawer
     onToggle?: () => void; // External toggle handler
+    isAdmin?: boolean;
+    onOpenAdmin?: () => void;
 }
 
 // Map section headers to their hub tab IDs (matching mobile bottom nav structure)
@@ -317,7 +319,7 @@ const NavGroup: React.FC<NavGroupProps> = ({ group, items, isCollapsed, onToggle
 };
 
 
-export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport, onImport, onReset, onSummonFlabbergaster, hasUnlockedFlabbergaster = false, isOpen, onToggle }: NavSidebarProps) {
+export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport, onImport, onReset, onSummonFlabbergaster, hasUnlockedFlabbergaster = false, isOpen, onToggle, isAdmin, onOpenAdmin }: NavSidebarProps) {
     const [clickCount, setClickCount] = React.useState(0);
     const clickTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
@@ -567,6 +569,19 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                             {/* Auth Profile Menu */}
                             <UserProfileMenu />
+
+                            {/* Admin Panel — only visible to admins */}
+                            {isAdmin && onOpenAdmin && (
+                                <button
+                                    onClick={() => { onOpenAdmin(); setIsMobileMenuOpen(false); }}
+                                    className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-red-400 hover:text-red-300 hover:bg-red-900/20 hover:border hover:border-red-500/40 transition-all duration-500 group touch-target"
+                                    style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)', backdropFilter: 'blur(8px)' }}
+                                >
+                                    <span className="text-base leading-none">⚙️</span>
+                                    <span>Admin Panel</span>
+                                    <span className="ml-auto w-2 h-2 bg-red-500 rounded-full flex-shrink-0" />
+                                </button>
+                            )}
 
                             <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-purple-500/10">
                                 <button onClick={() => setIsTermsOpen(true)} className="text-xs uppercase tracking-wider text-neutral-400 hover:text-neutral-200 transition-colors flex items-center gap-1 min-h-[44px] min-w-[44px] px-2 justify-center">

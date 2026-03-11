@@ -203,9 +203,9 @@ export interface AXISContextData {
   topic: string;
   prompt: string;
   context: string;
-  helpType: 'exploration' | 'problem-solving' | 'reflection' | 'integration';
-  challengeLevel: 'gentle' | 'moderate' | 'rigorous';
-  urgency: 'low' | 'medium' | 'high';
+  helpType: 'Analysis & clarity' | 'Action planning' | 'Validation & support' | "Devil's advocate";
+  challengeLevel: 'Gentle & supportive' | 'Balanced' | 'Push me hard' | 'Socratic only';
+  urgency: 'Long-term exploration' | 'Moderate timeline' | 'This week' | 'Today';
   broaderContext?: string;
   broaderDetails?: string;
   priorBrief?: AXISSynthesisBrief;
@@ -669,7 +669,7 @@ export interface IntegratedInsight {
 
   // Transparency & Lineage Tracking
   lineageId?: string; // Reference to synthesisLineageService lineage record
-  generatedBy?: 'grok' | 'gemini' | 'qwen' | 'user'; // Which AI model generated this insight, or user for AXIS
+  generatedBy?: 'grok' | 'gemini' | 'qwen' | 'user' | 'ai' | 'ai-fallback' | 'fallback'; // Which AI model generated this insight, or user for AXIS
   confidenceScore?: number; // 0-1 confidence in the insight
 }
 
