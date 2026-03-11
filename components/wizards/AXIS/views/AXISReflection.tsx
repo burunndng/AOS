@@ -56,6 +56,7 @@ export default function AXISReflection({ session, anchorMode, insightGenerating,
   const [delta, setDelta] = useState('');
   const [residue, setResidue] = useState('');
   const [selfNoticing, setSelfNoticing] = useState('');
+  const [saveError, setSaveError] = useState<string | null>(null);
   const draftKey = `${DRAFT_STORAGE_PREFIX}${session.id}`;
   const prompts = MODE_PROMPTS[anchorMode ?? 'default'];
 
@@ -88,15 +89,22 @@ export default function AXISReflection({ session, anchorMode, insightGenerating,
 
   const hasAnyContent = salience.trim().length > 0 || delta.trim().length > 0 || residue.trim().length > 0 || selfNoticing.trim().length > 0;
 
-  const handleContinue = () => {
-    // Clear draft on success
-    localStorage.removeItem(draftKey);
-    onComplete({
-      salience: salience.trim() || '—',
-      delta: delta.trim() || undefined,
-      residue: residue.trim() || undefined,
-      selfNoticing: selfNoticing.trim() || undefined,
-    });
+  const handleContinue = async () => {
+    try {
+      // Clear draft on success
+      localStorage.removeItem(draftKey);
+      setSaveError(null);
+      onComplete({
+        salience: salience.trim() || '—',
+        delta: delta.trim() || undefined,
+        residue: residue.trim() || undefined,
+        selfNoticing: selfNoticing.trim() || undefined,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to save reflection';
+      setSaveError(message);
+      console.error('[AXISReflection] Save failed:', error);
+    }
   };
 
   const handleSkip = () => {
@@ -126,6 +134,21 @@ export default function AXISReflection({ session, anchorMode, insightGenerating,
 
   return (
     <div className="space-y-6">
+      {/* Error banner */}
+      {saveError && (
+        <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded text-rose-400 text-sm">
+          <div className="flex items-center justify-between">
+            <span>{saveError}</span>
+            <button
+              onClick={() => setSaveError(null)}
+              className="ml-2 underline hover:no-underline text-xs"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Chapter heading */}
       <div className="text-center mb-2">
         <div className="inline-block text-violet-400/60 mb-3"><BookOpen size={44} /></div>
