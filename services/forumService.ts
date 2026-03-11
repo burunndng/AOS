@@ -162,12 +162,13 @@ export const getThread = async (
       return null;
     }
 
-    // Increment view count (skip for internal refetches to avoid inflation)
+    // Increment view count via RPC (bypasses RLS owner restriction on UPDATE)
     if (!skipViewCount) {
-      await (supabase as any)
-        .from('forum_threads')
-        .update({ view_count: ((threadData as any).view_count || 0) + 1 })
-        .eq('id', threadId);
+      try {
+        await (supabase as any).rpc('increment_thread_view_count', { thread_id_param: threadId });
+      } catch {
+        // Non-fatal — view count is cosmetic
+      }
     }
 
     // Fetch posts
@@ -385,7 +386,7 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
       return null;
     }
 
-    // Create post
+    // Create post — include explicit defaults for columns that may lack DB-level defaults
     const { data, error } = await (supabase as any)
       .from('forum_posts')
       .insert([
@@ -393,6 +394,9 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
           thread_id: input.thread_id,
           user_id: userData.user.id,
           content: input.content,
+          is_edited: false,
+          likes_count: 0,
+          is_deleted: false,
         },
       ])
       .select()
@@ -403,18 +407,12 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
       return null;
     }
 
-    // Increment reply_count on parent thread
-    const { data: threadRow } = await (supabase as any)
-      .from('forum_threads')
-      .select('reply_count')
-      .eq('id', input.thread_id)
-      .single();
-
-    if (threadRow) {
-      await (supabase as any)
-        .from('forum_threads')
-        .update({ reply_count: (threadRow.reply_count || 0) + 1 })
-        .eq('id', input.thread_id);
+    // Increment reply_count via RPC (bypasses RLS owner restriction on UPDATE)
+    // Falls back gracefully if the function doesn't exist yet — trigger will handle it
+    try {
+      await (supabase as any).rpc('increment_thread_reply_count', { thread_id_param: input.thread_id });
+    } catch {
+      // Non-fatal: a database trigger on forum_posts handles this automatically
     }
 
     // Parse @mentions and send notifications (async, non-blocking)
