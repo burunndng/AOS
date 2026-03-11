@@ -4,7 +4,7 @@ import type { AdminUserRow } from '../types';
 export async function fetchAllUsers(): Promise<AdminUserRow[]> {
   const { data, error } = await supabase
     .from('user_profiles')
-    .select('id, display_name, preferences, is_admin, created_at')
+    .select('id, email, display_name, preferences, is_admin, created_at')
     .order('created_at', { ascending: false });
 
   if (error) {

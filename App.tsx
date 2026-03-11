@@ -238,6 +238,8 @@ function AuraApp() {
           onReset={() => { if (window.confirm('Reset all data?')) localStorage.clear(); window.location.reload(); }}
           onSummonFlabbergaster={modals.onSummonFlabbergaster}
           hasUnlockedFlabbergaster={modals.hasUnlockedFlabbergaster}
+          isAdmin={isAdmin}
+          onOpenAdmin={() => setShowAdminPanel(true)}
         />
       </div>
 
