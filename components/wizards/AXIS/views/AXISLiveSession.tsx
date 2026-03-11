@@ -336,7 +336,10 @@ export default function AXISLiveSession({
     if (messages.length > 0) {
       const draftKey = `aura-AXIS-conversation-${anchor.id}`;
       try {
-        localStorage.setItem(draftKey, JSON.stringify(messages));
+        // Cap at last 30 messages to prevent localStorage size issues
+        // (50-turn sessions can reach 200-400KB; recovery needs orientation, not full history)
+        const messagesToSave = messages.length > 30 ? messages.slice(-30) : messages;
+        localStorage.setItem(draftKey, JSON.stringify(messagesToSave));
       } catch (e) {
         console.error('[AXISLiveSession] Failed to save conversation:', e);
       }
