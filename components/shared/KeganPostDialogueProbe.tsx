@@ -141,6 +141,11 @@ export default function KeganPostDialogueProbe({
     try {
       // Update the current exchange with the user's response
       const updatedExchanges = [...probeSession.exchanges];
+      if (currentProbeIndex >= updatedExchanges.length) {
+        console.error(`Probe index ${currentProbeIndex} out of bounds. Exchanges length: ${updatedExchanges.length}`);
+        setIsAnalyzing(false);
+        return;
+      }
       const currentExchange = updatedExchanges[currentProbeIndex];
       currentExchange.userResponse = userResponse;
 
