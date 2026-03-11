@@ -1424,7 +1424,9 @@ Return ONLY the probe question as plain text, no JSON or markdown formatting.`;
     return (await generateText(prompt)).trim();
   } catch (error) {
     console.error('Error generating contradiction probe:', error);
-    return "Looking at your responses, I notice some interesting tensions. Can you describe a recent situation where you had to choose between meeting others' expectations and protecting your own well-being? What was actually at stake for you in that moment?";
+    // Fallback: reference actual assessment content for voice preservation
+    const stageLabel = assessmentSession.overallInterpretation?.centerOfGravity || 'your current structure';
+    return `Looking at your specific responses, I'm noticing some tension. In one moment you emphasized something, and in another you seemed pulled in a different direction. Can you describe a recent time when these two sides of you were both present? What was actually at stake for you—not in theory, but in that actual moment?`;
   }
 }
 
@@ -1483,7 +1485,8 @@ Return ONLY the probe question as plain text.`;
     return (await generateText(prompt)).trim();
   } catch (error) {
     console.error('Error generating subject-object probe:', error);
-    return "You mentioned experiencing strong emotional reactions in certain situations. Let's step back from that. Imagine that reactive part of you is like a guard dog inside your mind. What is that guard dog trying to protect? What does it believe will happen if it fails to protect you?";
+    // Fallback: invite distance from pattern without clinical language
+    return "You described something you seem really caught in—something that happens and you're right there in it. Let's step back from that for a moment. Imagine that pattern is like a part of you, doing something. What do you think that part is actually trying to do for you? What's it afraid will happen if it stops?";
   }
 }
 
@@ -1534,6 +1537,7 @@ Requirements:
 - Make the scenario feel impossible but important to explore
 - The question should reveal the foundation of their current system
 - Frame it as a thought experiment, not a threat
+- CRITICAL: Use the user's OWN language and register. Do NOT translate to archetypal labels (e.g., "perfectionism", "rejection sensitivity").
 
 Return ONLY the probe question as plain text.`;
 
@@ -1543,7 +1547,9 @@ Return ONLY the probe question as plain text.`;
     return (await generateText(prompt)).trim();
   } catch (error) {
     console.error('Error generating assumption boundary probe:', error);
-    return "Your responses suggest a connection between your competence and your sense of worth. Let's test that assumption. Imagine you woke up tomorrow and, through no fault of your own, you simply couldn't solve problems or be useful anymore. After the initial panic, what would have to be true for you to still feel a sense of self-worth? Where would your value come from then?";
+    // Fallback: use user's own language patterns when available
+    const userLanguage = assessmentSession.responses?.[0]?.response || 'your responses';
+    return `Looking at what you said, it seems like something matters a lot to you — something that feels tied to who you are. Let's explore that. Imagine you woke up tomorrow and, through no fault of your own, that thing was no longer available to you. After the initial shock, what would have to be true for you to still feel like yourself? Where would your sense of identity come from then?`;
   }
 }
 

@@ -109,7 +109,7 @@ export default function KeganAssessmentWizard({
   // ── Dilemma options ────────────────────────────────────────────────────────
 
   const handleDilemmaSubmit = useCallback(async () => {
-    if (!dilemmaInput.trim()) return;
+    if (!dilemmaInput.trim() || loadingOptions) return;
     setLoadingOptions(true);
     try {
       const opts = await generateKeganDilemmaOptions(dilemmaInput.trim());
@@ -117,7 +117,7 @@ export default function KeganAssessmentWizard({
     } finally {
       setLoadingOptions(false);
     }
-  }, [dilemmaInput]);
+  }, [dilemmaInput, loadingOptions]);
 
   const handleOptionSelect = useCallback(async (idx: number) => {
     setSelectedOptionIndex(idx);
