@@ -1119,7 +1119,7 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
             session_id: session.id,
             type: 'shadow_journaling',
             content: session,
-            created_at: session.date,
+            created_at: session.createdAt,
           });
         } catch (error) {
           console.error('[Shadow Journaling] Failed to save session:', error);

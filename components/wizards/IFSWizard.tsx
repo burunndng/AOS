@@ -792,12 +792,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setVoiceMode('voice');
     } catch (err) {
       console.error('[IFS] Voice session start error:', err);
-      onError?.('Failed to start voice mode');
     }
   };
 
   const stopVoiceSession = () => {
-    voiceIO.voiceIO.stopRecording();
+    voiceIO.stopRecording();
     setVoiceMode('text');
   };
 

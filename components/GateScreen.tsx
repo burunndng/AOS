@@ -52,7 +52,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const transitionedRef = useRef(false);
   const mouse = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const frameControl = useRef({ frame: 0, skip: false });

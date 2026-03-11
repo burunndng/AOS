@@ -76,7 +76,7 @@ const DAILY_COMMENT_MIN = 50;
 // Module-level promise — resolved once, reused on every call
 const adminServicePromise = import('./adminService');
 
-async function getBotConfig(): Promise<{ posts_per_day: number; active_persona_ids: string[] }> {
+async function getBotConfig(): Promise<any> {
   const { getBotConfigFromDB } = await adminServicePromise;
   return getBotConfigFromDB();
 }

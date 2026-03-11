@@ -7,6 +7,7 @@ import { generateOpenRouterResponse, buildMessagesWithSystem } from '../../servi
 import { useInsightsContext as useInsights } from '../../contexts/InsightsContext';
 import { useAuth } from '../../contexts/AuthContext';
 import type { IntegratedInsight } from '../../types';
+import { generateInsightFromSession } from '../../services/insightGenerator';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -68,7 +69,6 @@ const WIZARD_KEY = 'aura-draft-relational-pattern-tracker';
 
 export default function RelationalPatternTracker({ isOpen, onClose }: Props) {
   const { user } = useAuth();
-  const { generateInsight } = useInsights();
   
   const [draft, updateDraft, , clearDraft] = useWizardDraft<RelationalPatternTrackerSession>(
     WIZARD_KEY,
@@ -202,13 +202,15 @@ User's Final Integration Reflection:
 ${draft.integrationReflection}
       `.trim();
 
-      const insight = await generateInsight(
-        'Relational Pattern',
-        draft.id,
-        `Relational Pattern Tracking (${new Date().toLocaleDateString()})`,
+      const insight = await generateInsightFromSession({
+        wizardType: 'Relational Pattern Tracker' as any,
+        sessionId: draft.id,
+        sessionName: `Relational Pattern Tracking (${new Date().toLocaleDateString()})`,
         sessionReport,
-        draft.integrationReflection.substring(0, 150) + '...'
-      );
+        sessionSummary: draft.integrationReflection.substring(0, 150) + '...',
+        userId: user?.id,
+        availablePractices: []
+      });
 
       if (insight) {
         updateDraft({ linkedInsightId: insight.id });
