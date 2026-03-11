@@ -45,11 +45,13 @@ const MODE_PROMPTS: Record<AXISAnchorMode | 'default', { salience: string; delta
 interface AXISReflectionProps {
   session: AXISSession;
   anchorMode?: AXISAnchorMode;
+  insightGenerating?: boolean;
   onComplete: (reflection: AXISReflection) => void;
+  onSkip?: () => void;
   onBack: () => void;
 }
 
-export default function AXISReflection({ session, anchorMode, onComplete, onBack }: AXISReflectionProps) {
+export default function AXISReflection({ session, anchorMode, insightGenerating, onComplete, onSkip, onBack }: AXISReflectionProps) {
   const [salience, setSalience] = useState('');
   const [delta, setDelta] = useState('');
   const [residue, setResidue] = useState('');
@@ -84,19 +86,22 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
     }
   }, [salience, delta, residue, selfNoticing, draftKey]);
 
-  const canContinue = salience.trim().length > 0;
+  const hasAnyContent = salience.trim().length > 0 || delta.trim().length > 0 || residue.trim().length > 0 || selfNoticing.trim().length > 0;
 
   const handleContinue = () => {
-    if (canContinue) {
-      // Clear draft on success
-      localStorage.removeItem(draftKey);
-      onComplete({
-        salience: salience.trim(),
-        delta: delta.trim() || undefined,
-        residue: residue.trim() || undefined,
-        selfNoticing: selfNoticing.trim() || undefined,
-      });
-    }
+    // Clear draft on success
+    localStorage.removeItem(draftKey);
+    onComplete({
+      salience: salience.trim() || '—',
+      delta: delta.trim() || undefined,
+      residue: residue.trim() || undefined,
+      selfNoticing: selfNoticing.trim() || undefined,
+    });
+  };
+
+  const handleSkip = () => {
+    localStorage.removeItem(draftKey);
+    onSkip?.();
   };
 
   const FieldBlock = ({ label, required, value, onChange, placeholder, rows = 3 }: {
@@ -158,6 +163,11 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
         placeholder="What are you now noticing on your own that AXIS used to surface for you?"
       />
 
+      {/* Generating indicator */}
+      {insightGenerating && (
+        <p className="text-xs text-stone-500 italic text-center">Generating insight…</p>
+      )}
+
       {/* Footer */}
       <div className="flex items-center justify-between pt-4 border-t border-stone-800/60">
         <button
@@ -166,13 +176,23 @@ export default function AXISReflection({ session, anchorMode, onComplete, onBack
         >
           <ChevronLeft size={16} /> Back
         </button>
-        <button
-          onClick={handleContinue}
-          disabled={!canContinue}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20"
-        >
-          Save Reflection
-        </button>
+        <div className="flex items-center gap-2">
+          {onSkip && (
+            <button
+              onClick={handleSkip}
+              className="px-4 py-2.5 rounded-xl text-sm text-stone-500 hover:text-stone-300 hover:bg-stone-800/40 transition-all"
+            >
+              Skip — let AI reflect
+            </button>
+          )}
+          <button
+            onClick={handleContinue}
+            disabled={!hasAnyContent}
+            className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20"
+          >
+            Save Reflection
+          </button>
+        </div>
       </div>
     </div>
   );

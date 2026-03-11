@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { ForumThreadWithPosts, ForumPost } from '../../types';
 import { getThread, createPost, updatePost, deletePost } from '../../services/forumService';
-import { getCurrentUser, supabase } from '../../services/supabaseClient';
+import { supabase } from '../../services/supabaseClient';
 import { forumAIService } from '../../services/forumAIService';
 import { flagPost } from '../../services/forumModerationService';
 import { detectCrisisLevel, CrisisLevel } from '../../utils/crisisDetection';
@@ -34,7 +34,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
   const replyTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [posting, setPosting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const currentUserId = user?.id ?? null;
   const [showPreview, setShowPreview] = useState(false);
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
   const [crisisConfirmed, setCrisisConfirmed] = useState(false);
@@ -63,22 +63,6 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
     } catch { /* quota exceeded — ignore */ }
   }, [replyContent, draftKey]);
 
-  // Get current user
-  useEffect(() => {
-    const loadUser = async () => {
-      let userId: string | null = null;
-      try {
-        const user = await getCurrentUser();
-        userId = user?.id || null;
-      } catch (err) {
-        console.warn('[ThreadView] Could not get current user:', err);
-      }
-      if (isMounted.current) {
-        setCurrentUserId(userId);
-      }
-    };
-    loadUser();
-  }, []);
 
   // Load thread + mark as read
   useEffect(() => {

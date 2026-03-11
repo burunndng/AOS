@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { KeganAssessmentSession, KeganProbeSession, KeganProbeExchange, KeganProbeType } from '../../types.ts';
 import { X, Send, Download, Brain, ChevronRight } from 'lucide-react';
 import * as aiService from '../../services/aiService.ts';
@@ -75,7 +75,7 @@ export default function KeganPostDialogueProbe({
     await generateNextProbe();
   };
 
-  const generateNextProbe = async () => {
+  const generateNextProbe = useCallback(async () => {
     if (currentProbeIndex >= PROBE_SEQUENCE.length) {
       // All probes complete, generate integrated insights
       await handleComplete();
@@ -128,7 +128,7 @@ export default function KeganPostDialogueProbe({
     } finally {
       setIsGenerating(false);
     }
-  };
+  }, [currentProbeIndex, assessmentSession]);
 
   const handleSend = async () => {
     if (!inputText.trim() || isAnalyzing) return;
@@ -191,7 +191,7 @@ export default function KeganPostDialogueProbe({
     if (!showIntro && currentProbeIndex < PROBE_SEQUENCE.length && currentProbeIndex > 0) {
       generateNextProbe();
     }
-  }, [currentProbeIndex]);
+  }, [currentProbeIndex, generateNextProbe, showIntro]);
 
   const handleComplete = async () => {
     setIsAnalyzing(true);

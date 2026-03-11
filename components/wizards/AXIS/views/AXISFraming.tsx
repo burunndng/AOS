@@ -12,7 +12,7 @@ import type { AXISSynthesisBrief } from '../../../../types';
 
 const MAX_TOPIC_LENGTH = 100;
 const MAX_PROMPT_LENGTH = 800;
-const MAX_CONTEXT_LENGTH = 300;
+const MAX_CONTEXT_LENGTH = 500;
 const DRAFT_STORAGE_KEY = 'aura-AXIS-prompt-draft';
 
 interface AXISFramingProps {
