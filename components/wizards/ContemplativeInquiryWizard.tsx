@@ -518,6 +518,11 @@ function ContemplativeInquiryWizardInner({
           : 'Contemplative inquiry session completed.',
         userId,
         availablePractices,
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
       });
 
       // Store a local summary insight for display (mapped from IntegratedInsight fields)

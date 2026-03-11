@@ -441,6 +441,11 @@ export default function StatesTrainingWizard({
         availablePractices: Object.values(practices).flatMap(category =>
           Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
         ),
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
       });
 
       // Persist insight to context
