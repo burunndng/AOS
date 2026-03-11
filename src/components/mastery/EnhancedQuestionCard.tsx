@@ -150,7 +150,7 @@ export const EnhancedQuestionCard: React.FC<EnhancedQuestionCardProps> = ({
                 </div>
 
                 {/* Answer Text */}
-                <span className={`flex-1 pt-1 ${typography.body} text-stone-200 transition-colors duration-200 ${isSelected && isCorrect ? 'text-green-100' : ''}`}>
+                <span className={`flex-1 pt-0.5 ${typography.body} text-stone-200 transition-colors duration-200 break-words min-w-0 ${isSelected && isCorrect ? 'text-green-100' : ''}`}>
                   {answer.text}
                 </span>
 
