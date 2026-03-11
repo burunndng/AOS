@@ -402,7 +402,7 @@ export const ensureUserProfile = async (userId: string, userMetadata: Record<str
     await (supabase as any)
       .from('user_profiles')
       .upsert(
-        { id: userId, preferences: { display_name: displayName } },
+        { id: userId, display_name: displayName, preferences: { display_name: displayName } },
         { onConflict: 'id', ignoreDuplicates: false }
       );
   } catch {
