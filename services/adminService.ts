@@ -205,7 +205,7 @@ const DEFAULT_BOT_CONFIG: BotConfig = {
  */
 export async function getBotConfigFromDB(): Promise<BotConfig> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from('bot_config')
       .select('posts_per_day, replies_per_day, active_persona_ids, personas')
       .single();
@@ -235,13 +235,13 @@ export async function updateBotConfigInDB(config: BotConfig): Promise<boolean> {
     // Defense-in-depth: verify admin role in service layer (RLS is primary enforcement)
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return false;
-    const { data: profile } = await supabase.from('user_profiles').select('is_admin').eq('id', user.id).single();
+    const { data: profile } = await (supabase as any).from('user_profiles').select('is_admin').eq('id', user.id).single();
     if (!profile?.is_admin) {
       console.warn('[adminService] updateBotConfigInDB blocked: caller is not admin');
       return false;
     }
 
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('bot_config')
       .update({ posts_per_day: config.posts_per_day, replies_per_day: config.replies_per_day, active_persona_ids: config.active_persona_ids, personas: config.personas })
       .eq('id', 1); // Single global config row

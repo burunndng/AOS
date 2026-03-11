@@ -459,7 +459,6 @@ What the user admires about them: ${draft.admiredDescription}
       const result = await callInceptionMercuryJson<QualityExtraction>(
         'GoldenShadowWizard.extractGoldenQualities',
         prompt,
-        'qwen-fallback-default',
         qualityExtractionSchema
       );
 
@@ -515,7 +514,6 @@ Probing answer context: ${draft.probingAnswers}
       const result = await callInceptionMercuryJson<GoldenShadowAnalysis>(
         'GoldenShadowWizard.analyzeGoldenResistance',
         prompt,
-        'qwen-fallback-default',
         goldenShadowAnalysisSchema
       );
 
@@ -570,7 +568,6 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
       const result = await callInceptionMercuryJson<BehavioralExperiment>(
         'GoldenShadowWizard.generateExperiment',
         prompt,
-        'qwen-fallback-default',
         behavioralExperimentSchema
       );
 
@@ -651,10 +648,9 @@ Note: Include 1-3 items in suggestedShadowWork and suggestedNextSteps. Use pract
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
-      const raw = await callInceptionMercuryJson(
+      const raw = await callInceptionMercuryJson<any>(
         'GoldenShadowWizard.generateInsight',
         prompt,
-        'qwen-fallback-default',
         wizardInsightSchema
       );
 
