@@ -102,7 +102,7 @@ export default function KeganAssessmentWizard({
     if (forcedChoiceIndex < KEGAN_FORCED_CHOICE_QUESTIONS.length - 1) {
       setForcedChoiceIndex(forcedChoiceIndex + 1);
     } else {
-      setStep('MAGIC_SETUP');
+      setStep('DILEMMA_INPUT');
     }
   }, [forcedChoiceIndex, forcedChoiceAnswers]);
 
@@ -374,7 +374,7 @@ export default function KeganAssessmentWizard({
           )}
 
           {/* ── MAGIC SETUP ──────────────────────────────────────────────── */}
-          {step === 'MAGIC_SETUP' && (
+          {step === 'DILEMMA_INPUT' && (
             <div className="space-y-6">
               <div className="space-y-2">
                 <h3 className="font-serif text-base text-stone-200">Bring a real dilemma</h3>
