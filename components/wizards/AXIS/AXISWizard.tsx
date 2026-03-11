@@ -6,7 +6,8 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X, Crosshair, History as HistoryIcon, Compass, MessageSquare, BookOpen, CheckCircle, Layers, Eye } from 'lucide-react';
+import { X, Crosshair, Compass, MessageSquare, BookOpen, CheckCircle, Layers, Eye } from 'lucide-react';
+import { LabyrinthPathIcon } from '../../visualizations/SacredGeometryIcons';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief, AXISContextData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
@@ -39,7 +40,7 @@ const STEP_LABELS: Record<Step, { label: string; icon: React.ElementType<any> }>
   'waiting': { label: 'Waiting', icon: Compass },
   'reflection': { label: 'Reflection', icon: BookOpen },
   'closure': { label: 'Closure', icon: CheckCircle },
-  'history': { label: 'History', icon: HistoryIcon },
+  'history': { label: 'History', icon: LabyrinthPathIcon as unknown as React.ElementType<any> },
   'meta-synthesis': { label: 'Trajectory', icon: Eye },
 };
 
