@@ -1,3 +1,43 @@
+## 2026-03-10 — VoidBackground System Implementation
+
+### Added
+- **`src/styles/tokens/void-tokens.css`** — Semantic OKLCH tokens and hex fallbacks for VoidBackground colors.
+- **`src/hooks/useModuleTransition.ts`** — Spring-animated module transition hook for uniform syncing.
+- **`src/components/viz/use-void-colors.ts`** — Bridge hook deriving Three.js Color objects from CSS tokens.
+- **`src/components/viz/void-shader.ts`** — WebGL shader containing FBM noise, Metatron/Seed of Life geometry, and rendering logic.
+- **`src/components/viz/VoidCSS.tsx`** — CSS/SVG fallback renderer matching design system aesthetics.
+- **`src/components/viz/VoidWebGL.tsx`** — Three.js WebGL renderer integrated with post-processing and shaders.
+- **`src/components/viz/VoidBackground.tsx`** — Main component managing CSS/WebGL mode resolution based on capability, variant, and motion settings.
+
+### Changed
+- **`index.css`** — Added `@import` for void-tokens.css to expose tokens globally.
+
+### Verified
+- ✅ Build passed 
+- ✅ Token fallbacks resolve cleanly
+- ✅ Graceful degradation and reduced-motion fallback handling
+
+---
+
+## 2026-03-10 — Color System OKLCH Compliance Audit + Quick Fixes
+
+### Fixed
+- **`theme.ts`** — Spirit primary color brightness corrected: `#facc15` (L≈0.83) → `#d4a90e` (L≈0.65). Yellow was appearing ~30% brighter than Mind/Shadow/Body modules due to sRGB/HSL non-uniformity. Now perceptually balanced across all 4 ILP modules.
+- **`theme.ts`** — Neutral palette hue-tinted toward cyan (H≈240°): pure grays (#737373) → #737385 etc. Prevents visual disconnection between neutrals and saturated module colors; harmonizes with Mind module secondary aesthetic.
+- **`index.css`** — Cosmic gradient converted from RGB interpolation to OKLCH: prevents muddy gray washout in background midtones. Used `linear-gradient(135deg in oklch, ...)` syntax for clean color transitions.
+- **CSS variables** — Updated `--spirit-primary` and all spirit-module glow/border rgba values to match new darkened yellow.
+
+### Design System Context
+- Audit triggered by color-system skill review of Alchemical Void design system
+- OKLCH principle: equal lightness (L) changes = roughly equal perceived brightness across ALL hues
+- Root cause: previous system used Tailwind color 400/500/600 steps which are hand-picked hex values, not algorithmically derived with uniform OKLCH L stepping
+- Build: ✅ 35.32s | Verified perceptual uniformity across module colors
+
+### Pushed
+- Branch: `feat/animation-stack-compliance` | Commit: `fd2ec812`
+
+---
+
 ## 2026-03-08 (Session 3) — Mobile Intelligence Hub Routing Fix
 
 ### Fixed

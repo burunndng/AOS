@@ -161,7 +161,6 @@ Make the causes specific, actionable, and insightful. Ensure each quadrant has 2
       const result = await callInceptionMercuryJson<AIGeneratedCauses>(
         'ContextAIRootCauseWizard',
         prompt,
-        undefined,
         contextAIRootCauseSchema
       );
 

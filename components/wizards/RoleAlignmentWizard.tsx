@@ -267,7 +267,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4 sm:mt-8">
         <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 sm:p-5">
-          {React.createElement(getIconComponent('Ouroboros') || 'div', { className: 'text-amber-400 mb-3', size: 24 })}
+          {React.createElement(getIconComponent('ThirdEye') || 'div', { className: 'text-amber-400 mb-3', size: 24 })}
           <h3 className="font-semibold text-slate-100 mb-1 text-sm sm:text-base">Somatic Intake</h3>
           <p className="text-xs sm:text-sm text-slate-400">Ground into your body's truth (2 min)</p>
         </div>
@@ -289,7 +289,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
     <div className="max-w-2xl mx-auto space-y-6 pt-4 animate-fade-in pb-8">
       <div className="text-center space-y-4 mb-8">
         <div className="w-16 h-16 bg-gradient-to-br from-neutral-800 to-neutral-700 rounded-full mx-auto flex items-center justify-center border border-neutral-600">
-          {React.createElement(getIconComponent('Ouroboros') || 'div', { className: 'text-amber-400', size: 32 })}
+          {React.createElement(getIconComponent('ThirdEye') || 'div', { className: 'text-amber-400', size: 32 })}
         </div>
         <h2 className="text-2xl font-serif text-slate-100">Somatic Check-In</h2>
         <p className="text-slate-400 text-sm max-w-lg mx-auto">
