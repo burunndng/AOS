@@ -728,7 +728,7 @@ const renderTestResults = () => {
             <div className="bg-stone-900/40 border border-stone-800/60 rounded-2xl p-5 sm:p-8 backdrop-blur-md">
                 <SectionLabel>Executive Summary</SectionLabel>
                 <div className="prose prose-sm sm:prose-base prose-invert mt-3 mb-8">
-                    <p className="text-stone-300 leading-relaxed font-medium">{result.summary}</p>
+                    <p className="text-stone-300 leading-relaxed font-medium">{result.narrative}</p>
                 </div>
 
                 {result.schemaScores && result.schemaScores.length > 0 && (
@@ -764,22 +764,22 @@ const renderTestResults = () => {
                     </div>
                 )}
 
-                {result.domainAnalysis && result.domainAnalysis.length > 0 && (
+                {result.domainAnalyses && result.domainAnalyses.length > 0 && (
                     <div>
                         <SectionLabel>Domain Analysis</SectionLabel>
                         <div className="mt-4 grid gap-4 grid-cols-1 md:grid-cols-2">
-                            {result.domainAnalysis.map((domain, idx) => (
+                            {result.domainAnalyses.map((domain, idx) => (
                                 <div key={idx} className="bg-stone-900/60 border border-stone-800/60 rounded-xl p-4 sm:p-5 border-l-4 border-l-violet-600 relative overflow-hidden">
                                     <div className="flex justify-between items-start mb-2">
-                                        <h4 className="font-semibold text-stone-200">{domain.domainName}</h4>
+                                        <h4 className="font-semibold text-stone-200">{domain.domainLabel}</h4>
                                         <span className="text-xs font-mono text-stone-500 bg-stone-950 px-2 py-0.5 rounded border border-stone-800">
-                                            {Math.round(domain.score * 10) / 10} / 6
+                                            {Math.round(domain.totalScore * 10) / 10} / 6
                                         </span>
                                     </div>
-                                    <p className="text-sm text-stone-400 leading-relaxed">{domain.description}</p>
-                                    {domain.primarySchemas.length > 0 && (
+                                    <p className="text-sm text-stone-400 leading-relaxed">{domain.interpretation}</p>
+                                    {domain.dominantSchemas.length > 0 && (
                                         <div className="mt-3 flex flex-wrap gap-1.5">
-                                            {domain.primarySchemas.map(s => (
+                                            {domain.dominantSchemas.map(s => (
                                                 <span key={s} className="px-2 py-0.5 bg-violet-900/20 text-violet-300 text-[10px] uppercase tracking-wider rounded border border-violet-800/40">
                                                     {s.replace(/-/g, ' ')}
                                                 </span>
@@ -802,10 +802,9 @@ const renderTestResults = () => {
                             <span className="font-serif">X</span> 
                         </button>
                         <TestResultsChat
-                            sessionId={sessionId}
-                            testName={testDef.label}
-                            results={result}
-                            systemCustomization="You are the Schema Detective AI. You help users understand their schema therapy test results with deep psychological insight. Focus intensely on schemas (lifetraps), schema modes (states), and maladaptive coping styles. Help them connect their scores to daily life patterns. Guide them toward self-compassion and integration. Do not diagnose."
+                            testResult={result}
+                            testLabel={testDef.label}
+                            onClose={() => setShowChat(false)}
                         />
                     </div>
                 </div>

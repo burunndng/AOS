@@ -328,7 +328,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         ? (session.relationships.reduce((sum, r) => sum + r.connectionQuality, 0) / session.relationships.length).toFixed(1)
         : 'N/A';
       const relationshipLines = session.relationships.map(r =>
-        `  - ${r.name} (${r.relationshipType}): quality ${r.connectionQuality}/10${r.strainType ? `, strain: ${r.strainType}` : ''}`
+        `  - ${r.name} (${r.type || 'unknown'}): quality ${r.connectionQuality}/10`
       ).join('\n');
       const projectionLines = Array.isArray(session.analysis?.projectionTargets)
         ? session.analysis!.projectionTargets.map((p: any) => `  - ${p.quality} projected onto ${p.target}`).join('\n')
@@ -344,13 +344,13 @@ ${relationshipLines || 'None recorded'}
 ${session.analysis?.developmentalEdge || 'Not identified'}
 
 ## Primary Relational Pattern
-${session.analysis?.primaryPattern || 'Not identified'}
+${session.analysis?.attachmentPattern || 'Not identified'}
 
 ## Shadow Projections
 ${projectionLines || 'None identified'}
 
 ## Field Portrait
-${session.analysis?.fieldPortrait || 'Not generated'}`;
+${session.analysis?.shadowHypothesis || 'Not generated'}`;
 
       const insight = await generateInsightFromSession({
         wizardType: 'Relational Field Mapper',

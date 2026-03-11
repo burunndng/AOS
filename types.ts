@@ -2747,6 +2747,20 @@ export interface SchemaUnifiedProfile {
     frequency: string; // How often this mode is active
     description: string;
   }>;
+  summary?: string;
+  primaryDynamics?: Array<{
+    title: string;
+    description: string;
+    schemas: string[];
+    modes: string[];
+    copingStyles: string[];
+  }>;
+  recommendedInterventions?: Array<{
+    phase: string;
+    description: string;
+    actions: string[];
+    focus: string;
+  }>;
 
   primaryCopingStyles: Array<{
     style: CopingStyle;
@@ -3726,12 +3740,14 @@ export interface RelationalFieldAnalysis {
 // ============================================================================
 
 export interface ArchitectureAudit {
-  primaryValueGaps: string[];
-  energyDrains: string[];
-  energySources: string[];
-  habitLoops: { trigger: string; behavior: string; reward: string }[];
-  redesignTargets: string[];
-  practiceStackAlignment: { practiceId: string; supported: boolean; note: string }[];
+  valueBehaviorGaps: { value: string; contradiction: string; severity: 'high' | 'low' | 'medium' }[];
+  energyArchitecture: { primaryDrains: string[]; primarySources: string[]; chronotypeAlignment: string; overallAssessment: string };
+  timeRedesign: string[];
+  roleClarity: string[];
+  environmentChanges: string[];
+  frictionDissolution: string[];
+  redesignStack: { change: string; impact: string; effort: 'low' | 'medium' | 'high'; phase: 1 | 2 | 3 }[];
+  closingReflection: string;
 }
 
 export interface ArchitectureRedesign {

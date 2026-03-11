@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, ChevronRight, ChevronLeft, Save, AlertTriangle, Info, Loader2, ArrowRight } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
-import { callInceptionMercuryJson } from '../../services/ai/aiCore';
+import { callInceptionMercuryJson, callGrokThenAIJson } from '../../services/ai/aiCore';
+import { z } from 'zod';
 import type {
   MemoryReconsolidationSession,
   ImplicitBelief,

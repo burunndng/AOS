@@ -262,8 +262,6 @@ export default function TabRoutes() {
       return <MyInsightsTab integratedInsights={integratedInsights} userId={userId} allPractices={allPractices} />;
     case 'recommendations':
       return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={async () => { await handleGenerateIntelligentGuidance(); }} onClearGuidanceCache={() => handleClearGuidanceCache(userId)} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} onLaunchWizard={setActiveWizardAndLink} />;
-    case 'analysis':
-      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={async () => { await handleGenerateIntelligentGuidance(); }} onClearGuidanceCache={() => handleClearGuidanceCache(userId)} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} onLaunchWizard={setActiveWizardAndLink} />;
     case 'aqal':
       return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
     case 'aqal-learning':
@@ -296,24 +294,11 @@ export default function TabRoutes() {
           onStartIFS={onStartIFS}
           onResumeIFS={onResumeIFS}
           onStartMemoryRecon={onStartMemoryRecon}
-          onResumeMemoryRecon={onResumeMemoryRecon}
           onStartShadowJournal={onStartShadowJournal}
           onOpenPsychedelicHub={onOpenPsychedelicHub}
-          onViewShadowSession={onViewShadowSession}
           setActiveWizard={setActiveWizardAndLink}
-          sessionHistory321={history321}
-          sessionHistoryIFS={historyIFS}
-          memoryReconHistory={memoryReconHistory}
-          shadowSessionHistory={shadowSessionHistory}
           draft321Session={draft321}
           draftIFSSession={draftIFS}
-          draftMemoryRecon={draftMemoryRecon}
-          draftPsychedelicJourney={draftPsychedelicJourney}
-          setDraft321Session={setDraft321}
-          setDraftIFS={setDraftIFS}
-          partsLibrary={partsLibrary}
-          markInsightAsAddressed={markInsightAsAddressed}
-          onOpenEnergyWorkGuide={openEnergyWorkGuide}
           attachmentAssessment={historyAttachment.length > 0 ? historyAttachment[historyAttachment.length - 1] : undefined}
           onCompleteAttachmentAssessment={handleSaveAttachmentAssessment}
           addToStack={addToStack}

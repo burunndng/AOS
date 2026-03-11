@@ -1,0 +1,134 @@
+components/GateScreen.tsx(55,20): error TS2554: Expected 1 arguments, but got 0.
+components/TabRoutes.tsx(265,10): error TS2678: Type '"analysis"' is not comparable to type 'ActiveTab'.
+components/TabRoutes.tsx(299,11): error TS2322: Type '{ onStart321: () => void; onResume321: (id: string) => void; onStartIFS: () => void; onResumeIFS: (id: string) => void; onStartMemoryRecon: () => void; onResumeMemoryRecon: (id: string) => void; onStartShadowJournal: () => void; ... 20 more ...; userId: string; }' is not assignable to type 'IntrinsicAttributes & ShadowToolsTabProps'.
+  Property 'onResumeMemoryRecon' does not exist on type 'IntrinsicAttributes & ShadowToolsTabProps'.
+components/tabs/InsightsHubTab.tsx(88,54): error TS2322: Type '{ size: number; color: string; }' is not assignable to type 'IntrinsicAttributes & IconProps'.
+  Property 'color' does not exist on type 'IntrinsicAttributes & IconProps'.
+components/wizards/AXIS/AXISWizard.tsx(244,21): error TS2322: Type 'number' is not assignable to type 'never'.
+components/wizards/AXIS/AXISWizard.tsx(244,31): error TS2322: Type 'string' is not assignable to type 'never'.
+components/wizards/AXIS/AXISWizard.tsx(293,23): error TS2322: Type 'number' is not assignable to type 'never'.
+components/wizards/AXIS/AXISWizard.tsx(293,33): error TS2322: Type 'string' is not assignable to type 'never'.
+components/wizards/AXIS/components/AXISActivityPicker.tsx(72,21): error TS2322: Type 'number' is not assignable to type 'never'.
+components/wizards/AXIS/components/AXISActivityPicker.tsx(72,31): error TS2322: Type 'string' is not assignable to type 'never'.
+components/wizards/ChronobiologyProtocolWizard.tsx(459,28): error TS2304: Cannot find name 'callGrokThenAIJson'.
+components/wizards/ChronobiologyProtocolWizard.tsx(519,28): error TS2304: Cannot find name 'callGrokThenAIJson'.
+components/wizards/ChronobiologyProtocolWizard.tsx(577,28): error TS2304: Cannot find name 'callGrokThenAIJson'.
+components/wizards/ContextAIRootCauseWizard.tsx(165,9): error TS2554: Expected 2-3 arguments, but got 4.
+components/wizards/GoldenShadowWizard.tsx(463,9): error TS2554: Expected 2-3 arguments, but got 4.
+components/wizards/GoldenShadowWizard.tsx(519,9): error TS2554: Expected 2-3 arguments, but got 4.
+components/wizards/GoldenShadowWizard.tsx(574,9): error TS2554: Expected 2-3 arguments, but got 4.
+components/wizards/GoldenShadowWizard.tsx(658,9): error TS2554: Expected 2-3 arguments, but got 4.
+components/wizards/GoldenShadowWizard.tsx(676,30): error TS2339: Property 'detectedPattern' does not exist on type 'unknown'.
+components/wizards/GoldenShadowWizard.tsx(677,34): error TS2339: Property 'suggestedShadowWork' does not exist on type 'unknown'.
+components/wizards/GoldenShadowWizard.tsx(678,33): error TS2339: Property 'suggestedNextSteps' does not exist on type 'unknown'.
+components/wizards/IFSWizard.tsx(795,7): error TS2552: Cannot find name 'onError'. Did you mean 'error'?
+components/wizards/IFSWizard.tsx(800,13): error TS2339: Property 'voiceIO' does not exist on type '{ state: VoiceIOState; startRecording: () => Promise<void>; stopRecording: () => void; speakText: (text: string) => Promise<void>; cancelSpeaking: () => void; }'.
+components/wizards/InteroceptionWizard.tsx(236,5): error TS2554: Expected 2-3 arguments, but got 4.
+components/wizards/InteroceptionWizard.tsx(282,5): error TS2554: Expected 2-3 arguments, but got 4.
+components/wizards/InteroceptionWizard.tsx(294,30): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(295,19): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(296,25): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(297,20): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(298,24): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(299,5): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(300,19): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(301,21): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(302,18): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(303,19): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(306,23): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(307,5): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(308,19): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(309,21): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(310,18): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(311,19): error TS2304: Cannot find name 'z'.
+components/wizards/InteroceptionWizard.tsx(352,5): error TS2554: Expected 2-3 arguments, but got 4.
+components/wizards/LifeArchitectureWizard.tsx(295,18): error TS2345: Argument of type '(s: LifeArchSession) => { audit: { valueBehaviorGaps: { value: string; contradiction: string; severity: "high" | "low" | "medium"; }[]; energyArchitecture: { primaryDrains: string[]; primarySources: string[]; chronotypeAlignment: string; overallAssessment: string; }; ... 6 more ...; closingReflection: string; }; ......' is not assignable to parameter of type 'SetStateAction<LifeArchSession>'.
+  Type '(s: LifeArchSession) => { audit: { valueBehaviorGaps: { value: string; contradiction: string; severity: "high" | "low" | "medium"; }[]; energyArchitecture: { primaryDrains: string[]; primarySources: string[]; chronotypeAlignment: string; overallAssessment: string; }; ... 6 more ...; closingReflection: string; }; ......' is not assignable to type '(prevState: LifeArchSession) => LifeArchSession'.
+    Call signature return types '{ audit: { valueBehaviorGaps: { value: string; contradiction: string; severity: "high" | "low" | "medium"; }[]; energyArchitecture: { primaryDrains: string[]; primarySources: string[]; chronotypeAlignment: string; overallAssessment: string; }; ... 6 more ...; closingReflection: string; }; ... 30 more ...; energyNote...' and 'LifeArchSession' are incompatible.
+      The types of 'audit' are incompatible between these types.
+        Type '{ valueBehaviorGaps: { value: string; contradiction: string; severity: "high" | "low" | "medium"; }[]; energyArchitecture: { primaryDrains: string[]; primarySources: string[]; chronotypeAlignment: string; overallAssessment: string; }; ... 6 more ...; closingReflection: string; }' is missing the following properties from type 'ArchitectureAudit': primaryValueGaps, energyDrains, energySources, habitLoops, redesignTargets
+components/wizards/LifeArchitectureWizard.tsx(317,40): error TS2339: Property 'redesignStack' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(955,26): error TS2339: Property 'valueBehaviorGaps' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(976,30): error TS2339: Property 'energyArchitecture' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(982,30): error TS2339: Property 'energyArchitecture' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(987,128): error TS2339: Property 'energyArchitecture' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(988,64): error TS2339: Property 'energyArchitecture' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(998,26): error TS2339: Property 'timeRedesign' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(1016,26): error TS2339: Property 'roleClarity' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(1034,26): error TS2339: Property 'environmentChanges' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(1052,26): error TS2339: Property 'frictionDissolution' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(1067,26): error TS2339: Property 'redesignStack' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(1098,24): error TS2339: Property 'closingReflection' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(1100,89): error TS2339: Property 'closingReflection' does not exist on type 'ArchitectureAudit'.
+components/wizards/LifeArchitectureWizard.tsx(1122,24): error TS2339: Property 'redesignStack' does not exist on type 'ArchitectureAudit'.
+components/wizards/MemoryReconsolidationWizard.tsx(50,19): error TS2503: Cannot find namespace 'z'.
+components/wizards/MemoryReconsolidationWizard.tsx(54,30): error TS2503: Cannot find namespace 'z'.
+components/wizards/MemoryReconsolidationWizard.tsx(63,14): error TS2503: Cannot find namespace 'z'.
+components/wizards/MemoryReconsolidationWizard.tsx(288,28): error TS2304: Cannot find name 'callGrokThenAIJson'.
+components/wizards/MemoryReconsolidationWizard.tsx(334,28): error TS2304: Cannot find name 'callGrokThenAIJson'.
+components/wizards/MemoryReconsolidationWizard.tsx(388,28): error TS2304: Cannot find name 'callGrokThenAIJson'.
+components/wizards/RelationalFieldMapper.tsx(331,29): error TS2339: Property 'relationshipType' does not exist on type 'RelationshipEntry'.
+components/wizards/RelationalFieldMapper.tsx(331,86): error TS2339: Property 'strainType' does not exist on type 'RelationshipEntry'.
+components/wizards/RelationalFieldMapper.tsx(331,114): error TS2339: Property 'strainType' does not exist on type 'RelationshipEntry'.
+components/wizards/RelationalFieldMapper.tsx(347,21): error TS2339: Property 'primaryPattern' does not exist on type 'RelationalFieldAnalysis'.
+components/wizards/RelationalFieldMapper.tsx(353,21): error TS2339: Property 'fieldPortrait' does not exist on type 'RelationalFieldAnalysis'.
+components/wizards/RelationalPatternTracker.tsx(71,11): error TS2339: Property 'generateInsight' does not exist on type 'InsightsContextValue'.
+components/wizards/RoleAlignmentWizard.tsx(270,49): error TS2345: Argument of type '"Ouroboros"' is not assignable to parameter of type 'IconName'.
+components/wizards/RoleAlignmentWizard.tsx(292,49): error TS2345: Argument of type '"Ouroboros"' is not assignable to parameter of type 'IconName'.
+components/wizards/SchemaDetectiveWizard.tsx(731,87): error TS2339: Property 'summary' does not exist on type 'SchemaTestResult'.
+components/wizards/SchemaDetectiveWizard.tsx(767,25): error TS2551: Property 'domainAnalysis' does not exist on type 'SchemaTestResult'. Did you mean 'domainAnalyses'?
+components/wizards/SchemaDetectiveWizard.tsx(767,50): error TS2551: Property 'domainAnalysis' does not exist on type 'SchemaTestResult'. Did you mean 'domainAnalyses'?
+components/wizards/SchemaDetectiveWizard.tsx(771,37): error TS2551: Property 'domainAnalysis' does not exist on type 'SchemaTestResult'. Did you mean 'domainAnalyses'?
+components/wizards/SchemaDetectiveWizard.tsx(805,29): error TS2322: Type '{ sessionId: string; testName: any; results: SchemaTestResult; systemCustomization: string; }' is not assignable to type 'IntrinsicAttributes & TestResultsChatProps'.
+  Property 'sessionId' does not exist on type 'IntrinsicAttributes & TestResultsChatProps'.
+components/wizards/SchemaDetectiveWizard.tsx(832,37): error TS2339: Property 'summary' does not exist on type 'SchemaUnifiedProfile'.
+components/wizards/SchemaDetectiveWizard.tsx(837,37): error TS2339: Property 'primaryDynamics' does not exist on type 'SchemaUnifiedProfile'.
+components/wizards/SchemaDetectiveWizard.tsx(850,33): error TS2339: Property 'recommendedInterventions' does not exist on type 'SchemaUnifiedProfile'.
+components/wizards/SchemaDetectiveWizard.tsx(850,76): error TS2339: Property 'recommendedInterventions' does not exist on type 'SchemaUnifiedProfile'.
+components/wizards/SchemaDetectiveWizard.tsx(854,45): error TS2339: Property 'recommendedInterventions' does not exist on type 'SchemaUnifiedProfile'.
+hooks/wizards/useWizardHandlers.ts(1122,33): error TS2339: Property 'date' does not exist on type 'ShadowSessionResult'.
+services/adminService.ts(209,13): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(relation: "forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"): PostgrestQueryBuilder<...>', gave the following error.
+    Argument of type '"bot_config"' is not assignable to parameter of type '"forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"'.
+  Overload 2 of 2, '(relation: "ai_coach_bot"): PostgrestQueryBuilder<{ PostgrestVersion: "14.1"; }, { Tables: { aura_storage: { Row: { id: number; key: string; updated_at: string; value: Json; }; Insert: { id?: number; key: string; updated_at?: string; value?: Json; }; Update: { ...; }; Relationships: []; }; ... 8 more ...; wizard_sessions: { ...; }; }; Views: { ...; }; Functions: { ...; }; Enums: {}; CompositeTypes: {}; }, { ...; }, "ai_coach_bot", []>', gave the following error.
+    Argument of type '"bot_config"' is not assignable to parameter of type '"ai_coach_bot"'.
+services/adminService.ts(219,27): error TS2339: Property 'posts_per_day' does not exist on type 'SelectQueryError<"column 'posts_per_day' does not exist on 'forum_threads'."> | SelectQueryError<"column 'posts_per_day' does not exist on 'aura_storage'."> | ... 7 more ... | SelectQueryError<...>'.
+  Property 'posts_per_day' does not exist on type 'SelectQueryError<"column 'posts_per_day' does not exist on 'forum_threads'.">'.
+services/adminService.ts(221,32): error TS2339: Property 'active_persona_ids' does not exist on type 'SelectQueryError<"column 'posts_per_day' does not exist on 'forum_threads'."> | SelectQueryError<"column 'posts_per_day' does not exist on 'aura_storage'."> | ... 7 more ... | SelectQueryError<...>'.
+  Property 'active_persona_ids' does not exist on type 'SelectQueryError<"column 'posts_per_day' does not exist on 'forum_threads'.">'.
+services/adminService.ts(239,19): error TS2339: Property 'is_admin' does not exist on type 'SelectQueryError<"column 'is_admin' does not exist on 'user_profiles'.">'.
+services/adminService.ts(244,29): error TS2589: Type instantiation is excessively deep and possibly infinite.
+services/adminService.ts(245,13): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(relation: "forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"): PostgrestQueryBuilder<...>', gave the following error.
+    Argument of type '"bot_config"' is not assignable to parameter of type '"forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"'.
+  Overload 2 of 2, '(relation: "ai_coach_bot"): PostgrestQueryBuilder<{ PostgrestVersion: "14.1"; }, { Tables: { aura_storage: { Row: { id: number; key: string; updated_at: string; value: Json; }; Insert: { id?: number; key: string; updated_at?: string; value?: Json; }; Update: { ...; }; Relationships: []; }; ... 8 more ...; wizard_sessions: { ...; }; }; Views: { ...; }; Functions: { ...; }; Enums: {}; CompositeTypes: {}; }, { ...; }, "ai_coach_bot", []>', gave the following error.
+    Argument of type '"bot_config"' is not assignable to parameter of type '"ai_coach_bot"'.
+services/adminService.ts(246,17): error TS2353: Object literal may only specify known properties, and 'posts_per_day' does not exist in type '{ id?: number; key?: string; updated_at?: string; value?: Json; } | { content?: string; created_at?: string; embedding?: string; id?: string; metadata?: Json; } | { content?: string; created_at?: string; ... 6 more ...; user_id?: string; } | ... 6 more ... | { ...; }'.
+services/forumAIService.ts(87,27): error TS2339: Property 'personas' does not exist on type '{ posts_per_day: number; active_persona_ids: string[]; }'.
+services/forumAIService.ts(87,53): error TS2339: Property 'personas' does not exist on type '{ posts_per_day: number; active_persona_ids: string[]; }'.
+services/forumAIService.ts(453,38): error TS2339: Property 'replies_per_day' does not exist on type '{ posts_per_day: number; active_persona_ids: string[]; }'.
+services/forumService.ts(184,7): error TS2322: Type '{ category: string; created_at: string; description: string; id: string; is_archived: boolean; is_pinned: boolean; reply_count: number; title: string; updated_at: string; user_id: string; view_count: number; }' is not assignable to type 'ForumThreadWithPosts'.
+  Types of property 'category' are incompatible.
+    Type 'string' is not assignable to type 'ForumCategory'.
+services/forumService.ts(426,48): error TS2589: Type instantiation is excessively deep and possibly infinite.
+services/forumService.ts(528,13): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(relation: "forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"): PostgrestQueryBuilder<...>', gave the following error.
+    Argument of type '"post_likes"' is not assignable to parameter of type '"forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"'.
+  Overload 2 of 2, '(relation: "ai_coach_bot"): PostgrestQueryBuilder<{ PostgrestVersion: "14.1"; }, { Tables: { aura_storage: { Row: { id: number; key: string; updated_at: string; value: Json; }; Insert: { id?: number; key: string; updated_at?: string; value?: Json; }; Update: { ...; }; Relationships: []; }; ... 8 more ...; wizard_sessions: { ...; }; }; Views: { ...; }; Functions: { ...; }; Enums: {}; CompositeTypes: {}; }, { ...; }, "ai_coach_bot", []>', gave the following error.
+    Argument of type '"post_likes"' is not assignable to parameter of type '"ai_coach_bot"'.
+services/forumService.ts(557,40): error TS2589: Type instantiation is excessively deep and possibly infinite.
+services/forumService.ts(557,40): error TS2589: Type instantiation is excessively deep and possibly infinite.
+services/forumService.ts(558,13): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(relation: "forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"): PostgrestQueryBuilder<...>', gave the following error.
+    Argument of type '"post_likes"' is not assignable to parameter of type '"forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"'.
+  Overload 2 of 2, '(relation: "ai_coach_bot"): PostgrestQueryBuilder<{ PostgrestVersion: "14.1"; }, { Tables: { aura_storage: { Row: { id: number; key: string; updated_at: string; value: Json; }; Insert: { id?: number; key: string; updated_at?: string; value?: Json; }; Update: { ...; }; Relationships: []; }; ... 8 more ...; wizard_sessions: { ...; }; }; Views: { ...; }; Functions: { ...; }; Enums: {}; CompositeTypes: {}; }, { ...; }, "ai_coach_bot", []>', gave the following error.
+    Argument of type '"post_likes"' is not assignable to parameter of type '"ai_coach_bot"'.
+services/insightGenerator.ts(222,16): error TS2352: Conversion of type '{ id: string; mindToolType: "Immunity to Change" | "Bias Finder" | "Polarity Mapper" | "Role Alignment" | "Decision Wizard" | "Moral Reasoning" | "Memory Reconsolidation" | "Shadow Journaling" | ... 40 more ... | "Defusion Lab"; ... 10 more ...; confidenceScore: number; }' to type 'IntegratedInsight' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Types of property 'generatedBy' are incompatible.
+    Type '"static-fallback"' is not comparable to type '"user" | "grok" | "gemini" | "qwen"'.
+services/insightGenerator.ts(229,28): error TS2304: Cannot find name 'FALLBACK_PATTERN_MESSAGE'.
+services/supabaseClient.ts(80,13): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(relation: "forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"): PostgrestQueryBuilder<...>', gave the following error.
+    Argument of type '"_supabase_migrations"' is not assignable to parameter of type '"forum_threads" | "aura_storage" | "documents" | "forum_posts" | "insight_tracking" | "integrated_insights" | "intelligent_guidance" | "user_preferences" | "user_profiles" | "wizard_sessions"'.
+  Overload 2 of 2, '(relation: "ai_coach_bot"): PostgrestQueryBuilder<{ PostgrestVersion: "14.1"; }, { Tables: { aura_storage: { Row: { id: number; key: string; updated_at: string; value: Json; }; Insert: { id?: number; key: string; updated_at?: string; value?: Json; }; Update: { ...; }; Relationships: []; }; ... 8 more ...; wizard_sessions: { ...; }; }; Views: { ...; }; Functions: { ...; }; Enums: {}; CompositeTypes: {}; }, { ...; }, "ai_coach_bot", []>', gave the following error.
+    Argument of type '"_supabase_migrations"' is not assignable to parameter of type '"ai_coach_bot"'.

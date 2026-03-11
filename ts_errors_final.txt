@@ -1,0 +1,4 @@
+
+> copy-of-ilp-aura-os-v4-nov-25@0.0.0 type-check
+> tsc --noEmit
+

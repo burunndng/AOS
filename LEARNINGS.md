@@ -177,6 +177,11 @@ Reuse when: Seeing `unsafe-eval` in CSP — first check if an import map or dyna
 
 ## Full Entries
 
+### <a id="bloom-tuning"></a>Post-processing Bloom tuning — 2026-03-10
+What: When using Bloom with CSS-layered backgrounds, use `luminanceThreshold: 0.25` and low `intensity` (0.2-0.4) to only bloom highlights like rotating SVG geometries, without blowing out dark gradients and noise. Omit \`disableNormalPass\` if type errors occur on newer \`@react-three/postprocessing\` versions.
+Where: `components/viz/VoidWebGL.tsx`
+Reuse when: Building subtle ambient WebGL backgrounds behind React CSS UI where you don't want the Bloom pass ruining CSS composition layers.
+
 ### <a id="wizard-policy"></a>Wizard policy registration must match type union — 2026-02-28
 New wizards in `WIZARD_INSIGHT_POLICY.interactive` (constants.ts) but NOT in `InsightGenerationInput.wizardType` union (insightGenerator.ts) cause runtime errors on completion. Always update BOTH.
 
