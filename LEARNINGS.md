@@ -17,6 +17,33 @@ What: Neutrals must be hue-tinted toward the primary module hue (e.g., cyan-tint
 Where: `theme.ts` neutral palette (now #737385 with cyan tint instead of #737373)
 Reuse when: Pairing neutral text/borders with saturated accent colors — adjust gray H to match primary module by ~5-10° tint.
 
+## AI & Insight Generation
+
+### [Async insight generation: fire during prior screen, reflection is enrichment not blocker — 2026-03-11]
+What: In AXIS wizard, `generateAXISInsight()` fires the moment synthesis brief resolves while user is still reading synthesis screen. Insight is *typically* resolved by the time user reaches reflection — but requires a loading/pending state on reflection screen for the slow case (synthesis or insight call delayed). Reflection fields become optional enrichment: if filled, merged; if skipped, insight saves as-is.
+Where: `services/AXISService.ts` (generateAXISInsight), `components/wizards/AXIS/AXISWizard.tsx` (handleSynthesisComplete + handleReflectionComplete), `components/wizards/AXIS/views/AXISReflection.tsx`
+Reuse when: Multi-stage async pipelines where final output depends on an intermediate result but user attention is elsewhere. Fire second-stage during user's first-stage interaction. Always implement loading state on the receiving screen — "typically resolved" ≠ "always resolved."
+
+### [Null-brief AI fallback needs a separate degraded prompt, not an afterthought — 2026-03-11]
+What: When synthesis brief is null (crash/timeout), insight generation degrades to conversation-history-only prompt (last 10 messages + intention + anchor) — materially different from the full brief-based prompt. Mark result `generatedBy: 'ai-fallback'`, `confidenceScore: 0.5`, show user toast. Hard failure (AI call itself fails) → save with `generatedBy: 'fallback'` + empty arrays + user toast + retry button.
+Where: `services/AXISService.ts` generateAXISInsight fallback branches
+Reuse when: Any AI call where input data may be partially unavailable. Null input ≠ no call — write a degraded prompt for the degraded input, flag the output accordingly, and tell the user.
+
+### [persistentCoreTruths accumulation requires post-generation validation — 2026-03-11]
+What: LLM prompt says "MUST carry all prior truths forward — only add, never remove", but LLM can violate this if context is tight or token limit is hit. Post-validation (comparing prior truths case-insensitively against new truths) detects missing truths; auto-restore with warning log prevents silent data loss across sessions.
+Where: `services/AXISService.ts` generateSynthesisBrief (lines 288-300)
+Reuse when: Any accumulating state in AI-generated output (knowledge bases, confirmed facts, user preferences) — always post-validate against prior state even if prompt says "never remove."
+
+### [localStorage conversation persistence: cap at last N messages to prevent size blowup — 2026-03-11]
+What: Saving the full messages array for a long AXIS session (50+ turns, substantial AI responses) can hit 200-400KB per localStorage key. Recovery needs orientation, not full history. Cap at last 30 messages (`messages.slice(-30)`) before saving; full history is in React state for synthesis and only needs to survive browser crashes, not be stored indefinitely.
+Where: `components/wizards/AXIS/views/AXISLiveSession.tsx` auto-save useEffect
+Reuse when: Persisting any unbounded array (messages, log entries, history items) to localStorage. Set a hard cap before writing; choose the cap based on recovery purpose, not completeness.
+
+### [100dvh vs 100vh: always use dvh for full-height containers on mobile — 2026-03-11]
+What: `height: calc(100vh - 64px)` causes layout shift on mobile when the soft keyboard appears — the keyboard reduces viewport height but `vh` doesn't update, causing content to overflow or shift. `dvh` (dynamic viewport height) accounts for the keyboard and adjusts correctly.
+Where: `components/wizards/AXIS/views/AXISLiveSession.tsx` line 401 (and any chat/full-screen component)
+Reuse when: Any full-screen component with a text input on mobile (chat interfaces, wizard full-screen views). Grep for `100vh` in chat/wizard components before shipping.
+
 ## Database Patterns
 
 ### [Use database triggers for atomic counter maintenance — 2026-03-08]
