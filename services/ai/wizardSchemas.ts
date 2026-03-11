@@ -145,6 +145,16 @@ export const relationalMomentSchema = z.object({
 });
 
 // ============================================================================
+// AXIS Insight Schema
+// ============================================================================
+
+export const axisInsightSchema = z.object({
+  detectedPattern: z.string().max(300),
+  suggestedShadowWork: z.array(z.string().max(200)).max(3),
+  suggestedNextSteps: z.array(z.string().max(200)).max(3),
+});
+
+// ============================================================================
 // Moral Reasoning Wizard Schemas
 // ============================================================================
 
