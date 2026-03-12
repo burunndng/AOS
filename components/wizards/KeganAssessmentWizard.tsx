@@ -3,7 +3,7 @@
 // All sub-steps extracted as proper components to respect Rules of Hooks.
 // Narrative-first, scaffolded option, three-strategy scoring, epistemic humility.
 
-import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   KeganAssessmentSession,
   KeganNarrativeResponse,
@@ -209,7 +209,7 @@ function createInitialState(session: KeganAssessmentSession | null): WizardState
 /** Build a draft session object for persistence. */
 function buildSessionFromState(state: WizardState): KeganAssessmentSession {
   return {
-    id: Date.now().toString(),
+    id: crypto.randomUUID(),
     date: new Date().toISOString(),
     userContext: state.userContext,
     selectedDomains: state.selectedDomains,
@@ -785,12 +785,8 @@ function AdaptiveProbeStep({
   const [probeData, setProbeData] = useState<AdaptiveProbeData | null>(null);
   const [response, setResponse] = useState('');
   const [loading, setLoading] = useState(true);
-  const fetchedRef = useRef(false);
 
   useEffect(() => {
-    if (fetchedRef.current) return;
-    fetchedRef.current = true;
-
     generateAdaptiveProbe(narrative as KeganNarrativeResponse, existingProbeTypes)
       .then(setProbeData)
       .catch(() =>
@@ -857,12 +853,8 @@ function SecondAdaptiveProbeStep({
   const [probeData, setProbeData] = useState<AdaptiveProbeData | null>(null);
   const [response, setResponse] = useState('');
   const [loading, setLoading] = useState(true);
-  const fetchedRef = useRef(false);
 
   useEffect(() => {
-    if (fetchedRef.current) return;
-    fetchedRef.current = true;
-
     generateSecondAdaptiveProbe(
       narrative as KeganNarrativeResponse,
       firstProbe,
