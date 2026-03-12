@@ -1,16 +1,20 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { z } from 'zod';
-import { X, ArrowLeft, ArrowRight, Download, Lock, Unlock, ChevronRight, Check, AlertCircle } from 'lucide-react';
+import { X, ArrowLeft, ArrowRight, Download, Lock, ChevronRight, Check } from 'lucide-react';
 import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight, ImmunityToChangeSession } from '../../types.ts';
 import { getIconComponent, IconName } from '../../.claude/lib/iconMap.ts';
-import { StorageManager } from '../../.claude/lib/storageManager';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { practices as allPractices } from '../../constants';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
+
+/* =========================================================
+   TYPES
+   ========================================================= */
 
 interface ImmunityToChangeWizardProps {
   onClose: () => void;
@@ -20,7 +24,36 @@ interface ImmunityToChangeWizardProps {
   onSave?: (session: ImmunityToChangeSession) => void;
 }
 
-type WizardStep = 'INTRODUCTION' | 'GOAL_CATEGORY' | 'GOAL_DETAILS' | 'BEHAVIORS' | 'REVELATION' | 'ASSUMPTION_TEST' | 'COMPLETE';
+type WizardStep =
+  | 'INTRODUCTION'
+  | 'GOAL_CATEGORY'
+  | 'GOAL_DETAILS'
+  | 'BEHAVIORS'
+  | 'REVELATION'
+  | 'ASSUMPTION_TEST'
+  | 'COMPLETE';
+
+type ExperimentState = {
+  testText: string;
+  expectedSurprise: string;
+  date: string;
+};
+
+/* =========================================================
+   UTILS
+   ========================================================= */
+
+function debounce<T extends (...args: unknown[]) => void>(fn: T, delay: number) {
+  let timer: ReturnType<typeof setTimeout>;
+  return (...args: Parameters<T>) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+/* =========================================================
+   CONSTANTS
+   ========================================================= */
 
 // Zod schema for AI response validation
 const AIRevealedDataSchema = z.object({
@@ -31,7 +64,6 @@ type AIRevealedData = z.infer<typeof AIRevealedDataSchema>;
 
 const STORAGE_KEY = 'aura-immunity-to-change-sessions';
 
-// Goal categories with rigorous, academically-framed examples
 const GOAL_CATEGORIES = [
   {
     id: 'relationships',
@@ -43,7 +75,7 @@ const GOAL_CATEGORIES = [
       'Articulate genuine needs and preferences in relationships',
       'Develop greater psychological vulnerability and authentic presence',
       'Reduce compensatory people-pleasing behavioral patterns',
-    ]
+    ],
   },
   {
     id: 'work',
@@ -55,7 +87,7 @@ const GOAL_CATEGORIES = [
       'Request instrumental support and collaborative resources',
       'Establish boundaries around work intensity and productivity expectations',
       'Increase voice and perspective contribution in professional settings',
-    ]
+    ],
   },
   {
     id: 'habits',
@@ -67,7 +99,7 @@ const GOAL_CATEGORIES = [
       'Achieve adequate restorative sleep (7-8 hours nightly)',
       'Reduce screen-mediated stimulation and attentional fragmentation',
       'Develop sustained contemplative or somatic practice',
-    ]
+    ],
   },
   {
     id: 'growth',
@@ -79,55 +111,10 @@ const GOAL_CATEGORIES = [
       'Transcend perfectionist cognitive patterns and associated paralysis',
       'Increase willingness to assume uncertainty and appropriate risk',
       'Cultivate constructive receptivity to critical feedback and perspective',
-    ]
-  }
-];
-
-// Rigorous behavioral frequency questionnaire framed in Kegan/Lahey terms
-const BEHAVIOR_FREQUENCY_QUESTIONS = [
-  {
-    id: 'avoidance',
-    question: 'To what extent do you avoid or remove yourself from situations where this change would need to be enacted?',
-    descriptor: 'Situational avoidance'
-  },
-  {
-    id: 'rationalization',
-    question: 'How frequently do you generate compelling rationales or justifications for why this change cannot be made?',
-    descriptor: 'Cognitive rationalization'
-  },
-  {
-    id: 'delay',
-    question: 'How often do you postpone, delay, or continuously reschedule engagement with this improvement goal?',
-    descriptor: 'Temporal postponement'
-  },
-  {
-    id: 'distraction',
-    question: 'To what degree do you redirect your attention and energy toward seemingly more urgent or important activities?',
-    descriptor: 'Attentional redirection'
-  },
-  {
-    id: 'contradiction',
-    question: 'How frequently do you take actions that directly contradict your stated improvement goal?',
-    descriptor: 'Behavioral contradiction'
-  },
-  {
-    id: 'performance',
-    question: 'How often do you engage surface-level efforts that create an appearance of progress while maintaining the status quo?',
-    descriptor: 'Performative action'
-  },
-  {
-    id: 'externalize',
-    question: 'To what extent do you attribute barriers to this change to external circumstances beyond your agency?',
-    descriptor: 'Externalized causation'
-  },
-  {
-    id: 'invalidation',
-    question: 'How frequently do you intellectually dispute or invalidate the value of this improvement goal?',
-    descriptor: 'Cognitive invalidation'
+    ],
   },
 ];
 
-// Common behavior patterns that undermine goals - academically framed
 const BEHAVIOR_PATTERNS = [
   { id: 'avoidance', label: 'Systematic avoidance of change-relevant contexts', iconName: 'VoidEclipse' },
   { id: 'delay', label: 'Chronic postponement and temporal displacement', iconName: 'Chronolith' },
@@ -149,6 +136,10 @@ const STEPS: { label: string; value: WizardStep }[] = [
   { label: 'Complete', value: 'COMPLETE' },
 ];
 
+/* =========================================================
+   PROGRESS BAR
+   ========================================================= */
+
 const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
   const currentIndex = STEPS.findIndex(s => s.value === currentStep);
   const progress = ((currentIndex + 1) / STEPS.length) * 100;
@@ -169,62 +160,130 @@ const ProgressBar = ({ currentStep }: { currentStep: WizardStep }) => {
   );
 };
 
+/* =========================================================
+   MAIN COMPONENT
+   ========================================================= */
+
 export default function ImmunityToChangeWizard({
   onClose,
   userId,
   insightContext,
   markInsightAsAddressed,
-  onSave
+  onSave,
 }: ImmunityToChangeWizardProps) {
+
+  /* ======================================================
+     STEP CONTROL
+     ====================================================== */
+
   const [currentStep, setCurrentStep] = useState<WizardStep>('INTRODUCTION');
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [selectedGoal, setSelectedGoal] = useState<string>('');
+
+  /* ======================================================
+     CORE STATE
+     ====================================================== */
+
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedGoal, setSelectedGoal] = useState('');
   const [customGoal, setCustomGoal] = useState('');
   const [goalClarification, setGoalClarification] = useState('');
-  const [behaviorFrequencies, setBehaviorFrequencies] = useState<Record<string, number>>({});
+
+  const [behaviorReflection, setBehaviorReflection] = useState('');
   const [selectedPatterns, setSelectedPatterns] = useState<string[]>([]);
   const [customBehavior, setCustomBehavior] = useState('');
-  const [behaviorReflection, setBehaviorReflection] = useState('');
-  const [assumptionTestText, setAssumptionTestText] = useState('');
-  const [expectedSurprise, setExpectedSurprise] = useState('');
-  const [experimentDate, setExperimentDate] = useState('');
-  const [somaticAnchor, setSomaticAnchor] = useState('');
-  const [pastSessionPendingReview, setPastSessionPendingReview] = useState<ImmunityToChangeSession | null>(null);
-  const [reviewingPast, setReviewingPast] = useState(false);
-  const [pastResultText, setPastResultText] = useState('');
+
   const [hiddenCommitments, setHiddenCommitments] = useState<string[]>([]);
   const [bigAssumptions, setBigAssumptions] = useState<string[]>([]);
-  const [error, setError] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
-  const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
 
-  // Draft save/resume
-  const [draft, updateDraft] = useWizardDraft<Partial<ImmunityToChangeSession>>(
-    'aura-immunity-draft',
-    {}
+  const [somaticAnchor, setSomaticAnchor] = useState('');
+
+  // Grouped experiment state
+  const [experiment, setExperiment] = useState<ExperimentState>({
+    testText: '',
+    expectedSurprise: '',
+    date: '',
+  });
+
+  const updateExperiment = useCallback(
+    (field: keyof ExperimentState, value: string) =>
+      setExperiment(prev => ({ ...prev, [field]: value })),
+    []
   );
 
-  // Insights context
-  const { setIntegratedInsights } = useInsightsContext();
+  /* ======================================================
+     PAST SESSION REVIEW
+     ====================================================== */
 
-  // On mount, check if there's a past session that had an experiment but no result
-  React.useEffect(() => {
+  const [pastSessionPendingReview, setPastSessionPendingReview] =
+    useState<ImmunityToChangeSession | null>(null);
+  const [reviewingPast, setReviewingPast] = useState(false);
+  const [pastResultText, setPastResultText] = useState('');
+
+  useEffect(() => {
     try {
-      const existingSessions: ImmunityToChangeSession[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      if (existingSessions.length > 0) {
-        // Find the most recent session with an experiment designed but no result logged
-        const pendingSession = [...existingSessions].reverse().find(s => s.assumptionTest && !s.experimentResult);
-        if (pendingSession) {
-          setPastSessionPendingReview(pendingSession);
-        }
-      }
+      const existingSessions: ImmunityToChangeSession[] = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || '[]'
+      );
+      const pending = [...existingSessions]
+        .reverse()
+        .find(s => s.assumptionTest && !s.experimentResult);
+      if (pending) setPastSessionPendingReview(pending);
     } catch (e) {
       console.error('Failed to load past sessions', e);
     }
   }, []);
 
-  // Memoized lookups for performance optimization
+  /* ======================================================
+     AI + ERRORS
+     ====================================================== */
+
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState('');
+
+  /* ======================================================
+     MISC
+     ====================================================== */
+
+  const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
+  const [, updateDraft] = useWizardDraft<Partial<ImmunityToChangeSession>>(
+    'aura-immunity-draft',
+    {}
+  );
+  const { setIntegratedInsights } = useInsightsContext();
+
+  /* ======================================================
+     CRISIS DETECTION (DEBOUNCED)
+     ====================================================== */
+
+  const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
+
+  const combinedText = useMemo(
+    () =>
+      [
+        customGoal,
+        goalClarification,
+        behaviorReflection,
+        customBehavior,
+        somaticAnchor,
+        experiment.testText,
+      ].join(' '),
+    [customGoal, goalClarification, behaviorReflection, customBehavior, somaticAnchor, experiment.testText]
+  );
+
+  const runCrisisCheck = useCallback(
+    debounce((text: string) => {
+      setCrisisLevel(detectCrisisLevel(text));
+    }, 300),
+    []
+  );
+
+  useEffect(() => {
+    runCrisisCheck(combinedText);
+  }, [combinedText, runCrisisCheck]);
+
+  /* ======================================================
+     DERIVED VALUES
+     ====================================================== */
+
   const behaviorPatternsMap = useMemo(
     () => new Map(BEHAVIOR_PATTERNS.map(p => [p.id, p])),
     []
@@ -235,51 +294,38 @@ export default function ImmunityToChangeWizard({
     [selectedCategory]
   );
 
-  const getFullGoalText = () => {
-    if (selectedGoal === 'custom') {
-      return customGoal;
-    }
-    const category = GOAL_CATEGORIES.find(c => c.id === selectedCategory);
-    const goal = category?.goals.find(g => g === selectedGoal);
-    return goalClarification ? `${goal}: ${goalClarification}` : (goal || '');
-  };
-
-  const getBehaviorDescriptions = () => {
-    const behaviors: string[] = [];
-
-    // Free-text reflection is the primary input
-    if (behaviorReflection.trim()) {
-      behaviors.push(behaviorReflection.trim());
-    }
-
-    // Add pattern-based behaviors
-    selectedPatterns.forEach(patternId => {
-      const pattern = behaviorPatternsMap.get(patternId);
-      if (pattern) {
-        behaviors.push(pattern.label);
-      }
-    });
-
-    // Add custom behavior
-    if (customBehavior.trim()) {
-      behaviors.push(customBehavior);
-    }
-
-    return behaviors;
-  };
-
-  const togglePattern = (patternId: string) => {
-    setSelectedPatterns(prev =>
-      prev.includes(patternId)
-        ? prev.filter(id => id !== patternId)
-        : [...prev, patternId]
+  const getFullGoalText = useCallback(() => {
+    if (selectedGoal === 'custom') return customGoal;
+    const goal = GOAL_CATEGORIES.find(c => c.id === selectedCategory)?.goals.find(
+      g => g === selectedGoal
     );
-  };
+    return goalClarification ? `${goal}: ${goalClarification}` : (goal || '');
+  }, [selectedCategory, selectedGoal, customGoal, goalClarification]);
 
-  const revealHiddenCommitmentsAndAssumptions = async () => {
+  const getBehaviorDescriptions = useCallback((): string[] => {
+    const behaviors: string[] = [];
+    if (behaviorReflection.trim()) behaviors.push(behaviorReflection.trim());
+    selectedPatterns.forEach(id => {
+      const p = behaviorPatternsMap.get(id);
+      if (p) behaviors.push(p.label);
+    });
+    if (customBehavior.trim()) behaviors.push(customBehavior);
+    return behaviors;
+  }, [behaviorReflection, selectedPatterns, behaviorPatternsMap, customBehavior]);
+
+  const togglePattern = useCallback((patternId: string) => {
+    setSelectedPatterns(prev =>
+      prev.includes(patternId) ? prev.filter(id => id !== patternId) : [...prev, patternId]
+    );
+  }, []);
+
+  /* ======================================================
+     AI REVEAL
+     ====================================================== */
+
+  const revealHiddenCommitmentsAndAssumptions = async (): Promise<boolean> => {
     setIsGenerating(true);
     setError('');
-
     try {
       const fullGoal = getFullGoalText();
       const behaviors = getBehaviorDescriptions();
@@ -321,33 +367,37 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 
       const result = await callGrokThenAIJson<AIRevealedData>(
         'ImmunityToChangeWizard',
-        prompt
+        prompt,
+        undefined,
+        AIRevealedDataSchema
       );
 
-      const validated = AIRevealedDataSchema.safeParse(result);
-      if (!validated.success) {
-        throw new Error('Invalid AI response format: ' + validated.error.message);
-      }
-      setHiddenCommitments(validated.data.hiddenCommitments);
-      setBigAssumptions(validated.data.bigAssumptions);
+      setHiddenCommitments(result.hiddenCommitments);
+      setBigAssumptions(result.bigAssumptions);
+      return true;
     } catch (err) {
       console.error('Error revealing immunity:', err);
       setError('Failed to reveal hidden commitments and assumptions. Please try again or adjust your inputs.');
+      return false;
     } finally {
       setIsGenerating(false);
     }
   };
 
+  /* ======================================================
+     PAST SESSION SAVE
+     ====================================================== */
+
   const savePastSessionReview = () => {
     if (!pastSessionPendingReview || !pastResultText.trim()) return;
     try {
-      const existingSessions: ImmunityToChangeSession[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      const updatedSessions = existingSessions.map(s => 
-        s.id === pastSessionPendingReview.id 
-          ? { ...s, experimentResult: pastResultText } 
-          : s
+      const existingSessions: ImmunityToChangeSession[] = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || '[]'
       );
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSessions));
+      const updated = existingSessions.map(s =>
+        s.id === pastSessionPendingReview.id ? { ...s, experimentResult: pastResultText } : s
+      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
       setPastSessionPendingReview(null);
       setReviewingPast(false);
       setPastResultText('');
@@ -356,39 +406,43 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     }
   };
 
-  const saveSession = () => {
+  /* ======================================================
+     SAVE SESSION
+     ====================================================== */
+
+  const saveSession = useCallback(() => {
     const session: ImmunityToChangeSession = {
-      id: `immunity-${Date.now()}`,
+      id: crypto.randomUUID(),
       date: new Date().toISOString(),
       improvementGoal: getFullGoalText(),
       goalCategory: selectedCategory,
       behaviors: getBehaviorDescriptions(),
-      behaviorFrequencies,
+      behaviorFrequencies: {},
       behaviorPatterns: selectedPatterns,
       hiddenCommitments,
       bigAssumptions,
-      assumptionTest: assumptionTestText || undefined,
-      expectedSurprise: expectedSurprise || undefined,
-      experimentDate: experimentDate || undefined,
+      assumptionTest: experiment.testText || undefined,
+      expectedSurprise: experiment.expectedSurprise || undefined,
+      experimentDate: experiment.date || undefined,
       somaticAnchor: somaticAnchor || undefined,
-      linkedInsightId
+      linkedInsightId,
     };
 
-    // Use the onSave callback if provided (from useWizardSessions hook)
     if (onSave) {
       onSave(session);
     } else {
-      // Fallback to direct localStorage for standalone usage
-      const existingSessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      existingSessions.push(session);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(existingSessions));
-
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        existing.push(session);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+      } catch (e) {
+        console.error('[ImmunityToChangeWizard] Failed to persist session:', e);
+      }
       if (linkedInsightId && markInsightAsAddressed) {
         markInsightAsAddressed(linkedInsightId, 'immunity-to-change', session.id);
       }
     }
 
-    // Generate and add insight async
     generateInsightFromSession({
       wizardType: 'Immunity to Change',
       sessionId: session.id,
@@ -402,14 +456,37 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         ...(allPractices.body ?? []).map(p => ({ id: p.id, name: p.name, category: 'body' })),
         ...(allPractices.spirit ?? []).map(p => ({ id: p.id, name: p.name, category: 'spirit' })),
       ],
-    }).then(insight => {
-      setIntegratedInsights(prev => [...prev, insight]);
-    }).catch(err => console.warn('[ImmunityToChangeWizard] Insight gen failed:', err));
+      dataContext: {
+        totalSessions: 1,
+        sessionsInLastWeek: 1,
+        existingInsights: hiddenCommitments.length + bigAssumptions.length,
+      },
+    })
+      .then(insight => setIntegratedInsights(prev => [...prev, insight]))
+      .catch(err => console.warn('[ImmunityToChangeWizard] Insight gen failed:', err));
 
-    // Clear draft after saving
     updateDraft({});
     return session;
-  };
+  }, [
+    getFullGoalText,
+    getBehaviorDescriptions,
+    selectedCategory,
+    selectedPatterns,
+    hiddenCommitments,
+    bigAssumptions,
+    experiment,
+    somaticAnchor,
+    linkedInsightId,
+    onSave,
+    markInsightAsAddressed,
+    userId,
+    setIntegratedInsights,
+    updateDraft,
+  ]);
+
+  /* ======================================================
+     EXPORT
+     ====================================================== */
 
   const exportToMarkdown = () => {
     const markdown = `# Immunity to Change Analysis
@@ -429,9 +506,9 @@ ${hiddenCommitments.map((c, i) => `${i + 1}. ${c}`).join('\n')}
 ${bigAssumptions.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
 ## Column 5: Assumption Test Experiment
-${assumptionTestText ? `**Experiment:** ${assumptionTestText}` : '*(not yet designed)*'}
-${expectedSurprise ? `**Expected surprise:** ${expectedSurprise}` : ''}
-${experimentDate ? `**When:** ${experimentDate}` : ''}
+${experiment.testText ? `**Experiment:** ${experiment.testText}` : '*(not yet designed)*'}
+${experiment.expectedSurprise ? `**Expected surprise:** ${experiment.expectedSurprise}` : ''}
+${experiment.date ? `**When:** ${experiment.date}` : ''}
 
 ---
 
@@ -448,27 +525,24 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
     URL.revokeObjectURL(url);
   };
 
+  /* ======================================================
+     NAVIGATION
+     ====================================================== */
+
   const handleNext = async () => {
     setError('');
-
     switch (currentStep) {
       case 'INTRODUCTION':
         setCurrentStep('GOAL_CATEGORY');
         break;
 
       case 'GOAL_CATEGORY':
-        if (!selectedCategory) {
-          setError('Please select a developmental domain.');
-          return;
-        }
+        if (!selectedCategory) { setError('Please select a developmental domain.'); return; }
         setCurrentStep('GOAL_DETAILS');
         break;
 
       case 'GOAL_DETAILS':
-        if (!selectedGoal) {
-          setError('Please select or specify your improvement goal.');
-          return;
-        }
+        if (!selectedGoal) { setError('Please select or specify your improvement goal.'); return; }
         if (selectedGoal === 'custom' && !customGoal.trim()) {
           setError('Please articulate your improvement goal.');
           return;
@@ -481,8 +555,8 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           setError('Please describe a situation or select at least one behavioral pattern.');
           return;
         }
-        await revealHiddenCommitmentsAndAssumptions();
-        setCurrentStep('REVELATION');
+        const ok = await revealHiddenCommitmentsAndAssumptions();
+        if (ok) setCurrentStep('REVELATION');
         break;
 
       case 'REVELATION':
@@ -494,7 +568,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           setError('Please describe your physical sensation when reading the assumption.');
           return;
         }
-        if (!assumptionTestText.trim()) {
+        if (!experiment.testText.trim()) {
           setError('Please describe an experiment you will try this week.');
           return;
         }
@@ -510,31 +584,26 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
 
   const handleBack = () => {
     setError('');
-    switch (currentStep) {
-      case 'GOAL_CATEGORY':
-        setCurrentStep('INTRODUCTION');
-        break;
-      case 'GOAL_DETAILS':
-        setCurrentStep('GOAL_CATEGORY');
-        break;
-      case 'BEHAVIORS':
-        setCurrentStep('GOAL_DETAILS');
-        break;
-      case 'REVELATION':
-        setCurrentStep('BEHAVIORS');
-        break;
-      case 'ASSUMPTION_TEST':
-        setCurrentStep('REVELATION');
-        break;
-      case 'COMPLETE':
-        setCurrentStep('ASSUMPTION_TEST');
-        break;
-    }
+    const backMap: Partial<Record<WizardStep, WizardStep>> = {
+      GOAL_CATEGORY: 'INTRODUCTION',
+      GOAL_DETAILS: 'GOAL_CATEGORY',
+      BEHAVIORS: 'GOAL_DETAILS',
+      REVELATION: 'BEHAVIORS',
+      ASSUMPTION_TEST: 'REVELATION',
+      COMPLETE: 'ASSUMPTION_TEST',
+    };
+    const prev = backMap[currentStep];
+    if (prev) setCurrentStep(prev);
   };
+
+  /* ======================================================
+     RENDER
+     ====================================================== */
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
-      <div className="relative w-full sm:max-w-2xl lg:max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90vh] bg-stone-950 rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border-x sm:border border-amber-500/20">
+      <div className="relative w-full sm:max-w-2xl lg:max-w-5xl h-full sm:h-auto max-h-full sm:max-h-[90dvh] bg-stone-950 rounded-none sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col border-x sm:border border-amber-500/20">
+
         {/* Header */}
         <div className="relative bg-stone-950 text-white p-3 sm:p-6 border-b border-amber-500/15">
           <button
@@ -559,7 +628,17 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-stone-950">
-          {/* Introduction */}
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentStep}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1.0] }}
+            >
+
+          {/* ── INTRODUCTION ── */}
           {currentStep === 'INTRODUCTION' && (
             <div className="space-y-6 max-w-4xl mx-auto">
 
@@ -571,9 +650,9 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                       <h3 className="text-base font-serif font-light text-stone-100 mb-2">Experiment Follow-up</h3>
                       <p className="text-sm text-stone-400 mb-4">
                         In a previous session, you designed an experiment to test this big assumption:
-                        <br/><span className="italic text-stone-200 mt-2 block">"{pastSessionPendingReview.bigAssumptions[0]}"</span>
+                        <br />
+                        <span className="italic text-stone-200 mt-2 block">"{pastSessionPendingReview.bigAssumptions[0]}"</span>
                       </p>
-
                       {!reviewingPast ? (
                         <div className="flex gap-3">
                           <button
@@ -591,10 +670,12 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                         </div>
                       ) : (
                         <div className="space-y-3 mt-4">
-                          <label className="block text-sm text-stone-200 font-medium">What happened when you ran the experiment?</label>
+                          <label className="block text-sm text-stone-200 font-medium">
+                            What happened when you ran the experiment?
+                          </label>
                           <textarea
                             value={pastResultText}
-                            onChange={(e) => setPastResultText(e.target.value)}
+                            onChange={e => setPastResultText(e.target.value)}
                             placeholder="e.g., I asked them to do it and they actually did a decent job. It didn't fall apart like I assumed."
                             rows={3}
                             className="w-full px-3 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg text-sm text-stone-200 focus:outline-none focus:border-amber-500/40 placeholder:text-stone-600"
@@ -632,7 +713,6 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                   This assessment reveals the four-column structure that illuminates the psychological homeostasis maintaining your current state, enabling genuine transformation through conscious engagement with your system's deeper logic.
                 </p>
 
-                {/* Roman numeral legend strip */}
                 <div className="flex gap-2 sm:gap-3 flex-wrap">
                   {[
                     { num: 'I', label: 'Goal', desc: 'What you aspire to' },
@@ -640,7 +720,10 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                     { num: 'III', label: 'Commitments', desc: 'Unconscious protection', locked: true },
                     { num: 'IV', label: 'Assumptions', desc: 'Foundational beliefs', locked: true },
                   ].map(col => (
-                    <div key={col.num} className={`flex-1 min-w-[100px] bg-stone-900/60 border ${col.locked ? 'border-amber-500/20' : 'border-stone-700/30'} rounded-xl p-3 text-center`}>
+                    <div
+                      key={col.num}
+                      className={`flex-1 min-w-[100px] bg-stone-900/60 border ${col.locked ? 'border-amber-500/20' : 'border-stone-700/30'} rounded-xl p-3 text-center`}
+                    >
                       <div className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${col.locked ? 'text-amber-500/60' : 'text-stone-500'}`}>{col.num}</div>
                       <div className="text-stone-200 text-xs font-medium">{col.label}</div>
                       <div className="text-stone-600 text-[10px] mt-0.5">{col.desc}</div>
@@ -659,7 +742,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
             </div>
           )}
 
-          {/* Step 1: Goal Category Selection */}
+          {/* ── GOAL CATEGORY ── */}
           {currentStep === 'GOAL_CATEGORY' && (
             <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
               <div className="bg-stone-900/30 border border-stone-700/30 rounded-2xl p-4 sm:p-8">
@@ -698,14 +781,13 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
             </div>
           )}
 
-          {/* Step 2: Specific Goal Selection */}
+          {/* ── GOAL DETAILS ── */}
           {currentStep === 'GOAL_DETAILS' && (
             <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
               <div className="bg-stone-900/30 border border-stone-700/30 rounded-2xl p-4 sm:p-8">
                 <h2 className="text-lg sm:text-2xl font-serif font-light text-stone-100 mb-2">
                   Specify Your Goal
                 </h2>
-
                 <p className="text-stone-500 mb-4 sm:mb-6 text-xs sm:text-sm">
                   Select the specific improvement you seek, or articulate your own developmental aim.
                 </p>
@@ -714,10 +796,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                   {selectedCategoryGoals.map(goal => (
                     <button
                       key={goal}
-                      onClick={() => {
-                        setSelectedGoal(goal);
-                        setCustomGoal('');
-                      }}
+                      onClick={() => { setSelectedGoal(goal); setCustomGoal(''); }}
                       className={`w-full text-left p-3 sm:p-4 rounded-lg border transition-all text-xs sm:text-sm ${
                         selectedGoal === goal
                           ? 'bg-amber-500/10 border-amber-500/50 text-amber-100'
@@ -727,7 +806,6 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                       {goal}
                     </button>
                   ))}
-
                   <button
                     onClick={() => setSelectedGoal('custom')}
                     className={`w-full text-left p-3 sm:p-4 rounded-lg border transition-all text-xs sm:text-sm ${
@@ -748,10 +826,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                     <input
                       type="text"
                       value={customGoal}
-                      onChange={(e) => {
-                        setCustomGoal(e.target.value);
-                        setCrisisLevel(detectCrisisLevel(e.target.value));
-                      }}
+                      onChange={e => setCustomGoal(e.target.value)}
                       placeholder="e.g., Increase epistemic humility in decision-making"
                       className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                       maxLength={100}
@@ -762,15 +837,12 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                 {selectedGoal && selectedGoal !== 'custom' && (
                   <div>
                     <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
-                      Contextual specification (optional):
+                      Contextual specification <span className="text-stone-600">(optional)</span>:
                     </label>
                     <input
                       type="text"
                       value={goalClarification}
-                      onChange={(e) => {
-                        setGoalClarification(e.target.value);
-                        setCrisisLevel(detectCrisisLevel(e.target.value));
-                      }}
+                      onChange={e => setGoalClarification(e.target.value)}
                       placeholder="e.g., specifically within professional hierarchies"
                       className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                       maxLength={80}
@@ -781,7 +853,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
             </div>
           )}
 
-          {/* Step 3: Behaviors — free-text reflection + optional pattern checkboxes */}
+          {/* ── BEHAVIORS ── */}
           {currentStep === 'BEHAVIORS' && (
             <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
               <div className="bg-stone-900/30 border border-stone-700/30 rounded-2xl p-4 sm:p-8">
@@ -792,24 +864,19 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                   Column II of the ITC map: what you do (or don't do) instead of acting on your goal.
                 </p>
 
-                {/* Primary: free-text reflection */}
                 <div className="mb-5 sm:mb-6">
                   <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                     Describe a recent specific situation where you tried to act on this goal but didn't. What did you do instead?
                   </label>
                   <textarea
                     value={behaviorReflection}
-                    onChange={(e) => {
-                      setBehaviorReflection(e.target.value);
-                      setCrisisLevel(detectCrisisLevel(e.target.value));
-                    }}
+                    onChange={e => setBehaviorReflection(e.target.value)}
                     placeholder="e.g., Last Monday my manager asked for volunteers to lead the project. I stayed silent and then spent the afternoon reorganizing my task list, telling myself I wasn't ready yet..."
                     rows={5}
                     className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-stone-900/50 border border-stone-700/40 rounded-xl focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600 resize-none"
                   />
                 </div>
 
-                {/* Secondary: pattern chips */}
                 <div className="mb-4">
                   <p className="text-stone-500 text-xs sm:text-sm mb-3">
                     Do any of these patterns also apply? <span className="text-stone-600">(optional)</span>
@@ -829,9 +896,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                           <div className="w-4 h-4 text-amber-400/60 flex-shrink-0">
                             {React.createElement(getIconComponent(pattern.iconName as IconName) || 'div', { size: 16 })}
                           </div>
-                          <span className={`text-xs ${
-                            selectedPatterns.includes(pattern.id) ? 'text-amber-100' : 'text-stone-400'
-                          }`}>
+                          <span className={`text-xs ${selectedPatterns.includes(pattern.id) ? 'text-amber-100' : 'text-stone-400'}`}>
                             {pattern.label}
                           </span>
                           {selectedPatterns.includes(pattern.id) && (
@@ -850,7 +915,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                   <input
                     type="text"
                     value={customBehavior}
-                    onChange={(e) => setCustomBehavior(e.target.value)}
+                    onChange={e => setCustomBehavior(e.target.value)}
                     placeholder="e.g., I start strong but find reasons to stop after a few days"
                     className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                     maxLength={120}
@@ -860,32 +925,27 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
             </div>
           )}
 
-          {/* Revelation */}
+          {/* ── REVELATION ── */}
           {currentStep === 'REVELATION' && (
             <div className="space-y-4 sm:space-y-6 max-w-5xl mx-auto">
               {isGenerating ? (
                 <div className="text-center py-12 sm:py-16">
-                  <div className="inline-block animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-4 border-amber-500 border-t-transparent mb-4"></div>
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 text-amber-400/60 mb-4 animate-pulse mx-auto">
+                    {React.createElement(getIconComponent('OuroborosGlyph' as IconName) || getIconComponent('TransformativeArc' as IconName) || 'div', { size: 64 })}
+                  </div>
                   <p className="text-stone-300 text-base sm:text-lg">Analyzing psychological homeostasis patterns...</p>
                   <p className="text-stone-500 text-xs sm:text-sm mt-2">Revealing hidden competing commitments</p>
                 </div>
               ) : (
                 <>
-                  {/* Desktop: horizontal 4-column Kegan map; Mobile: vertical stack */}
+                  {/* Desktop: horizontal 4-column map */}
                   <div className="hidden sm:flex gap-3 items-stretch">
-                    {/* Column I */}
                     <div className="flex-1 bg-stone-900/40 border border-stone-700/30 rounded-2xl p-5 flex flex-col">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/50 mb-2">I</div>
                       <h3 className="font-serif font-light text-stone-200 text-sm mb-3">Improvement Goal</h3>
                       <p className="text-stone-400 text-xs leading-relaxed flex-1">{getFullGoalText()}</p>
                     </div>
-
-                    {/* Separator */}
-                    <div className="flex items-center text-stone-700">
-                      <ChevronRight size={16} />
-                    </div>
-
-                    {/* Column II */}
+                    <div className="flex items-center text-stone-700"><ChevronRight size={16} /></div>
                     <div className="flex-1 bg-stone-900/40 border border-stone-700/30 rounded-2xl p-5 flex flex-col">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/50 mb-2">II</div>
                       <h3 className="font-serif font-light text-stone-200 text-sm mb-3">Behavioral Patterns</h3>
@@ -895,40 +955,28 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                         ))}
                       </ul>
                     </div>
-
-                    {/* Separator with unlock icon */}
                     <div className="flex flex-col items-center justify-center gap-1 text-stone-600">
                       <ChevronRight size={16} />
-                      <Unlock size={12} className="text-amber-500/40 animate-pulse" />
+                      <div className="w-3 h-3 text-amber-500/40 animate-pulse">
+                        {React.createElement(getIconComponent('TransformativeArc' as IconName) || 'div', { size: 12 })}
+                      </div>
                     </div>
-
-                    {/* Column III */}
                     <div className="flex-1 bg-stone-900/40 border border-amber-500/30 rounded-2xl p-5 flex flex-col shadow-[0_0_16px_rgba(245,158,11,0.05)]">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-2">III</div>
                       <h3 className="font-serif font-light text-amber-100/80 text-sm mb-3">Hidden Competing Commitments</h3>
                       <ul className="text-stone-400 text-xs space-y-2.5 flex-1">
                         {hiddenCommitments.map((c, i) => (
-                          <li key={i} className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-2.5 leading-relaxed">
-                            {c}
-                          </li>
+                          <li key={i} className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-2.5 leading-relaxed">{c}</li>
                         ))}
                       </ul>
                     </div>
-
-                    {/* Separator */}
-                    <div className="flex items-center text-stone-600">
-                      <ChevronRight size={16} />
-                    </div>
-
-                    {/* Column IV */}
+                    <div className="flex items-center text-stone-600"><ChevronRight size={16} /></div>
                     <div className="flex-1 bg-stone-900/40 border border-amber-500/40 rounded-2xl p-5 flex flex-col shadow-[0_0_20px_rgba(245,158,11,0.07)]">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/70 mb-2">IV</div>
                       <h3 className="font-serif font-light text-amber-100 text-sm mb-3">Big Assumptions</h3>
                       <ul className="text-stone-300 text-xs space-y-2.5 flex-1">
                         {bigAssumptions.map((a, i) => (
-                          <li key={i} className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5 leading-relaxed">
-                            {a}
-                          </li>
+                          <li key={i} className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5 leading-relaxed">{a}</li>
                         ))}
                       </ul>
                     </div>
@@ -994,7 +1042,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
             </div>
           )}
 
-          {/* Assumption Test */}
+          {/* ── ASSUMPTION TEST ── */}
           {currentStep === 'ASSUMPTION_TEST' && (
             <div className="space-y-4 sm:space-y-6 max-w-3xl mx-auto">
               <div className="bg-stone-900/30 border border-stone-700/30 rounded-2xl p-4 sm:p-8">
@@ -1005,7 +1053,6 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                   Big assumptions feel like facts. The way to loosen their grip is to treat them as hypotheses and design small, safe experiments.
                 </p>
 
-                {/* Show the first big assumption */}
                 {bigAssumptions.length > 0 && (
                   <div className="bg-stone-900/50 border border-stone-700/40 rounded-xl p-4 mb-5 sm:mb-6">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60 mb-2">Your first big assumption</p>
@@ -1013,7 +1060,6 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                   </div>
                 )}
 
-                {/* Somatic Anchoring */}
                 <div className="mb-5 sm:mb-6 bg-amber-500/5 border border-amber-500/20 rounded-xl p-4">
                   <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                     Read your first Big Assumption aloud. Take a slow breath and notice what happens in your body. Name the physical sensation (e.g., tightness in chest, shallow breath) that accompanies this belief.
@@ -1022,56 +1068,47 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
                   <input
                     type="text"
                     value={somaticAnchor}
-                    onChange={(e) => {
-                      setSomaticAnchor(e.target.value);
-                      setCrisisLevel(detectCrisisLevel(e.target.value));
-                    }}
+                    onChange={e => setSomaticAnchor(e.target.value)}
                     placeholder="e.g., My stomach drops and my shoulders tense up"
                     className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600 mt-2"
                   />
                 </div>
 
-                {/* Experiment action */}
                 <div className="mb-4 sm:mb-5">
                   <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                     What is one small action you could take <strong className="text-stone-200">this week</strong> that would give you real data about whether this assumption is actually true?
                     <span className="text-rose-400 ml-1">*</span>
                   </label>
                   <textarea
-                    value={assumptionTestText}
-                    onChange={(e) => {
-                      setAssumptionTestText(e.target.value);
-                      setCrisisLevel(detectCrisisLevel(e.target.value));
-                    }}
+                    value={experiment.testText}
+                    onChange={e => updateExperiment('testText', e.target.value)}
                     placeholder="e.g., Ask one colleague to take ownership of the client summary draft — without revising it afterward — and observe what actually happens to the quality."
                     rows={4}
                     className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-stone-900/50 border border-stone-700/40 rounded-xl focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600 resize-none"
                   />
                 </div>
 
-                {/* Expected surprise */}
                 <div className="mb-4 sm:mb-5">
                   <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                     What outcome would surprise you most?
                   </label>
                   <input
                     type="text"
-                    value={expectedSurprise}
-                    onChange={(e) => setExpectedSurprise(e.target.value)}
+                    value={experiment.expectedSurprise}
+                    onChange={e => updateExperiment('expectedSurprise', e.target.value)}
                     placeholder="e.g., That the work comes back better than I would have done it"
                     className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                   />
                 </div>
 
-                {/* Experiment timing */}
                 <div className="mb-5">
                   <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
                     When will you try this? <span className="text-stone-600">(optional)</span>
                   </label>
                   <input
                     type="text"
-                    value={experimentDate}
-                    onChange={(e) => setExperimentDate(e.target.value)}
+                    value={experiment.date}
+                    onChange={e => updateExperiment('date', e.target.value)}
                     placeholder="e.g., Tuesday morning, this weekend, next team meeting"
                     className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
                   />
@@ -1089,7 +1126,7 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
             </div>
           )}
 
-          {/* Complete */}
+          {/* ── COMPLETE ── */}
           {currentStep === 'COMPLETE' && (
             <div className="text-center space-y-4 sm:space-y-6 max-w-2xl mx-auto py-8 sm:py-12">
               <div className="w-16 h-16 sm:w-20 sm:h-20 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto border border-amber-500/30">
@@ -1109,10 +1146,11 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
             </div>
           )}
 
+            </motion.div>
+          </AnimatePresence>
+
           {/* Safety Banner */}
-          {crisisLevel !== 'none' && (
-            <SafetyBanner crisisLevel={crisisLevel} />
-          )}
+          {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
 
           {/* Error Display */}
           {error && (
@@ -1143,22 +1181,6 @@ ${experimentDate ? `**When:** ${experimentDate}` : ''}
           </button>
         </div>
       </div>
-
-      <style>{`
-        @keyframes slide-in-right {
-          from {
-            opacity: 0;
-            transform: translateX(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0);
-          }
-        }
-        .animate-slide-in-right {
-          animation: slide-in-right 0.5s ease-out forwards;
-        }
-      `}</style>
     </div>
   );
 }
