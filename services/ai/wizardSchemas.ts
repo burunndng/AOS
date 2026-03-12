@@ -526,11 +526,11 @@ export const keganScoringSchema = z.object({
   ]),
   numericScore: z.number().min(2.0).max(5.0),
   subjectObjectMap: z.object({
-    subjectTo: z.string().min(20).max(300),
-    objectTo: z.string().min(20).max(300),
+    subjectTo: z.string().min(20).max(600),
+    objectTo: z.string().min(20).max(600),
   }),
-  domainSplit: z.string().min(30).max(600),
-  growthEdge: z.string().min(30).max(800),
+  domainSplit: z.string().min(30).max(800),
+  growthEdge: z.string().min(30).max(1000),
 });
 
 export type KeganScoringResult = z.infer<typeof keganScoringSchema>;
