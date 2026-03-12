@@ -351,6 +351,11 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
         wizardType: 'Somatic Practice',
         sessionId: practice.id,
         sessionName: `Somatic Practice — ${practice.title}`,
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
         sessionReport: [
           `Intention: ${practice.intention}.`,
           `Practice type: ${practice.practiceType}.`,

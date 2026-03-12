@@ -267,6 +267,11 @@ Return JSON:
         sessionSummary: `Context AI root cause analysis for: ${problemStatement}`,
         userId: '', // Anonymous users supported
         availablePractices: [],
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
       });
     } catch (err) {
       console.error('[ContextAIRootCauseWizard] Insight generation failed:', err);

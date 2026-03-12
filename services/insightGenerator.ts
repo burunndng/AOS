@@ -357,7 +357,7 @@ EMOTIONAL TONE GUIDANCE:
 ## RECOMMENDATION QUALITY BAR
 - **BANNED (Vague):** "Do shadow work." or "Practice self-compassion."
 - **BETTER:** "Journal about your inner critic for 10 minutes."
-- **EXCELLENT (Required):** "Dialog with the 'Perfectionist' part specifically when you feel the chest tightness mentioned in Session #12."
+- **EXCELLENT (Required):** "Dialog with the 'Perfectionist' part specifically when you feel the chest tightness that came up during somatic work."
 - **Micro-Habit:** Every recommendation must include a <2 minute version (e.g., "Take one conscious breath when opening email").
 
 ## ADAPTIVE GRADIENT (The Soundness Protocol)

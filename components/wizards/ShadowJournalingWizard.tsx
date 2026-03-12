@@ -195,6 +195,11 @@ export default function ShadowJournalingWizard({
         sessionSummary: `Shadow journaling session: ${selectedExercise.name} phase`,
         userId: '', // Anonymous users supported
         availablePractices: [],
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
       });
     } catch (err) {
       console.error('[ShadowJournalingWizard] Insight generation failed:', err);
