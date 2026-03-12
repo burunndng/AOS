@@ -955,30 +955,118 @@ export interface KeganStressTestResult {
 }
 
 export interface KeganInterpretation {
-  centerOfGravityLabel: KeganStage;
+  centerOfGravityLabel: string;
   numericScore: number; // 2.0–5.0, internal only
+  confidenceLevel: 'clear_signal' | 'suggestive_pattern' | 'insufficient_data';
   subjectObjectMap: { subjectTo: string; objectTo: string };
-  domainSplit: string;
-  growthEdge: string;
+  domainVariation: string;
+  consolidationStrengths: string;
+  growthFrontier: string;
+  tightness: string;
+  practiceRecommendation: {
+    storyReference: string;
+    practice: string;
+    observation: string;
+  };
+  // Legacy compat (old wizard used these)
+  domainSplit?: string;
+  growthEdge?: string;
+}
+
+// Narrative-first assessment types (new architecture)
+export interface KeganNarrativeResponse {
+  domain: string;
+  promptUsed: string;
+  story: string;
+  stakesResponse: string;
+  perspectiveResponse: string;
+  retrospectiveResponse: string;
+  adaptiveProbeResponses?: Array<{
+    probeType: string;
+    question: string;
+    response: string;
+  }>;
+}
+
+export interface KeganDilemmaProbe {
+  dilemmaPrompt: string;
+  userDilemma: string;
+  narrativeResponse: string;
+  counterPerspective: string;
+  counterPerspectiveResponse?: string;
+}
+
+export interface KeganConfoundAnalysis {
+  theoryFluency: number;
+  performativeComplexity: number;
+  aspirationalResponding: number;
+  narrativeRichness: number;
+  rationale: string;
+}
+
+export interface KeganStructuralCoding {
+  subjectFusion: string;
+  objectCapacity: string;
+  conflictHandling: string;
+  keyEvidence: Array<{ quote: string; annotation: string }>;
+  preliminaryScore: number;
+  confidence: 'high' | 'medium' | 'low';
+}
+
+export interface KeganComparativeRating {
+  mostSimilarExemplar: number;
+  similarities: Array<{ exemplarNumber: number; similarityScore: number; explanation: string }>;
+  suggestedScore: number;
+}
+
+export interface KeganAdversarialScoring {
+  caseForStage2: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForStage3: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForTransition3to4: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForStage4: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForTransition4to5: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForStage5: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  disambiguationNeeded: string;
+}
+
+export interface KeganPracticeRecommendation {
+  storyReference: string;
+  practice: string;
+  observation: string;
+}
+
+export interface KeganScoringResult {
+  structuralCoding: KeganStructuralCoding;
+  comparativeRating: KeganComparativeRating;
+  adversarialScoring: KeganAdversarialScoring;
+  confoundAnalysis: KeganConfoundAnalysis;
+  finalInterpretation: KeganInterpretation;
 }
 
 export interface KeganAssessmentSession {
   id: string;
   date: string;
-  // New hybrid flow fields
+  // Narrative-first flow fields (new architecture)
+  userContext?: { ageRange: string | null; culturalContext: string | null };
+  selectedDomains?: string[];
+  growthEdgeNote?: string;
+  narratives?: KeganNarrativeResponse[];
+  dilemmaProbe?: KeganDilemmaProbe;
+  scoringResult?: KeganScoringResult;
+  resultResonance?: 'resonates' | 'partially' | 'doesnt' | null;
+  // Legacy hybrid flow fields (kept for KeganPostDialogueProbe compat)
   forcedChoiceAnswers?: KeganForcedChoiceAnswer[];
   dilemmaSetup?: KeganDilemmaSetup;
   stressTest?: KeganStressTestResult;
   overallInterpretation?: {
-    centerOfGravityLabel?: KeganStage;
+    centerOfGravityLabel?: string;
     numericScore?: number;
     subjectObjectMap?: { subjectTo: string; objectTo: string };
     domainSplit?: string;
     growthEdge?: string;
-    // Legacy fields for probe compatibility
-    centerOfGravity?: KeganStage;
+    centerOfGravity?: string;
     confidence?: 'Low' | 'Medium' | 'High';
-    domainVariation?: Record<KeganDomain, KeganStage>;
+    domainVariation?: Record<string, string>;
     developmentalEdge?: string;
     recommendations?: string[];
     fullAnalysis?: string;
