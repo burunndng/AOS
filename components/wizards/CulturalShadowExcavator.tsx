@@ -187,6 +187,11 @@ Output ONLY valid JSON (2 objects):
         }),
         sessionSummary: session.shadowAnalysis?.personalAlignment ?? 'Cultural shadow excavated',
         userId,
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
         availablePractices: Object.values(practices).flatMap(category =>
           Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
         ),

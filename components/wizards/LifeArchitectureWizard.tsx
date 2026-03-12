@@ -318,6 +318,11 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           ?? session.oneYearVision
           ?? 'Life architecture analyzed',
         userId,
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
         availablePractices: Object.values(practices).flatMap(category =>
           Array.isArray(category) ? category.map((p: any) => ({ id: p.id, name: p.name })) : []
         ),

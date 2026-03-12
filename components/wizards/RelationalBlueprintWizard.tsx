@@ -559,6 +559,11 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
             sessionSummary: draft.confirmedPattern,
             userId: user.id,
             availablePractices: practicesList,
+            dataContext: {
+              totalSessions: 1,
+              sessionsInLastWeek: 1,
+              existingInsights: 0,
+            },
           });
 
           // Persist session to Supabase

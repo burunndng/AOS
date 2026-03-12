@@ -65,13 +65,11 @@ export const WIZARD_INSIGHT_POLICY = {
   ] as const,
 
   /**
-   * Assessment Wizards: Provide structured data, but only some modes
-   * - Jhana Tracker: Only "practice-log" mode (tracks patterns)
+   * Assessment Wizards: Provide structured data
    * - Integral Body Plan: Assessment-based
    * - Workout Program: Fitness tracking
    */
   assessment: [
-    'Jhana Guide',  // Only practice-log mode in the wizard
     'Integral Body Plan',
     'Workout Program',
   ] as const,
@@ -81,10 +79,11 @@ export const WIZARD_INSIGHT_POLICY = {
    * These do NOT generate insights - they're tools, not analysis
    */
   utility: [
-    'Export Data',     // Data export tool
-    'Forum Thread',    // Social sharing tool
-    'Meditation Finder', // Quick reference/recommender
-    'Sexology Coach',  // Private sexual health coaching (no insights)
+    'Export Data',        // Data export tool
+    'Forum Thread',       // Social sharing tool
+    'Meditation Finder',  // Quick reference/recommender
+    'Sexology Coach',     // Private sexual health coaching (no insights)
+    'Jhana Guide',        // Visual tracker / notes — no pattern analysis
   ] as const,
 
   /**
@@ -99,17 +98,9 @@ export const WIZARD_INSIGHT_POLICY = {
       return true;
     }
 
-    // Assessment wizards with context checks
+    // Assessment wizards generate insights
     if ((WIZARD_INSIGHT_POLICY.assessment as readonly string[]).includes(wizardType)) {
-      // Jhana Guide only generates insights for practice-log mode
-      if (wizardType === 'Jhana Guide' && context === 'practice-log') {
-        return true;
-      }
-      // Other assessment wizards (Integral Body Plan, Workout Program) generate insights
-      if (wizardType !== 'Jhana Guide') {
-        return true;
-      }
-      return false;
+      return true;
     }
 
     // Utility wizards never generate insights

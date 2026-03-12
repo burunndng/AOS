@@ -643,7 +643,7 @@ function buildUserPrompt(
     parts.push('No insights available.');
   } else {
     for (const insight of insightsToSend) {
-      parts.push(`- **${insight.mindToolType}** [${insight.id}]`);
+      parts.push(`- **${insight.mindToolType}**`);
       parts.push(`  Pattern: ${insight.detectedPattern}`);
       parts.push(`  Summary: ${insight.mindToolShortSummary}`);
       parts.push(`  Date: ${insight.dateCreated}`);
