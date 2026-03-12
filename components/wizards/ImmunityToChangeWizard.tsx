@@ -190,6 +190,7 @@ export default function ImmunityToChangeWizard({
   const [behaviorReflection, setBehaviorReflection] = useState('');
   const [selectedPatterns, setSelectedPatterns] = useState<string[]>([]);
   const [customBehavior, setCustomBehavior] = useState('');
+  const [relationalContext, setRelationalContext] = useState('');
 
   const [hiddenCommitments, setHiddenCommitments] = useState<string[]>([]);
   const [bigAssumptions, setBigAssumptions] = useState<string[]>([]);
@@ -244,11 +245,44 @@ export default function ImmunityToChangeWizard({
      ====================================================== */
 
   const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
-  const [, updateDraft] = useWizardDraft<Partial<ImmunityToChangeSession>>(
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<Partial<ImmunityToChangeSession>>(
     'aura-immunity-draft',
     {}
   );
   const { setIntegratedInsights } = useInsightsContext();
+
+  // Restore from draft on mount
+  useEffect(() => {
+    if (!draft || Object.keys(draft).length === 0) return;
+    if (draft.goalCategory) setSelectedCategory(draft.goalCategory);
+    if (draft.behaviorPatterns?.length) setSelectedPatterns(draft.behaviorPatterns);
+    if (draft.hiddenCommitments?.length) setHiddenCommitments(draft.hiddenCommitments);
+    if (draft.bigAssumptions?.length) setBigAssumptions(draft.bigAssumptions);
+    if (draft.somaticAnchor) setSomaticAnchor(draft.somaticAnchor);
+    if (draft.assumptionTest || draft.expectedSurprise || draft.experimentDate) {
+      setExperiment({
+        testText: draft.assumptionTest ?? '',
+        expectedSurprise: draft.expectedSurprise ?? '',
+        date: draft.experimentDate ?? '',
+      });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-save draft as user progresses
+  useEffect(() => {
+    if (!selectedCategory && !hiddenCommitments.length && !experiment.testText) return;
+    updateDraft({
+      goalCategory: selectedCategory || undefined,
+      behaviorPatterns: selectedPatterns,
+      hiddenCommitments,
+      bigAssumptions,
+      somaticAnchor: somaticAnchor || undefined,
+      assumptionTest: experiment.testText || undefined,
+      expectedSurprise: experiment.expectedSurprise || undefined,
+      experimentDate: experiment.date || undefined,
+    });
+  }, [selectedCategory, selectedPatterns, hiddenCommitments, bigAssumptions, somaticAnchor, experiment]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ======================================================
      CRISIS DETECTION (DEBOUNCED)
@@ -262,11 +296,13 @@ export default function ImmunityToChangeWizard({
         customGoal,
         goalClarification,
         behaviorReflection,
+        relationalContext,
         customBehavior,
         somaticAnchor,
         experiment.testText,
+        experiment.expectedSurprise,
       ].join(' '),
-    [customGoal, goalClarification, behaviorReflection, customBehavior, somaticAnchor, experiment.testText]
+    [customGoal, goalClarification, behaviorReflection, relationalContext, customBehavior, somaticAnchor, experiment.testText, experiment.expectedSurprise]
   );
 
   const runCrisisCheck = useCallback(
@@ -305,13 +341,14 @@ export default function ImmunityToChangeWizard({
   const getBehaviorDescriptions = useCallback((): string[] => {
     const behaviors: string[] = [];
     if (behaviorReflection.trim()) behaviors.push(behaviorReflection.trim());
+    if (relationalContext.trim()) behaviors.push(`Social reinforcement: ${relationalContext.trim()}`);
     selectedPatterns.forEach(id => {
       const p = behaviorPatternsMap.get(id);
       if (p) behaviors.push(p.label);
     });
     if (customBehavior.trim()) behaviors.push(customBehavior);
     return behaviors;
-  }, [behaviorReflection, selectedPatterns, behaviorPatternsMap, customBehavior]);
+  }, [behaviorReflection, relationalContext, selectedPatterns, behaviorPatternsMap, customBehavior]);
 
   const togglePattern = useCallback((patternId: string) => {
     setSelectedPatterns(prev =>
@@ -465,7 +502,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       .then(insight => setIntegratedInsights(prev => [...prev, insight]))
       .catch(err => console.warn('[ImmunityToChangeWizard] Insight gen failed:', err));
 
-    updateDraft({});
+    clearDraft();
     return session;
   }, [
     getFullGoalText,
@@ -749,9 +786,20 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
                 <h2 className="text-lg sm:text-2xl font-serif font-light text-stone-100 mb-2">
                   Select Developmental Domain
                 </h2>
-                <p className="text-stone-500 mb-5 sm:mb-6 text-xs sm:text-sm">
-                  Which life domain contains the improvement goal you want to explore?
-                </p>
+                <div className="flex items-center justify-between mb-5 sm:mb-6">
+                  <p className="text-stone-500 text-xs sm:text-sm">
+                    Which life domain contains the improvement goal you want to explore?
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSelectedGoal('custom');
+                      setCurrentStep('GOAL_DETAILS');
+                    }}
+                    className="text-[10px] text-amber-500/60 hover:text-amber-400 underline underline-offset-2 transition-colors shrink-0 ml-4"
+                  >
+                    Skip — define my own
+                  </button>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   {GOAL_CATEGORIES.map(category => (
@@ -874,6 +922,20 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
                     placeholder="e.g., Last Monday my manager asked for volunteers to lead the project. I stayed silent and then spent the afternoon reorganizing my task list, telling myself I wasn't ready yet..."
                     rows={5}
                     className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-stone-900/50 border border-stone-700/40 rounded-xl focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600 resize-none"
+                  />
+                </div>
+
+                <div className="mb-5 sm:mb-6">
+                  <label className="block text-stone-300 text-xs sm:text-sm mb-2 font-medium">
+                    How does your social environment reinforce this pattern? <span className="text-stone-600">(optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={relationalContext}
+                    onChange={e => setRelationalContext(e.target.value)}
+                    placeholder="e.g., My team expects me to have all the answers, so delegating feels like admitting weakness"
+                    className="w-full px-3 sm:px-4 py-2 bg-stone-900/50 border border-stone-700/40 rounded-lg focus:outline-none focus:border-amber-500/40 text-xs sm:text-sm text-stone-200 placeholder:text-stone-600"
+                    maxLength={200}
                   />
                 </div>
 
