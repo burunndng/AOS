@@ -48,6 +48,7 @@ function parseIntentionWithBrief(intention: string): ParsedIntention {
 }
 
 const MODELS = [
+  { id: 'moonshotai/kimi-k2.5', label: 'Kimi K2.5' },
   { id: 'x-ai/grok-4.1-fast', label: 'Grok 4.1 Fast' },
   { id: 'qwen/qwen3-30b-a3b-instruct-2507', label: 'Qwen 3 30B' },
   { id: 'minimax/minimax-m2-her', label: 'MiniMax M2' },
@@ -292,7 +293,7 @@ export default function AXISLiveSession({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userExchangeCount, setUserExchangeCount] = useState(0);
-  const [selectedModel, setSelectedModel] = useState<ModelId>('x-ai/grok-4.1-fast');
+  const [selectedModel, setSelectedModel] = useState<ModelId>('moonshotai/kimi-k2.5');
   const [modelLocked, setModelLocked] = useState(false);
   const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -394,7 +395,7 @@ export default function AXISLiveSession({
       const result = await generateOpenRouterResponse(orMessages, undefined, {
         model: selectedModel,
         maxTokens: 350,
-        temperature: 0.7,
+        temperature: 0.8,
       });
       const content = result.text;
       if (!content) throw new Error('Empty response from API');
