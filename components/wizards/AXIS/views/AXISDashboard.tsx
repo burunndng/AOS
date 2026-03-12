@@ -43,6 +43,7 @@ export default function AXISDashboard({
   onDataImported,
 }: AXISDashboardProps) {
   const [isEditingAnchor, setIsEditingAnchor] = useState(!hasAnchor);
+  const [anchorExpanded, setAnchorExpanded] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState<AXISActivityType | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -122,7 +123,17 @@ export default function AXISDashboard({
           />
         ) : (
           <div className="bg-stone-900/40 border border-violet-500/15 rounded-xl p-4">
-            <p className="text-sm text-stone-300 leading-relaxed mb-3">{anchor?.content}</p>
+            <p className={`text-sm text-stone-300 leading-relaxed mb-2 ${anchorExpanded ? '' : 'line-clamp-3'}`}>
+              {anchor?.content}
+            </p>
+            {anchor?.content && anchor.content.length > 120 && (
+              <button
+                onClick={() => setAnchorExpanded(e => !e)}
+                className="text-[10px] font-bold uppercase tracking-widest text-violet-400/50 hover:text-violet-300/80 transition-colors mb-2"
+              >
+                {anchorExpanded ? 'Show less' : 'Show more'}
+              </button>
+            )}
             <div className="flex items-center justify-between">
               {anchor?.mode && (
                 <span className="text-[10px] font-bold uppercase tracking-widest text-violet-400/70">{anchor.mode.replace('-', ' ')}</span>
