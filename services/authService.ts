@@ -399,9 +399,12 @@ export const updateProfile = async (
 export const ensureUserProfile = async (userId: string, userMetadata: Record<string, any>, email?: string): Promise<void> => {
   try {
     const displayName = userMetadata?.display_name || email?.split('@')[0] || 'User';
+    const baseUsername = (email?.split('@')[0] || userId.slice(0, 8)).replace(/[^a-z0-9_]/gi, '_').toLowerCase();
+    const username = userMetadata?.username || `${baseUsername}_${userId.slice(0, 6)}`;
     const upsertData: Record<string, any> = {
       id: userId,
       display_name: displayName,
+      username,
       preferences: { display_name: displayName },
     };
     if (email) upsertData.email = email;
