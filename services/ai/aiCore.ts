@@ -391,7 +391,8 @@ export async function callGrokThenAIJson<T>(
   prompt: string,
   _geminiModel: string = 'qwen-fallback-default', // Ignored, kept for compat
   responseSchema?: z.ZodSchema<T>,
-  staticFallback?: T
+  staticFallback?: T,
+  maxTokens: number = 2000
 ): Promise<T> {
   const parseAndValidate = (text: string, source: string): T => {
     const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
@@ -413,7 +414,7 @@ export async function callGrokThenAIJson<T>(
     const grokResponse = await callProxyWithProviderConfig(
       PRIMARY_MODELS.GROK_4_1_FAST,
       prompt,
-      2000,
+      maxTokens,
       !!responseSchema
     );
     return parseAndValidate(grokResponse, 'Grok');
@@ -423,7 +424,7 @@ export async function callGrokThenAIJson<T>(
       const mimoResponse = await callProxyWithProviderConfig(
         FALLBACK_MODELS.MIMO_V2_FLASH_NITRO,
         prompt,
-        2000,
+        maxTokens,
         !!responseSchema
       );
       return parseAndValidate(mimoResponse, 'MiMo');
@@ -433,7 +434,7 @@ export async function callGrokThenAIJson<T>(
         const qwenResponse = await callProxyWithProviderConfig(
           FALLBACK_MODELS.QWEN_3_30B,
           prompt,
-          2000,
+          maxTokens,
           !!responseSchema
         );
         return parseAndValidate(qwenResponse, 'Qwen');
