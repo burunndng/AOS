@@ -5,6 +5,9 @@
 
 import { z } from 'zod';
 import { callGrokThenAIJson, generateText } from './ai/aiCore';
+
+const MIN_RESPONSE_LENGTH_FOR_SECOND_PROBE = 40;
+const MIN_COUNTER_PERSPECTIVE_LENGTH = 20;
 import {
   KeganInterpretation,
   KeganNarrativeResponse,
@@ -476,7 +479,7 @@ export async function generateSecondAdaptiveProbe(
   existingProbeTypes: ProbeType[]
 ): Promise<{ probeType: ProbeType; question: string } | null> {
   // Only generate a second probe if the first response was rich enough to warrant it
-  if (firstProbe.response.trim().length < 40) return null;
+  if (firstProbe.response.trim().length < MIN_RESPONSE_LENGTH_FOR_SECOND_PROBE) return null;
 
   const allUsed = [...existingProbeTypes, firstProbe.probeType];
   const availableTypes = (Object.keys(PROBE_TYPES) as ProbeType[]).filter(
@@ -591,7 +594,7 @@ Return ONLY the counter-perspective statement as plain text. No JSON, no explana
   try {
     const result = await generateText(prompt);
     const trimmed = result.trim();
-    return trimmed.length > 20 ? trimmed : fallback;
+    return trimmed.length > MIN_COUNTER_PERSPECTIVE_LENGTH ? trimmed : fallback;
   } catch (err) {
     console.error('[KeganService] generateCounterPerspective failed:', err);
     return fallback;
