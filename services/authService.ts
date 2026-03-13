@@ -399,14 +399,20 @@ export const updateProfile = async (
 export const ensureUserProfile = async (userId: string, userMetadata: Record<string, any>, email?: string): Promise<void> => {
   try {
     const displayName = userMetadata?.display_name || email?.split('@')[0] || 'User';
-    await (supabase as any)
+    const upsertData: Record<string, any> = {
+      id: userId,
+      display_name: displayName,
+      preferences: { display_name: displayName },
+    };
+    if (email) upsertData.email = email;
+    const { error } = await (supabase as any)
       .from('user_profiles')
-      .upsert(
-        { id: userId, display_name: displayName, preferences: { display_name: displayName } },
-        { onConflict: 'id', ignoreDuplicates: false }
-      );
-  } catch {
-    // Non-critical — silently ignore
+      .upsert(upsertData, { onConflict: 'id', ignoreDuplicates: false });
+    if (error) {
+      console.warn('[ensureUserProfile] upsert failed:', error.message, error.details);
+    }
+  } catch (err) {
+    console.warn('[ensureUserProfile] unexpected error:', err);
   }
 };
 
