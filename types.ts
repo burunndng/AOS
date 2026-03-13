@@ -204,7 +204,7 @@ export interface AXISContextData {
   prompt: string;
   context: string;
   helpType: 'Analysis & clarity' | 'Action planning' | 'Validation & support' | "Devil's advocate";
-  challengeLevel: 'Gentle & supportive' | 'Balanced' | 'Push me hard' | 'Socratic only';
+  challengeLevel: 'Steady & patient' | 'Balanced' | 'Press me hard' | 'Fierce' | 'Open exploration';
   urgency: 'Long-term exploration' | 'Moderate timeline' | 'This week' | 'Today';
   broaderContext?: string;
   broaderDetails?: string;
