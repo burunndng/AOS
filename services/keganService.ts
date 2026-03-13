@@ -3,6 +3,51 @@
 // Implements: narrative-first, three-strategy scoring, confound detection,
 // cultural sensitivity, adaptive probes, counter-perspective injection
 
+export const KEGAN_FORCED_CHOICE_QUESTIONS = [
+  {
+    id: 'fc-work-1',
+    domain: 'Work',
+    question: 'When you receive critical feedback at work, which response feels more natural to you?',
+    optionA: 'I feel hurt or defensive at first, then try to figure out if they\'re right',
+    optionB: 'I try to evaluate whether the feedback reflects a standard I actually endorse',
+  },
+  {
+    id: 'fc-identity-1',
+    domain: 'Identity',
+    question: 'When someone close to you disapproves of a decision you\'ve made, you typically:',
+    optionA: 'Feel genuinely troubled — their opinion matters deeply to how you feel about yourself',
+    optionB: 'Feel the tension, but remain anchored in your own reasoning about the decision',
+  },
+  {
+    id: 'fc-values-1',
+    domain: 'Values',
+    question: 'When two things you deeply believe seem to contradict each other, you tend to:',
+    optionA: 'Feel confused or unsettled — it\'s hard to hold both at once',
+    optionB: 'See the tension as useful information about the limits of each belief',
+  },
+  {
+    id: 'fc-relationships-1',
+    domain: 'Relationships',
+    question: 'In close relationships, conflict typically feels like:',
+    optionA: 'A threat to the relationship that needs to be resolved or avoided',
+    optionB: 'An opportunity to understand each other more accurately',
+  },
+  {
+    id: 'fc-work-2',
+    domain: 'Work',
+    question: 'When you disagree with your organization\'s direction, you are more likely to:',
+    optionA: 'Feel conflicted — you want to be loyal but something feels off',
+    optionB: 'Distinguish between your commitment to the work and your assessment of the decision',
+  },
+  {
+    id: 'fc-identity-2',
+    domain: 'Identity',
+    question: 'Your sense of who you are feels:',
+    optionA: 'Largely shaped by your relationships, roles, and what matters to the people around you',
+    optionB: 'Grounded in a set of values and commitments you\'ve developed and own yourself',
+  },
+] as const;
+
 import { z } from 'zod';
 import { callGrokThenAIJson, generateText } from './ai/aiCore';
 
@@ -18,6 +63,8 @@ import {
   KeganComparativeRating,
   KeganAdversarialScoring,
   KeganPracticeRecommendation,
+  KeganForcedChoiceAnswer,
+  KeganDilemmaSetup,
 } from '../types';
 
 // ─── Domain Selection Options ─────────────────────────────────────────────────
@@ -820,7 +867,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
 // ─── Final Integration & Interpretation ───────────────────────────────────────
 
-export async function analyzeKeganSession(
+export async function analyzeKeganSessionFull(
   narratives: KeganNarrativeResponse[],
   dilemmaResponse: KeganDilemmaProbe | undefined,
   selectedDomains: KeganDomainId[],
@@ -972,5 +1019,148 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
       adversarialScoring: adversarial,
       interpretation: INTERPRETATION_FALLBACK,
     };
+  }
+}
+
+// ─── Hybrid Assessment API (new wizard) ───────────────────────────────────────
+
+const hybridInterpretationSchema = z.object({
+  centerOfGravityLabel: z.string(),
+  numericScore: z.number(),
+  confidenceLevel: z.enum(['clear_signal', 'suggestive_pattern', 'insufficient_data']),
+  subjectObjectMap: z.object({ subjectTo: z.string(), objectTo: z.string() }),
+  domainVariation: z.string(),
+  consolidationStrengths: z.string(),
+  growthFrontier: z.string(),
+  tightness: z.string(),
+  practiceRecommendation: z.object({
+    storyReference: z.string(),
+    practice: z.string(),
+    observation: z.string(),
+  }),
+});
+
+const HYBRID_FALLBACK: KeganInterpretation = {
+  centerOfGravityLabel: 'The Socialized Mind',
+  numericScore: 3.0,
+  confidenceLevel: 'insufficient_data',
+  subjectObjectMap: {
+    subjectTo: 'Others\' expectations and approval',
+    objectTo: 'Some values and commitments',
+  },
+  domainVariation: 'Insufficient data to assess domain variation.',
+  consolidationStrengths: 'Strong relational attunement and care for others.',
+  growthFrontier: 'Developing a self-authored value system independent of external validation.',
+  tightness: 'Insufficient data.',
+  practiceRecommendation: {
+    storyReference: 'General pattern',
+    practice: 'Notice moments when you defer to others\' opinions over your own judgment.',
+    observation: 'What does it feel like to hold your own position?',
+  },
+  domainSplit: 'Insufficient data.',
+  growthEdge: 'Developing self-authorship.',
+};
+
+export async function generateKeganDilemmaOptions(dilemma: string): Promise<string[]> {
+  const prompt = `You are helping someone explore a personal dilemma through Robert Kegan's developmental lens.
+
+Dilemma: "${dilemma}"
+
+Generate exactly 3 distinct options/paths the person could take. Each should be genuinely different in approach and values, not just surface variations. Make them concrete and realistic.
+
+Return JSON only:
+{
+  "options": ["Option A text", "Option B text", "Option C text"]
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
+
+  const schema = z.object({ options: z.array(z.string()).min(2).max(4) });
+  try {
+    const result = await callGrokThenAIJson<{ options: string[] }>('KeganDilemmaOptions', prompt, undefined, schema);
+    return result?.options ?? ['Stay with the current path', 'Make a significant change', 'Seek outside perspective'];
+  } catch {
+    return ['Stay with the current path', 'Make a significant change', 'Seek outside perspective'];
+  }
+}
+
+export async function generateKeganStressTest(dilemma: string, chosenOption: string): Promise<string> {
+  const prompt = `Someone is working through a personal dilemma and has chosen a path.
+
+Dilemma: "${dilemma}"
+Chosen option: "${chosenOption}"
+
+Generate ONE high-stakes question that stress-tests this choice — exposing the assumptions, values, or fears underneath it. The question should create productive discomfort and reveal something real about how they make meaning.
+
+Return JSON only:
+{
+  "question": "Your stress test question here"
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
+
+  const schema = z.object({ question: z.string() });
+  try {
+    const result = await callGrokThenAIJson<{ question: string }>('KeganStressTest', prompt, undefined, schema);
+    return result?.question ?? 'What would it cost you — in terms of who you are — if this choice turned out to be wrong?';
+  } catch {
+    return 'What would it cost you — in terms of who you are — if this choice turned out to be wrong?';
+  }
+}
+
+export async function analyzeKeganSession(
+  forcedChoiceAnswers: KeganForcedChoiceAnswer[],
+  dilemmaSetup: KeganDilemmaSetup,
+  stressTestResponse: string
+): Promise<KeganInterpretation> {
+  const fcSummary = forcedChoiceAnswers.map((a, i) => {
+    const q = KEGAN_FORCED_CHOICE_QUESTIONS[i];
+    const chosen = a.chosenOption === 'A' ? q?.optionA : q?.optionB;
+    return `${a.questionDomain}: ${chosen ?? a.chosenOption}`;
+  }).join('\n');
+
+  const prompt = `You are scoring a developmental assessment based on Robert Kegan's Constructive-Developmental Theory.
+
+FORCED CHOICE RESPONSES:
+${fcSummary}
+
+PERSONAL DILEMMA: "${dilemmaSetup.userDilemma}"
+CHOSEN PATH: "${dilemmaSetup.generatedOptions[dilemmaSetup.selectedOptionIndex] ?? ''}"
+STRESS TEST RESPONSE: "${stressTestResponse}"
+
+Assess their current center of gravity (stage 2.0–5.0). Look for:
+- Whether their sense of self is defined by others' expectations (socialized) or internally authored (self-authoring)
+- How they relate to conflict, values, and external pressure
+- Whether they can hold competing frameworks simultaneously (self-transforming)
+
+Return JSON only:
+{
+  "centerOfGravityLabel": "The Socialized Mind",
+  "numericScore": 3.0,
+  "confidenceLevel": "suggestive_pattern",
+  "subjectObjectMap": {
+    "subjectTo": "What they cannot yet see as separate from themselves",
+    "objectTo": "What they can reflect on and work with"
+  },
+  "domainVariation": "How their meaning-making varied across the domains explored",
+  "consolidationStrengths": "Genuine gifts of their current developmental position",
+  "growthFrontier": "The specific next developmental move available to them",
+  "tightness": "How consistent their meaning-making was across the assessment",
+  "practiceRecommendation": {
+    "storyReference": "Reference to a specific moment in their responses",
+    "practice": "One concrete practice",
+    "observation": "What to notice while practicing"
+  }
+}
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
+
+  try {
+    const result = await callGrokThenAIJson<KeganInterpretation>(
+      'KeganHybridAnalysis', prompt, undefined, hybridInterpretationSchema
+    );
+    return result ?? HYBRID_FALLBACK;
+  } catch {
+    return HYBRID_FALLBACK;
   }
 }
