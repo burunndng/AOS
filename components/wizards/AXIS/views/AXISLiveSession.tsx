@@ -443,7 +443,7 @@ export default function AXISLiveSession({
       const orMessages = buildMessagesWithSystem(systemPrompt, truncatedMessages);
       const result = await generateOpenRouterResponse(orMessages, undefined, {
         model: selectedModel,
-        maxTokens: 350,
+        maxTokens: 800,
         temperature: 0.9,
       });
       const content = result.text;
