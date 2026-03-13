@@ -446,11 +446,14 @@ export default function AXISLiveSession({
         maxTokens: 800,
         temperature: 0.9,
       });
-      // If selected model returns empty, retry with Grok fallback
+      // If selected model returns empty, retry with a different model
       if (!result.text || !result.success) {
-        console.warn('[AXISLiveSession] Empty/failed response, retrying with grok-4.1-fast');
+        const fallbackModel = selectedModel === 'x-ai/grok-4.1-fast'
+          ? 'qwen/qwen3-30b-a3b-instruct-2507'
+          : 'x-ai/grok-4.1-fast';
+        console.warn('[AXISLiveSession] Empty/failed response, retrying with', fallbackModel);
         result = await generateOpenRouterResponse(orMessages, undefined, {
-          model: 'x-ai/grok-4.1-fast',
+          model: fallbackModel,
           maxTokens: 800,
           temperature: 0.9,
         });
