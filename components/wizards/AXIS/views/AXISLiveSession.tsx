@@ -48,10 +48,11 @@ function parseIntentionWithBrief(intention: string): ParsedIntention {
 }
 
 const MODELS = [
-  { id: 'moonshotai/kimi-k2.5', label: 'Kimi K2.5' },
+  { id: 'z-ai/glm-5', label: 'GLM-5' },
   { id: 'x-ai/grok-4.1-fast', label: 'Grok 4.1 Fast' },
+  { id: 'xiaomi/mimo-v2-flash:nitro', label: 'MiMo Flash' },
+  { id: 'moonshotai/kimi-k2.5', label: 'Kimi K2.5' },
   { id: 'qwen/qwen3-30b-a3b-instruct-2507', label: 'Qwen 3 30B' },
-  { id: 'minimax/minimax-m2-her', label: 'MiniMax M2' },
 ] as const;
 type ModelId = typeof MODELS[number]['id'];
 
@@ -342,7 +343,7 @@ export default function AXISLiveSession({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userExchangeCount, setUserExchangeCount] = useState(0);
-  const [selectedModel, setSelectedModel] = useState<ModelId>('x-ai/grok-4.1-fast');
+  const [selectedModel, setSelectedModel] = useState<ModelId>('z-ai/glm-5');
   const [modelLocked, setModelLocked] = useState(false);
   const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -446,17 +447,19 @@ export default function AXISLiveSession({
         maxTokens: 800,
         temperature: 0.9,
       });
-      // If selected model returns empty, retry with a different model
+      // If selected model returns empty, cascade through fallbacks
       if (!result.text || !result.success) {
-        const fallbackModel = selectedModel === 'x-ai/grok-4.1-fast'
-          ? 'qwen/qwen3-30b-a3b-instruct-2507'
-          : 'x-ai/grok-4.1-fast';
-        console.warn('[AXISLiveSession] Empty/failed response, retrying with', fallbackModel);
-        result = await generateOpenRouterResponse(orMessages, undefined, {
-          model: fallbackModel,
-          maxTokens: 800,
-          temperature: 0.9,
-        });
+        const fallbackChain: ModelId[] = ['x-ai/grok-4.1-fast', 'xiaomi/mimo-v2-flash:nitro'];
+        for (const fallbackModel of fallbackChain) {
+          if (fallbackModel === selectedModel) continue;
+          console.warn('[AXISLiveSession] Empty/failed response, retrying with', fallbackModel);
+          result = await generateOpenRouterResponse(orMessages, undefined, {
+            model: fallbackModel,
+            maxTokens: 800,
+            temperature: 0.9,
+          });
+          if (result.text && result.success) break;
+        }
       }
       const content = result.text;
       if (!content) throw new Error('Empty response from API');
@@ -543,10 +546,10 @@ export default function AXISLiveSession({
         </div>
       </div>
 
-      {/* Intention banner */}
-      <div className="mx-5 mt-3 mb-3 px-4 py-2.5 bg-stone-900/40 border border-violet-500/15 rounded-xl">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-violet-400/60 mb-0.5">Intention</p>
-        <p className="text-sm text-stone-300 leading-snug">{cleanIntention}</p>
+      {/* Intention banner — collapsed pill */}
+      <div className="mx-5 mt-2 mb-1 px-3 py-1.5 bg-stone-900/40 border border-violet-500/15 rounded-lg flex items-center gap-2 min-w-0">
+        <span className="text-[9px] font-bold uppercase tracking-widest text-violet-400/50 shrink-0">Intention</span>
+        <p className="text-xs text-stone-400 truncate">{cleanIntention}</p>
       </div>
 
       {/* Messages */}
