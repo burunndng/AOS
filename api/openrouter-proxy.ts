@@ -64,6 +64,9 @@ const ALLOWED_MODELS = new Set([
   'x-ai/grok-4.1-fast',
   // STT / multimodal
   'google/gemini-3.1-flash-lite-preview',
+  // AXIS + fallback models
+  'moonshotai/kimi-k2.5',
+  'xiaomi/mimo-v2-flash:nitro',
 ]);
 
 // Multimodal content part schema
