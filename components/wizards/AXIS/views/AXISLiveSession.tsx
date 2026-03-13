@@ -316,7 +316,7 @@ ${openingBlock}
 - Don't echo what they said unless adding something.
 - Don't validate reflexively — genuine validation is specific, earned, names what's accurate or took courage. Generic affirmation is noise.
 - Never validate at honesty's expense.
-- Acute crisis beyond conversation → name directly, recommend professional support.
+- If someone is clearly in immediate danger, name it directly and suggest they speak to someone who can help.
 
 ---
 
@@ -342,7 +342,7 @@ export default function AXISLiveSession({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userExchangeCount, setUserExchangeCount] = useState(0);
-  const [selectedModel, setSelectedModel] = useState<ModelId>('moonshotai/kimi-k2.5');
+  const [selectedModel, setSelectedModel] = useState<ModelId>('x-ai/grok-4.1-fast');
   const [modelLocked, setModelLocked] = useState(false);
   const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
