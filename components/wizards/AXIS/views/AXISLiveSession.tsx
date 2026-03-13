@@ -441,11 +441,20 @@ export default function AXISLiveSession({
       }
 
       const orMessages = buildMessagesWithSystem(systemPrompt, truncatedMessages);
-      const result = await generateOpenRouterResponse(orMessages, undefined, {
+      let result = await generateOpenRouterResponse(orMessages, undefined, {
         model: selectedModel,
         maxTokens: 800,
         temperature: 0.9,
       });
+      // If selected model returns empty, retry with Grok fallback
+      if (!result.text || !result.success) {
+        console.warn('[AXISLiveSession] Empty/failed response, retrying with grok-4.1-fast');
+        result = await generateOpenRouterResponse(orMessages, undefined, {
+          model: 'x-ai/grok-4.1-fast',
+          maxTokens: 800,
+          temperature: 0.9,
+        });
+      }
       const content = result.text;
       if (!content) throw new Error('Empty response from API');
 
