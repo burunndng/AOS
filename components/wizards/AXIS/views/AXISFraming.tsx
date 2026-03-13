@@ -216,7 +216,7 @@ ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` 
         <div className="space-y-2">
           <label className="text-xs text-stone-400">How much challenge do you want?</label>
           <div className="grid grid-cols-2 gap-2">
-            {['Gentle & supportive', 'Balanced', 'Push me hard', 'Socratic only'].map((option) => (
+            {['Steady & patient', 'Balanced', 'Press me hard', 'Fierce', 'Open exploration'].map((option) => (
               <ChipButton
                 key={option}
                 option={option}
