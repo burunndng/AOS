@@ -1081,7 +1081,7 @@ export interface KeganAssessmentSession {
 export type KeganAssessmentStep =
   | 'INTRODUCTION'
   | 'FORCED_CHOICE'
-  | 'MAGIC_SETUP'
+  | 'DILEMMA_INPUT'
   | 'STRESS_TEST'
   | 'ANALYSIS'
   | 'RESULTS'
