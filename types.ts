@@ -203,7 +203,7 @@ export interface AXISContextData {
   topic: string;
   prompt: string;
   context: string;
-  helpType: 'Analysis & clarity' | 'Action planning' | 'Validation & support' | "Devil's advocate";
+  helpType: 'Decide' | 'Understand' | 'Process' | 'Validate' | 'Vent';
   challengeLevel: 'Steady & patient' | 'Balanced' | 'Press me hard' | 'Fierce' | 'Open exploration';
   urgency: 'Long-term exploration' | 'Moderate timeline' | 'This week' | 'Today';
   broaderContext?: string;

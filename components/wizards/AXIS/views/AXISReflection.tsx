@@ -63,10 +63,9 @@ export default function AXISReflection({ session, anchorMode, insightGenerating,
   // Load draft on mount
   useEffect(() => {
     const rawStr = localStorage.getItem(draftKey);
-    const raw = rawStr ? JSON.parse(rawStr) : null;
-    if (raw) {
+    if (rawStr) {
       try {
-        const draft = raw as any;
+        const draft = JSON.parse(rawStr) as any;
         setSalience(draft.salience);
         setDelta(draft.delta);
         setResidue(draft.residue);
