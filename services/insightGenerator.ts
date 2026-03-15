@@ -71,7 +71,8 @@ interface InsightGenerationInput {
   | 'Daily Integration Check-in'
   | 'Defusion Lab'
   | 'AXIS'
-  | 'Enneagram Compass';
+  | 'Enneagram Compass'
+  | 'Epistemic Crucible';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
