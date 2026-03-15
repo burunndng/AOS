@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { z } from 'zod';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { wizardSessionService } from '../../services/wizardSessionService';
 import { updatePreferences } from '../../services/authService';
-import { supabase } from '../../services/supabaseClient';
 import { v4 as uuidv4 } from 'uuid';
+import { insightDatabaseService } from '../../services/insightDatabaseService';
 import { AstralCompassIcon, InquiryVortexIcon, ConsciousNodeIcon, MerkabaIcon } from '../visualizations/SacredGeometryIcons';
 import type { EnneagramCompassSession, EnneagramCompassDraft } from '../../types';
 
@@ -17,21 +18,25 @@ type TypingConfidence = 'high' | 'medium' | 'low';
 
 type WizardStep =
   | 'EPISTEMIC_FRAME'
+  | 'INTRODUCTION'
   | 'TRIAD_FILTER'
+  | 'TRIAD_VALIDATION'
   | 'MOTIVATION_MAP'
+  | 'PATTERNS_IN_ACTION'
   | 'DISAMBIGUATION'
   | 'PORTRAIT'
-  | 'GROWTH_EDGE'
-  | 'COMPLETION';
+  | 'GROWTH_AND_COMPLETION';
 
 const STEP_ORDER: WizardStep[] = [
   'EPISTEMIC_FRAME',
+  'INTRODUCTION',
   'TRIAD_FILTER',
+  'TRIAD_VALIDATION',
   'MOTIVATION_MAP',
+  'PATTERNS_IN_ACTION',
   'DISAMBIGUATION',
   'PORTRAIT',
-  'GROWTH_EDGE',
-  'COMPLETION',
+  'GROWTH_AND_COMPLETION',
 ];
 
 // ─── Lookup data ─────────────────────────────────────────────────────────────
@@ -230,6 +235,70 @@ const wizardPrescriptions: Record<number, { primary: { wizardId: string; label: 
   },
 };
 
+// ─── Triad validation options ─────────────────────────────────────────────────
+
+const triadEmotionOptions: Record<Triad, { type: number; text: string }[]> = {
+  Gut: [
+    { type: 1, text: "Anger is always present — a low-level current of frustration or moral intensity that I manage constantly, even when I look calm. It comes out as criticism, of others and especially of myself." },
+    { type: 9, text: "I don't think of myself as angry. Conflict feels disruptive and I'd rather smooth things over. But when I do finally get angry, it surprises even me with its force." },
+    { type: 8, text: "I know my anger well. I express it directly, sometimes before I've decided to. Holding it back feels dishonest or weak." },
+  ],
+  Heart: [
+    { type: 2, text: "I manage my worth by being valuable to others — by giving, helping, being the person people rely on. The idea that I have needs that might burden others feels shameful." },
+    { type: 3, text: "I manage my worth through achievement and image — by becoming whatever earns admiration. The fear isn't that I'm unlovable, but that without accomplishments there's nothing underneath." },
+    { type: 4, text: "I feel the shame directly — a persistent sense that something essential is missing in me that others seem to have naturally. I manage it by deepening into my emotional life." },
+  ],
+  Head: [
+    { type: 5, text: "I manage fear by retreating — minimizing my needs, accumulating knowledge, and maintaining strict boundaries around my time and energy. If I can understand something completely, it can't overwhelm me." },
+    { type: 6, text: "Fear is my constant companion. I manage it by anticipating what could go wrong, testing loyalties, and preparing for worst cases. Sometimes I challenge fear head-on — but that's still a response to it." },
+    { type: 7, text: "I manage fear by staying in motion — keeping options open, generating plans, reframing negatives as opportunities. Sitting still with fear or pain feels intolerable." },
+  ],
+};
+
+const somaticOptions: { signal: Triad; text: string }[] = [
+  { signal: 'Gut', text: "In my gut, chest, or jaw — a clenching, bracing, or physical sense of pushing against something." },
+  { signal: 'Heart', text: "In my chest or throat — a tightening, flush, hollowness, or felt sense of longing or exposure." },
+  { signal: 'Head', text: "In my head, shoulders, or upper body — a buzzing, tension, or sense of the mind racing while the body freezes." },
+];
+
+// ─── Patterns in Action options ───────────────────────────────────────────────
+
+const stressOptions: Record<Triad, { type: number; text: string }[]> = {
+  Gut: [
+    { type: 8, text: "I become more controlling and confrontational — override others, force outcomes through sheer will, and cut off anything that feels like vulnerability." },
+    { type: 9, text: "I become more checked out — go numb, zone out, distract myself with unimportant things, and passively resist by simply not responding." },
+    { type: 1, text: "I become more rigid and critical — my standards get harsher, my patience evaporates, and I feel like I'm the only one who sees what needs fixing." },
+  ],
+  Heart: [
+    { type: 2, text: "I become more intrusive in my giving — insist on helping when it's not wanted, keep score of my sacrifices, and grow resentful when they go unacknowledged." },
+    { type: 3, text: "I become more image-focused and emotionally cut off — double down on performance, cut corners to maintain appearances, and lose contact with what I actually feel." },
+    { type: 4, text: "I become more dramatic and self-absorbed — amplify my suffering, withdraw from ordinary life, and become consumed by the sense that no one truly understands me." },
+  ],
+  Head: [
+    { type: 5, text: "I become more withdrawn and detached — reduce my world to what I can control alone, cut off emotions entirely, and treat others' needs as invasive demands." },
+    { type: 6, text: "I become more reactive and suspicious — see threats everywhere, test people's loyalties, and vacillate between clinging to authority and attacking it." },
+    { type: 7, text: "I become more scattered and escapist — overcommit, overindulge, talk compulsively, start things I won't finish, and flee from anything that feels limiting." },
+  ],
+};
+
+const relationalOptions: Record<Triad, { type: number; text: string }[]> = {
+  Gut: [
+    { type: 8, text: "The protector. I take charge and make sure no one I care about is vulnerable. The cost: people feel controlled, and I rarely let anyone protect me." },
+    { type: 9, text: "The peacekeeper. I absorb tension and prioritize harmony above my own opinions and desires. The cost: people don't know what I actually want, and sometimes neither do I." },
+    { type: 1, text: "The improver. I see what could be better and can't stop pointing it out. The cost: people feel judged, and nothing ever feels good enough." },
+  ],
+  Heart: [
+    { type: 2, text: "The giver. I anticipate needs, make myself essential, and define my worth through what I provide. The cost: I lose track of my own needs and my giving can become a form of control." },
+    { type: 3, text: "The achiever-partner. I bring ambition and want my relationships to be as impressive as everything else. The cost: I can treat intimacy like a project and struggle to just be." },
+    { type: 4, text: "The intense one. I crave depth and emotional honesty above all. The cost: ordinary moments feel insufficient and I can push people away by demanding intensity they can't sustain." },
+  ],
+  Head: [
+    { type: 5, text: "The observer. I bring thoughtfulness and respect for boundaries, but often watch from a slight distance. The cost: people feel I'm withholding — and I often am." },
+    { type: 6, text: "The loyal questioner. I bring fierce commitment but constantly check whether things are solid. The cost: my vigilance can feel like suspicion and I sometimes test people in ways that push them away." },
+    { type: 7, text: "The energizer. I bring enthusiasm and refuse to let things get heavy. The cost: I avoid difficult conversations and partners feel I'm not fully present when things are hard." },
+  ],
+};
+
 // ─── Zod schemas ──────────────────────────────────────────────────────────────
 
 const disambiguationSchema = z.object({ question: z.string() });
@@ -257,6 +326,26 @@ function tallySignals(selections: { type: number }[]): [number, number] {
   return [primary, secondary];
 }
 
+function computeSignalSummary(
+  triadEmotionSignal: number,
+  primaryFromMotivation: number,
+  stressSignal: number,
+  relationalSignal: number
+): { signalSummary: string; primary: number; secondary: number } {
+  const allSignals = [triadEmotionSignal, primaryFromMotivation, stressSignal, relationalSignal].filter(Boolean);
+  const signalCounts: Record<number, number> = {};
+  for (const sig of allSignals) {
+    signalCounts[sig] = (signalCounts[sig] || 0) + 1;
+  }
+  const sorted = Object.entries(signalCounts).sort(([, a], [, b]) => b - a);
+  const signalSummary = sorted
+    .map(([type, count]) => `Type ${type}: ${count} of ${allSignals.length} signals`)
+    .join('. ');
+  const primary = sorted[0] ? Number(sorted[0][0]) : primaryFromMotivation;
+  const secondary = sorted[1] ? Number(sorted[1][0]) : 0;
+  return { signalSummary, primary, secondary };
+}
+
 // ─── Initial draft ────────────────────────────────────────────────────────────
 
 const initialDraft: EnneagramCompassDraft = {
@@ -265,6 +354,13 @@ const initialDraft: EnneagramCompassDraft = {
   forcedChoiceSelections: [],
   primaryCandidate: 0,
   secondaryCandidate: 0,
+  triadEmotionSignal: 0,
+  somaticSignal: null,
+  triadConfidence: 'medium',
+  stressSignal: 0,
+  relationalSignal: 0,
+  patternNarrative: '',
+  signalSummary: '',
   disambiguationQuestion: '',
   disambiguationResponse: '',
   portrait: '',
@@ -299,12 +395,22 @@ export default function EnneagramCompassWizard({ isOpen, onClose, userId }: Prop
   const [pairIndex, setPairIndex] = useState(0);
   const [pairTransitioning, setPairTransitioning] = useState(false);
 
+  // Triad validation local state
+  const [triadEmotionSelection, setTriadEmotionSelection] = useState<number | null>(null);
+  const [somaticSelection, setSomaticSelection] = useState<Triad | null>(null);
+
+  // Patterns in action local state
+  const [stressSelection, setStressSelection] = useState<number | null>(null);
+  const [relationalSelection, setRelationalSelection] = useState<number | null>(null);
+  const [patternNarrativeLocal, setPatternNarrativeLocal] = useState('');
+
   // AI loading states
   const [isGeneratingDisambig, setIsGeneratingDisambig] = useState(false);
   const [isGeneratingPortrait, setIsGeneratingPortrait] = useState(false);
   const [isGeneratingRec, setIsGeneratingRec] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const completionFiredRef = useRef(false);
 
   // All hooks before early return
   useEffect(() => {
@@ -328,6 +434,14 @@ export default function EnneagramCompassWizard({ isOpen, onClose, userId }: Prop
       setPairIndex(0);
     }
   }, [step]);
+
+  // Trigger completion save on mount of GROWTH_AND_COMPLETION
+  useEffect(() => {
+    if (step === 'GROWTH_AND_COMPLETION' && !completionFiredRef.current) {
+      completionFiredRef.current = true;
+      handleCompletion();
+    }
+  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isOpen) return null;
 
@@ -356,8 +470,22 @@ export default function EnneagramCompassWizard({ isOpen, onClose, userId }: Prop
       primaryCandidate: 0,
       secondaryCandidate: 0,
     });
-    setStep('MOTIVATION_MAP');
+    // Reset triad validation state
+    setTriadEmotionSelection(null);
+    setSomaticSelection(null);
+    setStep('TRIAD_VALIDATION');
+  };
+
+  const handleTriadValidationContinue = () => {
+    if (triadEmotionSelection === null || somaticSelection === null || !draft.triadSelection) return;
+    const candidateTypes = triadCandidates[draft.triadSelection];
+    const triadEmotionMatchesTriad = candidateTypes.includes(triadEmotionSelection);
+    const somaticMatchesTriad = somaticSelection === draft.triadSelection;
+    const confirmations = [triadEmotionMatchesTriad, somaticMatchesTriad].filter(Boolean).length;
+    const triadConfidence: TypingConfidence = confirmations === 2 ? 'high' : confirmations === 1 ? 'medium' : 'low';
+    updateDraft({ triadEmotionSignal: triadEmotionSelection, somaticSignal: somaticSelection, triadConfidence });
     setPairIndex(0);
+    setStep('MOTIVATION_MAP');
   };
 
   const handleForcedChoice = async (typeChosen: number) => {
@@ -372,17 +500,50 @@ export default function EnneagramCompassWizard({ isOpen, onClose, userId }: Prop
         setPairTransitioning(false);
       }, 300);
     } else {
-      // Final pair — compute candidates and move on
+      // Final pair — compute primary from motivation pairs only, then go to PATTERNS_IN_ACTION
       const [primary, secondary] = tallySignals(newSelections.map(s => ({ type: s.type })));
       updateDraft({ primaryCandidate: primary, secondaryCandidate: secondary, forcedChoiceSelections: newSelections });
-      await generateDisambiguationQuestion(primary, secondary);
-      setStep('DISAMBIGUATION');
+      setStressSelection(null);
+      setRelationalSelection(null);
+      setPatternNarrativeLocal('');
+      setStep('PATTERNS_IN_ACTION');
     }
+  };
+
+  const handlePatternsInActionContinue = async () => {
+    if (stressSelection === null || relationalSelection === null || patternNarrativeLocal.trim().length < 25) return;
+
+    // Compute signal summary from all signals
+    const { signalSummary, primary, secondary } = computeSignalSummary(
+      draft.triadEmotionSignal,
+      draft.primaryCandidate,
+      stressSelection,
+      relationalSelection
+    );
+
+    updateDraft({
+      stressSignal: stressSelection,
+      relationalSignal: relationalSelection,
+      patternNarrative: patternNarrativeLocal,
+      signalSummary,
+      primaryCandidate: primary,
+      secondaryCandidate: secondary,
+    });
+
+    // Generate disambiguation question with updated signals
+    await generateDisambiguationQuestion(primary, secondary, signalSummary, patternNarrativeLocal, draft.triadConfidence);
+    setStep('DISAMBIGUATION');
   };
 
   // ─── AI calls ───────────────────────────────────────────────────────────────
 
-  const generateDisambiguationQuestion = async (primary: number, secondary: number) => {
+  const generateDisambiguationQuestion = async (
+    primary: number,
+    secondary: number,
+    signalSummary: string,
+    patternNarrative: string,
+    triadConfidence: TypingConfidence
+  ) => {
     setIsGeneratingDisambig(true);
     try {
       const axisKey = getAxisKey(primary, secondary);
@@ -395,10 +556,16 @@ export default function EnneagramCompassWizard({ isOpen, onClose, userId }: Prop
 
 The distinguishing axis between these two types is: ${axisData.axis}
 
-Your task: Generate exactly ONE open-ended question that targets this axis. The question must:
+CONTEXT FROM PRIOR SCREENS:
+- Triad: ${draft.triadSelection} (confidence: ${triadConfidence})
+- Signal summary across all structured questions: ${signalSummary}
+- Stress narrative (user's own words): "${patternNarrative}"
+
+Your task: Generate exactly ONE open-ended question that targets the distinguishing axis between these two types. The question must:
 - Ask about a felt experience, a concrete situation, or an internal reaction — NOT a preference, value, or abstract self-description
 - Use plain, conversational language — no Enneagram jargon, no type numbers, no technical psychology terms
 - Be specific enough that the two types would answer it differently
+- If triadConfidence is "low", the question should also subtly probe whether the user's center might differ from what they initially selected
 - Be no longer than 2 sentences
 
 Probe focus: ${axisData.probeDescription}
@@ -418,26 +585,33 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
   const generatePortrait = async () => {
     setIsGeneratingPortrait(true);
     try {
-      const prompt = `You are generating a provisional motivational portrait for a user who has completed an Enneagram-informed self-reflection process. Based on the data below, write a personalized portrait of this person's recurring motivational and defensive pattern.
+      const prompt = `You are generating a provisional motivational portrait for a user who has completed a multi-stage Enneagram-informed self-reflection process.
 
-User's triad: ${draft.triadSelection}
-Forced-choice signal pattern: ${JSON.stringify(draft.forcedChoiceSelections)}
-Provisional type (highest signal): Type ${draft.primaryCandidate}
-Secondary candidate: Type ${draft.secondaryCandidate}
-AI disambiguation question asked: "${draft.disambiguationQuestion}"
-User's free-text response: "${draft.disambiguationResponse}"
+ASSESSMENT DATA:
+- Triad: ${draft.triadSelection} (confidence: ${draft.triadConfidence})
+- Somatic signature: ${draft.somaticSignal}
+- Forced-choice motivation signals: ${JSON.stringify(draft.forcedChoiceSelections)}
+- Stress behavior signals: Type ${draft.stressSignal}
+- Relational role signals: Type ${draft.relationalSignal}
+- Signal summary: ${draft.signalSummary}
+- Pattern narrative (user's own words): "${draft.patternNarrative}"
+- Disambiguation question asked: "${draft.disambiguationQuestion}"
+- Disambiguation response (user's own words): "${draft.disambiguationResponse}"
+
+The type with the most signals across all structured questions is Type ${draft.primaryCandidate}. Use the free-text responses to confirm or complicate this assessment.
 
 RULES — follow these exactly:
-1. Write 4 to 6 sentences.
-2. Do NOT use Enneagram type numbers or Enneagram jargon.
-3. Use the user's own words and phrasing from their free-text response wherever possible. Do not translate their language into clinical or spiritual vocabulary.
-4. Frame the portrait as a provisional hypothesis. Use language like "tends to," "often," "the pattern that appears most consistently in your responses."
-5. NEVER write "You are a..." as a statement of identity. Always: "The pattern that appears most consistently is..." or "You tend to..."
-6. The portrait must be specific enough that a person with a genuinely different motivational pattern would read it and say "that's not me."
-7. Based on the alignment between the forced-choice signals and the disambiguation response, assess a typing confidence level: "high" if the disambiguation response clearly confirms the primary candidate, "medium" if it is ambiguous or partially fits both candidates, "low" if the disambiguation response seems to contradict the forced-choice result.
+1. Write 5 to 7 sentences.
+2. Do NOT use Enneagram type numbers or Enneagram jargon (no "fixation," "wing," "arrow," "integration," "disintegration").
+3. Use the user's own words and phrasing from their free-text responses wherever possible. Draw specific phrases from their pattern narrative and disambiguation response. Do not translate their language into clinical or spiritual vocabulary.
+4. The portrait must weave together at least three dimensions: the core motivation, how the pattern shows up under pressure, and how it plays out in relationships. A portrait that only addresses inner motivation is incomplete.
+5. Frame as provisional — use "tends to," "often," "the pattern that appears most consistently." NEVER write "You are a..." as a statement of identity.
+6. The portrait must be specific enough that a person with a genuinely different pattern would find it clearly inaccurate.
+7. If signals are split or triadConfidence is "low," explicitly acknowledge the ambiguity rather than presenting false certainty.
+8. Assess typingConfidence: "high" if the signal summary and free-text responses clearly converge on one type, "medium" if there is moderate convergence with some ambiguity, "low" if signals are genuinely split or contradictory.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
-{"portrait": "4-6 sentence portrait", "provisionalType": 6, "typingConfidence": "medium"}`;
+{"portrait": "5-7 sentence portrait", "provisionalType": 6, "typingConfidence": "medium"}`;
       const result = await callGrokThenAIJson('EnneagramCompass.portrait', prompt, undefined, portraitSchema);
       updateDraft({
         portrait: result.portrait,
@@ -471,16 +645,17 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 Provisional type: ${type}
 Growth edge: "${growthEdge.edge}"
 Operational target: "${growthEdge.operationalTarget}"
-User's disconfirmation response (what they said the portrait missed): "${draft.disconfirmationResponse}"
+User's disconfirmation response: "${draft.disconfirmationResponse}"
+User's pattern narrative: "${draft.patternNarrative}"
 Primary recommended wizard: ${prescription.primary.wizardId} — ${prescription.primary.reason}
 Secondary recommended wizard: ${prescription.secondary.wizardId} — ${prescription.secondary.reason}
 
 Write a single cohesive paragraph (3-5 sentences) that:
-1. Names the growth edge in the user's own language where possible
+1. Names the growth edge in the user's own language where possible, drawing from their pattern narrative
 2. Explains why the two recommended practices are the right next step
-3. Acknowledges the user's disconfirmation response
+3. Acknowledges the disconfirmation — if the user noted something the portrait missed, briefly note how that might also be worth exploring
 4. Does NOT use Enneagram type numbers or jargon
-5. Ends with an encouraging but honest sentence about the time and practice required
+5. Ends with honest acknowledgment that this work takes sustained practice, not platitudes
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {"recommendation": "your paragraph here"}`;
@@ -494,7 +669,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     }
   };
 
-  // ─── Completion (Screen 7 mount) ─────────────────────────────────────────────
+  // ─── Completion save ──────────────────────────────────────────────────────────
 
   const handleCompletion = async () => {
     setIsSaving(true);
@@ -515,6 +690,13 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         forcedChoiceSelections: draft.forcedChoiceSelections,
         primaryCandidate: draft.primaryCandidate,
         secondaryCandidate: draft.secondaryCandidate,
+        triadEmotionSignal: draft.triadEmotionSignal,
+        somaticSignal: draft.somaticSignal!,
+        triadConfidence: draft.triadConfidence,
+        stressSignal: draft.stressSignal,
+        relationalSignal: draft.relationalSignal,
+        patternNarrative: draft.patternNarrative,
+        signalSummary: draft.signalSummary,
         disambiguationQuestion: draft.disambiguationQuestion,
         disambiguationResponse: draft.disambiguationResponse,
         portrait: draft.portrait,
@@ -524,21 +706,26 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         practiceRecommendation: draft.practiceRecommendation,
       };
 
-      // Write 1: Integrated insight to Supabase
+      // Write 1: Integrated insight (via insightDatabaseService for localStorage fallback)
+      const insightId = uuidv4();
+      const insight = {
+        id: insightId,
+        mindToolType: 'enneagram_compass' as const,
+        mindToolSessionId: sessionId,
+        mindToolName: 'Enneagram Compass',
+        detectedPattern: `Motivational pattern most consistent with Type ${type} (${draft.triadSelection} center, triad confidence: ${draft.triadConfidence}, typing confidence: ${draft.typingConfidence}). Signal summary: ${draft.signalSummary}. ${draft.portrait}`,
+        suggestedShadowWork: passion ? [`Work with the ${passion.name} pattern: ${passion.description}`] : [],
+        suggestedNextSteps: prescription ? [prescription.primary.wizardId, prescription.secondary.wizardId] : [],
+        confidenceScore,
+        lineageId: 'EnneagramCompass v1.1',
+        dateCreated: new Date().toISOString(),
+        status: 'pending' as const,
+        shadowWorkSessionsAddressed: [],
+        relatedPracticeSessions: [],
+        practiceOutcome: null,
+      };
       if (userId && userId !== 'anonymous') {
-        const insightPayload = {
-          id: uuidv4(),
-          user_id: userId,
-          session_id: sessionId,
-          mind_tool_type: 'enneagram_compass',
-          detected_pattern: `Provisional type ${type} (${draft.triadSelection} triad): ${draft.portrait.substring(0, 200)}`,
-          suggested_shadow_work: passion ? `Work with the ${passion.name} passion: ${passion.description}` : '',
-          suggested_next_steps: prescription ? [prescription.primary.wizardId, prescription.secondary.wizardId] : [],
-          confidence_score: confidenceScore,
-          lineage: 'EnneagramCompass v1',
-          date_created: new Date().toISOString(),
-        };
-        await supabase.from('integrated_insights').insert(insightPayload);
+        await insightDatabaseService.saveInsight(userId, insight as any);
       }
 
       // Write 2: User preferences
@@ -575,9 +762,9 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
   // ─── Screen renderers ────────────────────────────────────────────────────────
 
   const renderEpistemicFrame = () => (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500 max-w-2xl mx-auto">
+    <div className="space-y-8 max-w-2xl mx-auto">
       <div className="text-center mb-8">
-        <AstralCompassIcon className="w-14 h-14 text-amber-400 mx-auto mb-6 opacity-80" />
+        <AstralCompassIcon className="w-14 h-14 text-amber-400/75 mx-auto mb-6" />
         <h2 className="text-3xl font-serif text-amber-100 mb-6">Before We Begin</h2>
       </div>
       <div className="space-y-5 text-stone-300 leading-relaxed">
@@ -596,8 +783,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       </div>
       <div className="pt-4">
         <button
-          onClick={() => setStep('TRIAD_FILTER')}
-          className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-900/40 hover:bg-amber-900/60 border border-amber-500/40 hover:border-amber-400/60 text-amber-100 font-serif text-lg rounded-xl transition-all duration-300"
+          onClick={() => setStep('INTRODUCTION')}
+          className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-950/30 hover:bg-amber-950/50 border border-amber-700/40 hover:border-amber-600/60 text-amber-100 font-serif text-lg rounded-xl transition-all duration-200"
         >
           I understand — let's begin
         </button>
@@ -605,10 +792,77 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     </div>
   );
 
+  const renderIntroduction = () => (
+    <div className="space-y-8 max-w-2xl mx-auto">
+      <div className="text-center mb-6">
+        <ConsciousNodeIcon className="w-12 h-12 text-amber-400/75 mx-auto mb-4" />
+        <h2 className="text-3xl font-serif text-amber-100 mb-2">Understanding the Enneagram</h2>
+      </div>
+
+      <div className="space-y-6 text-stone-300 leading-relaxed">
+        <div>
+          <h3 className="font-serif text-amber-200 text-lg mb-3">The Core Idea</h3>
+          <p className="mb-3">
+            The Enneagram describes nine recurring patterns of human motivation. Unlike personality systems that describe what you do or how you come across, the Enneagram is concerned with why — the core fear you organize your life around avoiding, the core desire you reach for, and the emotional habit that runs beneath your conscious awareness.
+          </p>
+          <p>
+            Each pattern is a different answer to the question: What must I do or be in order to be okay? No pattern is better or worse than another. Each has its own intelligence, its own blind spots, and its own direction of growth.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="font-serif text-amber-200 text-lg mb-3">The Three Centers</h3>
+          <p className="mb-4">
+            The nine patterns are grouped into three centers, based on which intelligence dominates your automatic response to the world:
+          </p>
+          <div className="grid grid-cols-1 gap-3">
+            {[
+              { label: "Body Center (Types 8, 9, 1)", text: "Organized around autonomy, boundaries, and the management of anger — whether expressed, suppressed, or forgotten." },
+              { label: "Heart Center (Types 2, 3, 4)", text: "Organized around identity, image, and the management of shame — how you maintain a sense of worth in others' eyes and your own." },
+              { label: "Head Center (Types 5, 6, 7)", text: "Organized around security, certainty, and the management of fear — how you create safety in an unpredictable world." },
+            ].map((card) => (
+              <div key={card.label} className="bg-stone-900/50 border border-amber-900/30 rounded-xl p-4">
+                <div className="font-serif text-amber-200 text-sm mb-2">{card.label}</div>
+                <p className="text-stone-400 text-sm leading-relaxed">{card.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-amber-950/15 border border-amber-900/25 rounded-xl p-5">
+          <h3 className="font-serif text-amber-200 text-base mb-3">How This Session Works</h3>
+          <p className="text-stone-300 text-sm mb-3">This process moves in stages:</p>
+          <ol className="space-y-1 text-stone-400 text-sm">
+            <li>1. Identify your center — Body, Heart, or Head</li>
+            <li>2. Narrow to a specific pattern through questions about your core motivations</li>
+            <li>3. Explore how your pattern shows up under stress and in relationships</li>
+            <li>4. Generate a personalized portrait as a working hypothesis</li>
+          </ol>
+          <p className="text-stone-400 text-sm mt-3 leading-relaxed">
+            There are no right answers. The goal is honest self-recognition — which sometimes means sitting with discomfort rather than choosing the answer that sounds best.
+          </p>
+        </div>
+      </div>
+
+      <p className="text-stone-600 text-xs leading-relaxed">
+        The Enneagram has modest evidence for supporting self-awareness but limited support for its full theoretical structure. It is one useful map among many — not the territory itself.
+      </p>
+
+      <div className="pt-2">
+        <button
+          onClick={() => setStep('TRIAD_FILTER')}
+          className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-950/30 hover:bg-amber-950/50 border border-amber-700/40 hover:border-amber-600/60 text-amber-100 font-serif text-lg rounded-xl transition-all duration-200"
+        >
+          Continue
+        </button>
+      </div>
+    </div>
+  );
+
   const renderTriadFilter = () => (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500 max-w-2xl mx-auto">
+    <div className="space-y-6 max-w-2xl mx-auto">
       <div className="text-center mb-8">
-        <ConsciousNodeIcon className="w-12 h-12 text-amber-400 mx-auto mb-4 opacity-80" />
+        <ConsciousNodeIcon className="w-12 h-12 text-amber-400/75 mx-auto mb-4" />
         <h2 className="text-2xl font-serif text-amber-100 mb-3">The First Question</h2>
         <p className="text-stone-400 max-w-lg mx-auto leading-relaxed">
           When something in your life feels fundamentally wrong or unsafe, what tends to activate first inside you?
@@ -633,14 +887,16 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
             description: 'A scanning, analyzing, planning activation. An urge to gather more information before acting, or to step back and observe the situation from a safe distance rather than entering it immediately.',
           },
         ].map(({ triad, label, description }) => (
-          <button
+          <motion.button
             key={triad}
             onClick={() => handleTriadSelect(triad)}
-            className="w-full text-left p-5 min-h-[44px] rounded-xl border border-stone-800 bg-stone-900/40 hover:bg-amber-950/30 hover:border-amber-500/40 transition-all duration-300 group"
+            whileHover={{ scale: 1.01, transition: { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] } }}
+            whileTap={{ scale: 0.99 }}
+            className="w-full text-left p-5 min-h-[44px] rounded-xl border border-stone-800 bg-slate-900/70 hover:bg-slate-800/60 hover:border-amber-600/50 transition-colors duration-200 group"
           >
             <div className="font-serif text-amber-200 text-lg mb-2 group-hover:text-amber-100 transition-colors">{label}</div>
             <div className="text-stone-400 text-sm leading-relaxed group-hover:text-stone-300 transition-colors">{description}</div>
-          </button>
+          </motion.button>
         ))}
       </div>
 
@@ -664,19 +920,113 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
               { triad: 'Heart' as Triad, text: 'Everyone is okay and genuinely connected to me.' },
               { triad: 'Head' as Triad, text: 'All threats have been identified and accounted for.' },
             ].map(({ triad, text }) => (
-              <button
+              <motion.button
                 key={triad}
                 onClick={() => handleTriadSelect(triad)}
-                className="w-full text-left px-4 py-3 min-h-[44px] rounded-lg border border-stone-800 bg-stone-900/40 hover:bg-amber-950/30 hover:border-amber-500/40 text-stone-300 hover:text-amber-100 text-sm transition-all duration-300"
+                whileHover={{ scale: 1.01, transition: { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] } }}
+                whileTap={{ scale: 0.99 }}
+                className="w-full text-left px-4 py-3 min-h-[44px] rounded-lg border border-stone-800 bg-slate-900/70 hover:bg-slate-800/60 hover:border-amber-600/50 text-stone-300 hover:text-amber-100 text-sm transition-colors duration-200"
               >
                 {text}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
       )}
     </div>
   );
+
+  const renderTriadValidation = () => {
+    if (!draft.triadSelection) return null;
+    const emotionOpts = triadEmotionOptions[draft.triadSelection];
+    const bothAnswered = triadEmotionSelection !== null && somaticSelection !== null;
+
+    // Compute confidence for inline warning
+    let showLowConfidenceNote = false;
+    if (bothAnswered && draft.triadSelection) {
+      const candidateTypes = triadCandidates[draft.triadSelection];
+      const emotionMatches = triadEmotionSelection !== null && candidateTypes.includes(triadEmotionSelection);
+      const somaticMatches = somaticSelection === draft.triadSelection;
+      const confirmations = [emotionMatches, somaticMatches].filter(Boolean).length;
+      showLowConfidenceNote = confirmations === 0;
+    }
+
+    return (
+      <div className="space-y-8 max-w-2xl mx-auto">
+        <div className="text-center mb-6">
+          <InquiryVortexIcon className="w-12 h-12 text-amber-400/75 mx-auto mb-4" />
+          <h2 className="text-2xl font-serif text-amber-100 mb-2">Two More Questions</h2>
+          <p className="text-stone-400 text-sm max-w-lg mx-auto leading-relaxed">
+            These help us confirm the center you selected.
+          </p>
+        </div>
+
+        {/* Section 1: Core Emotional Relationship */}
+        <div className="space-y-4">
+          <p className="text-stone-300 leading-relaxed text-sm">
+            Each center has a core emotion that its patterns are organized around — not necessarily the emotion you feel most, but the one your personality is built to manage. Which of these fits?
+          </p>
+          <div className="space-y-3">
+            {emotionOpts.map((opt) => (
+              <motion.button
+                key={opt.type}
+                onClick={() => setTriadEmotionSelection(opt.type)}
+                whileHover={{ scale: 1.01, transition: { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] } }}
+                whileTap={{ scale: 0.99 }}
+                className={`w-full text-left p-4 min-h-[44px] rounded-xl border transition-colors duration-200 ${
+                  triadEmotionSelection === opt.type
+                    ? 'border-amber-600/50 bg-slate-800/60 text-stone-200'
+                    : 'border-slate-800 bg-slate-900/70 text-stone-400 hover:border-amber-600/50 hover:bg-slate-800/60'
+                }`}
+              >
+                <p className="text-sm leading-relaxed">{opt.text}</p>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+
+        {/* Section 2: Somatic Signature */}
+        <div className="space-y-4">
+          <p className="text-stone-300 leading-relaxed text-sm">
+            When your pattern is running strongly — when you're in the grip of it rather than choosing it — where do you feel it most in your body?
+          </p>
+          <div className="space-y-3">
+            {somaticOptions.map((opt) => (
+              <motion.button
+                key={opt.signal}
+                onClick={() => setSomaticSelection(opt.signal)}
+                whileHover={{ scale: 1.01, transition: { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] } }}
+                whileTap={{ scale: 0.99 }}
+                className={`w-full text-left p-4 min-h-[44px] rounded-xl border transition-colors duration-200 ${
+                  somaticSelection === opt.signal
+                    ? 'border-amber-600/50 bg-slate-800/60 text-stone-200'
+                    : 'border-slate-800 bg-slate-900/70 text-stone-400 hover:border-amber-600/50 hover:bg-slate-800/60'
+                }`}
+              >
+                <p className="text-sm leading-relaxed">{opt.text}</p>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+
+        {showLowConfidenceNote && (
+          <div className="bg-stone-900/60 border border-amber-900/30 rounded-xl p-4">
+            <p className="text-amber-200/70 text-xs leading-relaxed">
+              Your responses here point in a different direction than your initial selection. That's worth noting. We'll continue with your original choice and the portrait will account for this ambiguity.
+            </p>
+          </div>
+        )}
+
+        <button
+          disabled={!bothAnswered}
+          onClick={handleTriadValidationContinue}
+          className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-950/30 hover:bg-amber-950/50 border border-amber-700/40 hover:border-amber-600/60 text-amber-100 font-serif rounded-xl transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Continue
+        </button>
+      </div>
+    );
+  };
 
   const renderMotivationMap = () => {
     if (!draft.triadSelection || pairs.length === 0) return null;
@@ -686,34 +1036,127 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     return (
       <div className={`space-y-6 max-w-2xl mx-auto transition-opacity duration-300 ${pairTransitioning ? 'opacity-0' : 'opacity-100'}`}>
         <div className="text-center mb-8">
-          <InquiryVortexIcon className="w-12 h-12 text-amber-400 mx-auto mb-4 opacity-80" />
+          <InquiryVortexIcon className="w-12 h-12 text-amber-400/75 mx-auto mb-4" />
           <h2 className="text-2xl font-serif text-amber-100 mb-3">Choose the Closer Truth</h2>
           <p className="text-stone-400 text-sm">Neither may fit perfectly. Choose the one that lands as more honest.</p>
         </div>
 
-        <div className="bg-stone-900/50 border border-amber-900/30 rounded-xl p-5 mb-6">
+        <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-5 mb-6">
           <p className="text-stone-300 leading-relaxed font-serif">{currentPair.q}</p>
         </div>
 
         <div className="space-y-4">
           {currentPair.options.map((opt) => (
-            <button
+            <motion.button
               key={opt.type}
               onClick={() => handleForcedChoice(opt.type)}
-              className="w-full text-left p-5 min-h-[44px] rounded-xl border border-stone-800 bg-stone-900/40 hover:bg-amber-950/30 hover:border-amber-500/40 transition-all duration-300 group"
+              whileHover={{ scale: 1.01, transition: { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] } }}
+              whileTap={{ scale: 0.99 }}
+              className="w-full text-left p-5 min-h-[44px] rounded-xl border border-slate-800 bg-slate-900/70 hover:bg-slate-800/60 hover:border-amber-600/50 transition-colors duration-200 group"
             >
               <p className="text-stone-300 text-sm leading-relaxed group-hover:text-stone-200 transition-colors">{opt.text}</p>
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
     );
   };
 
+  const renderPatternsInAction = () => {
+    if (!draft.triadSelection) return null;
+    const stressOpts = stressOptions[draft.triadSelection];
+    const relationalOpts = relationalOptions[draft.triadSelection];
+    const canContinue = stressSelection !== null && relationalSelection !== null && patternNarrativeLocal.trim().length >= 25;
+
+    return (
+      <div className="space-y-8 max-w-2xl mx-auto">
+        <div className="text-center mb-6">
+          <InquiryVortexIcon className="w-12 h-12 text-amber-400/75 mx-auto mb-4" />
+          <h2 className="text-2xl font-serif text-amber-100 mb-2">Patterns in Action</h2>
+          <p className="text-stone-400 text-sm max-w-lg mx-auto leading-relaxed">
+            How your pattern shows up when it matters most.
+          </p>
+        </div>
+
+        {/* Section 1: Under Stress */}
+        <div className="space-y-4">
+          <p className="text-stone-300 leading-relaxed text-sm">
+            When you are under prolonged, genuine pressure — not a momentary frustration, but sustained stress — which of these do you tend to fall into?
+          </p>
+          <div className="space-y-3">
+            {stressOpts.map((opt) => (
+              <motion.button
+                key={opt.type}
+                onClick={() => setStressSelection(opt.type)}
+                whileHover={{ scale: 1.01, transition: { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] } }}
+                whileTap={{ scale: 0.99 }}
+                className={`w-full text-left p-4 min-h-[44px] rounded-xl border transition-colors duration-200 ${
+                  stressSelection === opt.type
+                    ? 'border-amber-600/50 bg-slate-800/60 text-stone-200'
+                    : 'border-slate-800 bg-slate-900/70 text-stone-400 hover:border-amber-600/50 hover:bg-slate-800/60'
+                }`}
+              >
+                <p className="text-sm leading-relaxed">{opt.text}</p>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+
+        {/* Section 2: In Close Relationships */}
+        <div className="space-y-4">
+          <p className="text-stone-300 leading-relaxed text-sm">
+            In your closest relationships — partners, deep friendships, family — what role do you most often fall into, even when you don't want to?
+          </p>
+          <div className="space-y-3">
+            {relationalOpts.map((opt) => (
+              <motion.button
+                key={opt.type}
+                onClick={() => setRelationalSelection(opt.type)}
+                whileHover={{ scale: 1.01, transition: { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] } }}
+                whileTap={{ scale: 0.99 }}
+                className={`w-full text-left p-4 min-h-[44px] rounded-xl border transition-colors duration-200 ${
+                  relationalSelection === opt.type
+                    ? 'border-amber-600/50 bg-slate-800/60 text-stone-200'
+                    : 'border-slate-800 bg-slate-900/70 text-stone-400 hover:border-amber-600/50 hover:bg-slate-800/60'
+                }`}
+              >
+                <p className="text-sm leading-relaxed">{opt.text}</p>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+
+        {/* Section 3: Pattern Narrative */}
+        <div className="space-y-2">
+          <label className="block text-sm text-stone-400">
+            Briefly describe a pattern that keeps repeating in your life or relationships — what you tend to do, how others typically respond, and what it costs you.
+          </label>
+          <textarea
+            value={patternNarrativeLocal}
+            onChange={e => setPatternNarrativeLocal(e.target.value)}
+            className="w-full bg-stone-900/50 border border-stone-800 rounded-xl p-4 text-stone-200 focus:outline-none focus:border-amber-500/50 min-h-[120px] resize-none leading-relaxed"
+            placeholder="Describe a recurring pattern in your own words..."
+          />
+          <div className="text-right text-xs text-stone-600">
+            {patternNarrativeLocal.trim().length}/25 min
+          </div>
+        </div>
+
+        <button
+          disabled={!canContinue || isGeneratingDisambig}
+          onClick={handlePatternsInActionContinue}
+          className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-950/30 hover:bg-amber-950/50 border border-amber-700/40 hover:border-amber-600/60 text-amber-100 font-serif rounded-xl transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {isGeneratingDisambig ? 'Preparing next question...' : 'Continue'}
+        </button>
+      </div>
+    );
+  };
+
   const renderDisambiguation = () => (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500 max-w-2xl mx-auto">
+    <div className="space-y-6 max-w-2xl mx-auto">
       <div className="text-center mb-8">
-        <AstralCompassIcon className="w-12 h-12 text-amber-400 mx-auto mb-4 opacity-80" />
+        <AstralCompassIcon className="w-12 h-12 text-amber-400/75 mx-auto mb-4" />
         <h2 className="text-2xl font-serif text-amber-100 mb-3">One More Question</h2>
         <p className="text-stone-400 max-w-lg mx-auto text-sm leading-relaxed">
           Your responses so far point in two directions. This question helps distinguish between them.
@@ -727,7 +1170,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         </div>
       ) : (
         <>
-          <div className="bg-amber-950/20 border border-amber-900/40 rounded-xl p-6">
+          <div className="bg-amber-950/15 border border-amber-900/25 rounded-xl p-6">
             <p className="text-amber-100 font-serif text-lg leading-relaxed">{draft.disambiguationQuestion}</p>
           </div>
 
@@ -752,7 +1195,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
               await generatePortrait();
               setStep('PORTRAIT');
             }}
-            className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-900/40 hover:bg-amber-900/60 border border-amber-500/40 hover:border-amber-400/60 text-amber-100 font-serif rounded-xl transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-950/30 hover:bg-amber-950/50 border border-amber-700/40 hover:border-amber-600/60 text-amber-100 font-serif rounded-xl transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {isGeneratingPortrait ? 'Generating portrait...' : 'Continue'}
           </button>
@@ -766,9 +1209,9 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     const passion = passionDescriptions[type];
 
     return (
-      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500 max-w-2xl mx-auto">
+      <div className="space-y-6 max-w-2xl mx-auto">
         <div className="text-center mb-6">
-          <AstralCompassIcon className="w-12 h-12 text-amber-400 mx-auto mb-4 opacity-80" />
+          <AstralCompassIcon className="w-12 h-12 text-amber-400/75 mx-auto mb-4" />
           <h2 className="text-2xl font-serif text-amber-100 mb-2">Your Provisional Portrait</h2>
           <p className="text-stone-500 text-xs uppercase tracking-widest">A working hypothesis — not a verdict</p>
         </div>
@@ -780,7 +1223,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           </div>
         ) : (
           <>
-            <div className="bg-stone-900/60 border border-amber-900/40 rounded-xl p-6">
+            <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-6">
               <p className="text-stone-200 leading-relaxed font-serif text-base">{draft.portrait}</p>
             </div>
 
@@ -791,10 +1234,9 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
               </div>
             )}
 
-            {/* Safety note */}
-            <div className="bg-amber-950/20 border border-amber-900/30 rounded-xl p-4">
-              <p className="text-amber-200/70 text-xs leading-relaxed">
-                If this exploration touches something that feels too large to hold alone, the IFS wizard offers a more supported container for working with intense emotional material.
+            <div className="border-t border-stone-800/50 pt-4">
+              <p className="text-stone-500 text-xs leading-relaxed italic">
+                Recognition is not transformation. This portrait becomes useful through sustained practice — not through a single session of self-reflection.
               </p>
             </div>
 
@@ -814,19 +1256,13 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
               </div>
             </div>
 
-            <div className="border-t border-stone-800/50 pt-4">
-              <p className="text-stone-500 text-xs leading-relaxed italic">
-                Recognition is not transformation. This portrait becomes useful through sustained practice — not through a single session of self-reflection.
-              </p>
-            </div>
-
             <button
               disabled={draft.disconfirmationResponse.trim().length < 20 || isGeneratingRec}
               onClick={async () => {
                 await generateRecommendation();
-                setStep('GROWTH_EDGE');
+                setStep('GROWTH_AND_COMPLETION');
               }}
-              className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-900/40 hover:bg-amber-900/60 border border-amber-500/40 hover:border-amber-400/60 text-amber-100 font-serif rounded-xl transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-950/30 hover:bg-amber-950/50 border border-amber-700/40 hover:border-amber-600/60 text-amber-100 font-serif rounded-xl transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isGeneratingRec ? 'Generating...' : 'Continue'}
             </button>
@@ -836,22 +1272,23 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     );
   };
 
-  const renderGrowthEdge = () => {
+  const renderGrowthAndCompletion = () => {
     const type = draft.provisionalType || draft.primaryCandidate;
     const growthEdge = growthEdges[type];
     const prescription = wizardPrescriptions[type];
 
     return (
-      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500 max-w-2xl mx-auto">
+      <div className="space-y-6 max-w-2xl mx-auto">
         <div className="text-center mb-6">
-          <MerkabaIcon className="w-12 h-12 text-amber-400 mx-auto mb-4 opacity-80" />
+          <MerkabaIcon className="w-12 h-12 text-amber-400/75 mx-auto mb-4" />
           <h2 className="text-2xl font-serif text-amber-100 mb-2">Your Growth Edge</h2>
           <p className="text-stone-500 text-xs uppercase tracking-widest">Where sustained practice begins</p>
         </div>
 
+        {/* Section 1: Growth edge */}
         {growthEdge && (
           <>
-            <div className="bg-amber-950/20 border border-amber-900/40 rounded-xl p-5">
+            <div className="bg-amber-950/15 border border-amber-900/25 rounded-xl p-5">
               <div className="text-xs text-amber-500/70 uppercase tracking-widest mb-2">Growth edge</div>
               <p className="text-amber-100 font-serif leading-relaxed">{growthEdge.edge}</p>
             </div>
@@ -862,18 +1299,20 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           </>
         )}
 
+        {/* Section 2: AI practice recommendation */}
         {isGeneratingRec ? (
           <div className="text-center py-8">
             <div className="w-6 h-6 border-2 border-amber-500/40 border-t-amber-400 rounded-full animate-spin mx-auto mb-3" />
             <p className="text-stone-500 text-sm">Generating recommendation...</p>
           </div>
-        ) : draft.practiceRecommendation && (
+        ) : draft.practiceRecommendation ? (
           <div className="bg-stone-900/40 border border-stone-800 rounded-xl p-5">
             <div className="text-xs text-stone-500 uppercase tracking-widest mb-3">Practice recommendation</div>
             <p className="text-stone-300 text-sm leading-relaxed">{draft.practiceRecommendation}</p>
           </div>
-        )}
+        ) : null}
 
+        {/* Section 3: Wizard recommendation cards */}
         {prescription && (
           <div className="space-y-3">
             <div className="text-xs text-stone-500 uppercase tracking-widest">Recommended next practices</div>
@@ -894,74 +1333,50 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           </div>
         )}
 
-        <div className="border-t border-stone-800/50 pt-4">
-          <p className="text-stone-500 text-xs leading-relaxed italic">
-            Recognition is not transformation. This portrait becomes useful through sustained practice — not through a single session of self-reflection.
-          </p>
-        </div>
-
-        <button
-          onClick={async () => {
-            setStep('COMPLETION');
-            await handleCompletion();
-          }}
-          className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-900/40 hover:bg-amber-900/60 border border-amber-500/40 hover:border-amber-400/60 text-amber-100 font-serif rounded-xl transition-all duration-300"
-        >
-          Complete Session
-        </button>
-      </div>
-    );
-  };
-
-  const renderCompletion = () => {
-    const type = draft.provisionalType || draft.primaryCandidate;
-    const prescription = wizardPrescriptions[type];
-
-    return (
-      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500 max-w-2xl mx-auto text-center">
-        <div className="mb-8">
-          <AstralCompassIcon className="w-16 h-16 text-amber-400 mx-auto mb-6 opacity-80" />
-          <h2 className="text-3xl font-serif text-amber-100 mb-4">Session Complete</h2>
+        {/* Section 4: Completion area */}
+        <div className="space-y-4 border-t border-stone-800/50 pt-6">
           {isSaving ? (
-            <p className="text-stone-400 text-sm">Saving your session...</p>
+            <p className="text-stone-400 text-sm text-center">Saving your session...</p>
           ) : saveError ? (
-            <p className="text-rose-400 text-sm">{saveError}</p>
-          ) : (
-            <p className="text-stone-400 leading-relaxed max-w-md mx-auto">
-              Your provisional portrait and growth edge have been saved to your insight record.
+            <p className="text-rose-400 text-sm text-center">{saveError}</p>
+          ) : null}
+
+          <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-5">
+            <p className="text-stone-300 text-sm leading-relaxed font-serif italic">
+              Recognition is not transformation. This portrait becomes useful through sustained practice over time — not through a single session of self-reflection.
             </p>
-          )}
-        </div>
-
-        <div className="bg-stone-900/60 border border-amber-900/40 rounded-xl p-6 text-left">
-          <p className="text-stone-300 text-sm leading-relaxed font-serif italic">
-            Recognition is not transformation. This portrait becomes useful through sustained practice — not through a single session of self-reflection.
-          </p>
-        </div>
-
-        {prescription && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-left">
-            {[prescription.primary, prescription.secondary].map((p, i) => (
-              <button
-                key={p.wizardId}
-                onClick={onClose}
-                className="p-4 bg-stone-900/40 border border-amber-900/30 hover:border-amber-500/40 rounded-xl transition-all duration-300 text-left group"
-              >
-                <div className="text-xs text-amber-500/70 uppercase tracking-widest mb-1">
-                  {i === 0 ? 'Begin here' : 'Then here'}
-                </div>
-                <div className="text-amber-100 font-serif group-hover:text-amber-50 transition-colors">{p.label}</div>
-              </button>
-            ))}
           </div>
-        )}
 
-        <button
-          onClick={onClose}
-          className="w-full px-8 py-3 min-h-[44px] bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-300 rounded-xl transition-all duration-300 mt-4"
-        >
-          Return to Mind Lab
-        </button>
+          <div className="bg-stone-950/60 border border-stone-800 rounded-xl p-4">
+            <p className="text-stone-400 text-xs leading-relaxed">
+              If this exploration has touched something that feels too large to hold alone, the IFS wizard offers a more supported container for working with intense emotional material.
+            </p>
+          </div>
+
+          {prescription && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[prescription.primary, prescription.secondary].map((p, i) => (
+                <button
+                  key={p.wizardId}
+                  onClick={onClose}
+                  className="p-4 bg-stone-900/40 border border-amber-900/30 hover:border-amber-500/40 rounded-xl transition-all duration-300 text-left group"
+                >
+                  <div className="text-xs text-amber-500/70 uppercase tracking-widest mb-1">
+                    {i === 0 ? 'Begin here' : 'Then here'}
+                  </div>
+                  <div className="text-amber-100 font-serif group-hover:text-amber-50 transition-colors">{p.label}</div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <button
+            onClick={onClose}
+            className="w-full px-8 py-3 min-h-[44px] bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-300 rounded-xl transition-all duration-300"
+          >
+            Return to Dashboard
+          </button>
+        </div>
       </div>
     );
   };
@@ -969,19 +1384,18 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
   const renderScreen = () => {
     switch (step) {
       case 'EPISTEMIC_FRAME': return renderEpistemicFrame();
+      case 'INTRODUCTION': return renderIntroduction();
       case 'TRIAD_FILTER': return renderTriadFilter();
+      case 'TRIAD_VALIDATION': return renderTriadValidation();
       case 'MOTIVATION_MAP': return renderMotivationMap();
+      case 'PATTERNS_IN_ACTION': return renderPatternsInAction();
       case 'DISAMBIGUATION': return renderDisambiguation();
       case 'PORTRAIT': return renderPortrait();
-      case 'GROWTH_EDGE': return renderGrowthEdge();
-      case 'COMPLETION': return renderCompletion();
+      case 'GROWTH_AND_COMPLETION': return renderGrowthAndCompletion();
     }
   };
 
-  // Hide nav buttons on screens that manage their own navigation
-  const selfManaged = ['EPISTEMIC_FRAME', 'TRIAD_FILTER', 'MOTIVATION_MAP', 'DISAMBIGUATION', 'PORTRAIT', 'GROWTH_EDGE', 'COMPLETION'].includes(step);
-
-  const showBack = step !== 'EPISTEMIC_FRAME' && step !== 'COMPLETION';
+  const showBack = step !== 'EPISTEMIC_FRAME' && step !== 'GROWTH_AND_COMPLETION';
 
   return (
     <WizardFrame
@@ -989,7 +1403,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       title="Enneagram Compass"
       accentColor="amber"
       currentStep={currentStepIndex + 1}
-      totalSteps={STEP_ORDER.length}
+      totalSteps={9}
       onNext={() => {}}
       onBack={showBack ? handleBack : () => {}}
       showBackButton={showBack}
@@ -997,7 +1411,17 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       nextButtonText=""
     >
       <div className="max-w-2xl mx-auto py-4 px-1">
-        {renderScreen()}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ type: "spring", stiffness: 220, damping: 26, mass: 0.9 }}
+          >
+            {renderScreen()}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </WizardFrame>
   );
