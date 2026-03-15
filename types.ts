@@ -3237,6 +3237,43 @@ export interface FourQuadrantCatalystDraft {
 }
 
 // ============================================================================
+// ENNEAGRAM COMPASS WIZARD TYPES
+// ============================================================================
+
+export interface EnneagramCompassSession {
+  id: string;
+  date: string;
+  wizardType: 'Enneagram Compass';
+  triadSelection: 'Gut' | 'Heart' | 'Head';
+  candidateTypes: number[];
+  forcedChoiceSelections: { pairIndex: number; type: number }[];
+  primaryCandidate: number;
+  secondaryCandidate: number;
+  disambiguationQuestion: string;
+  disambiguationResponse: string;
+  portrait: string;
+  provisionalType: number;
+  typingConfidence: 'high' | 'medium' | 'low';
+  disconfirmationResponse: string;
+  practiceRecommendation: string;
+}
+
+export interface EnneagramCompassDraft {
+  triadSelection: 'Gut' | 'Heart' | 'Head' | null;
+  candidateTypes: number[];
+  forcedChoiceSelections: { pairIndex: number; type: number }[];
+  primaryCandidate: number;
+  secondaryCandidate: number;
+  disambiguationQuestion: string;
+  disambiguationResponse: string;
+  portrait: string;
+  provisionalType: number;
+  typingConfidence: 'high' | 'medium' | 'low';
+  disconfirmationResponse: string;
+  practiceRecommendation: string;
+}
+
+// ============================================================================
 // RELATIONAL BLUEPRINT WIZARD TYPES
 // ============================================================================
 
