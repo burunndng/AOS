@@ -59,6 +59,7 @@ const RelationalPatternTracker = lazy(() => import('./wizards/RelationalPatternT
 const InterpretationLensWizard = lazy(() => import('./wizards/InterpretationLensWizard.tsx'));
 const DailyCheckinWizard = lazy(() => import('./wizards/DailyCheckinWizard.tsx'));
 const DefusionLabWizard = lazy(() => import('./wizards/DefusionLabWizard.tsx'));
+const EnneagramCompassWizard = lazy(() => import('./wizards/EnneagramCompassWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -640,6 +641,14 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <DailyCheckinWizard
                   onClose={() => navigateBack()}
                   onSave={handlers.handleSaveDailyCheckin}
+                  userId={userId}
+                />
+              );
+            case 'enneagram-compass':
+              return (
+                <EnneagramCompassWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
                   userId={userId}
                 />
               );

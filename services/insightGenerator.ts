@@ -70,7 +70,8 @@ interface InsightGenerationInput {
   | 'cbm-interpretation-lens'
   | 'Daily Integration Check-in'
   | 'Defusion Lab'
-  | 'AXIS';
+  | 'AXIS'
+  | 'Enneagram Compass';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

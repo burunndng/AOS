@@ -63,6 +63,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Reality Tunnel',
     'Defusion Lab',
     'AXIS',
+    'Enneagram Compass',
   ] as const,
 
   /**

@@ -5,11 +5,11 @@ import { Practice } from '../../types.ts';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
 import { 
-  ChronolithIcon, 
-  VectorGateIcon, 
-  EngramArchiveIcon, 
-  FocusApertureIcon, 
-  DefusionPrismIcon, 
+  ChronolithIcon,
+  VectorGateIcon,
+  EngramArchiveIcon,
+  FocusApertureIcon,
+  DefusionPrismIcon,
   DecisionForkIcon,
   AOSArrowIcon,
   PolarityScaleIcon,
@@ -17,7 +17,8 @@ import {
   InquiryVortexIcon,
   StackArchitectIcon,
   DharmaLotusIcon,
-  PhaseWheelIcon
+  PhaseWheelIcon,
+  AstralCompassIcon
 } from '../visualizations/SacredGeometryIcons';
 
 interface MindToolsTabProps {
@@ -96,6 +97,12 @@ export default function MindToolsTab({
         <SectionDivider />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <MindToolCard
+            icon={<AstralCompassIcon size={28} />}
+            title="Enneagram Compass"
+            description="Map your core motivational pattern through a structured, hypothesis-driven process. Leaves you with a provisional portrait and a targeted growth edge — not a label."
+            onStart={() => setActiveWizard('enneagram-compass')}
+          />
           <MindToolCard
             icon={<ChronolithIcon size={28} />}
             title="Kegan Stage Assessment"
