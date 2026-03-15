@@ -39,6 +39,16 @@ What: Saving the full messages array for a long AXIS session (50+ turns, substan
 Where: `components/wizards/AXIS/views/AXISLiveSession.tsx` auto-save useEffect
 Reuse when: Persisting any unbounded array (messages, log entries, history items) to localStorage. Set a hard cap before writing; choose the cap based on recovery purpose, not completeness.
 
+### [useEffect + stale closure causes silent data loss in wizard completion — 2026-03-15]
+What: Triggering `handleCompletion()` from a `useEffect` watching `step` changes causes the function to close over stale `draft` state. `updateDraft()` calls made just before `setStep('COMPLETION')` haven't propagated through React's state batching by the time the effect fires. Result: insight saves with default/empty values — no error thrown, silent failure.
+Where: `components/wizards/EnneagramCompassWizard.tsx` (was lines 438-444)
+Reuse when: Any wizard where the completion save depends on values computed in the final step. Fix: make the last async function (e.g. `generateRecommendation`) return the final value directly, then call `handleCompletion(value)` explicitly in the same async chain before navigating. Never rely on `useEffect` + state to coordinate multi-step async writes.
+
+### [insightDatabaseService.saveInsight vs direct supabase.insert — 2026-03-15]
+What: Direct `supabase.from('integrated_insights').insert()` bypasses the service layer, losing: (1) localStorage fallback for anonymous users, (2) field mapping validation, (3) consistency with how the Intelligence Hub reads insights. Also risks field name mismatches (e.g. `lineage` instead of `lineage_id`).
+Where: `services/insightDatabaseService.ts` saveInsight(), `components/wizards/EnneagramCompassWizard.tsx`
+Reuse when: Any wizard writing an integrated insight. Always use `insightDatabaseService.saveInsight(userId, insight)` — never raw supabase insert. Check `suggestedShadowWork` is array (not string) to match Hub schema.
+
 ### [100dvh vs 100vh: always use dvh for full-height containers on mobile — 2026-03-11]
 What: `height: calc(100vh - 64px)` causes layout shift on mobile when the soft keyboard appears — the keyboard reduces viewport height but `vh` doesn't update, causing content to overflow or shift. `dvh` (dynamic viewport height) accounts for the keyboard and adjusts correctly.
 Where: `components/wizards/AXIS/views/AXISLiveSession.tsx` line 401 (and any chat/full-screen component)
