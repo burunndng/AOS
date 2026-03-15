@@ -151,7 +151,7 @@ export default function MindToolsTab({
               onClick={() => setShowAdvancedTools(!showAdvancedTools)}
               className="text-xs font-mono text-teal-500 hover:text-teal-400 transition-colors uppercase tracking-widest flex items-center gap-2"
             >
-              {showAdvancedTools ? 'Hide Archive' : 'Open Archive (9)'}
+              {showAdvancedTools ? 'Hide Archive' : 'Open Archive (10)'}
               {showAdvancedTools ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
           </div>
@@ -191,6 +191,7 @@ export default function MindToolsTab({
                 { id: 'bias', title: 'Bias Detective', desc: 'Diagnose bias in specific suboptimal decisions.' },
                 { id: 'examining-core-belief', title: 'Core Belief Inquiry', desc: 'Deep dive into limiting beliefs using CBT.' },
                 { id: '4-quadrant-catalyst', title: '4-Quadrant Catalyst', desc: 'Explore challenges across four dimensions.' },
+                { id: 'epistemic-crucible', title: 'Epistemic Crucible', desc: 'Test and recalibrate intellectual beliefs through evidence audit and pre-mortem.' },
                 { id: 'cobi4s', title: 'CoBi4s Database', desc: 'Interactive referential guide to biases.', url: 'https://burunndng.github.io/CoBi4s/' },
               ].map(tool => (
                 <button
