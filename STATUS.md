@@ -1,3 +1,20 @@
+## 2026-03-15 — EnneagramCompass Wizard (Mind Module)
+
+### Added
+- **`components/wizards/EnneagramCompassWizard.tsx`** — Full 9-screen Enneagram assessment wizard: epistemic frame, educational intro, triadic filter + somatic validation, forced-choice motivation map, patterns-in-action (stress/relational + free-text), AI disambiguation, provisional portrait with mandatory disconfirmation gate, and merged growth-edge/completion screen. Framer Motion transitions throughout. Insight + user prefs written on completion.
+- **`types.ts`** — `EnneagramCompassSession` and `EnneagramCompassDraft` interfaces with all new signal fields.
+- **`constants.ts`** — `'Enneagram Compass'` added to `WIZARD_INSIGHT_POLICY.interactive`.
+- **`services/insightGenerator.ts`** — `'Enneagram Compass'` added to `wizardType` union.
+- **`components/WizardRoutes.tsx`** — Lazy route `enneagram-compass`.
+- **`components/tabs/MindToolsTab.tsx`** — Wizard card added.
+
+### Fixed
+- **`components/wizards/EnneagramCompassWizard.tsx`** — Stale draft closure bug: `handleCompletion` was triggered via `useEffect` with stale `draft` state, causing insight to save with empty values. Fixed by making `generateRecommendation()` return the final string and calling `handleCompletion(rec)` directly from the Portrait button handler.
+- **`components/wizards/EnneagramCompassWizard.tsx`** — Insight now routes through `insightDatabaseService.saveInsight()` (localStorage fallback for anon users). `lineage` → `lineageId`. Portrait no longer truncated. `suggestedShadowWork` is array.
+- Build: ✅ Passing | 4 commits pushed to feat/void-background-system
+
+---
+
 ## 2026-03-11 — AXIS Wizard Audit & Improvements
 
 ### Changed (from improvement plan)

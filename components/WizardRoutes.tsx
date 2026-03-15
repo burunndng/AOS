@@ -60,6 +60,7 @@ const InterpretationLensWizard = lazy(() => import('./wizards/InterpretationLens
 const DailyCheckinWizard = lazy(() => import('./wizards/DailyCheckinWizard.tsx'));
 const DefusionLabWizard = lazy(() => import('./wizards/DefusionLabWizard.tsx'));
 const EnneagramCompassWizard = lazy(() => import('./wizards/EnneagramCompassWizard.tsx'));
+const EpistemicCrucibleWizard = lazy(() => import('./wizards/EpistemicCrucibleWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -647,6 +648,14 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
             case 'enneagram-compass':
               return (
                 <EnneagramCompassWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  userId={userId}
+                />
+              );
+            case 'epistemic-crucible':
+              return (
+                <EpistemicCrucibleWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
                   userId={userId}

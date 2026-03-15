@@ -64,6 +64,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Defusion Lab',
     'AXIS',
     'Enneagram Compass',
+    'Epistemic Crucible',
   ] as const,
 
   /**

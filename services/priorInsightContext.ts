@@ -101,6 +101,7 @@ function isMindModality(mindToolType: string | undefined | null): boolean {
     'Core Belief',
     'Defusion',
     'Daily Integration',
+    'Epistemic Crucible',
   ];
   return mindKeywords.some(keyword => mindToolType.includes(keyword));
 }
