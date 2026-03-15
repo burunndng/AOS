@@ -435,13 +435,7 @@ export default function EnneagramCompassWizard({ isOpen, onClose, userId }: Prop
     }
   }, [step]);
 
-  // Trigger completion save on mount of GROWTH_AND_COMPLETION
-  useEffect(() => {
-    if (step === 'GROWTH_AND_COMPLETION' && !completionFiredRef.current) {
-      completionFiredRef.current = true;
-      handleCompletion();
-    }
-  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+  // completionFiredRef guards against double-fire only (save is triggered explicitly)
 
   if (!isOpen) return null;
 
@@ -630,15 +624,16 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     }
   };
 
-  const generateRecommendation = async () => {
+  const generateRecommendation = async (): Promise<string> => {
     setIsGeneratingRec(true);
+    const fallback = "The patterns surfaced here point toward two specific practices that will help you work with this material in a sustained way. Begin with whichever feels most accessible, and return to the other within a month.";
     try {
       const type = draft.provisionalType || draft.primaryCandidate;
       const growthEdge = growthEdges[type];
       const prescription = wizardPrescriptions[type];
       if (!growthEdge || !prescription) {
-        updateDraft({ practiceRecommendation: "Continue exploring the patterns surfaced in this session through sustained practice." });
-        return;
+        updateDraft({ practiceRecommendation: fallback });
+        return fallback;
       }
       const prompt = `You are writing a brief, personalized practice recommendation for a user who has just completed an Enneagram-informed self-reflection.
 
@@ -661,17 +656,22 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {"recommendation": "your paragraph here"}`;
       const result = await callGrokThenAIJson('EnneagramCompass.recommendation', prompt, undefined, recommendationSchema);
       updateDraft({ practiceRecommendation: result.recommendation });
+      return result.recommendation;
     } catch (err) {
       console.error('[EnneagramCompass] Recommendation error:', err);
-      updateDraft({ practiceRecommendation: "The patterns surfaced here point toward two specific practices that will help you work with this material in a sustained way. Begin with whichever feels most accessible, and return to the other within a month." });
+      updateDraft({ practiceRecommendation: fallback });
+      return fallback;
     } finally {
       setIsGeneratingRec(false);
     }
   };
 
   // ─── Completion save ──────────────────────────────────────────────────────────
+  // Called directly with finalRecommendation to avoid stale-draft closure issues.
 
-  const handleCompletion = async () => {
+  const handleCompletion = async (finalRecommendation: string) => {
+    if (completionFiredRef.current) return;
+    completionFiredRef.current = true;
     setIsSaving(true);
     setSaveError('');
     try {
@@ -703,7 +703,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         provisionalType: type,
         typingConfidence: draft.typingConfidence,
         disconfirmationResponse: draft.disconfirmationResponse,
-        practiceRecommendation: draft.practiceRecommendation,
+        practiceRecommendation: finalRecommendation,
       };
 
       // Write 1: Integrated insight (via insightDatabaseService for localStorage fallback)
@@ -1259,7 +1259,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
             <button
               disabled={draft.disconfirmationResponse.trim().length < 20 || isGeneratingRec}
               onClick={async () => {
-                await generateRecommendation();
+                const rec = await generateRecommendation();
+                await handleCompletion(rec);
                 setStep('GROWTH_AND_COMPLETION');
               }}
               className="w-full sm:w-auto px-8 py-3 min-h-[44px] bg-amber-950/30 hover:bg-amber-950/50 border border-amber-700/40 hover:border-amber-600/60 text-amber-100 font-serif rounded-xl transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
