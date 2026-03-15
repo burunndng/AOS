@@ -69,7 +69,8 @@ interface InsightGenerationInput {
   | 'Reality Tunnel'
   | 'cbm-interpretation-lens'
   | 'Daily Integration Check-in'
-  | 'Defusion Lab';
+  | 'Defusion Lab'
+  | 'AXIS';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

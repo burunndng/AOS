@@ -62,6 +62,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Polyvagal Trainer',
     'Reality Tunnel',
     'Defusion Lab',
+    'AXIS',
   ] as const,
 
   /**
