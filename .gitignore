@@ -65,3 +65,4 @@ coverage/
 # Large media files
 *.flac
 Qobuz Downloads/
+.dual-graph/
