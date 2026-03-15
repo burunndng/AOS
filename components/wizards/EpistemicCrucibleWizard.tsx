@@ -160,6 +160,8 @@ function deltaLabel(delta: number): string {
 export default function EpistemicCrucibleWizard({ isOpen, onClose, userId }: Props) {
   const { setIntegratedInsights } = useInsightsContext();
   const [step, setStep] = useState<WizardStep>('TRIAGE');
+  // useWizardDraft returns [draft, updateDraft, saveDraft, clearDraft]; we use destructuring skip
+  // to omit saveDraft since wizardSessionService handles persistence at HANDOFF
   const [draft, updateDraft, , clearDraft] = useWizardDraft<EpistemicCrucibleDraft>(
     'aura-draft-epistemic-crucible',
     INITIAL_DRAFT,
@@ -241,6 +243,10 @@ Respond ONLY with valid JSON:
   }, [draft, updateDraft, goNext]);
 
   const onSteelmanNext = useCallback(async () => {
+    // Crisis check before submission
+    const level = checkCrisis(draft.steelmanText);
+    if (level === 'high') return;
+
     // 4th attempt always advances
     if (draft.steelmanRetries >= 3) {
       goNext();
@@ -324,13 +330,15 @@ Respond ONLY with valid JSON:
           synthesisResult: result as EpistemicSynthesisResult,
           synthesisCompleted: true,
         });
+        // Only advance on success
+        goNext();
       } catch {
         if (synthesisCancelRef.current) return;
         updateDraft({ synthesisResult: null, synthesisCompleted: false });
+        // On failure, stay on SYNTHESIS and let user retry
       } finally {
         if (!synthesisCancelRef.current) {
           setIsLoading(false);
-          goNext();
         }
       }
     };
@@ -472,6 +480,7 @@ Respond ONLY with valid JSON: {"signals": ["...", "...", "..."]}`;
       })}
       onNext={goNext}
       accentColor="amber"
+      nextButtonDisabled={true}
     >
       <SafetyBanner crisisLevel={crisisLevel} />
 
@@ -646,12 +655,13 @@ Respond ONLY with valid JSON: {"signals": ["...", "...", "..."]}`;
               <p className="text-xs text-stone-500 mb-3">Attempt {draft.steelmanRetries + 1} of 4</p>
             )}
             {draft.steelmanRetries >= 3 && (
-              <p className="text-xs text-amber-400/70 mb-3">Final attempt — will advance regardless of score.</p>
+              <p className="text-xs text-amber-400/70 mb-3">You've reached the limit — click to proceed to synthesis.</p>
             )}
             <textarea
               className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 resize-none transition-all duration-300 min-h-[140px]"
               value={draft.steelmanText}
               onChange={e => updateDraft({ steelmanText: e.target.value })}
+              onBlur={() => checkCrisis(draft.steelmanText)}
               placeholder="The strongest case against my belief would be..."
               rows={5}
             />

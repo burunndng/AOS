@@ -234,7 +234,7 @@ export async function generateInsightFromSession(
           suggestedNextSteps: [],
           dateCreated: new Date().toISOString(),
           status: 'pending',
-          generatedBy: 'static-fallback' as any,
+          generatedBy: 'ai-fallback',
           confidenceScore: 0,
         } as IntegratedInsight;
       }
