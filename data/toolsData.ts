@@ -333,6 +333,21 @@ export const mindTools: Tool[] = [
     wizardId: 'integral-practice-designer',
     module: 'mind',
     iconName: 'StackArchitect'
+  },
+  {
+    id: 'epistemic-crucible',
+    name: 'Epistemic Crucible',
+    description: 'Test and recalibrate intellectual beliefs through evidence audit, steelman argument, and pre-mortem analysis',
+    whenToUse: [
+      'Want to test the robustness of a factual belief',
+      'Exploring whether a prediction or causal theory holds up',
+      'Need to recalibrate certainty about a knowledge claim'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'epistemic-crucible',
+    module: 'mind',
+    iconName: 'Crucible'
   }
 ];
 
