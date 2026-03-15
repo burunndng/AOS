@@ -191,7 +191,7 @@ export default function MindToolsTab({
                 { id: 'bias', title: 'Bias Detective', desc: 'Diagnose bias in specific suboptimal decisions.' },
                 { id: 'examining-core-belief', title: 'Core Belief Inquiry', desc: 'Deep dive into limiting beliefs using CBT.' },
                 { id: '4-quadrant-catalyst', title: '4-Quadrant Catalyst', desc: 'Explore challenges across four dimensions.' },
-                { id: 'epistemic-crucible', title: 'Epistemic Crucible', desc: 'Test and recalibrate intellectual beliefs through evidence audit and pre-mortem.' },
+                { id: 'epistemic-crucible', title: 'Epistemic Crucible', desc: 'Stress-test a factual belief through evidence audit and steelman. Produces an insight ready for 4-Quadrant Catalyst.' },
                 { id: 'cobi4s', title: 'CoBi4s Database', desc: 'Interactive referential guide to biases.', url: 'https://burunndng.github.io/CoBi4s/' },
               ].map(tool => (
                 <button
