@@ -3249,6 +3249,13 @@ export interface EnneagramCompassSession {
   forcedChoiceSelections: { pairIndex: number; type: number }[];
   primaryCandidate: number;
   secondaryCandidate: number;
+  triadEmotionSignal: number;
+  somaticSignal: 'Gut' | 'Heart' | 'Head';
+  triadConfidence: 'high' | 'medium' | 'low';
+  stressSignal: number;
+  relationalSignal: number;
+  patternNarrative: string;
+  signalSummary: string;
   disambiguationQuestion: string;
   disambiguationResponse: string;
   portrait: string;
@@ -3264,6 +3271,13 @@ export interface EnneagramCompassDraft {
   forcedChoiceSelections: { pairIndex: number; type: number }[];
   primaryCandidate: number;
   secondaryCandidate: number;
+  triadEmotionSignal: number;
+  somaticSignal: 'Gut' | 'Heart' | 'Head' | null;
+  triadConfidence: 'high' | 'medium' | 'low';
+  stressSignal: number;
+  relationalSignal: number;
+  patternNarrative: string;
+  signalSummary: string;
   disambiguationQuestion: string;
   disambiguationResponse: string;
   portrait: string;
