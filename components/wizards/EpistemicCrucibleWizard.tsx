@@ -160,6 +160,8 @@ function deltaLabel(delta: number): string {
 export default function EpistemicCrucibleWizard({ isOpen, onClose, userId }: Props) {
   const { setIntegratedInsights } = useInsightsContext();
   const [step, setStep] = useState<WizardStep>('TRIAGE');
+  // useWizardDraft returns [draft, updateDraft, saveDraft, clearDraft]; we use destructuring skip
+  // to omit saveDraft since wizardSessionService handles persistence at HANDOFF
   const [draft, updateDraft, , clearDraft] = useWizardDraft<EpistemicCrucibleDraft>(
     'aura-draft-epistemic-crucible',
     INITIAL_DRAFT,
@@ -478,6 +480,7 @@ Respond ONLY with valid JSON: {"signals": ["...", "...", "..."]}`;
       })}
       onNext={goNext}
       accentColor="amber"
+      nextButtonDisabled={true}
     >
       <SafetyBanner crisisLevel={crisisLevel} />
 
