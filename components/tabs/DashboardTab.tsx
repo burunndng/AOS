@@ -139,11 +139,6 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           </p>
         </div>
 
-        {/* Extended Onboarding */}
-        <div className="w-full mt-12 mb-8">
-          <ExtendedOnboarding />
-        </div>
-
         {/* AQAL Quadrants Visualization Section */}
         <div className="max-w-6xl mx-auto mt-16">
           <div className="text-center mb-8">
