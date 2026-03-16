@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, Copy, Check, MessageSquare, FileText } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, Copy, Check, MessageSquare, FileText } from 'lucide-react';
 import type { AXISSession } from '../../../../types';
 import { useAXISAnchor } from '../hooks/useAXISAnchor';
 
@@ -73,6 +73,8 @@ Generate this brief now. Be surgical. Optimize for future LLM parsing.`;
 export default function AXISBridge({ session, onComplete, onBack, contextData }: AXISBridgeProps) {
   const [copiedContext, setCopiedContext] = useState(false);
   const [copiedSynthesis, setCopiedSynthesis] = useState(false);
+  const [contextExpanded, setContextExpanded] = useState(false);
+  const [synthExpanded, setSynthExpanded] = useState(false);
   const { anchor } = useAXISAnchor();
 
   // ============================================
@@ -250,7 +252,7 @@ ${instructions}`;
       <div className="space-y-4">
         {/* Prompt 1: Context Package */}
         <div className="bg-stone-900/40 border border-violet-500/20 rounded-xl overflow-hidden">
-          <div className="px-5 py-3 bg-gradient-to-r from-violet-950/30 to-stone-900/60 border-b border-violet-500/15 flex items-center justify-between">
+          <div className="px-5 py-3 bg-gradient-to-r from-violet-950/30 to-stone-900/60 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <MessageSquare size={18} className="text-violet-400" />
               <div>
@@ -258,22 +260,34 @@ ${instructions}`;
                 <p className="text-[10px] text-violet-400/70 uppercase tracking-wider">Start your conversation</p>
               </div>
             </div>
-            <button
-              onClick={copyContext}
-              className="flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-medium transition-all"
-            >
-              {copiedContext ? <Check size={14} /> : <Copy size={14} />}
-              {copiedContext ? 'Copied!' : 'Copy'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setContextExpanded(v => !v)}
+                className="flex items-center gap-1 px-2 py-1.5 text-stone-500 hover:text-stone-300 rounded-lg hover:bg-stone-800/50 transition-all text-xs"
+                aria-label={contextExpanded ? 'Collapse' : 'Preview'}
+              >
+                <ChevronDown size={13} style={{ transform: contextExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                {contextExpanded ? 'Hide' : 'Preview'}
+              </button>
+              <button
+                onClick={copyContext}
+                className="flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-medium transition-all"
+              >
+                {copiedContext ? <Check size={14} /> : <Copy size={14} />}
+                {copiedContext ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
           </div>
-          <pre className="p-4 overflow-auto text-xs text-stone-400 leading-relaxed font-mono max-h-72">
-            {contextPackage}
-          </pre>
+          {contextExpanded && (
+            <pre className="p-4 overflow-auto text-xs text-stone-400 leading-relaxed font-mono max-h-64 border-t border-violet-500/10">
+              {contextPackage}
+            </pre>
+          )}
         </div>
 
         {/* Prompt 2: Synthesis Prompt */}
         <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl overflow-hidden">
-          <div className="px-5 py-3 bg-stone-900/60 border-b border-stone-700/30 flex items-center justify-between">
+          <div className="px-5 py-3 bg-stone-900/60 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <FileText size={18} className="text-stone-400" />
               <div>
@@ -281,17 +295,29 @@ ${instructions}`;
                 <p className="text-[10px] text-stone-500 uppercase tracking-wider">End your conversation</p>
               </div>
             </div>
-            <button
-              onClick={copySynthesis}
-              className="flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-medium transition-all"
-            >
-              {copiedSynthesis ? <Check size={14} /> : <Copy size={14} />}
-              {copiedSynthesis ? 'Copied!' : 'Copy'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setSynthExpanded(v => !v)}
+                className="flex items-center gap-1 px-2 py-1.5 text-stone-500 hover:text-stone-300 rounded-lg hover:bg-stone-800/50 transition-all text-xs"
+                aria-label={synthExpanded ? 'Collapse' : 'Preview'}
+              >
+                <ChevronDown size={13} style={{ transform: synthExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                {synthExpanded ? 'Hide' : 'Preview'}
+              </button>
+              <button
+                onClick={copySynthesis}
+                className="flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-medium transition-all"
+              >
+                {copiedSynthesis ? <Check size={14} /> : <Copy size={14} />}
+                {copiedSynthesis ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
           </div>
-          <pre className="p-4 overflow-auto text-xs text-stone-400 leading-relaxed font-mono max-h-72">
-            {synthesisPrompt}
-          </pre>
+          {synthExpanded && (
+            <pre className="p-4 overflow-auto text-xs text-stone-400 leading-relaxed font-mono max-h-64 border-t border-stone-700/30">
+              {synthesisPrompt}
+            </pre>
+          )}
         </div>
       </div>
 
