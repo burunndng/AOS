@@ -35,10 +35,19 @@ export const wizardSessionService = {
         updated_at: new Date().toISOString()
       };
 
-      // Use upsert with onConflict for idempotent behavior on network retries
-      const { error } = await (supabase
+      // Try upsert first; fall back to insert-only if constraint doesn't exist yet
+      let error: any = null;
+      const upsertResult = await (supabase
         .from('wizard_sessions') as any)
         .upsert([dbRow as any], { onConflict: 'session_id', ignoreDuplicates: false });
+
+      if (upsertResult.error?.code === '42P10') {
+        // Constraint doesn't exist yet; do plain insert
+        const insertResult = await supabase.from('wizard_sessions').insert([dbRow]);
+        error = insertResult.error;
+      } else {
+        error = upsertResult.error;
+      }
 
       if (error) {
         console.error('[wizardSessionService] Error saving session:', error);
