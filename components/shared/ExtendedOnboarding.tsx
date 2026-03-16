@@ -89,7 +89,7 @@ export default function ExtendedOnboarding() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.2 }}
-                onClick={() => { setDismissed(false); setOpen(false); StorageManager.setUntyped(DISMISSED_KEY, ''); }}
+                onClick={() => { setDismissed(false); setOpen(true); StorageManager.setUntyped(DISMISSED_KEY, false); }}
                 className="flex items-center gap-1.5 mx-auto text-[11px] font-mono text-stone-700 hover:text-stone-500 tracking-[0.1em] uppercase transition-colors duration-150"
             >
                 <span>How to use AuraOS</span>
