@@ -861,6 +861,14 @@ Respond ONLY with valid JSON: {"signals": ["...", "...", "..."]}`;
             <p className="text-sm text-stone-300 italic mb-3">"{draft.keyInsight}"</p>
           </div>
 
+          {/* What's next */}
+          <div className="bg-stone-900/60 border border-stone-800/40 rounded-xl p-4">
+            <p className="text-xs text-stone-500 uppercase tracking-widest mb-2">What's next?</p>
+            <p className="text-sm text-stone-400 leading-relaxed">
+              Your insight is clarified. Use <span className="text-amber-400 font-medium">4-Quadrant Catalyst</span> to anchor it into your body, relationships, and environment with a 72-hour action plan.
+            </p>
+          </div>
+
           {/* Behavioral commitment */}
           <div className="bg-stone-900/80 border border-stone-700/30 rounded-2xl p-6 backdrop-blur-sm shadow-xl shadow-black/20">
             <label className="block text-sm font-medium text-stone-300 mb-2">
