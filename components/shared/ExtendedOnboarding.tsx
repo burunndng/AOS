@@ -76,6 +76,12 @@ export default function ExtendedOnboarding() {
         if (StorageManager.getUntyped(DISMISSED_KEY)) setDismissed(true);
     }, []);
 
+    const handleReopen = () => {
+        setDismissed(false);
+        setOpen(true);
+        StorageManager.setUntyped(DISMISSED_KEY, false);
+    };
+
     const handleDismiss = () => {
         StorageManager.setUntyped(DISMISSED_KEY, true);
         setDismissed(true);
@@ -89,7 +95,7 @@ export default function ExtendedOnboarding() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.2 }}
-                onClick={() => { setDismissed(false); setOpen(true); StorageManager.setUntyped(DISMISSED_KEY, false); }}
+                onClick={handleReopen}
                 className="flex items-center gap-1.5 mx-auto text-[11px] font-mono text-stone-700 hover:text-stone-500 tracking-[0.1em] uppercase transition-colors duration-150"
             >
                 <span>How to use AuraOS</span>
