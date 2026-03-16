@@ -439,3 +439,18 @@ Reuse when: Any wizard with a local `z.object(...)` — reconcile it against `wi
 What: A parallel Claude session wrote JSX files with escaped backtick/dollar sequences (`\`` and `\$` literally) inside template literals, causing build-time syntax errors. `grep` for `\\`` won't find them — must use `od -c` to see actual bytes, then fix with python3 binary replace.
 Where: `RoleAlignmentWizard.tsx`, `SchemaDetectiveWizard.tsx`, `RelationalPatternTracker.tsx`.
 Reuse when: Build fails with "Syntax error \`" in a file you didn't touch — check for literal backslash-backtick bytes from a parallel session write. Fix: `python3 -c "content.replace(b'\\\\\`', b'\`').replace(b'\\\\\$', b'\$')"` on the raw bytes.
+
+### [Conflicting LLM instructions silently fail JSON parsing — 2026-03-16]
+What: DBT Skills Coach had systemPrompt ending with "Do NOT use JSON formatting" but then dbtAIStream appended "Respond with a JSON object: { ... }". Model followed first instruction (no JSON), returned plain text, JSON parsing failed on all 3 fallbacks. Appears as user-facing error "I'm having trouble processing right now" with no indication of root cause. The contradiction means the instruction nearest to the system prompt takes precedence.
+Where: `services/dbtService.ts:471` (systemPrompt), `services/dbtAIAdapter.ts:35` (dbtAIStream request).
+Reuse when: Debugging wizard AI failures with generic error messages. Check if systemPrompt and the AI request function have conflicting instructions (e.g., "never return JSON" vs. "return JSON object"). Also applies to any multi-stage prompt building where later appends override earlier text.
+
+### [OpenRouter proxy hard-caps max_tokens at 4000 — 2026-03-16]
+What: `/api/openrouter-proxy` rejects requests with `max_tokens > 4000` with a 400 error. AI calls silently fail with no user-friendly message when this is exceeded.
+Where: `services/AXISService.ts` (was 8000, fixed to 4000). Proxy validation in `/api/openrouter-proxy`.
+Reuse when: Adding or auditing any service that calls the openrouter proxy. Always set `max_tokens ≤ 4000`. If a wizard needs long responses, split into multiple calls or summarize.
+
+### [AppOnboarding full-screen overlay covers app content — 2026-03-16]
+What: `fixed inset-0 z-[100]` placed as first child of App.tsx covered the entire viewport including the hero AOS symbol. Changed to `fixed bottom-0` bottom sheet so hero remains visible. Render position in JSX tree also matters — placing it before background divs caused z-stacking conflicts.
+Where: `components/shared/AppOnboarding.tsx`, `App.tsx`.
+Reuse when: Adding any global overlay/modal that must coexist with key brand elements. Use bottom-sheet pattern or ensure z-index + DOM order don't bury critical content. Place late in JSX tree.

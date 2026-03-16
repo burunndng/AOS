@@ -1,3 +1,42 @@
+## 2026-03-16 — UI Polish: Body/Spirit/Dashboard + AppOnboarding Fix
+
+### Changed
+- **`components/tabs/BodyToolsTab.tsx`** — Elevated to AuraOS void design system: neutral-* surfaces, ceremonial card style, cubic-bezier motion, editorial header, ResonanceFieldIcon for Polyvagal card.
+- **`components/tabs/SpiritToolsTab.tsx`** — Restructured into 3 named groups (The Map / The Practice / The Edge). Restored `focus-within`, optimized history slice.
+- **`components/tabs/ShadowToolsTab.tsx`** — AXIS moved from archive to Core grid. Blood-red `AOSBrainIcon` premium badge added top-right of AXIS card.
+- **`components/tabs/DashboardTab.tsx`** — Removed "Begin your integral journey" welcome card, ExtendedOnboarding import, unused `Box` icon. Added focus-visible rings.
+- **`components/shared/AppOnboarding.tsx`** — Changed `fixed inset-0` → `fixed bottom-0` bottom sheet so hero section stays visible.
+- **`App.tsx`** — Moved `<AppOnboarding />` after main content to stop it covering AOS symbol.
+
+### Fixed
+- **`services/AXISService.ts`** — `max_tokens 8000 → 4000`; proxy hard-caps at 4000, was causing 400 errors on all synthesis calls.
+- **`services/dbtAIAdapter.ts`** — `dbtAIStream` now uses plain-text Grok→MiMo→Qwen chain. Previously forced `response_format:json_object` on models that don't support it → all fallbacks 400'd → fallback message with no AI call.
+
+---
+
+## 2026-03-16 — Merkaba Coach Mobile Polish
+
+### Changed
+- **`components/shared/AnimatedMerkabaCoach.tsx`** — Reduced floating button size on mobile (100px → 72px); desktop unchanged at 120px. Slowed proactive speech bubble interval from 30s → 2min to reduce noise.
+
+---
+
+## 2026-03-16 — EC→4QC Pipeline Framing
+
+### Changed
+- **`components/wizards/EpistemicCrucibleWizard.tsx`** — Added "What's next?" handoff block in HANDOFF step, pointing users to 4-Quadrant Catalyst after insight clarification.
+- **`data/toolsData.ts`** — Sharpened EC description ("stress-test a factual belief… ready for 4-Quadrant Catalyst") and 4QC description ("execution layer for insights produced by other Mind tools"). `whenToUse` arrays now explicitly cross-reference each tool.
+- **`components/tabs/MindToolsTab.tsx`** — EC archive card updated to reference 4-Quadrant Catalyst.
+
+---
+
+## 2026-03-16 — DBT Skills Coach JSON Parsing Bug Fix
+
+### Fixed
+- **`services/dbtService.ts:471`** — Removed conflicting "Do NOT use JSON formatting" instruction that prevented AI responses from being properly parsed as JSON. The `dbtAIStream` function requires `{ text: string }` format, but systemPrompt explicitly forbade JSON, causing all three fallback models (Grok, MiMo, Qwen) to return plain text → JSON parsing failed → error message shown. Root cause: contradictory instructions to the LLM.
+
+---
+
 ## 2026-03-15 — EnneagramCompass Wizard (Mind Module)
 
 ### Added
