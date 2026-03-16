@@ -52,7 +52,7 @@ const SpiritToolCard = ({
   <motion.div
     variants={cardVariants}
     whileHover={reduceMotion ? {} : { scale: 1.015, transition: EASE_QUICK }}
-    className="group relative bg-slate-900/60 border border-amber-500/30 rounded-xl p-6 flex flex-col hover:border-amber-400/50 hover:shadow-lg hover:shadow-amber-500/10"
+    className="group relative bg-slate-900/60 border border-amber-500/30 rounded-xl p-6 flex flex-col hover:border-amber-400/50 hover:shadow-lg hover:shadow-amber-500/10 focus-within:border-amber-400/50"
   >
     <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-orange-500/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
     <div className="relative z-10 flex flex-col h-full">
@@ -211,7 +211,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                 >
                   <h4 className="text-lg font-semibold text-slate-100 mb-4 font-serif">Recent Sessions</h4>
                   <motion.div className="space-y-3" variants={staggerContainer} initial="hidden" animate="visible">
-                    {historyBigMind.slice().reverse().slice(0, 5).map((session) => (
+                    {historyBigMind.slice(-5).reverse().map((session) => (
                       <motion.div
                         key={session.id}
                         variants={cardVariants}

@@ -835,7 +835,7 @@ export default function AnimatedMerkabaCoach({
       }
     };
 
-    const interval = setInterval(checkForInterventions, 30000);
+    const interval = setInterval(checkForInterventions, 120000);
     return () => clearInterval(interval);
   }, [isOpen, showSuggestionBadge, currentTab, practiceStack, completedCount, completionRate, modules, showProactiveSuggestion]);
 
@@ -955,7 +955,7 @@ export default function AnimatedMerkabaCoach({
 
         <motion.button
           onClick={handleOpen}
-          className="relative group outline-none w-[100px] md:w-[120px] h-[100px] md:h-[120px]"
+          className="relative group outline-none w-[72px] md:w-[120px] h-[72px] md:h-[120px]"
           whileHover={prefersReducedMotion ? {} : { scale: 1.05 }}
           whileTap={prefersReducedMotion ? {} : { scale: 0.95 }}
           aria-label="Open AI Coach"
