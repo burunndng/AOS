@@ -445,7 +445,8 @@ export async function generateCoachResponse(
     }
 
     return result;
-  } catch {
+  } catch (err) {
+    console.error('[DBT] generateCoachResponse failed:', err);
     return {
       message: "I'm having trouble processing right now. Let's take a breath together — can you tell me more about what you're experiencing?",
       validationLevel: 2 as 1 | 2 | 3 | 4 | 5 | 6,
@@ -501,7 +502,8 @@ export async function streamCoachResponse(
 
     // Skip validation for speed (validate asynchronously in background if needed)
     return fullText;
-  } catch {
+  } catch (err) {
+    console.error('[DBT] streamCoachResponse failed:', err);
     const fallback = "I'm having trouble processing right now. Let's take a breath together — can you tell me more about what you're experiencing?";
     onChunk(fallback);
     return fallback;
