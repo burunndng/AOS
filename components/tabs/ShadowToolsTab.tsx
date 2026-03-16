@@ -20,7 +20,8 @@ import {
   SynapseNetworkIcon,
   DBTCoachMandalaIcon,
   MoralCompassIcon,
-  StructuralLatticeIcon
+  StructuralLatticeIcon,
+  AOSBrainIcon,
 } from '../visualizations/SacredGeometryIcons/index.ts';
 import { useToast } from '../shared/ToastContext.tsx';
 
@@ -42,11 +43,18 @@ interface ShadowToolsTabProps {
   userId?: string;
 }
 
-const ShadowToolCard = ({ icon, title, description, onStart, hasDraft, onResume }: { icon: React.ReactNode; title: string; description: string; onStart: () => void; hasDraft?: boolean; onResume?: () => void }) => (
+const ShadowToolCard = ({ icon, title, description, onStart, hasDraft, onResume, premiumBadge }: { icon: React.ReactNode; title: string; description: string; onStart: () => void; hasDraft?: boolean; onResume?: () => void; premiumBadge?: boolean }) => (
   // AOS standard: neutral-900/60 base, subtle border, smooth hover scaling, deep shadows
   <div className="group relative bg-neutral-900/60 border border-neutral-800 rounded-2xl p-7 sm:p-8 flex flex-col transition-all duration-500 hover:border-purple-500/30 hover:bg-neutral-900/80 hover:shadow-[0_8px_32px_rgba(0,0,0,0.7)] hover:-translate-y-1 overflow-hidden">
     {/* Subtle Occult Edge Glow */}
     <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-purple-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+
+    {/* Premium AOS Badge */}
+    {premiumBadge && (
+      <div className="absolute top-4 right-4 z-20 pointer-events-none">
+        <AOSBrainIcon size={28} color="#7f0000" />
+      </div>
+    )}
 
     <div className="relative z-10 flex flex-col h-full">
       <div className="flex flex-col gap-5 mb-5 sm:flex-row sm:items-center">
@@ -182,6 +190,13 @@ export default function ShadowToolsTab({
               title="Shadow Journal"
               description="A sequence of six structured inquiries designed to archaeologically mine triggers, recurring dreams, and persistent emotional loops."
               onStart={onStartShadowJournal}
+            />
+            <ShadowToolCard
+              icon={<ThirdEyeIcon size={32} />}
+              title="AXIS Frame"
+              description="Configure unyielding, adversarial AI for deep, uncomfortable analytical sessions. No softening. No exits."
+              onStart={() => setActiveWizard('axis')}
+              premiumBadge
             />
           </div>
         </section>
@@ -326,7 +341,7 @@ export default function ShadowToolsTab({
             onClick={() => setShowAdvancedTools(!showAdvancedTools)}
             className="group min-h-[44px] flex items-center justify-center gap-3 px-8 py-4 rounded-full border border-neutral-800 bg-neutral-950/50 hover:bg-neutral-900 hover:border-purple-900/60 transition-all duration-500 text-xs font-mono uppercase tracking-[0.2em] text-neutral-500 hover:text-neutral-300"
           >
-            <span>{showAdvancedTools ? 'Seal Archive' : 'Open System Archive (6)'}</span>
+            <span>{showAdvancedTools ? 'Seal Archive' : 'Open System Archive (5)'}</span>
             {showAdvancedTools ? <ChevronUp size={14} className="group-hover:-translate-y-0.5 transition-transform" /> : <ChevronDown size={14} className="group-hover:translate-y-0.5 transition-transform" />}
           </button>
 
@@ -334,7 +349,6 @@ export default function ShadowToolsTab({
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 animate-fade-in pt-12">
               {[
                 { id: 'psychedelic', title: 'Entheogenic Protocol', desc: 'Precision framework for the preparation and subsequent integration of profound psychedelic journeys.', action: onOpenPsychedelicHub, icon: <HermeticVesselIcon size={20} /> },
-                { id: 'axis', title: 'AXIS Frame', desc: 'Configure unyielding, adversarial AI for deep, uncomfortable analytical sessions.', icon: <ThirdEyeIcon size={20} /> },
                 { id: 'relational', title: 'Pattern Matrix', desc: 'Identify reactive cycle loops occurring across your entire social environment.', icon: <SynapseNetworkIcon size={20} /> },
                 { id: 'dbt-coach', title: 'DBT Automaton', desc: 'Drill critical Dialectical Behavior Therapy skills locally via deterministic logic.', icon: <DBTCoachMandalaIcon size={20} /> },
                 { id: 'therapy-style', title: 'Modality Mapping', desc: 'Quantitatively align your neurobiological wiring with the optimal psychotherapeutic approach.', icon: <MoralCompassIcon size={20} /> },
