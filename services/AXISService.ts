@@ -284,7 +284,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     'qwen/qwen3-30b-a3b-instruct-2507', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
     axisSynthesisSchema,
     undefined,
-    8000  // synthesis needs substantial tokens — long transcripts + rich descriptive fields
+    4000  // 8000 caused 400s on MiMo/Qwen — 4000 is within all model limits
   );
 
   // Validate persistentCoreTruths accumulation — never remove prior truths

@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { callGrokThenAIJson } from './ai/aiCore';
+import {
+  callGrokThenAIJson,
+  callOpenRouterGrokPrimary,
+  callOpenRouterMimoFallback,
+  callOpenRouterQwenFallback,
+} from './ai/aiCore';
 
 /**
  * Structured JSON call for DBT Coach using Grok → MiMo → Qwen fallback chain
@@ -20,8 +25,9 @@ export async function dbtAICall<T>(
 }
 
 /**
- * Conversational text call for DBT Coach chat using Grok → MiMo → Qwen fallback chain
- * Uses callGrokThenAIJson under the hood, delivering response as one chunk via onChunk callback.
+ * Conversational text call for DBT Coach chat using Grok → MiMo → Qwen fallback chain.
+ * Uses plain-text generation (no response_format: json_object) so all three models work.
+ * Delivers the full response via onChunk callback when done.
  */
 export async function dbtAIStream(
   systemPrompt: string,
@@ -29,15 +35,21 @@ export async function dbtAIStream(
   onChunk: (text: string) => void,
   options?: { model?: string; temperature?: number; reasoning?: boolean }
 ): Promise<string> {
-  // For plain text (non-JSON), use the AI core to generate text directly
-  const response = await callGrokThenAIJson<{ text: string }>(
-    'DBTCoach',
-    `${systemPrompt}\n\nUser: ${userMessage}\n\nRespond with a JSON object: { "text": "your conversational response here" }`,
-    'unused-param',
-    z.object({ text: z.string() })
-  );
+  const fullPrompt = `${systemPrompt}\n\nUser: ${userMessage}`;
 
-  const text = response.text || '';
+  let text: string;
+  try {
+    text = await callOpenRouterGrokPrimary(fullPrompt);
+  } catch (grokErr) {
+    console.warn('[DBT] Grok failed for stream, trying MiMo:', grokErr);
+    try {
+      text = await callOpenRouterMimoFallback(fullPrompt);
+    } catch (mimoErr) {
+      console.warn('[DBT] MiMo failed for stream, trying Qwen:', mimoErr);
+      text = await callOpenRouterQwenFallback(fullPrompt);
+    }
+  }
+
   onChunk(text);
   return text;
 }
