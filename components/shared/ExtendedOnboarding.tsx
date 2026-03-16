@@ -77,9 +77,9 @@ export default function ExtendedOnboarding() {
     }, []);
 
     const handleReopen = () => {
+        StorageManager.setUntyped(DISMISSED_KEY, false);
         setDismissed(false);
         setOpen(true);
-        StorageManager.setUntyped(DISMISSED_KEY, false);
     };
 
     const handleDismiss = () => {
