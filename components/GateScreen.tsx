@@ -43,7 +43,7 @@ interface GateScreenProps {
   onAccessGranted: () => void;
 }
 
-type Phase = 'animating' | 'input' | 'granted';
+type Phase = 'animating' | 'input' | 'strobing' | 'granted';
 
 // ── Component ──────────────────────────────────────────────────────────────
 export default function GateScreen({ onAccessGranted }: GateScreenProps) {
@@ -356,13 +356,13 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       // ── Granted dissolve phase ──────────────────────────────
       if (inGranted) {
         dissolveFrame++;
-        const dissolveProgress = Math.min(dissolveFrame / 48, 1); // ~0.8s at 60fps
+        const dissolveProgress = Math.min(dissolveFrame / 90, 1); // ~1.5s at 60fps
 
         ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},${0.08 + dissolveProgress * 0.12})`;
         ctx.fillRect(0, 0, W(), H());
 
         // Octagram scales up and fades
-        const dissolveScale = 1 + dissolveProgress * 0.4;
+        const dissolveScale = 1 + dissolveProgress * 0.8;
         const dissolveR = r * dissolveScale;
         const dissolveAlpha = 1 - dissolveProgress;
         const rotOffset = idleFrame * 0.0003 + dissolveFrame * 0.004;
@@ -624,13 +624,22 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
     if (inputVal.trim().toLowerCase() === CORRECT_CODE) {
       setPhase('granted');
-      timerRef.current = setTimeout(onAccessGranted, FADE_DURATION_MS + 200);
+      timerRef.current = setTimeout(onAccessGranted, 1800);
     } else {
-      setError(true);
       setInputVal('');
       playDenyTone();
-      // Tier 1, item 4: Trigger octagram error flash (canvas feedback)
-      errorFlashRef.current = { active: true, frame: 0 };
+      const skipStrobe = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (skipStrobe) {
+        setError(true);
+        errorFlashRef.current = { active: true, frame: 0 };
+      } else {
+        setError(false);
+        setPhase('strobing');
+        timerRef.current = setTimeout(() => {
+          setPhase('input');
+          setError(true);
+        }, 2200);
+      }
     }
   };
 
@@ -679,6 +688,12 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       <div className="gate-vignette" />
       <div className="gate-noise" />
       <canvas ref={canvasRef} aria-hidden="true" className="gate-canvas" />
+
+      {phase === 'strobing' && (
+        <div className="gate-strobe" aria-hidden="true">
+          <div className="gate-strobe-light" />
+        </div>
+      )}
 
       <AnimatePresence>
         {show && (
@@ -756,7 +771,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           align-items: center;
           z-index: 9999;
           overflow: hidden;
-          transition: opacity ${FADE_DURATION_MS}ms ease;
+          transition: opacity 1600ms cubic-bezier(0.4, 0, 0.1, 1);
         }
         .gate-root--granted {
           opacity: 0;
@@ -929,10 +944,70 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           }
         }
 
+        /* ── Wrong-password strobe overlay ───────────────────── */
+        .gate-strobe {
+          position: fixed;
+          inset: 0;
+          z-index: 50;
+          pointer-events: none;
+          overflow: hidden;
+        }
+
+        .gate-strobe-light {
+          position: absolute;
+          inset: 0;
+          animation: gate-strobe-flash 2.2s ease-out forwards;
+        }
+
+        /* White-gold radial burst — centered on the octagram */
+        .gate-strobe-light::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(
+            ellipse 90% 72% at 50% 44%,
+            rgba(255, 254, 250, 1)    0%,
+            rgba(255, 244, 195, 0.92) 16%,
+            rgba(255, 222, 118, 0.66) 42%,
+            rgba(232, 184, 62,  0.26) 68%,
+            transparent               88%
+          );
+        }
+
+        /* Octagon tessellation — thin amber lines, barely perceptible through the light */
+        .gate-strobe-light::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpolygon points='5.86,0 14.14,0 20,5.86 20,14.14 14.14,20 5.86,20 0,14.14 0,5.86' fill='none' stroke='%23c8991e' stroke-width='0.4'%2F%3E%3C%2Fsvg%3E");
+          background-size: 20px 20px;
+          opacity: 0.18;
+        }
+
+        /* 5 flashes (~2.3 Hz — below photosensitivity threshold), diminishing */
+        @keyframes gate-strobe-flash {
+          0%   { opacity: 0    }
+          3%   { opacity: 1    }
+          9%   { opacity: 0.03 }
+          18%  { opacity: 0.97 }
+          24%  { opacity: 0.04 }
+          34%  { opacity: 0.91 }
+          41%  { opacity: 0.08 }
+          52%  { opacity: 0.78 }
+          60%  { opacity: 0.18 }
+          72%  { opacity: 0.56 }
+          82%  { opacity: 0.24 }
+          92%  { opacity: 0.32 }
+          100% { opacity: 0    }
+        }
+
         /* ── Reduced motion ───────────────────────────────────── */
         @media (prefers-reduced-motion: reduce) {
           .gate-root {
-            transition: none;
+            transition: opacity 400ms ease;
+          }
+          .gate-strobe {
+            display: none;
           }
         }
       `}</style>
