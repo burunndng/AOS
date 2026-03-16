@@ -468,7 +468,7 @@ export async function streamCoachResponse(
     systemPrompt += `\n\n## DIARY PATTERNS\n${diaryContext}\nReference naturally without reciting data.`;
   }
 
-  systemPrompt += `\n\nRespond conversationally as a DBT coach. Do NOT use JSON formatting. Speak directly to the user.`;
+  systemPrompt += `\n\nRespond conversationally as a DBT coach. Speak directly to the user.`;
 
   const conversationStr = messages.slice(-10).map(m => `${m.role}: ${m.content}`).join('\n');
 
