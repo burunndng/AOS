@@ -126,27 +126,27 @@ export default function BodyToolsTab({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <BodyToolCard
             icon={<VesselFrameIcon size={28} />}
-            title="Nervous System State Check-In"
-            description="Before cognitive or shadow work — locate your polyvagal state (Ventral/Sympathetic/Dorsal) and return to nervous system safety through somatic co-regulation and state-appropriate interventions."
-            onStart={() => setActiveWizard('polyvagal-trainer')}
-          />
-          <BodyToolCard
-            icon={<VesselFrameIcon size={28} />}
             title="Integral Body Architect"
             description="Synthesize a 7-day plan that balances Yang programming (training, sleep, nutrition) with Yin cultivation (Qigong, breathing, subtle body work)."
             onStart={() => setActiveWizard('integral-body-architect')}
-          />
-          <BodyToolCard
-            icon={<PulseMatrixIcon size={28} />}
-            title="Dynamic Workout Architect"
-            description="Generate personalized, adaptive workout programs tailored to your goals, equipment, experience level, and somatic awareness."
-            onStart={() => setActiveWizard('dynamic-workout-architect')}
           />
           <BodyToolCard
             icon={<SenseMandalaIcon size={28} />}
             title="Somatic Practice Generator"
             description="Generate precise, spatially-aware guided practices like Qigong or Somatic Movement using an AI trained on human movement."
             onStart={() => setActiveWizard('somatic')}
+          />
+          <BodyToolCard
+            icon={<VesselFrameIcon size={28} />}
+            title="Nervous System State Check-In"
+            description="Before cognitive or shadow work — locate your polyvagal state (Ventral/Sympathetic/Dorsal) and return to nervous system safety through somatic co-regulation and state-appropriate interventions."
+            onStart={() => setActiveWizard('polyvagal-trainer')}
+          />
+          <BodyToolCard
+            icon={<PulseMatrixIcon size={28} />}
+            title="Dynamic Workout Architect"
+            description="Generate personalized, adaptive workout programs tailored to your goals, equipment, experience level, and somatic awareness."
+            onStart={() => setActiveWizard('dynamic-workout-architect')}
           />
           <BodyToolCard
             icon={<AetherBreathIcon size={28} />}
