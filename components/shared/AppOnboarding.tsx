@@ -131,7 +131,7 @@ export default function AppOnboarding() {
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
+            className="fixed bottom-0 left-0 right-0 z-[100] flex items-end justify-center p-4 sm:p-6 pb-8"
             role="dialog"
             aria-modal="true"
             aria-labelledby="onboarding-title"
