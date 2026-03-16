@@ -4,6 +4,7 @@ import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import { FlowerOfLifeIcon, CompassRoseIcon, OctagramStarIcon } from '../shared/SacredNavIcons';
 import LoadingFallback from '../shared/LoadingFallback.tsx';
+import ExtendedOnboarding from '../shared/ExtendedOnboarding';
 
 // Lazy load heavy components
 const AQALQuadrantsVisualization = lazy(() => import('../visualizations/AQALQuadrantsVisualization.tsx').then(module => ({ default: module.AQALQuadrantsVisualization })));
@@ -136,6 +137,11 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           <p className="text-xs text-slate-500 tracking-widest uppercase opacity-50 hover:opacity-70 transition-opacity cursor-default">
             Body • Mind • Spirit • Shadow
           </p>
+        </div>
+
+        {/* Extended Onboarding */}
+        <div className="w-full mt-12 mb-8">
+          <ExtendedOnboarding />
         </div>
 
         {/* AQAL Quadrants Visualization Section */}
