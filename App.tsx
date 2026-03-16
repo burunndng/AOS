@@ -222,7 +222,6 @@ function AuraApp() {
 
   return (
     <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
-      <AppOnboarding />
       <OfflineIndicator />
       <div className="absolute inset-0 bg-black" />
       <div className="absolute inset-0 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 opacity-60" />
@@ -264,6 +263,8 @@ function AuraApp() {
           </div>
         </div>
       </main>
+
+      <AppOnboarding />
 
       <div className="fixed bottom-24 lg:bottom-6 right-6 z-50 pointer-events-none">
         <div className="pointer-events-auto">
