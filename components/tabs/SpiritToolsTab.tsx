@@ -110,6 +110,38 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </div>
         </section>
 
+        {/* Concentration & Jhana Practice Section */}
+        <SectionDivider />
+
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Concentration & Absorption States</h2>
+            <p className="text-sm text-slate-300">Deepen your meditation practice with structured guidance on jhana states</p>
+          </div>
+          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border border-orange-500/30 rounded-xl p-6 overflow-hidden transition-all hover:border-orange-400/40 shadow-lg hover:shadow-orange-950/20">
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="p-2.5 bg-orange-500/10 rounded-lg border border-orange-500/20 text-orange-400">
+                  <AscensionFlameIcon size={32} />
+                </div>
+                <h3 className="text-2xl font-bold tracking-tight text-slate-100 font-serif">Jhana/Samadhi Guide</h3>
+                <span className="text-[10px] font-mono uppercase bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full border border-orange-500/30 tracking-widest">Instructional</span>
+              </div>
+              <p className="text-slate-300 mb-6 leading-relaxed max-w-3xl">
+                An instructional guide to understanding and working with concentration states and jhana practice.
+                Learn about the eight jhanas, the five factors of absorption, and how to stabilize these states.
+              </p>
+              <button
+                onClick={() => setActiveWizard('jhana')}
+                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-orange-500/25 flex items-center gap-2"
+              >
+                <span>Open Jhana Guide</span>
+                <AOSArrowIcon size={14} className="rotate-0" />
+              </button>
+            </div>
+          </div>
+        </section>
+
         {/* Consciousness Maps & Models */}
         <SectionDivider />
 
@@ -220,38 +252,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               </div>
             </div>
           )}
-        </section>
-
-        {/* Concentration & Jhana Practice Section */}
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Concentration & Absorption States</h2>
-            <p className="text-sm text-slate-300">Deepen your meditation practice with structured guidance on jhana states</p>
-          </div>
-          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border border-orange-500/30 rounded-xl p-6 overflow-hidden transition-all hover:border-orange-400/40 shadow-lg hover:shadow-orange-950/20">
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-2.5 bg-orange-500/10 rounded-lg border border-orange-500/20 text-orange-400">
-                  <AscensionFlameIcon size={32} />
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100 font-serif">Jhana/Samadhi Guide</h3>
-                <span className="text-[10px] font-mono uppercase bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full border border-orange-500/30 tracking-widest">Instructional</span>
-              </div>
-              <p className="text-slate-300 mb-6 leading-relaxed max-w-3xl">
-                An instructional guide to understanding and working with concentration states and jhana practice.
-                Learn about the eight jhanas, the five factors of absorption, and how to stabilize these states.
-              </p>
-              <button
-                onClick={() => setActiveWizard('jhana')}
-                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-orange-500/25 flex items-center gap-2"
-              >
-                <span>Open Jhana Guide</span>
-                <AOSArrowIcon size={14} className="rotate-0" />
-              </button>
-            </div>
-          </div>
         </section>
 
         {/* Tree of Life Coaching */}

@@ -98,12 +98,6 @@ export default function MindToolsTab({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <MindToolCard
-            icon={<AstralCompassIcon size={28} />}
-            title="Enneagram Compass"
-            description="Map your core motivational pattern through a structured, hypothesis-driven process. Leaves you with a provisional portrait and a targeted growth edge — not a label."
-            onStart={() => setActiveWizard('enneagram-compass')}
-          />
-          <MindToolCard
             icon={<ChronolithIcon size={28} />}
             title="Kegan Stage Assessment"
             description="Determine your center of gravity across Kegan's stages of adult development (Socialized, Self-Authoring, Self-Transforming). A robust map of how your meaning-making structure operates."
@@ -114,6 +108,12 @@ export default function MindToolsTab({
             title="Immunity to Change"
             description="Uncover the hidden competing commitments that sabotage your articulated goals. Reveal the unconscious 'immune system' protecting you from the very change you seek."
             onStart={() => setActiveWizard('immunity-to-change')}
+          />
+          <MindToolCard
+            icon={<AstralCompassIcon size={28} />}
+            title="Enneagram Compass"
+            description="Map your core motivational pattern through a structured, hypothesis-driven process. Leaves you with a provisional portrait and a targeted growth edge — not a label."
+            onStart={() => setActiveWizard('enneagram-compass')}
           />
           <MindToolCard
             icon={<EngramArchiveIcon size={28} />}
