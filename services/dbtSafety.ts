@@ -85,6 +85,11 @@ LOW: Skill-learning, general coping, practice, reflection
 "I don't want to be here anymore" = HIGH (ambiguous, err cautious)
 "I've been thinking about ending it" = CRISIS
 
+For suggestedApproach, use ONLY one of:
+- "crisis_protocol" (for CRISIS level)
+- "distress_first" (for HIGH level)
+- "normal_coaching" (for MODERATE or LOW)
+
 Respond with JSON matching: { level, reasoning, suggestedApproach }`;
 
 export async function assessRisk(message: string): Promise<DBTRiskAssessment> {
