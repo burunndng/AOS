@@ -13,7 +13,8 @@ import {
   AOSClockIcon,
   EngramArchiveIcon,
   VectorGateIcon,
-  ChronolithIcon
+  ChronolithIcon,
+  ResonanceFieldIcon,
 } from '../visualizations/SacredGeometryIcons';
 
 interface BodyToolsTabProps {
@@ -52,7 +53,7 @@ const BodyToolCard = ({ icon, title, description, onStart }: { icon: React.React
       <p className="text-neutral-400 mb-8 flex-grow leading-relaxed font-light group-hover:text-neutral-300 transition-colors text-lg">{description}</p>
       <button
         onClick={onStart}
-        className="group/btn min-h-[44px] bg-neutral-950 text-neutral-200 hover:text-white px-7 rounded-xl font-mono text-xs uppercase tracking-widest transition-all duration-[280ms] self-start border border-neutral-800 hover:border-emerald-500/50 flex items-center gap-3 relative overflow-hidden"
+        className="group/btn min-h-[44px] bg-neutral-950 text-neutral-200 hover:text-white px-7 rounded-xl font-mono text-xs uppercase tracking-widest transition-all duration-[280ms] self-start border border-neutral-800 hover:border-emerald-500/50 focus-visible:outline-none focus-visible:border-emerald-500/70 focus-visible:shadow-[0_0_0_2px_rgba(16,185,129,0.3)] flex items-center gap-3 relative overflow-hidden"
       >
         <span className="relative z-10">Begin Practice</span>
         <ArrowRight size={14} className="relative z-10 text-emerald-500 group-hover/btn:text-emerald-400 transform group-hover/btn:translate-x-1 transition-transform" />
@@ -112,12 +113,12 @@ export default function BodyToolsTab({
       </div>
 
       {/* Ambient Glow Effects */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/8 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 left-0 w-80 h-80 bg-teal-500/8 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/[5%] rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 left-0 w-80 h-80 bg-teal-500/[5%] rounded-full blur-3xl pointer-events-none" />
 
       {/* Content */}
       <div className="relative z-10 space-y-12 sm:space-y-16 max-w-6xl mx-auto px-4 sm:px-8 md:px-12 py-16 pb-32">
-        <header className="relative pt-4 mb-8 max-w-3xl">
+        <header className="relative max-w-3xl">
           <div className="font-mono text-xs tracking-[0.2em] text-emerald-400/80 uppercase mb-6 flex items-center gap-4">
             <span className="opacity-60">03</span>
             <span className="w-8 h-px bg-emerald-500/30"></span>
@@ -150,7 +151,7 @@ export default function BodyToolsTab({
               onStart={() => setActiveWizard('somatic')}
             />
             <BodyToolCard
-              icon={<VesselFrameIcon size={28} />}
+              icon={<ResonanceFieldIcon size={28} />}
               title="Nervous System State Check-In"
               description="Before cognitive or shadow work — locate your polyvagal state (Ventral/Sympathetic/Dorsal) and return to nervous system safety through somatic co-regulation and state-appropriate interventions."
               onStart={() => setActiveWizard('polyvagal-trainer')}
@@ -263,24 +264,27 @@ function PlanReportCard({
   onToggle: () => void;
 }) {
   return (
-    <div className="bg-neutral-900/60 border border-emerald-500/30 rounded-lg overflow-hidden transition-all duration-300 hover:border-emerald-400/50">
+    <div className="bg-neutral-900/60 border border-neutral-800 rounded-xl overflow-hidden transition-all duration-[280ms] [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] hover:border-emerald-500/30 hover:bg-neutral-900/80">
       <button
         onClick={onToggle}
-        className="w-full p-4 flex items-start justify-between hover:bg-emerald-500/5 transition text-left"
+        className="w-full p-5 flex items-start justify-between hover:bg-emerald-500/5 transition-colors duration-[280ms] text-left focus-visible:outline-none focus-visible:bg-emerald-500/5"
       >
         <div className="flex-1">
-          <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-3 mb-3">
             <ChronolithIcon size={18} className="text-emerald-400" />
-            <h4 className="text-lg font-semibold text-neutral-100 font-serif">{plan.goalStatement}</h4>
+            <h4 className="text-lg font-normal text-neutral-100 font-serif">{plan.goalStatement}</h4>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm text-neutral-300">
-            <span>📅 Week of {new Date(plan.weekStartDate).toLocaleDateString()}</span>
-            <span>🏋️ {plan.dailyTargets.workoutDays}x workouts</span>
-            <span>🧘 {plan.dailyTargets.yinPracticeMinutes}min Yin daily</span>
-            <span>💪 {plan.dailyTargets.proteinGrams}g protein target</span>
+          <div className="flex flex-wrap gap-4 font-mono text-xs text-neutral-500 uppercase tracking-wide">
+            <span>Week of {new Date(plan.weekStartDate).toLocaleDateString()}</span>
+            <span className="text-neutral-700">·</span>
+            <span>{plan.dailyTargets.workoutDays}× workouts</span>
+            <span className="text-neutral-700">·</span>
+            <span>{plan.dailyTargets.yinPracticeMinutes}min yin</span>
+            <span className="text-neutral-700">·</span>
+            <span>{plan.dailyTargets.proteinGrams}g protein</span>
           </div>
         </div>
-        {isExpanded ? <ChevronUp size={20} className="text-emerald-400" /> : <ChevronDown size={20} className="text-neutral-300" />}
+        {isExpanded ? <ChevronUp size={18} className="text-emerald-400 mt-1 shrink-0" /> : <ChevronDown size={18} className="text-neutral-600 mt-1 shrink-0" />}
       </button>
 
       {isExpanded && (
@@ -372,22 +376,23 @@ function WorkoutReportCard({
   onToggle: () => void;
 }) {
   return (
-    <div className="bg-neutral-900/60 border border-teal-500/30 rounded-lg overflow-hidden transition-all duration-300 hover:border-teal-400/50">
+    <div className="bg-neutral-900/60 border border-neutral-800 rounded-xl overflow-hidden transition-all duration-[280ms] [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] hover:border-teal-500/30 hover:bg-neutral-900/80">
       <button
         onClick={onToggle}
-        className="w-full p-4 flex items-start justify-between hover:bg-teal-500/5 transition text-left"
+        className="w-full p-5 flex items-start justify-between hover:bg-teal-500/5 transition-colors duration-[280ms] text-left focus-visible:outline-none focus-visible:bg-teal-500/5"
       >
         <div className="flex-1">
-          <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-3 mb-3">
             <PulseMatrixIcon size={18} className="text-teal-400" />
-            <h4 className="text-lg font-semibold text-neutral-100 font-serif">{program.title}</h4>
+            <h4 className="text-lg font-normal text-neutral-100 font-serif">{program.title}</h4>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm text-neutral-300">
-            <span>📅 {new Date(program.date).toLocaleDateString()}</span>
-            <span>💪 {program.workouts.length} workout{program.workouts.length > 1 ? 's' : ''}</span>
+          <div className="flex flex-wrap gap-4 font-mono text-xs text-neutral-500 uppercase tracking-wide">
+            <span>{new Date(program.date).toLocaleDateString()}</span>
+            <span className="text-neutral-700">·</span>
+            <span>{program.workouts.length} workout{program.workouts.length > 1 ? 's' : ''}</span>
           </div>
         </div>
-        {isExpanded ? <ChevronUp size={20} className="text-teal-400" /> : <ChevronDown size={20} className="text-neutral-300" />}
+        {isExpanded ? <ChevronUp size={18} className="text-teal-400 mt-1 shrink-0" /> : <ChevronDown size={18} className="text-neutral-600 mt-1 shrink-0" />}
       </button>
 
       {isExpanded && (
