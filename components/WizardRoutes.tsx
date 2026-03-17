@@ -5,6 +5,7 @@ import WizardErrorBoundary from './shared/WizardErrorBoundary';
 const AXISWizard = lazy(() => import('./wizards/AXIS/AXISWizard')); // Fixed: Moved to lazy load
 const ThreeTwoOneWizard = lazy(() => import('./wizards/ThreeTwoOneWizard.tsx'));
 const IFSWizard = lazy(() => import('./wizards/IFSWizard'));
+const MourningFieldWizard = lazy(() => import('./wizards/MourningFieldWizard'));
 const BiasDetectiveWizard = lazy(() => import('./wizards/BiasDetectiveWizard.tsx'));
 const BiasFinderWizard = lazy(() => import('./wizards/BiasFinderWizard.tsx'));
 const SubjectObjectWizard = lazy(() => import('./wizards/SubjectObjectWizard.tsx'));
@@ -665,6 +666,15 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <EpistemicCrucibleWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
+                  userId={userId}
+                />
+              );
+            case 'mourning-field':
+              return (
+                <MourningFieldWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  insightContext={insightContext}
                   userId={userId}
                 />
               );
