@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-// Use unsafe-eval build — avoids CSP eval block in Pixi v8's default bundle
-import { Application, Graphics, Container } from 'pixi.js/unsafe-eval';
+// Side-effect import: registers the unsafe-eval renderer, avoiding CSP eval block
+import 'pixi.js/unsafe-eval';
+import { Application, Graphics, Container } from 'pixi.js';
 
 // ── Gold palette (matches GateScreen constants) ─────────────────────────────
 const GOLD_MID   = 0xDCC382; // rgba(220,195,130)
