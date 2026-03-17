@@ -72,7 +72,8 @@ interface InsightGenerationInput {
   | 'Defusion Lab'
   | 'AXIS'
   | 'Enneagram Compass'
-  | 'Epistemic Crucible';
+  | 'Epistemic Crucible'
+  | 'Generativity Map';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

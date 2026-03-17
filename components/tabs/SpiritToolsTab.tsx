@@ -307,12 +307,20 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </div>
           <p className="text-xs text-slate-400 mb-6">Approach the limits of self and meaning</p>
 
-          <div className="max-w-xl mx-auto">
+          <div className="max-w-xl mx-auto space-y-4">
             <SpiritToolCard
               icon={<AOSArrowIcon size={24} className="rotate-[-90deg]" />}
               title="Ultimate Concern"
               description="Clarify what you're ultimately committed to and willing to sacrifice for."
               onStart={() => setActiveWizard('ultimate-concern')}
+              cta="Begin"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<AscensionFlameIcon size={24} />}
+              title="The Generativity Map"
+              description="You've done the inner work. Now find what only you can give."
+              onStart={() => setActiveWizard('generativity-map')}
               cta="Begin"
               reduceMotion={reduceMotion}
             />

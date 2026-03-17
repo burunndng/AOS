@@ -4317,3 +4317,71 @@ export interface DefusionSession {
   crisisLevel?: CrisisLevel;
 }
 
+// ============================================================================
+// GenerativityMap Wizard Types
+// ============================================================================
+
+export type ContributionForm =
+  | 'teaching'
+  | 'creating'
+  | 'protecting'
+  | 'mentoring'
+  | 'building'
+  | 'holding-space'
+  | 'translating'
+  | 'modeling';
+
+export type LifeChapter = 'early' | 'middle' | 'later' | 'in-transition';
+
+export interface GenerativityMapDraft {
+  lifeChapter: LifeChapter | null;
+  ilpModulesEngaged: string[];
+  readinessScore: number;            // 1–5: still-in-work → ready-to-give
+  hardestLesson: string;
+  earnedWisdom: [string, string, string?];  // 3rd is optional
+  contributionForms: ContributionForm[];
+  somaticLocation: string;
+  somaticPhrase: string;             // 2-word description of felt quality
+  somaticQuality: 'expansive' | 'obligatory' | 'neutral' | null;
+  generativityPortrait: string;      // AI-generated 3-paragraph synthesis
+  clarityBefore: number;             // 1–10 bookend metric
+  clarityAfter: number;              // 1–10 bookend metric
+  selectedPortraitLine: string;
+  commitmentAction: string;
+  completedAt?: string;
+}
+
+// ============================================================================
+// The Mourning Field — Grief Practice Container Types
+// ============================================================================
+
+export type GriefPhase =
+  | 'ARRIVAL'
+  | 'DESCENT'          // loss-oriented track
+  | 'ADAPTATION'       // restoration-oriented track
+  | 'MEANING'
+  | 'CARRYING'
+  | 'CONTEMPLATIVE'    // unlocked only when conditions met
+  | 'CLOSING';
+
+export type DPMTrack = 'loss-oriented' | 'restoration-oriented' | null;
+
+export interface GriefTranscriptEntry {
+  role: 'user' | 'bot';
+  text: string;
+  phase: GriefPhase;
+}
+
+export interface MourningFieldSession {
+  id: string;
+  startedAt: string;
+  completedAt?: string;
+  lossDescription: string;         // user's own language, tracked for memory
+  dpmTrackChosen: DPMTrack;
+  contemplativeUnlocked: boolean;
+  prolongedGriefFlagged: boolean;
+  transcript: GriefTranscriptEntry[];
+  currentPhase: GriefPhase;
+  meaningThemes: string[];
+}
+
