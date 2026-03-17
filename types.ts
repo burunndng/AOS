@@ -4351,3 +4351,37 @@ export interface GenerativityMapDraft {
   completedAt?: string;
 }
 
+// ============================================================================
+// The Mourning Field — Grief Practice Container Types
+// ============================================================================
+
+export type GriefPhase =
+  | 'ARRIVAL'
+  | 'DESCENT'          // loss-oriented track
+  | 'ADAPTATION'       // restoration-oriented track
+  | 'MEANING'
+  | 'CARRYING'
+  | 'CONTEMPLATIVE'    // unlocked only when conditions met
+  | 'CLOSING';
+
+export type DPMTrack = 'loss-oriented' | 'restoration-oriented' | null;
+
+export interface GriefTranscriptEntry {
+  role: 'user' | 'bot';
+  text: string;
+  phase: GriefPhase;
+}
+
+export interface MourningFieldSession {
+  id: string;
+  startedAt: string;
+  completedAt?: string;
+  lossDescription: string;         // user's own language, tracked for memory
+  dpmTrackChosen: DPMTrack;
+  contemplativeUnlocked: boolean;
+  prolongedGriefFlagged: boolean;
+  transcript: GriefTranscriptEntry[];
+  currentPhase: GriefPhase;
+  meaningThemes: string[];
+}
+

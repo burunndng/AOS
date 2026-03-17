@@ -143,6 +143,8 @@ function isShadowModality(mindToolType: string | undefined | null): boolean {
     'Psychedelic',
     'Cultural Shadow',
     'Blueprint',
+    'Mourning Field',
+    'grief',
   ];
   return shadowKeywords.some(keyword => mindToolType.includes(keyword));
 }
