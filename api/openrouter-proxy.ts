@@ -198,9 +198,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(parsed.provider && { provider: parsed.provider }),
     };
 
-    // 20-second timeout on upstream fetch
+    // 25-second timeout on upstream fetch (Vercel function maxDuration is 30s)
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20_000);
+    const timeoutId = setTimeout(() => controller.abort(), 25_000);
 
     // Call OpenRouter API
     let response: Response;
