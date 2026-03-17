@@ -308,7 +308,8 @@ html {
 }
 
 .animate-dash-spin {
-  animation: dash-spin 200s linear infinite;
+  transform: scale(2.5);
+  animation: spinSlow 200s linear infinite;
 }
 
 .animate-draw-line-right {
