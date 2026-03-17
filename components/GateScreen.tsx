@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { gsap } from 'gsap';
 import AethonGatewayIcon from './visualizations/SacredGeometryIcons/AethonGatewayIcon';
 
 const GateSeedOfLife3D = lazy(() => import('./visualizations/GateSeedOfLife3D'));
@@ -51,6 +52,7 @@ type Phase = 'animating' | 'input' | 'strobing' | 'granted';
 // ── Component ──────────────────────────────────────────────────────────────
 export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -153,6 +155,21 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
     return () => clearInterval(fadeOut);
   }, [phase]);
+
+  // ── GSAP cinematic grant transition ─────────────────────────────────────
+  useEffect(() => {
+    if (phase !== 'granted') return;
+    const canvas = canvasRef.current;
+    const root = rootRef.current;
+    if (!canvas || !root) return;
+
+    const tl = gsap.timeline();
+    tl.to(canvas, { opacity: 0, scale: 1.08, duration: 0.6, ease: 'power2.inOut' })
+      .to(root,   { opacity: 0, duration: 0.8, ease: 'power3.inOut' }, 0.4)
+      .call(onAccessGranted, undefined, 1.0);
+
+    return () => { tl.kill(); };
+  }, [phase, onAccessGranted]);
 
   // ── Focus input when phase transitions to 'input' ──────────────────────
   useEffect(() => {
@@ -326,7 +343,6 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     let raysSpawned = false;
     let idleFrame = 0;
     let holdFrame = 0;
-    let dissolveFrame = 0;
 
     const edges = octoEdges();
     const totalEdges = edges.length;
@@ -354,56 +370,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
       // Phase-aware modulation
       const inInput = phaseRef.current === 'input';
-      const inGranted = phaseRef.current === 'granted';
-
-      // ── Granted dissolve phase ──────────────────────────────
-      if (inGranted) {
-        dissolveFrame++;
-        const dissolveProgress = Math.min(dissolveFrame / 90, 1); // ~1.5s at 60fps
-
-        ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},${0.08 + dissolveProgress * 0.12})`;
-        ctx.fillRect(0, 0, W(), H());
-
-        // Octagram scales up and fades
-        const dissolveScale = 1 + dissolveProgress * 0.8;
-        const dissolveR = r * dissolveScale;
-        const dissolveAlpha = 1 - dissolveProgress;
-        const rotOffset = idleFrame * 0.0003 + dissolveFrame * 0.004;
-        const pts = octoPts(cx, cy, dissolveR, rotOffset);
-
-        if (dissolveAlpha > 0.01) {
-          ctx.save();
-          ctx.globalAlpha = dissolveAlpha;
-          edges.forEach(([a, b], i) => {
-            const inner = i < 8;
-            ctx.lineWidth = inner ? 1.0 : 0.7;
-            ctx.strokeStyle = inner
-              ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${0.8 * dissolveAlpha})`
-              : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.5 * dissolveAlpha})`;
-            ctx.shadowBlur = (inner ? 14 : 6) * dissolveAlpha; // Tier 2: widened (10→14, 4→6)
-            ctx.shadowColor = inner
-              ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.25)`
-              : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.1)`;
-            ctx.beginPath();
-            ctx.moveTo(pts[a].x, pts[a].y);
-            ctx.lineTo(pts[b].x, pts[b].y);
-            ctx.stroke();
-          });
-          ctx.shadowBlur = 0;
-          ctx.globalAlpha = 1;
-          ctx.restore();
-        }
-
-        // Rays accelerate outward and fade
-        for (const ray of rays) {
-          ray.drawDissolve(ctx, dissolveProgress);
-        }
-
-        rafId = requestAnimationFrame(animate);
-        return;
-      }
 
       // ── Normal gentle fade (with cool countertemperature) ──────────────────
+      // Granted phase: GSAP timeline handles canvas opacity/scale + root fade.
       ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},0.08)`;
       ctx.fillRect(0, 0, W(), H());
 
@@ -627,7 +596,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
     if (inputVal.trim().toLowerCase() === CORRECT_CODE) {
       setPhase('granted');
-      timerRef.current = setTimeout(onAccessGranted, 1800);
+      // onAccessGranted is called by GSAP timeline at t=1.0s — no setTimeout needed
     } else {
       setInputVal('');
       playDenyTone();
@@ -681,6 +650,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
   return (
     <div
+      ref={rootRef}
       className={`gate-root${phase === 'granted' ? ' gate-root--granted' : ''}`}
       onClick={handleSkip}
       onKeyDown={handleKeyDown}
@@ -787,10 +757,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           align-items: center;
           z-index: 9999;
           overflow: hidden;
-          transition: opacity 1600ms cubic-bezier(0.4, 0, 0.1, 1);
         }
         .gate-root--granted {
-          opacity: 0;
           pointer-events: none;
         }
 
