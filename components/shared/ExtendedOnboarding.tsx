@@ -92,6 +92,7 @@ export default function ExtendedOnboarding() {
     if (dismissed && !open) {
         return (
             <motion.button
+                type="button"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.2 }}
@@ -108,7 +109,8 @@ export default function ExtendedOnboarding() {
         <div className="w-full max-w-lg mx-auto">
             {/* Collapsed trigger row */}
             <motion.button
-                onClick={() => setOpen(v => !v)}
+                type="button"
+                onClick={(e) => { e.preventDefault(); setOpen(v => !v); }}
                 whileHover={{ opacity: 0.85 }}
                 whileTap={{ scale: 0.99 }}
                 transition={QUICK}
@@ -156,6 +158,7 @@ export default function ExtendedOnboarding() {
                                     </p>
                                 </div>
                                 <motion.button
+                                    type="button"
                                     whileHover={{ scale: 1.1 }}
                                     whileTap={{ scale: 0.92 }}
                                     transition={QUICK}
@@ -198,6 +201,7 @@ export default function ExtendedOnboarding() {
                             {/* Footer */}
                             <div className="relative px-6 py-4 flex items-center justify-end border-t border-stone-800/50 mt-1">
                                 <motion.button
+                                    type="button"
                                     whileHover={{ scale: 1.03 }}
                                     whileTap={{ scale: 0.97 }}
                                     transition={QUICK}
