@@ -22,6 +22,7 @@ import {
   MoralCompassIcon,
   StructuralLatticeIcon,
   AOSBrainIcon,
+  PsychopompLanternIcon,
 } from '../visualizations/SacredGeometryIcons/index.ts';
 import { useToast } from '../shared/ToastContext.tsx';
 
@@ -170,6 +171,12 @@ export default function ShadowToolsTab({
               onStart={onStartIFS}
               hasDraft={!!draftIFSSession}
               onResume={() => onResumeIFS(draftIFSSession?.linkedInsightId)}
+            />
+            <ShadowToolCard
+              icon={<PsychopompLanternIcon size={32} />}
+              title="The Mourning Field"
+              description="A grief companion grounded in the Dual Process Model, meaning reconstruction, and compassion practices. Holds loss without rushing it toward resolution."
+              onStart={() => setActiveWizard('mourning-field')}
             />
             <ShadowToolCard
               icon={<UmbraFragmentIcon size={32} />}
