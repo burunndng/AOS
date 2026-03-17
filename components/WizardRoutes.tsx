@@ -46,6 +46,7 @@ const ContemplativeInquiryWizard = lazy(() => import('./wizards/ContemplativeInq
 const InteroceptionWizard = lazy(() => import('./wizards/InteroceptionWizard.tsx'));
 const IntegralPracticeDesignerWizard = lazy(() => import('./wizards/IntegralPracticeDesignerWizard.tsx'));
 const UltimateConcernWizard = lazy(() => import('./wizards/UltimateConcernWizard.tsx'));
+const GenerativityMapWizard = lazy(() => import('./wizards/GenerativityMapWizard.tsx'));
 const CoherenceAuditWizard = lazy(() => import('./wizards/CoherenceAuditWizard.tsx'));
 const RelationalFieldMapper = lazy(() => import('./wizards/RelationalFieldMapper.tsx'));
 const LifeArchitectureWizard = lazy(() => import('./wizards/LifeArchitectureWizard.tsx'));
@@ -511,6 +512,12 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
             case 'ultimate-concern':
               return (
                 <UltimateConcernWizard
+                  onClose={() => navigateBack()}
+                />
+              );
+            case 'generativity-map':
+              return (
+                <GenerativityMapWizard
                   onClose={() => navigateBack()}
                 />
               );
