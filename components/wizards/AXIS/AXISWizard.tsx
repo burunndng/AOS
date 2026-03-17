@@ -29,7 +29,7 @@ import AXISMetaSynthesisView from './views/AXISMetaSynthesis';
 // Logic steps for the wizard state machine
 type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis';
 
-const STEP_LABELS: Record<Step, { label: string; icon: React.ElementType<any> }> = {
+const STEP_LABELS: Record<Step, { label: string; icon: React.ComponentType<{ size?: number; className?: string }> }> = {
   'dashboard': { label: 'Dashboard', icon: Compass },
   'anchor-create': { label: 'Anchor', icon: Crosshair },
   'framing': { label: 'Framing', icon: BookOpen },
@@ -40,7 +40,7 @@ const STEP_LABELS: Record<Step, { label: string; icon: React.ElementType<any> }>
   'waiting': { label: 'Waiting', icon: Compass },
   'reflection': { label: 'Reflection', icon: BookOpen },
   'closure': { label: 'Closure', icon: CheckCircle },
-  'history': { label: 'History', icon: LabyrinthPathIcon as unknown as React.ElementType<any> },
+  'history': { label: 'History', icon: LabyrinthPathIcon as unknown as React.ComponentType<{ size?: number; className?: string }> },
   'meta-synthesis': { label: 'Trajectory', icon: Eye },
 };
 
