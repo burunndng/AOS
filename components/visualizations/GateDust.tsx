@@ -1,0 +1,121 @@
+import React, { useEffect, useRef } from 'react';
+import { Application, Graphics, Container } from 'pixi.js';
+
+// ── Gold palette (matches GateScreen constants) ─────────────────────────────
+const GOLD_MID   = 0xDCC382; // rgba(220,195,130)
+const GOLD_LIGHT = 0xF0E1A5; // rgba(240,225,165)
+
+interface Mote {
+  gfx: Graphics;
+  vx: number;
+  vy: number;
+}
+
+export default function GateDust() {
+  const mountRef = useRef<HTMLDivElement>(null);
+
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const isMobile =
+    typeof window !== 'undefined' && window.innerWidth < 640;
+
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    const mount = mountRef.current;
+    if (!mount) return;
+
+    const count = isMobile ? 150 : 300;
+    let app: Application | null = null;
+    let destroyed = false;
+
+    const init = async () => {
+      app = new Application();
+
+      await app.init({
+        backgroundAlpha: 0,          // transparent — gate-root dark bg shows through
+        resizeTo: window,
+        antialias: false,
+        autoDensity: true,
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+      });
+
+      if (destroyed) {
+        app.destroy(true, { children: true });
+        return;
+      }
+
+      const canvas = app.canvas as HTMLCanvasElement;
+      canvas.style.position = 'absolute';
+      canvas.style.inset = '0';
+      canvas.style.pointerEvents = 'none';
+      mount.appendChild(canvas);
+
+      // ── Build motes ──────────────────────────────────────────────────────
+      const stage = new Container();
+      app.stage.addChild(stage);
+
+      const motes: Mote[] = [];
+
+      for (let i = 0; i < count; i++) {
+        const color  = Math.random() > 0.5 ? GOLD_LIGHT : GOLD_MID;
+        const alpha  = 0.06 + Math.random() * 0.08;  // 0.06–0.14 — felt, not seen
+        const radius = 0.8 + Math.random() * 1.4;    // 0.8–2.2 px
+
+        const gfx = new Graphics();
+        gfx.circle(0, 0, radius).fill({ color, alpha: 1 });
+        gfx.x     = Math.random() * window.innerWidth;
+        gfx.y     = Math.random() * window.innerHeight;
+        gfx.alpha = alpha;
+
+        stage.addChild(gfx);
+        motes.push({
+          gfx,
+          // Brownian drift: ±0.08–0.3 px/frame per spec
+          vx: (Math.random() - 0.5) * 0.44,
+          vy: (Math.random() - 0.5) * 0.44,
+        });
+      }
+
+      // ── Tick: drift + edge-wrap ──────────────────────────────────────────
+      app.ticker.add(() => {
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        for (const m of motes) {
+          m.gfx.x += m.vx;
+          m.gfx.y += m.vy;
+          if (m.gfx.x < -2)     m.gfx.x = W + 2;
+          if (m.gfx.x > W + 2)  m.gfx.x = -2;
+          if (m.gfx.y < -2)     m.gfx.y = H + 2;
+          if (m.gfx.y > H + 2)  m.gfx.y = -2;
+        }
+      });
+    };
+
+    init();
+
+    return () => {
+      destroyed = true;
+      if (app) app.destroy(true, { children: true });
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (reducedMotion) return null;
+
+  return (
+    <div
+      ref={mountRef}
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 0,        // behind octagram canvas (z-index: 1), in front of R3F (z-index: -1 fixed)
+        pointerEvents: 'none',
+        overflow: 'hidden',
+      }}
+    />
+  );
+}
