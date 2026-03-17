@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Application, Graphics, Container } from 'pixi.js';
+// Use unsafe-eval build — avoids CSP eval block in Pixi v8's default bundle
+import { Application, Graphics, Container } from 'pixi.js/unsafe-eval';
 
 // ── Gold palette (matches GateScreen constants) ─────────────────────────────
 const GOLD_MID   = 0xDCC382; // rgba(220,195,130)
@@ -30,11 +31,13 @@ export default function GateDust() {
     const count = isMobile ? 150 : 300;
     let app: Application | null = null;
     let destroyed = false;
+    let initDone = false;
 
     const init = async () => {
-      app = new Application();
+      const instance = new Application();
+      app = instance;
 
-      await app.init({
+      await instance.init({
         backgroundAlpha: 0,          // transparent — gate-root dark bg shows through
         resizeTo: window,
         antialias: false,
@@ -42,8 +45,11 @@ export default function GateDust() {
         resolution: Math.min(window.devicePixelRatio || 1, 2),
       });
 
+      initDone = true;
+
+      // If component unmounted during async init, destroy now that init is complete
       if (destroyed) {
-        app.destroy(true, { children: true });
+        instance.destroy(true, { children: true });
         return;
       }
 
@@ -98,7 +104,11 @@ export default function GateDust() {
 
     return () => {
       destroyed = true;
-      if (app) app.destroy(true, { children: true });
+      // Only destroy if init completed — if still pending, the destroyed flag
+      // above causes the init callback to call destroy once it's safe to do so.
+      if (app && initDone) {
+        try { app.destroy(true, { children: true }); } catch { /* ignore */ }
+      }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
