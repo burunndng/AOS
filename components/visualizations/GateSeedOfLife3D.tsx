@@ -99,7 +99,7 @@ export default function GateSeedOfLife3D() {
       <PerformanceMonitor onDecline={() => setDpr([1, 1])} />
       <SeedRings />
       <EffectComposer>
-        <Bloom luminanceThreshold={0.8} intensity={0.15} />
+        <Bloom luminanceThreshold={0.0} intensity={0.15} />
       </EffectComposer>
     </Canvas>
   );

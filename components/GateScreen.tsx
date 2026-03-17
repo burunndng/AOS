@@ -16,6 +16,7 @@ const FADE_STEP = FADE_INITIAL_VOLUME / (FADE_DURATION_MS / FADE_INTERVAL_MS);
 
 const DRAW_FRAMES = 240;      // ~4s at 60fps — octagram drawing duration
 const HOLD_FRAMES = 30;       // ~0.5s pause before rays spawn
+const DISSOLVE_FRAMES = 210;  // ~3.5s at 60fps — sacred geometry dissolution
 const PARALLAX_PX = 8;        // max mouse-parallax offset in pixels
 const IDLE_THROTTLE = 1;      // render every frame for smooth shimmer (was 3)
 const OCTAGRAM_SCALE = 0.16;  // radius as fraction of min(W,H)
@@ -63,6 +64,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const frameControl = useRef({ frame: 0, skip: false });
   const dimRef = useRef({ pulse: 1.0, scale: 1.0 }); // Tier 2: interpolated dimming
   const errorFlashRef = useRef({ active: false, frame: 0 }); // Tier 1: error feedback
+  const dissolveRef = useRef({ active: false, frame: 0 }); // dissolution phase counter
 
   const [phase, setPhase] = useState<Phase>('animating');
   const [inputVal, setInputVal] = useState('');
@@ -163,10 +165,14 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     const root = rootRef.current;
     if (!canvas || !root) return;
 
+    // Kick off canvas-layer dissolution immediately
+    dissolveRef.current = { active: true, frame: 0 };
+
     const tl = gsap.timeline();
-    tl.to(canvas, { opacity: 0, scale: 1.08, duration: 0.6, ease: 'power2.inOut' })
-      .to(root,   { opacity: 0, duration: 0.8, ease: 'power3.inOut' }, 0.4)
-      .call(onAccessGranted, undefined, 1.0);
+    // Canvas fades out slowly after dissolution is well underway
+    tl.to(canvas, { opacity: 0, duration: 2.0, ease: 'power1.inOut' }, 1.6)
+      .to(root,   { opacity: 0, duration: 1.2, ease: 'power2.inOut' }, 2.8)
+      .call(onAccessGranted, undefined, 3.8);
 
     return () => { tl.kill(); };
   }, [phase, onAccessGranted]);
@@ -548,6 +554,46 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
               setTimeout(() => setPhase('input'), 300);
             }
 
+            // ── Dissolution (granted phase) ──────────────────────
+            if (dissolveRef.current.active) {
+              dissolveRef.current.frame++;
+              const dp = Math.min(dissolveRef.current.frame / DISSOLVE_FRAMES, 1);
+              const eased = dp < 0.5
+                ? 2 * dp * dp
+                : 1 - Math.pow(-2 * dp + 2, 2) / 2; // easeInOutQuad
+
+              // Fragmenting octagram — each edge drifts outward from center
+              ctx.save();
+              edges.forEach(([a, b], i) => {
+                const inner = i < 8;
+                const drift = eased * r * 0.9;
+                // Each vertex gets a unique outward direction
+                const dirA = Math.atan2(pts[a].y - cy, pts[a].x - cx);
+                const dirB = Math.atan2(pts[b].y - cy, pts[b].x - cx);
+                const ax = pts[a].x + Math.cos(dirA) * drift;
+                const ay = pts[a].y + Math.sin(dirA) * drift;
+                const bx = pts[b].x + Math.cos(dirB) * drift;
+                const by = pts[b].y + Math.sin(dirB) * drift;
+                const alpha = (inner ? 0.75 : 0.45) * (1 - eased);
+                ctx.lineWidth = inner ? 1.0 : 0.7;
+                ctx.strokeStyle = inner
+                  ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${alpha})`
+                  : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${alpha})`;
+                ctx.shadowBlur = (1 - eased) * 14;
+                ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.3)`;
+                ctx.beginPath();
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(bx, by);
+                ctx.stroke();
+              });
+              ctx.shadowBlur = 0;
+              ctx.restore();
+
+              // Dissolving rays shoot outward
+              for (const ray of rays) {
+                ray.drawDissolve(ctx, eased);
+              }
+            } else {
             idleFrame++;
 
             // Tier 3, item 11: Continuous rendering with time-smoothed shimmer (no frame-skip)
@@ -565,6 +611,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             }
           }
         }
+      }
       }
 
       rafId = requestAnimationFrame(animate);
