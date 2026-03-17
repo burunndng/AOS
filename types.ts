@@ -4317,3 +4317,37 @@ export interface DefusionSession {
   crisisLevel?: CrisisLevel;
 }
 
+// ============================================================================
+// GenerativityMap Wizard Types
+// ============================================================================
+
+export type ContributionForm =
+  | 'teaching'
+  | 'creating'
+  | 'protecting'
+  | 'mentoring'
+  | 'building'
+  | 'holding-space'
+  | 'translating'
+  | 'modeling';
+
+export type LifeChapter = 'early' | 'middle' | 'transitional' | 'later';
+
+export interface GenerativityMapDraft {
+  lifeChapter: LifeChapter | null;
+  ilpModulesEngaged: string[];
+  readinessScore: number;            // 1–5: still-in-work → ready-to-give
+  hardestLesson: string;
+  earnedWisdom: [string, string, string];
+  contributionForms: ContributionForm[];
+  somaticLocation: string;
+  somaticPhrase: string;             // 2-word description of felt quality
+  somaticQuality: 'expansive' | 'obligatory' | 'neutral' | null;
+  generativityPortrait: string;      // AI-generated 3-paragraph synthesis
+  clarityBefore: number;             // 1–10 bookend metric
+  clarityAfter: number;              // 1–10 bookend metric
+  selectedPortraitLine: string;
+  commitmentAction: string;
+  completedAt?: string;
+}
+
