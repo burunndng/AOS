@@ -1,0 +1,106 @@
+import React, { useRef, useMemo, useEffect, useState } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { EffectComposer, Bloom } from '@react-three/postprocessing';
+import { PerformanceMonitor } from '@react-three/drei';
+import * as THREE from 'three';
+
+// 2π / (200s × 60fps) — matches VoidCSS `spin_200s_linear_infinite`
+const ROT_SPEED = (2 * Math.PI) / (200 * 60);
+
+// Seed of Life: 7 circles, radius R, outer centers at distance R from origin
+const R = 4; // world-space units (camera z=8, fov=45 → visible height ≈ 6.6)
+const CENTERS: [number, number][] = [
+  [0, 0],
+  [0, -R],
+  [R * 0.866025, -R * 0.5],
+  [R * 0.866025,  R * 0.5],
+  [0,             R],
+  [-R * 0.866025, R * 0.5],
+  [-R * 0.866025, -R * 0.5],
+];
+
+function buildCircleGeo(cx: number, cy: number, r: number, segs = 64): THREE.BufferGeometry {
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i <= segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    pts.push(new THREE.Vector3(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 0));
+  }
+  return new THREE.BufferGeometry().setFromPoints(pts);
+}
+
+function SeedRings() {
+  const groupRef = useRef<THREE.Group>(null);
+
+  const geos = useMemo(
+    () => CENTERS.map(([cx, cy]) => buildCircleGeo(cx, cy, R)),
+    []
+  );
+
+  const mat = useMemo(
+    () =>
+      new THREE.LineBasicMaterial({
+        color: 0xd4c380,
+        transparent: true,
+        opacity: 0.04,
+        depthWrite: false,
+      }),
+    []
+  );
+
+  useFrame(() => {
+    if (groupRef.current) groupRef.current.rotation.z += ROT_SPEED;
+  });
+
+  useEffect(
+    () => () => {
+      geos.forEach(g => g.dispose());
+      mat.dispose();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  return (
+    <group ref={groupRef}>
+      {geos.map((geo, i) => (
+        <lineLoop key={i} geometry={geo} material={mat} />
+      ))}
+    </group>
+  );
+}
+
+export default function GateSeedOfLife3D() {
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const isMobile =
+    typeof window !== 'undefined' && window.innerWidth < 640;
+
+  const [dpr, setDpr] = useState<[number, number]>(
+    isMobile ? [1, 1] : [1, 1.5]
+  );
+
+  if (reducedMotion) return null;
+
+  return (
+    <Canvas
+      frameloop="always"
+      dpr={dpr}
+      camera={{ position: [0, 0, 8], fov: 45 }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 0,
+        pointerEvents: 'none',
+      }}
+      gl={{ antialias: false, alpha: true }}
+    >
+      <PerformanceMonitor onDecline={() => setDpr([1, 1])} />
+      <SeedRings />
+      <EffectComposer>
+        <Bloom luminanceThreshold={0.8} intensity={0.15} />
+      </EffectComposer>
+    </Canvas>
+  );
+}

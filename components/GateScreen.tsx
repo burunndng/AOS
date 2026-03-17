@@ -1,6 +1,9 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import AethonGatewayIcon from './visualizations/SacredGeometryIcons/AethonGatewayIcon';
+
+const GateSeedOfLife3D = lazy(() => import('./visualizations/GateSeedOfLife3D'));
+const GateDust = lazy(() => import('./visualizations/GateDust'));
 
 // ── Configuration ──────────────────────────────────────────────────────────
 const CORRECT_CODE = 'enter';
@@ -685,6 +688,12 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       aria-modal="true"
       aria-label="Access gate"
     >
+      <Suspense fallback={null}>
+        <GateSeedOfLife3D />
+      </Suspense>
+      <Suspense fallback={null}>
+        <GateDust />
+      </Suspense>
       <div className="gate-vignette" />
       <div className="gate-noise" />
       <canvas ref={canvasRef} aria-hidden="true" className="gate-canvas" />
@@ -705,14 +714,21 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             exit={{ opacity: 0, y: -10, scale: 1.02 }}
             transition={{
               type: 'spring',
-              stiffness: 80,
-              damping: 18,
-              mass: 0.6,
+              stiffness: 220,
+              damping: 26,
+              mass: 0.9,
             }}
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
             <div className="gate-backdrop" />
-            <p className="gate-label">Enter Code</p>
+            <motion.p
+              className="gate-label"
+              initial={{ opacity: 0, letterSpacing: '2px' }}
+              animate={{ opacity: [0.75, 1, 0.75], letterSpacing: '5px' }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+            >
+              Enter Code
+            </motion.p>
             <form onSubmit={handleSubmit} className="gate-form">
               <motion.input
                 ref={inputRef}
