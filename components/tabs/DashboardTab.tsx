@@ -52,7 +52,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
   return (
     <div className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-32 lg:pb-8">
       {/* Subtle background effect - background icon */}
-      <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none" style={{ transform: 'scale(2.5)' }} />
+      <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none" style={{ transform: 'scale(2.5)', animation: 'dash-spin 200s linear infinite' }} />
 
 
       {/* Content container */}
@@ -61,9 +61,9 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         <header className="mb-8 animate-fade-in">
           {/* Subtle accent line above title */}
           <div className="flex items-center justify-center gap-3 mb-6">
-            <div className="h-px w-12 bg-gradient-to-r from-transparent to-accent/50"></div>
+            <div className="h-px w-12 bg-gradient-to-r from-transparent to-accent/50" style={{ transformOrigin: 'right', animation: 'draw-line 1.4s ease-out forwards' }}></div>
             <span className="text-xs font-mono text-accent/70 tracking-wider uppercase">Integral Life Practice</span>
-            <div className="h-px w-12 bg-gradient-to-l from-transparent to-accent/50"></div>
+            <div className="h-px w-12 bg-gradient-to-l from-transparent to-accent/50" style={{ transformOrigin: 'left', animation: 'draw-line 1.4s ease-out forwards' }}></div>
           </div>
 
           {/* Main heading - refined, readable, elegant */}
@@ -86,8 +86,8 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           aria-label={isPlaying ? "Pause ambient audio" : "Play ambient audio"}
         >
           {/* Subtle icon halo */}
-          <div className="absolute inset-0 flex items-center justify-center -z-10">
-            <div className={`w-48 h-48 bg-gradient-to-r from-purple-500/10 to-teal-500/10 rounded-full blur-2xl transition-all duration-1000 ${isPlaying ? 'animate-pulse scale-110' : ''}`} style={{ animationDuration: '6s' }}></div>
+          <div className="absolute inset-0 flex items-center justify-center -z-10" style={{ animation: 'icon-breathe 8s cubic-bezier(0.45,0,0.55,1) infinite' }}>
+            <div className="w-48 h-48 rounded-full" style={{ boxShadow: '0 0 60px rgba(220,195,130,0.07), 0 0 120px rgba(220,195,130,0.03)' }} />
           </div>
 
           {/* Icon */}
@@ -207,6 +207,15 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         )}
 
       </div>
+
+      <style>{`
+        @keyframes dash-spin { to { transform: scale(2.5) rotate(360deg); } }
+        @keyframes draw-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes icon-breathe {
+          0%, 100% { opacity: 0.6; }
+          50% { opacity: 1; }
+        }
+      `}</style>
 
       {/* Background Audio - starts on interaction */}
       <audio ref={audioRef} loop>
