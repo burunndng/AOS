@@ -4331,14 +4331,14 @@ export type ContributionForm =
   | 'translating'
   | 'modeling';
 
-export type LifeChapter = 'early' | 'middle' | 'transitional' | 'later';
+export type LifeChapter = 'early' | 'middle' | 'later' | 'in-transition';
 
 export interface GenerativityMapDraft {
   lifeChapter: LifeChapter | null;
   ilpModulesEngaged: string[];
   readinessScore: number;            // 1–5: still-in-work → ready-to-give
   hardestLesson: string;
-  earnedWisdom: [string, string, string];
+  earnedWisdom: [string, string, string?];  // 3rd is optional
   contributionForms: ContributionForm[];
   somaticLocation: string;
   somaticPhrase: string;             // 2-word description of felt quality
