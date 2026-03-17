@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { PostgrestError } from '@supabase/supabase-js';
 import { Database } from './database.types';
 
 export interface WizardSessionDTO {
@@ -36,7 +37,7 @@ export const wizardSessionService = {
       };
 
       // Try upsert first; fall back to insert-only if constraint doesn't exist yet
-      let error: any = null;
+      let error: PostgrestError | null = null;
       const upsertResult = await (supabase
         .from('wizard_sessions') as any)
         .upsert([dbRow as any], { onConflict: 'session_id', ignoreDuplicates: false });

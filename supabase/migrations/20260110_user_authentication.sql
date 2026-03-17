@@ -53,7 +53,7 @@ BEGIN
     NEW.id,
     NEW.email,
     COALESCE(NEW.raw_user_meta_data->>'display_name', NEW.email),
-    LOWER(REPLACE(COALESCE(NEW.raw_user_meta_data->>'display_name', 'user_' || NEW.id::text), ' ', '_'))
+    LOWER(REGEXP_REPLACE(COALESCE(NULLIF(TRIM(NEW.raw_user_meta_data->>'display_name'), ''), 'user_' || NEW.id::text), '[^a-zA-Z0-9]+', '_', 'g'))
   );
   RETURN NEW;
 END;
