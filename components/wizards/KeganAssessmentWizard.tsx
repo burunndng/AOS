@@ -68,12 +68,19 @@ export default function KeganAssessmentWizard({
 
   const [interpretation, setInterpretation] = useState<KeganInterpretation | null>(() => {
     if (!session?.overallInterpretation) return null;
+    const oi = session.overallInterpretation;
     return {
-      centerOfGravityLabel: (session.overallInterpretation.centerOfGravityLabel ?? 'The Socialized Mind') as KeganInterpretation['centerOfGravityLabel'],
-      numericScore: session.overallInterpretation.numericScore ?? 3.0,
-      subjectObjectMap: session.overallInterpretation.subjectObjectMap ?? { subjectTo: '', objectTo: '' },
-      domainSplit: session.overallInterpretation.domainSplit ?? '',
-      growthEdge: session.overallInterpretation.growthEdge ?? '',
+      centerOfGravityLabel: (oi.centerOfGravityLabel ?? 'The Socialized Mind') as KeganInterpretation['centerOfGravityLabel'],
+      numericScore: oi.numericScore ?? 3.0,
+      confidenceLevel: (oi.confidenceLevel ?? 'insufficient_data') as KeganInterpretation['confidenceLevel'],
+      subjectObjectMap: oi.subjectObjectMap ?? { subjectTo: '', objectTo: '' },
+      domainVariation: oi.domainVariation == null ? '' : typeof oi.domainVariation === 'string' ? oi.domainVariation : JSON.stringify(oi.domainVariation),
+      consolidationStrengths: oi.consolidationStrengths ?? '',
+      growthFrontier: oi.growthFrontier ?? '',
+      tightness: oi.tightness ?? '',
+      practiceRecommendation: oi.practiceRecommendation ?? { storyReference: '', practice: '', observation: '' },
+      domainSplit: oi.domainSplit ?? '',
+      growthEdge: oi.growthEdge ?? '',
     };
   });
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
