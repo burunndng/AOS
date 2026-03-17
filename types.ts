@@ -194,6 +194,7 @@ export interface AXISMetaSynthesis {
 }
 
 export interface AXISAnchor {
+  id?: string;        // Stable key for per-anchor localStorage slots
   content: string;
   updatedAt: string;  // ISO timestamp
   mode?: AXISAnchorMode;
@@ -1066,10 +1067,15 @@ export interface KeganAssessmentSession {
     growthEdge?: string;
     centerOfGravity?: string;
     confidence?: 'Low' | 'Medium' | 'High';
+    confidenceLevel?: 'clear_signal' | 'suggestive_pattern' | 'insufficient_data';
     domainVariation?: Record<string, string>;
     developmentalEdge?: string;
     recommendations?: string[];
     fullAnalysis?: string;
+    consolidationStrengths?: string;
+    growthFrontier?: string;
+    tightness?: string;
+    practiceRecommendation?: { storyReference: string; practice: string; observation: string };
   };
   selfReflection?: string;
   notes?: string;
@@ -3881,11 +3887,12 @@ export interface RelationalFieldAnalysis {
 export interface ArchitectureAudit {
   valueBehaviorGaps: { value: string; contradiction: string; severity: 'high' | 'low' | 'medium' }[];
   energyArchitecture: { primaryDrains: string[]; primarySources: string[]; chronotypeAlignment: string; overallAssessment: string };
-  timeRedesign: string[];
-  roleClarity: string[];
-  environmentChanges: string[];
-  frictionDissolution: string[];
-  redesignStack: { change: string; impact: string; effort: 'low' | 'medium' | 'high'; phase: 1 | 2 | 3 }[];
+  timeRedesign: { domain: string; currentHours: number; recommendedHours: number; rationale: string }[];
+  roleClarity: { role: string; recommendation: string; note: string }[];
+  environmentChanges: { change: string; impactLevel: string; implementation: string }[];
+  frictionDissolution: { friction: string; intervention: string }[];
+  redesignStack: { change: string; priority: number; timeframe: string; successIndicator: string }[];
+  practiceStackAlignment?: { practiceId: string; supported: boolean; note: string }[];
   closingReflection: string;
 }
 

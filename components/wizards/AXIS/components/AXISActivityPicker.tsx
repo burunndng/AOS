@@ -14,7 +14,7 @@ interface AXISActivityPickerProps {
   selectedValue?: AXISActivityType | null;
 }
 
-const ACTIVITIES: Array<{ value: AXISActivityType; label: string; description: string; icon: React.ElementType }> = [
+const ACTIVITIES: Array<{ value: AXISActivityType; label: string; description: string; icon: React.ComponentType<{ size?: number; className?: string }> }> = [
   {
     value: 'ai-conversation',
     label: 'Have an AI conversation',
