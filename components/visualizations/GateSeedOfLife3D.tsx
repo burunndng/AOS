@@ -115,6 +115,7 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
     rafId = requestAnimationFrame(frame);
 
     const onResize = () => {
+      renderer.dpr = window.innerWidth < 640 ? 1 : 1.5;
       renderer.setSize(window.innerWidth, window.innerHeight);
       program.uniforms.uResolution.value = [window.innerWidth, window.innerHeight];
     };
