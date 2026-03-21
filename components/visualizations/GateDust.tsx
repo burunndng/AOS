@@ -13,7 +13,11 @@ interface Mote {
   vy: number;
 }
 
-export default function GateDust() {
+interface GateDustProps {
+  dissolveSignal?: React.MutableRefObject<{ progress: number }>;
+}
+
+export default function GateDust({ dissolveSignal }: GateDustProps) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   const reducedMotion =
@@ -86,13 +90,16 @@ export default function GateDust() {
         });
       }
 
-      // ── Tick: drift + edge-wrap ──────────────────────────────────────────
+      // ── Tick: drift + edge-wrap (velocity scales with dissolve progress) ────
       app.ticker.add(() => {
         const W = window.innerWidth;
         const H = window.innerHeight;
+        const dp = dissolveSignal?.current.progress ?? 0;
+        // Dust storms outward as the gate opens (1× → 9× velocity at full dissolve)
+        const velMult = 1 + dp * 8;
         for (const m of motes) {
-          m.gfx.x += m.vx;
-          m.gfx.y += m.vy;
+          m.gfx.x += m.vx * velMult;
+          m.gfx.y += m.vy * velMult;
           if (m.gfx.x < -2)     m.gfx.x = W + 2;
           if (m.gfx.x > W + 2)  m.gfx.x = -2;
           if (m.gfx.y < -2)     m.gfx.y = H + 2;

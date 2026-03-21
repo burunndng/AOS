@@ -14,9 +14,9 @@ const FADE_DURATION_MS = 800;
 const FADE_INTERVAL_MS = 40;
 const FADE_STEP = FADE_INITIAL_VOLUME / (FADE_DURATION_MS / FADE_INTERVAL_MS);
 
-const DRAW_FRAMES = 240;      // ~4s at 60fps — octagram drawing duration
-const HOLD_FRAMES = 30;       // ~0.5s pause before rays spawn
-const DISSOLVE_FRAMES = 210;  // ~3.5s at 60fps — sacred geometry dissolution
+const DRAW_FRAMES = 200;      // ~3.3s at 60fps — octagram drawing duration
+const HOLD_FRAMES = 20;       // ~0.3s pause before rays spawn
+const DISSOLVE_FRAMES = 360;  // ~6s at 60fps — four-phase sacred geometry dissolution
 const PARALLAX_PX = 8;        // max mouse-parallax offset in pixels
 const IDLE_THROTTLE = 1;      // render every frame for smooth shimmer (was 3)
 const OCTAGRAM_SCALE = 0.16;  // radius as fraction of min(W,H)
@@ -65,6 +65,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const dimRef = useRef({ pulse: 1.0, scale: 1.0 }); // Tier 2: interpolated dimming
   const errorFlashRef = useRef({ active: false, frame: 0 }); // Tier 1: error feedback
   const dissolveRef = useRef({ active: false, frame: 0 }); // dissolution phase counter
+  const dissolveSignalRef = useRef({ progress: 0 }); // shared signal for child components
 
   const [phase, setPhase] = useState<Phase>('animating');
   const [inputVal, setInputVal] = useState('');
@@ -169,10 +170,10 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     dissolveRef.current = { active: true, frame: 0 };
 
     const tl = gsap.timeline();
-    // Canvas fades out slowly after dissolution is well underway
-    tl.to(canvas, { opacity: 0, duration: 2.0, ease: 'power1.inOut' }, 1.6)
-      .to(root,   { opacity: 0, duration: 1.2, ease: 'power2.inOut' }, 2.8)
-      .call(onAccessGranted, undefined, 3.8);
+    // Canvas fades out slowly after dissolution is well underway (~4 breathing phases)
+    tl.to(canvas, { opacity: 0, duration: 2.0, ease: 'power1.inOut' }, 2.2)
+      .to(root,   { opacity: 0, duration: 1.2, ease: 'power2.inOut' }, 4.2)
+      .call(onAccessGranted, undefined, 5.5);
 
     return () => { tl.kill(); };
   }, [phase, onAccessGranted]);
@@ -554,7 +555,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
               setTimeout(() => setPhase('input'), 300);
             }
 
-            // ── Dissolution (granted phase) ──────────────────────
+            // ── Dissolution (granted phase) — "The Threshold Opens" ──────
             if (dissolveRef.current.active) {
               dissolveRef.current.frame++;
               const dp = Math.min(dissolveRef.current.frame / DISSOLVE_FRAMES, 1);
@@ -562,37 +563,208 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                 ? 2 * dp * dp
                 : 1 - Math.pow(-2 * dp + 2, 2) / 2; // easeInOutQuad
 
-              // Fragmenting octagram — each edge drifts outward from center
-              ctx.save();
-              edges.forEach(([a, b], i) => {
-                const inner = i < 8;
-                const drift = eased * r * 0.9;
-                // Each vertex gets a unique outward direction
-                const dirA = Math.atan2(pts[a].y - cy, pts[a].x - cx);
-                const dirB = Math.atan2(pts[b].y - cy, pts[b].x - cx);
-                const ax = pts[a].x + Math.cos(dirA) * drift;
-                const ay = pts[a].y + Math.sin(dirA) * drift;
-                const bx = pts[b].x + Math.cos(dirB) * drift;
-                const by = pts[b].y + Math.sin(dirB) * drift;
-                const alpha = (inner ? 0.75 : 0.45) * (1 - eased);
-                ctx.lineWidth = inner ? 1.0 : 0.7;
-                ctx.strokeStyle = inner
-                  ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${alpha})`
-                  : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${alpha})`;
-                ctx.shadowBlur = (1 - eased) * 14;
-                ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.3)`;
-                ctx.beginPath();
-                ctx.moveTo(ax, ay);
-                ctx.lineTo(bx, by);
-                ctx.stroke();
-              });
-              ctx.shadowBlur = 0;
-              ctx.restore();
+              // Update shared signal for GateSeedOfLife3D + GateDust
+              dissolveSignalRef.current.progress = eased;
 
-              // Dissolving rays shoot outward
+              // Sub-phase progress (0→1 within each range)
+              const p1 = Math.min(eased / 0.20, 1);                           // Phase 1: 0–20%
+              const p2 = Math.max(0, Math.min((eased - 0.10) / 0.45, 1));     // Phase 2: 10–55%
+              const p3 = Math.max(0, Math.min((eased - 0.40) / 0.40, 1));     // Phase 3: 40–80%
+              const p4 = Math.max(0, Math.min((eased - 0.75) / 0.25, 1));     // Phase 4: 75–100%
+
+              ctx.save();
+
+              // ── Phase 1 (0–20%): base octagram fattens + corona ignites ──
+              {
+                const octAlpha = Math.max(0, 1 - eased / 0.55);
+                if (octAlpha > 0) {
+                  const lineBoost = p1 * 2;
+                  const blurMult = 1 + p1 * 2;
+                  edges.forEach(([a, b], i) => {
+                    const inner = i < 8;
+                    ctx.lineWidth = (inner ? 1.0 : 0.7) + lineBoost;
+                    ctx.strokeStyle = inner
+                      ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${0.75 * octAlpha})`
+                      : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.45 * octAlpha})`;
+                    ctx.shadowBlur = (inner ? 10 : 5) * blurMult;
+                    ctx.shadowColor = inner
+                      ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.4)`
+                      : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.2)`;
+                    ctx.beginPath();
+                    ctx.moveTo(pts[a].x, pts[a].y);
+                    ctx.lineTo(pts[b].x, pts[b].y);
+                    ctx.stroke();
+                  });
+                  ctx.shadowBlur = 0;
+                }
+                // Corona bloom expands from center
+                if (p1 > 0) {
+                  const fadeOut = eased < 0.4 ? 1 : Math.max(0, 1 - (eased - 0.4) / 0.35);
+                  const coronaAlpha = p1 * fadeOut;
+                  const coronaR = r * 0.8 + r * 1.5 * p1;
+                  const corona = ctx.createRadialGradient(cx, cy, 0, cx, cy, coronaR);
+                  corona.addColorStop(0, `rgba(255,252,230,${0.35 * coronaAlpha})`);
+                  corona.addColorStop(0.3, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.12 * coronaAlpha})`);
+                  corona.addColorStop(1, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, coronaR, 0, Math.PI * 2);
+                  ctx.fillStyle = corona;
+                  ctx.fill();
+                }
+              }
+
+              // ── Phase 2 (10–55%): Petal Unfurl — bezier arc petals with parallax ──
+              if (p2 > 0) {
+                const arcAlpha = p2 * Math.max(0, 1 - p2 * 0.9);
+                if (arcAlpha > 0.005) {
+                  edges.forEach(([a, b], i) => {
+                    const inner = i < 8;
+                    const driftScale = inner ? 1.0 : 0.7; // parallax between layers
+                    const drift = p2 * r * 0.9 * driftScale;
+                    const angleOffset = p2 * 0.15; // fractional rotation as petals open
+                    const dirA = Math.atan2(pts[a].y - cy, pts[a].x - cx);
+                    const dirB = Math.atan2(pts[b].y - cy, pts[b].x - cx);
+                    const ax = pts[a].x + Math.cos(dirA + angleOffset) * drift;
+                    const ay = pts[a].y + Math.sin(dirA + angleOffset) * drift;
+                    const bx = pts[b].x + Math.cos(dirB + angleOffset) * drift;
+                    const by = pts[b].y + Math.sin(dirB + angleOffset) * drift;
+                    // Bezier control point: perpendicular displacement at midpoint
+                    const midX = (ax + bx) / 2;
+                    const midY = (ay + by) / 2;
+                    const edgeDx = bx - ax;
+                    const edgeDy = by - ay;
+                    const edgeLen = Math.sqrt(edgeDx * edgeDx + edgeDy * edgeDy);
+                    if (edgeLen < 0.5) return;
+                    const perpX = -edgeDy / edgeLen;
+                    const perpY = edgeDx / edgeLen;
+                    const cpX = midX + perpX * p2 * r * 0.6;
+                    const cpY = midY + perpY * p2 * r * 0.6;
+                    const baseAlpha = (inner ? 0.75 : 0.45) * arcAlpha;
+                    // Pass 1: dark inward shadow
+                    ctx.lineWidth = inner ? 1.2 : 0.9;
+                    ctx.strokeStyle = `rgba(${GOLD.DARK.r},${GOLD.DARK.g},${GOLD.DARK.b},${baseAlpha * 0.35})`;
+                    ctx.shadowBlur = 1;
+                    ctx.shadowColor = 'rgba(0,0,20,0.5)';
+                    ctx.beginPath();
+                    ctx.moveTo(ax - perpX, ay - perpY);
+                    ctx.quadraticCurveTo(cpX - perpX * 0.5, cpY - perpY * 0.5, bx - perpX, by - perpY);
+                    ctx.stroke();
+                    // Pass 2: main gold stroke
+                    ctx.lineWidth = inner ? 1.0 : 0.7;
+                    ctx.strokeStyle = inner
+                      ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${baseAlpha})`
+                      : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${baseAlpha})`;
+                    ctx.shadowBlur = inner ? 14 : 8;
+                    ctx.shadowColor = inner
+                      ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.35)`
+                      : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.2)`;
+                    ctx.beginPath();
+                    ctx.moveTo(ax, ay);
+                    ctx.quadraticCurveTo(cpX, cpY, bx, by);
+                    ctx.stroke();
+                    // Pass 3: bright highlight shifted outward
+                    ctx.lineWidth = 0.5;
+                    ctx.strokeStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${baseAlpha * 0.45})`;
+                    ctx.shadowBlur = 6;
+                    ctx.shadowColor = `rgba(255,248,220,0.4)`;
+                    ctx.beginPath();
+                    ctx.moveTo(ax + perpX * 0.8, ay + perpY * 0.8);
+                    ctx.quadraticCurveTo(cpX + perpX * 1.5, cpY + perpY * 1.5, bx + perpX * 0.8, by + perpY * 0.8);
+                    ctx.stroke();
+                  });
+                  ctx.shadowBlur = 0;
+                }
+              }
+
+              // ── Phase 3 (40–80%): Void Opens — tunnel rays + shrinking rings ──
+              if (p3 > 0) {
+                // Inward-converging radial lines from perimeter (portal/tunnel effect)
+                const numTunnelRays = 24;
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i < numTunnelRays; i++) {
+                  const angle = (i / numTunnelRays) * Math.PI * 2;
+                  const startD = Math.max(W(), H()) * 0.85;
+                  const endD = r * Math.max(0, 0.5 - p3 * 0.4);
+                  const sx = cx + Math.cos(angle) * startD;
+                  const sy = cy + Math.sin(angle) * startD;
+                  const ex = cx + Math.cos(angle) * endD;
+                  const ey = cy + Math.sin(angle) * endD;
+                  const shimmer = Math.abs(Math.sin(i * 0.7 + eased * 5));
+                  const tg = ctx.createLinearGradient(sx, sy, ex, ey);
+                  tg.addColorStop(0, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
+                  tg.addColorStop(0.6, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${p3 * 0.04 * shimmer})`);
+                  tg.addColorStop(1, `rgba(210,230,255,${p3 * 0.07})`);
+                  ctx.beginPath();
+                  ctx.moveTo(sx, sy);
+                  ctx.lineTo(ex, ey);
+                  ctx.strokeStyle = tg;
+                  ctx.stroke();
+                }
+                // Concentric rings shrink toward center (falling-through sensation)
+                const numRings = 5;
+                for (let i = 0; i < numRings; i++) {
+                  const ringT = (p3 + i / numRings) % 1;
+                  const ringR = r * 2.5 * (1 - ringT);
+                  const ringAlpha = ringT * (1 - ringT) * 4 * 0.18;
+                  if (ringAlpha < 0.005 || ringR < 1) continue;
+                  const blueShift = p3;
+                  const rC = Math.round(GOLD.LIGHT.r + (200 - GOLD.LIGHT.r) * blueShift * 0.4);
+                  const gC = Math.round(GOLD.LIGHT.g + (230 - GOLD.LIGHT.g) * blueShift * 0.2);
+                  const bC = Math.round(GOLD.LIGHT.b + (255 - GOLD.LIGHT.b) * blueShift);
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+                  ctx.strokeStyle = `rgba(${rC},${gC},${bC},${ringAlpha})`;
+                  ctx.lineWidth = 0.8;
+                  ctx.shadowBlur = 6;
+                  ctx.shadowColor = `rgba(200,220,255,${ringAlpha * 0.8})`;
+                  ctx.stroke();
+                }
+                ctx.shadowBlur = 0;
+                // Chromatic shift: blue-white near center, amber at perimeter
+                const chromR = r * 1.4;
+                const chrom = ctx.createRadialGradient(cx, cy, 0, cx, cy, chromR);
+                chrom.addColorStop(0, `rgba(180,200,255,${p3 * 0.08})`);
+                chrom.addColorStop(0.5, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
+                chrom.addColorStop(1, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
+                ctx.beginPath();
+                ctx.arc(cx, cy, chromR, 0, Math.PI * 2);
+                ctx.fillStyle = chrom;
+                ctx.fill();
+              }
+
+              // ── Phase 4 (75–100%): Surrender — geometry converges, void extinguishes ──
+              if (p4 > 0) {
+                const voidR = Math.max(4, r * (1.5 - p4 * 1.4));
+                const voidA = p4 * 0.75;
+                const void_ = ctx.createRadialGradient(cx, cy, 0, cx, cy, voidR);
+                void_.addColorStop(0, `rgba(255,255,255,${voidA})`);
+                void_.addColorStop(0.3, `rgba(215,232,255,${voidA * 0.5})`);
+                void_.addColorStop(0.7, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${voidA * 0.1})`);
+                void_.addColorStop(1, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
+                ctx.beginPath();
+                ctx.arc(cx, cy, voidR, 0, Math.PI * 2);
+                ctx.fillStyle = void_;
+                ctx.fill();
+                // Single luminous point extinguishes at 85%
+                const ptProgress = Math.min(p4 / 0.85, 1);
+                const ptSize = Math.max(0, 3 * (1 - ptProgress));
+                if (ptSize > 0.1) {
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, ptSize, 0, Math.PI * 2);
+                  ctx.fillStyle = `rgba(255,255,255,${(1 - ptProgress) * 0.95})`;
+                  ctx.shadowBlur = 20;
+                  ctx.shadowColor = 'rgba(215,232,255,0.9)';
+                  ctx.fill();
+                  ctx.shadowBlur = 0;
+                }
+              }
+
+              // ── Dissolving rays shoot outward ──
               for (const ray of rays) {
                 ray.drawDissolve(ctx, eased);
               }
+
+              ctx.restore();
             } else {
             idleFrame++;
 
@@ -706,10 +878,10 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       aria-label="Access gate"
     >
       <Suspense fallback={null}>
-        <GateSeedOfLife3D />
+        <GateSeedOfLife3D dissolveSignal={dissolveSignalRef} />
       </Suspense>
       <Suspense fallback={null}>
-        <GateDust />
+        <GateDust dissolveSignal={dissolveSignalRef} />
       </Suspense>
       <div className="gate-vignette" />
       <div className="gate-noise" />
