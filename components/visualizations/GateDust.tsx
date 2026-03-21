@@ -13,8 +13,30 @@ interface Mote {
   vy: number;
 }
 
-export default function GateDust() {
+export default function GateDust({ phase }: { phase?: string }) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const phaseRef = useRef(phase);
+  const prevPhaseRef = useRef(phase);
+  const motesRef = useRef<Mote[]>([]);
+
+  // Keep phase accessible in ticker closure
+  phaseRef.current = phase;
+
+  // Detect phase transition to 'granted' for one-time impulse
+  useEffect(() => {
+    if (phase === 'granted' && prevPhaseRef.current !== 'granted') {
+      // Explosive radial repulsion impulse
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      for (const m of motesRef.current) {
+        const dx = m.gfx.x - centerX;
+        const dy = m.gfx.y - centerY;
+        m.vx += dx * 0.008;
+        m.vy += dy * 0.008;
+      }
+    }
+    prevPhaseRef.current = phase;
+  }, [phase]);
 
   const reducedMotion =
     typeof window !== 'undefined' &&
@@ -86,11 +108,30 @@ export default function GateDust() {
         });
       }
 
-      // ── Tick: drift + edge-wrap ──────────────────────────────────────────
+      motesRef.current = motes;
+
+      // ── Tick: drift + edge-wrap + phase-aware forces ───────────────────
       app.ticker.add(() => {
         const W = window.innerWidth;
         const H = window.innerHeight;
+        const centerX = W / 2;
+        const centerY = H / 2;
+        const currentPhase = phaseRef.current;
+
         for (const m of motes) {
+          // Phase-aware gravitational/repulsive forces
+          if (currentPhase === 'granted') {
+            // Slight outward push continues after initial impulse
+            const dx = m.gfx.x - centerX;
+            const dy = m.gfx.y - centerY;
+            m.vx += dx * 0.00002;
+            m.vy += dy * 0.00002;
+          } else {
+            // Default: weak gravitational attraction toward center
+            m.vx += (centerX - m.gfx.x) * 0.00004;
+            m.vy += (centerY - m.gfx.y) * 0.00004;
+          }
+
           m.gfx.x += m.vx;
           m.gfx.y += m.vy;
           if (m.gfx.x < -2)     m.gfx.x = W + 2;
