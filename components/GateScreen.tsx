@@ -31,6 +31,18 @@ const PHI = (1 + Math.sqrt(5)) / 2;       // 1.618033…
 const PHI_INV = 1 / PHI;                  // 0.618033…
 const TAU = Math.PI * 2;
 
+// ── Dissolution ceremony tuning ──────────────────────────────────────────────
+const BURST_END = 0.6;                    // eased progress where burst phase ends
+const SPIRAL_TURNS = 2.4;                 // radians of spiral rotation (~1.3 full turns)
+const BURST_DRIFT_SCALE = 1.2;            // drift distance as multiple of r
+const SHOCKWAVE_INNER_EXPANSION = 2.5;    // inner circle expansion factor
+const SHOCKWAVE_OUTER_EXPANSION = 3.0;    // outer circle expansion factor
+const AFTERIMAGE_START = 0.45;            // fade progress for afterimage flash
+const AFTERIMAGE_END = 0.55;              // fade progress for afterimage flash end
+
+// ── Idle animation tuning ────────────────────────────────────────────────────
+const IDLE_TIME_FACTOR = 0.012;           // frame-to-time multiplier for shimmer
+
 // ── Canonical Gold Palette (Tier 1: structural) ────────────────────────────
 const GOLD = {
   DARK: { r: 210, g: 185, b: 115 },    // structure, shadows
@@ -393,8 +405,15 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     const edges = buildEdges();
     const totalEdges = edges.length;
     // Edge tier layout for layered draw-on
-    const tierStarts: Record<EdgeTier, number> = { star: 0, ring: 8, 'inner-ring': 16, spoke: 24 };
-    const tierLengths: Record<EdgeTier, number> = { star: 8, ring: 8, 'inner-ring': 8, spoke: 8 };
+    // Dynamically derive tier layout from edge array
+    const tierLengths: Record<EdgeTier, number> = { star: 0, ring: 0, 'inner-ring': 0, spoke: 0 };
+    for (const edge of edges) tierLengths[edge.tier]++;
+    const tierStarts: Record<EdgeTier, number> = {
+      star: 0,
+      ring: tierLengths.star,
+      'inner-ring': tierLengths.star + tierLengths.ring,
+      spoke: tierLengths.star + tierLengths.ring + tierLengths['inner-ring'],
+    };
 
     const animate = () => {
       // Skip-animation support
@@ -597,7 +616,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         const rotOffset = idleFrame > 0 ? idleFrame * 0.0003 : 0;
         const outerV = octoPts(cx, cy, r * scaleMod, rotOffset);
         const innerV = innerPts(cx, cy, r * scaleMod, rotOffset);
-        const idleT = idleFrame * 0.012;
+        const idleT = idleFrame * IDLE_TIME_FACTOR;
 
         ctx.save();
         for (const edge of edges) {
@@ -736,7 +755,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
               // 3-phase dissolution: Inhale (0–10%), Burst (10–60%), Fade (60–100%)
               const inhaleEnd = INHALE_FRAMES / DISSOLVE_FRAMES; // ~0.1
-              const burstEnd = 0.6;
+              const burstEnd = BURST_END;
 
               if (dp <= inhaleEnd) {
                 // Phase A — Inhale: contract, intensify glow, accelerate rotation
@@ -800,8 +819,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                   const midX = (pA.x + pB.x) / 2;
                   const midY = (pA.y + pB.y) / 2;
                   const baseAngle = Math.atan2(midY - cy, midX - cx);
-                  const spiralAngle = baseAngle + eased * 2.4; // ~1.3 full turns
-                  const drift = eased * r * 1.2;
+                  const spiralAngle = baseAngle + eased * SPIRAL_TURNS; // ~1.3 full turns
+                  const drift = eased * r * BURST_DRIFT_SCALE;
                   const driftX = Math.cos(spiralAngle) * drift;
                   const driftY = Math.sin(spiralAngle) * drift;
                   const c = edge.color;
@@ -821,7 +840,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                 for (let vi = 0; vi < 8; vi++) {
                   const p = outerV[vi];
                   const angle = Math.atan2(p.y - cy, p.x - cx);
-                  const sparkAngle = angle + eased * 2.4;
+                  const sparkAngle = angle + eased * SPIRAL_TURNS;
                   const sparkDist = eased * r * 1.3;
                   const sx = p.x + Math.cos(sparkAngle) * sparkDist;
                   const sy = p.y + Math.sin(sparkAngle) * sparkDist;
@@ -841,12 +860,12 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                 ctx.shadowBlur = 6 * (1 - eased);
                 ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${ringAlpha * 0.5})`;
                 ctx.beginPath();
-                ctx.arc(cx, cy, r * PHI_INV * (1 + eased * 2.5), 0, TAU);
+                ctx.arc(cx, cy, r * PHI_INV * (1 + eased * SHOCKWAVE_INNER_EXPANSION), 0, TAU);
                 ctx.stroke();
                 ctx.lineWidth = 0.3;
                 ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${ringAlpha * 0.5})`;
                 ctx.beginPath();
-                ctx.arc(cx, cy, r * PHI_INV * PHI_INV * (1 + eased * 3), 0, TAU);
+                ctx.arc(cx, cy, r * PHI_INV * PHI_INV * (1 + eased * SHOCKWAVE_OUTER_EXPANSION), 0, TAU);
                 ctx.stroke();
 
                 ctx.shadowBlur = 0;
@@ -858,7 +877,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                 const fadeAlpha = (1 - fp) * 0.3;
 
                 // Afterimage flash at ~80% total progress (50% of fade phase)
-                if (fp > 0.45 && fp < 0.55) {
+                if (fp > AFTERIMAGE_START && fp < AFTERIMAGE_END) {
                   const flashIntensity = 1 - Math.abs(fp - 0.5) / 0.05;
                   const afterAlpha = 0.03 * flashIntensity;
                   ctx.save();
@@ -903,7 +922,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             idleFrame++;
 
             // Continuous rendering with time-smoothed shimmer
-            const idleT2 = idleFrame * 0.012;
+            const idleT2 = idleFrame * IDLE_TIME_FACTOR;
             for (const ray of rays) {
               let shimmer = (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(idleT2 + ray.angle * 3.7))) * rayDim;
 
