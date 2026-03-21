@@ -48,8 +48,6 @@
 
 ---
 
----
-
 ### aos-onboarding
 **Status**: Published
 **File**: `.claude/skills/aos-onboarding/SKILL.md`

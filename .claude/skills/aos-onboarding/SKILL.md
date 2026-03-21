@@ -30,8 +30,9 @@ AOS onboarding is the critical first-impression layer — a 5-slide bottom-sheet
 ## Current Architecture
 
 ```
-GateScreen
-  sessionStorage["aura-gate"] = "entered"
+GateScreen (rendered by App.tsx)
+    ↓ user clicks enter
+App.tsx sets sessionStorage['aura-gate'] = '1' → hides GateScreen
     ↓
 App.tsx loads → AppOnboarding checks localStorage['aura-has-onboarded']
     ↓ (if not onboarded)
@@ -53,7 +54,7 @@ StorageManager.setUntyped('aura-has-onboarded', true)
 | File | Role |
 |------|------|
 | `components/shared/AppOnboarding.tsx` | 5-slide modal, slide data array, animation logic |
-| `components/GateScreen.tsx` | Session gate; sets `sessionStorage["aura-gate"]` |
+| `components/GateScreen.tsx` | Session gate UI; App.tsx sets `sessionStorage['aura-gate'] = '1'` on entry |
 | `App.tsx` | Renders `<AppOnboarding>`, wires `onStartWizard` prop |
 | `.claude/lib/storageManager.ts` | All localStorage reads/writes (`getUntyped`/`setUntyped`) |
 | `contexts/NavigationContext.tsx` | `setActiveWizard` — the only correct way to launch wizards |
@@ -208,7 +209,7 @@ Before shipping any onboarding change, verify all items:
 
 ### Functionality
 ```
-□ localStorage['aura-has-onboarded'] tested by clearing → confirm 5-slide flow shows
+□ ONBOARDING_KEY ('aura-has-onboarded') tested by clearing → confirm 5-slide flow shows
 □ All exit paths call handleComplete() and set the onboarding storage flag
 □ onStartWizard prop wired in App.tsx via NavigationContext.setActiveWizard
 □ Gateway wizard completes without error and generates an insight
