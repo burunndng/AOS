@@ -13,12 +13,30 @@ interface Mote {
   vy: number;
 }
 
-interface GateDustProps {
-  dissolveSignal?: React.MutableRefObject<{ progress: number }>;
-}
-
-export default function GateDust({ dissolveSignal }: GateDustProps) {
+export default function GateDust({ phase }: { phase?: string }) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const phaseRef = useRef(phase);
+  const prevPhaseRef = useRef(phase);
+  const motesRef = useRef<Mote[]>([]);
+
+  // Keep phase accessible in ticker closure
+  phaseRef.current = phase;
+
+  // Detect phase transition to 'granted' for one-time impulse
+  useEffect(() => {
+    if (phase === 'granted' && prevPhaseRef.current !== 'granted') {
+      // Explosive radial repulsion impulse
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      for (const m of motesRef.current) {
+        const dx = m.gfx.x - centerX;
+        const dy = m.gfx.y - centerY;
+        m.vx += dx * 0.008;
+        m.vy += dy * 0.008;
+      }
+    }
+    prevPhaseRef.current = phase;
+  }, [phase]);
 
   const reducedMotion =
     typeof window !== 'undefined' &&
@@ -90,16 +108,32 @@ export default function GateDust({ dissolveSignal }: GateDustProps) {
         });
       }
 
-      // ── Tick: drift + edge-wrap (velocity scales with dissolve progress) ────
+      motesRef.current = motes;
+
+      // ── Tick: drift + edge-wrap + phase-aware forces ───────────────────
       app.ticker.add(() => {
         const W = window.innerWidth;
         const H = window.innerHeight;
-        const dp = dissolveSignal?.current.progress ?? 0;
-        // Dust storms outward as the gate opens (1× → 9× velocity at full dissolve)
-        const velMult = 1 + dp * 8;
+        const centerX = W / 2;
+        const centerY = H / 2;
+        const currentPhase = phaseRef.current;
+
         for (const m of motes) {
-          m.gfx.x += m.vx * velMult;
-          m.gfx.y += m.vy * velMult;
+          // Phase-aware gravitational/repulsive forces
+          if (currentPhase === 'granted') {
+            // Slight outward push continues after initial impulse
+            const dx = m.gfx.x - centerX;
+            const dy = m.gfx.y - centerY;
+            m.vx += dx * 0.00002;
+            m.vy += dy * 0.00002;
+          } else {
+            // Default: weak gravitational attraction toward center
+            m.vx += (centerX - m.gfx.x) * 0.00004;
+            m.vy += (centerY - m.gfx.y) * 0.00004;
+          }
+
+          m.gfx.x += m.vx;
+          m.gfx.y += m.vy;
           if (m.gfx.x < -2)     m.gfx.x = W + 2;
           if (m.gfx.x > W + 2)  m.gfx.x = -2;
           if (m.gfx.y < -2)     m.gfx.y = H + 2;
