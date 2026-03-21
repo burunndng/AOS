@@ -289,6 +289,56 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       });
     };
 
+    // Merkaba: two interlocked equilateral triangles (same DNA as dashboard MerkabaIcon)
+    // Ascending: vertex up; Descending: vertex down. Radius matches octagram r.
+    const merkabaTriPts = (cx: number, cy: number, r: number, rotOffset = 0) => {
+      const up   = Array.from({ length: 3 }, (_, i) => {
+        const a = (TAU / 3) * i - Math.PI / 2 + rotOffset;
+        return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
+      });
+      const down = Array.from({ length: 3 }, (_, i) => {
+        const a = (TAU / 3) * i + Math.PI / 2 + rotOffset; // flipped
+        return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
+      });
+      return { up, down };
+    };
+
+    const drawMerkaba = (
+      c: CanvasRenderingContext2D,
+      cx: number, cy: number, r: number,
+      alpha: number, rotOffset = 0
+    ) => {
+      const { up, down } = merkabaTriPts(cx, cy, r, rotOffset);
+      const col = GOLD.DARK;
+      c.save();
+      c.lineWidth = 0.6;
+      c.strokeStyle = `rgba(${col.r},${col.g},${col.b},${alpha})`;
+      c.shadowBlur = 8 * alpha;
+      c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${alpha * 0.4})`;
+      // Ascending triangle
+      c.beginPath();
+      c.moveTo(up[0].x, up[0].y);
+      c.lineTo(up[1].x, up[1].y);
+      c.lineTo(up[2].x, up[2].y);
+      c.closePath();
+      c.stroke();
+      // Descending triangle
+      c.beginPath();
+      c.moveTo(down[0].x, down[0].y);
+      c.lineTo(down[1].x, down[1].y);
+      c.lineTo(down[2].x, down[2].y);
+      c.closePath();
+      c.stroke();
+      // Spin horizon ellipse (like MerkabaIcon)
+      c.lineWidth = 0.4;
+      c.strokeStyle = `rgba(${col.r},${col.g},${col.b},${alpha * 0.5})`;
+      c.shadowBlur = 0;
+      c.beginPath();
+      c.ellipse(cx, cy, r * 0.82, r * 0.22, rotOffset, 0, TAU);
+      c.stroke();
+      c.restore();
+    };
+
     const buildEdges = (): RichEdge[] => {
       const e: RichEdge[] = [];
       // {8/3} star polygon — skip-3 connections
@@ -457,6 +507,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         const eDone = Math.floor(progress * totalEdges);
         const frac = (progress * totalEdges) - eDone;
 
+        // Merkaba underlayer — fades in as octagram draws on
+        drawMerkaba(ctx, cx, cy, r, progress * 0.12);
+
         // Helper: draw an edge with optional bloom pass
         const drawEdge = (pA: { x: number; y: number }, pB: { x: number; y: number }, edge: RichEdge, alphaMul: number) => {
           const c = edge.color;
@@ -617,6 +670,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         const outerV = octoPts(cx, cy, r * scaleMod, rotOffset);
         const innerV = innerPts(cx, cy, r * scaleMod, rotOffset);
         const idleT = idleFrame * IDLE_TIME_FACTOR;
+
+        // Merkaba underlayer — counter-rotates against octagram (classic Merkaba spin)
+        drawMerkaba(ctx, cx, cy, r * scaleMod, 0.12 * pulse, -rotOffset * 0.7);
 
         ctx.save();
         for (const edge of edges) {
@@ -1173,8 +1229,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           flex-direction: column;
           align-items: center;
           gap: 18px;
-          /* Tier 3, item 14: Bind octagram-to-input vertical relationship */
-          margin-top: calc(44vh + 80px);
+          /* Octagram sits at 44vh — UI clears it with generous breathing room */
+          margin-top: calc(44vh + 140px);
         }
 
         /* Tier 1, item 3: Sacred geometry backdrop — elliptical veil, no visible boundary */
@@ -1287,7 +1343,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         /* ── Responsive ───────────────────────────────────────── */
         @media (max-width: 640px) {
           .gate-ui {
-            margin-top: 5vh;
+            margin-top: calc(44vh + 100px);
           }
           .gate-input {
             width: 160px;
