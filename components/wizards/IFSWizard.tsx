@@ -505,7 +505,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     } catch (e) {
       console.error("Error extracting part info:", e);
       setError("The AI couldn't analyze the part profile. You can retry or continue without it.");
-      setRetryFn(() => () => getPartInfo());
+      setRetryFn(() => getPartInfo());
     } finally {
       setIsAnalyzingPartProfile(false);
     }
