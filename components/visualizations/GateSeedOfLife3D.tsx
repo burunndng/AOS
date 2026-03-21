@@ -112,7 +112,7 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
       <PerformanceMonitor onDecline={() => setDpr([1, 1])} />
       <SeedRings dissolveSignal={dissolveSignal} />
       <EffectComposer>
-        <Bloom ref={bloomRef} luminanceThreshold={0.0} intensity={0.15} />
+        <Bloom luminanceThreshold={0.0} intensity={0.15} />
       </EffectComposer>
     </Canvas>
   );
