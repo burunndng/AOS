@@ -136,6 +136,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [userInput, setUserInput] = useState(''); // Text input for messages
   const [isSending, setIsSending] = useState(false); // Sending message state
   const [error, setError] = useState<string | null>(null);
+  const [retryFn, setRetryFn] = useState<(() => void) | null>(null);
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none'); // Crisis detection
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
@@ -224,6 +225,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setPhaseSuggestion(null);
       setSummaryData(null);
       setError(null);
+      setRetryFn(null);
     } else {
       const newSessionId = `ifs-${Date.now()}`;
       const initialSession: IFSSession = {
@@ -244,6 +246,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setPhaseSuggestion(null);
       setSummaryData(null);
       setError(null);
+      setRetryFn(null);
 
     }
   }, [draft, insightContext]);
@@ -392,6 +395,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
     setIsSending(true);
     setError('');
+    setRetryFn(null);
 
     try {
       // Add user message to transcript
@@ -459,7 +463,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
     } catch (err) {
       console.error('[IFS] Error sending message:', err);
-      setError('Failed to get AI response');
+      setError('The AI didn\'t respond. Check your connection and try again.');
+      setRetryFn(() => () => sendText(trimmedInput));
     } finally {
       setIsSending(false);
     }
@@ -491,6 +496,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     if (!session || isAnalyzingPartProfile) return;
     setIsAnalyzingPartProfile(true);
     setError('');
+    setRetryFn(null);
     try {
       const fullTranscript = session.transcript.map(entry => `${entry.role}: ${entry.text}`).join('\n');
       const info = await extractPartInfo(fullTranscript);
@@ -498,7 +504,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setIsPartProfileAnalyzed(true);
     } catch (e) {
       console.error("Error extracting part info:", e);
-      setError("Failed to extract part information.");
+      setError("The AI couldn't analyze the part profile. You can retry or continue without it.");
+      setRetryFn(() => () => getPartInfo());
     } finally {
       setIsAnalyzingPartProfile(false);
     }
@@ -508,6 +515,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     if (!session || isSummarizing) return;
     setIsSummarizing(true);
     setError('');
+    setRetryFn(null);
     try {
       // Build prior context from insights
       const priorContext = buildPriorContext(insights || []);
@@ -528,7 +536,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setCurrentPhase('CLOSING');
     } catch (e) {
       console.error("Error summarizing session:", e);
-      setError("Failed to summarize session. Please try again.");
+      setError("The AI couldn't generate a session summary. You can retry or save without one.");
+      setRetryFn(() => () => summarizeSession());
     } finally {
       setIsSummarizing(false);
     }
@@ -1155,8 +1164,16 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           )}
 
           {error && (
-            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-800/30">
+            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-800/30 flex items-start justify-between gap-3">
               <p className="text-xs text-rose-300 leading-relaxed">{error}</p>
+              {retryFn && (
+                <button
+                  onClick={() => { retryFn(); setError(null); setRetryFn(null); }}
+                  className="shrink-0 text-xs font-semibold text-rose-300 border border-rose-700/50 rounded-lg px-2 py-1 hover:bg-rose-900/40 transition-colors"
+                >
+                  Try again
+                </button>
+              )}
             </div>
           )}
 
