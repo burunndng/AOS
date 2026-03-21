@@ -702,3 +702,17 @@ export const defusionPatternObservationSchema = z.object({
 });
 export type DefusionPatternObservation = z.infer<typeof defusionPatternObservationSchema>;
 
+// ============================================================================
+// Generativity Map Wizard Schemas
+// ============================================================================
+
+export const generativityPortraitSchema = z.object({
+  para1: z.string().min(60).max(400)
+    .describe('Who this person has become through what they have lived. Use their own words and earned wisdom statements. Grounded — not inflated.'),
+  para2: z.string().min(60).max(400)
+    .describe('The specific form their contribution takes. Reference the contribution forms they chose. Concrete and specific.'),
+  para3: z.string().min(60).max(400)
+    .describe('Who needs what they carry — the beneficiary of their contribution. Written in second person.'),
+});
+export type GenerativityPortrait = z.infer<typeof generativityPortraitSchema>;
+
