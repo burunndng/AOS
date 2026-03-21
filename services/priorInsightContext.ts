@@ -122,6 +122,7 @@ function isSpiritModality(mindToolType: string | undefined | null): boolean {
     'Practice Designer',
     'Therapy Style',
     'Sexology',
+    'Generativity Map',
   ];
   return spiritKeywords.some(keyword => mindToolType.includes(keyword));
 }
@@ -142,6 +143,8 @@ function isShadowModality(mindToolType: string | undefined | null): boolean {
     'Psychedelic',
     'Cultural Shadow',
     'Blueprint',
+    'Mourning Field',
+    'grief',
   ];
   return shadowKeywords.some(keyword => mindToolType.includes(keyword));
 }

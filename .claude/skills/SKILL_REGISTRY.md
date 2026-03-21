@@ -48,6 +48,36 @@
 
 ---
 
+### aos-onboarding
+**Status**: Published
+**File**: `.claude/skills/aos-onboarding/SKILL.md`
+**Purpose**: Build or improve AOS onboarding flows and first-session experiences
+**When to Use**: Modifying AppOnboarding slides, changing gateway wizards, adding welcome flows, improving new-user time-to-insight
+
+**Key Features**:
+- 5-slide bottom-sheet architecture with Framer Motion transitions
+- Gateway wizard selection criteria (completable ≤8 min, real personalized insight)
+- Module color system (amber/teal/purple/emerald) per slide
+- Return-user detection and re-engagement patterns
+- Implementation quality checklist (a11y, storage, mobile)
+
+**Quick Start**:
+```
+1. Read AppOnboarding.tsx to understand the slides array shape
+2. Apply module accent colors: Spirit→amber, Mind→teal, Shadow→purple, Body→emerald
+3. Use StorageManager.setUntyped for all storage writes (never direct localStorage)
+4. Wire onStartWizard prop in App.tsx via NavigationContext.setActiveWizard
+5. Reset onboarding to test: localStorage.removeItem('aura-has-onboarded')
+```
+
+**Related Files**:
+- `components/shared/AppOnboarding.tsx` — 5-slide modal and slide data
+- `components/GateScreen.tsx` — session gate screen
+- `App.tsx` — onboarding orchestration and prop wiring
+- `.claude/lib/storageManager.ts` — persistence layer
+
+---
+
 ## Future Skills (Planned)
 
 - **ai-prompt-tuning**: Optimize AI prompts for better LLM responses

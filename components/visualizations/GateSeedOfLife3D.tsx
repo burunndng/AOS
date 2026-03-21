@@ -19,6 +19,14 @@ const CENTERS: [number, number][] = [
   [-R * 0.866025, -R * 0.5],
 ];
 
+interface DissolveSignal {
+  progress: number;
+}
+
+interface GateSeedOfLife3DProps {
+  dissolveSignal?: React.MutableRefObject<DissolveSignal>;
+}
+
 function buildCircleGeo(cx: number, cy: number, r: number, segs = 64): THREE.BufferGeometry {
   const pts: THREE.Vector3[] = [];
   for (let i = 0; i <= segs; i++) {
@@ -28,7 +36,7 @@ function buildCircleGeo(cx: number, cy: number, r: number, segs = 64): THREE.Buf
   return new THREE.BufferGeometry().setFromPoints(pts);
 }
 
-function SeedRings() {
+function SeedRings({ dissolveSignal }: { dissolveSignal?: React.MutableRefObject<DissolveSignal> }) {
   const groupRef = useRef<THREE.Group>(null);
 
   const geos = useMemo(
@@ -48,7 +56,12 @@ function SeedRings() {
   );
 
   useFrame(() => {
-    if (groupRef.current) groupRef.current.rotation.z += ROT_SPEED;
+    const dp = dissolveSignal?.current.progress ?? 0;
+    // Ramp rotation: 1× idle → 4× at full dissolve
+    const speedMult = 1 + dp * 3;
+    if (groupRef.current) groupRef.current.rotation.z += ROT_SPEED * speedMult;
+    // Brighten rings as the threshold opens (0.04 → 0.16)
+    mat.opacity = 0.04 + dp * 0.12;
   });
 
   useEffect(
@@ -69,7 +82,7 @@ function SeedRings() {
   );
 }
 
-export default function GateSeedOfLife3D() {
+export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DProps) {
   const reducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,7 +110,7 @@ export default function GateSeedOfLife3D() {
       gl={{ antialias: false, alpha: true }}
     >
       <PerformanceMonitor onDecline={() => setDpr([1, 1])} />
-      <SeedRings />
+      <SeedRings dissolveSignal={dissolveSignal} />
       <EffectComposer>
         <Bloom luminanceThreshold={0.0} intensity={0.15} />
       </EffectComposer>
