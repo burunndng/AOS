@@ -537,7 +537,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     } catch (e) {
       console.error("Error summarizing session:", e);
       setError("The AI couldn't generate a session summary. You can retry or save without one.");
-      setRetryFn(() => () => summarizeSession());
+      setRetryFn(() => summarizeSession());
     } finally {
       setIsSummarizing(false);
     }
