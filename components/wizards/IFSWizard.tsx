@@ -134,6 +134,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [summaryData, setSummaryData] = useState<{ summary: string, aiIndications: string[] } | null>(null);
   const [userInput, setUserInput] = useState(''); // Text input for messages
+  const userInputRef = useRef(''); // Ref so retry closure always reads latest input
   const [isSending, setIsSending] = useState(false); // Sending message state
   const [error, setError] = useState<string | null>(null);
   const [retryFn, setRetryFn] = useState<(() => void) | null>(null);
@@ -464,7 +465,10 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     } catch (err) {
       console.error('[IFS] Error sending message:', err);
       setError('The AI didn\'t respond. Check your connection and try again.');
-      setRetryFn(() => () => sendText(trimmedInput));
+      setRetryFn(() => () => {
+        const currentInput = userInputRef.current.trim();
+        sendText(currentInput || trimmedInput);
+      });
     } finally {
       setIsSending(false);
     }
@@ -475,6 +479,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     const text = userInput.trim();
     if (!text) return;
     setUserInput('');
+    userInputRef.current = '';
     await sendText(text);
   };
 
@@ -869,7 +874,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <div className="flex gap-2 sm:gap-3 items-end">
           <textarea
             value={userInput}
-            onChange={(e) => setUserInput(e.target.value)}
+            onChange={handleInputChange}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
