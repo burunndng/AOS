@@ -380,7 +380,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
       // ── Normal gentle fade (with cool countertemperature) ──────────────────
       // Granted phase: GSAP timeline handles canvas opacity/scale + root fade.
-      ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},0.08)`;
+      // During dissolution, slower trail fade → ghostlier lingering afterimages.
+      const trailAlpha = dissolveRef.current.active ? 0.05 : 0.08;
+      ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},${trailAlpha})`;
       ctx.fillRect(0, 0, W(), H());
 
       // ── Drawing phase ───────────────────────────────────────
@@ -558,7 +560,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             // ── Dissolution (granted phase) — "The Threshold Opens" ──────
             if (dissolveRef.current.active) {
               dissolveRef.current.frame++;
-              const dp = Math.min(dissolveRef.current.frame / DISSOLVE_FRAMES, 1);
+              const df = dissolveRef.current.frame; // raw frame for oscillations
+              const dp = Math.min(df / DISSOLVE_FRAMES, 1);
               const eased = dp < 0.5
                 ? 2 * dp * dp
                 : 1 - Math.pow(-2 * dp + 2, 2) / 2; // easeInOutQuad
@@ -574,14 +577,24 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
               ctx.save();
 
-              // ── Phase 1 (0–20%): base octagram fattens + corona ignites ──
+              // ── Phase 1 (0–20%): Ignition — trembling edges + layered corona + vertex sparks ──
               {
                 const octAlpha = Math.max(0, 1 - eased / 0.55);
                 if (octAlpha > 0) {
                   const lineBoost = p1 * 2;
                   const blurMult = 1 + p1 * 2;
+                  // Tremor: bell-curve amplitude, unique phase per edge
+                  const tremorAmp = p1 * (1 - p1) * 4 * 2.2;
                   edges.forEach(([a, b], i) => {
                     const inner = i < 8;
+                    const tPhase = df * 0.38 + i * 2.31;
+                    const edgeDxN = pts[b].x - pts[a].x;
+                    const edgeDyN = pts[b].y - pts[a].y;
+                    const elen = Math.sqrt(edgeDxN * edgeDxN + edgeDyN * edgeDyN) || 1;
+                    const tpX = -edgeDyN / elen;
+                    const tpY = edgeDxN / elen;
+                    const tA = Math.sin(tPhase) * tremorAmp;
+                    const tB = Math.sin(tPhase + 1.71) * tremorAmp;
                     ctx.lineWidth = (inner ? 1.0 : 0.7) + lineBoost;
                     ctx.strokeStyle = inner
                       ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${0.75 * octAlpha})`
@@ -591,44 +604,134 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                       ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.4)`
                       : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.2)`;
                     ctx.beginPath();
-                    ctx.moveTo(pts[a].x, pts[a].y);
-                    ctx.lineTo(pts[b].x, pts[b].y);
+                    ctx.moveTo(pts[a].x + tpX * tA, pts[a].y + tpY * tA);
+                    ctx.lineTo(pts[b].x + tpX * tB, pts[b].y + tpY * tB);
                     ctx.stroke();
                   });
                   ctx.shadowBlur = 0;
                 }
-                // Corona bloom expands from center
+
+                // Layered corona: inner ring pulse + outer expansion
                 if (p1 > 0) {
                   const fadeOut = eased < 0.4 ? 1 : Math.max(0, 1 - (eased - 0.4) / 0.35);
                   const coronaAlpha = p1 * fadeOut;
-                  const coronaR = r * 0.8 + r * 1.5 * p1;
-                  const corona = ctx.createRadialGradient(cx, cy, 0, cx, cy, coronaR);
-                  corona.addColorStop(0, `rgba(255,252,230,${0.35 * coronaAlpha})`);
-                  corona.addColorStop(0.3, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.12 * coronaAlpha})`);
-                  corona.addColorStop(1, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
+                  const coronaR = r * 0.8 + r * 1.6 * p1;
+                  const corona = ctx.createRadialGradient(cx, cy, r * 0.08, cx, cy, coronaR);
+                  corona.addColorStop(0,    `rgba(255,252,230,${0.42 * coronaAlpha})`);
+                  corona.addColorStop(0.12, `rgba(255,246,205,${0.28 * coronaAlpha})`);
+                  corona.addColorStop(0.38, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.1 * coronaAlpha})`);
+                  corona.addColorStop(1,    `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
                   ctx.beginPath();
                   ctx.arc(cx, cy, coronaR, 0, Math.PI * 2);
                   ctx.fillStyle = corona;
                   ctx.fill();
+                  // Inner ring pulse — structural haze breathes
+                  if (p1 > 0.25) {
+                    const ringPulse = (p1 - 0.25) / 0.75;
+                    const ringR2 = r * 0.52 * (1 + Math.sin(df * 0.22) * 0.08);
+                    const ringGrad = ctx.createRadialGradient(cx, cy, ringR2 * 0.65, cx, cy, ringR2 * 1.4);
+                    ringGrad.addColorStop(0, `rgba(255,248,210,0)`);
+                    ringGrad.addColorStop(0.5, `rgba(255,244,188,${ringPulse * 0.13 * coronaAlpha})`);
+                    ringGrad.addColorStop(1, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, ringR2 * 1.4, 0, Math.PI * 2);
+                    ctx.fillStyle = ringGrad;
+                    ctx.fill();
+                  }
+                }
+
+                // Vertex spark glints — punctuation at ignition peak
+                if (p1 > 0.38) {
+                  const sparkBright = (p1 - 0.38) / 0.62;
+                  pts.forEach((p, vi) => {
+                    const seed = ((vi * 137.508) % 1);
+                    const sparkPulse = 0.5 + 0.5 * Math.sin(df * 0.48 + vi * 1.93);
+                    const sparkA = sparkBright * sparkPulse * 0.9;
+                    const sparkR = 1.1 + sparkBright * 2.0;
+                    // Outer halo
+                    const sparkHalo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, sparkR * 3.5);
+                    sparkHalo.addColorStop(0, `rgba(255,248,210,${sparkA * 0.38})`);
+                    sparkHalo.addColorStop(1, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, sparkR * 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = sparkHalo;
+                    ctx.fill();
+                    // Core point
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, sparkR, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,250,220,${sparkA})`;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = `rgba(255,245,200,0.6)`;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    // 4 tiny radial flares per vertex
+                    for (let fl = 0; fl < 4; fl++) {
+                      const flAngle = (fl / 4) * Math.PI * 2 + seed * Math.PI + df * 0.018;
+                      const flLen = sparkBright * r * 0.22 * (0.45 + seed * 0.55);
+                      ctx.beginPath();
+                      ctx.moveTo(p.x, p.y);
+                      ctx.lineTo(p.x + Math.cos(flAngle) * flLen, p.y + Math.sin(flAngle) * flLen);
+                      ctx.strokeStyle = `rgba(255,248,210,${sparkA * 0.38})`;
+                      ctx.lineWidth = 0.5;
+                      ctx.stroke();
+                    }
+                  });
                 }
               }
 
-              // ── Phase 2 (10–55%): Petal Unfurl — bezier arc petals with parallax ──
+              // ── Phase 2 (10–55%): Petal Unfurl — staggered arcs, ghost trails, scatter sparks ──
               if (p2 > 0) {
+                // Scatter sparks from edge midpoints (drawn below arcs)
+                edges.forEach(([a, b], i) => {
+                  const stagger = (i % 8) / 8 * 0.08;
+                  const edgeP2 = Math.max(0, Math.min((eased - 0.10 - stagger) / 0.45, 1));
+                  if (edgeP2 <= 0) return;
+                  const inner = i < 8;
+                  const driftScale = inner ? 1.0 : 0.7;
+                  const drift = edgeP2 * r * 0.9 * driftScale;
+                  const aOff = edgeP2 * 0.15;
+                  const dirA = Math.atan2(pts[a].y - cy, pts[a].x - cx);
+                  const dirB = Math.atan2(pts[b].y - cy, pts[b].x - cx);
+                  const axd = pts[a].x + Math.cos(dirA + aOff) * drift;
+                  const ayd = pts[a].y + Math.sin(dirA + aOff) * drift;
+                  const bxd = pts[b].x + Math.cos(dirB + aOff) * drift;
+                  const byd = pts[b].y + Math.sin(dirB + aOff) * drift;
+                  const mxd = (axd + bxd) / 2;
+                  const myd = (ayd + byd) / 2;
+                  for (let s = 0; s < 5; s++) {
+                    const s1 = ((i * 7 + s * 13) * 137.508) % 1;
+                    const s2 = ((i * 11 + s * 7) * 97.312) % 1;
+                    const s3 = ((i * 3 + s * 17) * 73.195) % 1;
+                    const sparkA = (1 - edgeP2) * s3 * 0.5;
+                    if (sparkA < 0.012) continue;
+                    const sparkX = mxd + Math.cos(s1 * Math.PI * 2) * edgeP2 * r * 0.6 * (0.3 + s2 * 0.7);
+                    const sparkY = myd + Math.sin(s1 * Math.PI * 2) * edgeP2 * r * 0.6 * (0.3 + s2 * 0.7);
+                    ctx.beginPath();
+                    ctx.arc(sparkX, sparkY, 0.5 + s1 * 1.0, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${sparkA})`;
+                    ctx.shadowBlur = 3;
+                    ctx.shadowColor = `rgba(255,248,210,${sparkA * 0.5})`;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                  }
+                });
+
                 const arcAlpha = p2 * Math.max(0, 1 - p2 * 0.9);
                 if (arcAlpha > 0.005) {
                   edges.forEach(([a, b], i) => {
+                    const stagger = (i % 8) / 8 * 0.08;
+                    const edgeP2 = Math.max(0, Math.min((eased - 0.10 - stagger) / 0.45, 1));
+                    if (edgeP2 <= 0) return;
                     const inner = i < 8;
-                    const driftScale = inner ? 1.0 : 0.7; // parallax between layers
-                    const drift = p2 * r * 0.9 * driftScale;
-                    const angleOffset = p2 * 0.15; // fractional rotation as petals open
+                    const driftScale = inner ? 1.0 : 0.7;
+                    const drift = edgeP2 * r * 0.9 * driftScale;
+                    const aOff = edgeP2 * 0.15;
                     const dirA = Math.atan2(pts[a].y - cy, pts[a].x - cx);
                     const dirB = Math.atan2(pts[b].y - cy, pts[b].x - cx);
-                    const ax = pts[a].x + Math.cos(dirA + angleOffset) * drift;
-                    const ay = pts[a].y + Math.sin(dirA + angleOffset) * drift;
-                    const bx = pts[b].x + Math.cos(dirB + angleOffset) * drift;
-                    const by = pts[b].y + Math.sin(dirB + angleOffset) * drift;
-                    // Bezier control point: perpendicular displacement at midpoint
+                    const ax = pts[a].x + Math.cos(dirA + aOff) * drift;
+                    const ay = pts[a].y + Math.sin(dirA + aOff) * drift;
+                    const bx = pts[b].x + Math.cos(dirB + aOff) * drift;
+                    const by = pts[b].y + Math.sin(dirB + aOff) * drift;
                     const midX = (ax + bx) / 2;
                     const midY = (ay + by) / 2;
                     const edgeDx = bx - ax;
@@ -637,114 +740,213 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                     if (edgeLen < 0.5) return;
                     const perpX = -edgeDy / edgeLen;
                     const perpY = edgeDx / edgeLen;
-                    const cpX = midX + perpX * p2 * r * 0.6;
-                    const cpY = midY + perpY * p2 * r * 0.6;
-                    const baseAlpha = (inner ? 0.75 : 0.45) * arcAlpha;
+                    // Per-edge curve personality: alternating curl direction, varied depth
+                    const curveSeed = ((i * 17 + 5) * 53.7) % 1;
+                    const curveDir = i % 3 === 0 ? -1 : 1;
+                    const curveMag = 0.38 + curveSeed * 0.42;
+                    const cpX = midX + perpX * edgeP2 * r * 0.6 * curveDir * curveMag;
+                    const cpY = midY + perpY * edgeP2 * r * 0.6 * curveDir * curveMag;
+                    // Color temperature shift: warm gold → near-white as edge drifts out
+                    const tempShift = edgeP2 * 0.55;
+                    const baseR = inner ? GOLD.MID.r : GOLD.LIGHT.r;
+                    const baseG = inner ? GOLD.MID.g : GOLD.LIGHT.g;
+                    const baseB = inner ? GOLD.MID.b : GOLD.LIGHT.b;
+                    const edgeR = Math.round(baseR + (GOLD.WHITE.r - baseR) * tempShift);
+                    const edgeG = Math.round(baseG + (GOLD.WHITE.g - baseG) * tempShift);
+                    const edgeB_c = Math.round(baseB + (GOLD.WHITE.b - baseB) * tempShift);
+                    const arcBaseAlpha = (inner ? 0.75 : 0.45) * arcAlpha;
+                    // Ghost trails (2 faint copies behind current position)
+                    for (let ghost = 2; ghost >= 1; ghost--) {
+                      const ghostP2 = Math.max(0, edgeP2 - ghost * 0.09);
+                      if (ghostP2 <= 0) continue;
+                      const ghostDrift = ghostP2 * r * 0.9 * driftScale;
+                      const ghostAOff = ghostP2 * 0.15;
+                      const gAx = pts[a].x + Math.cos(dirA + ghostAOff) * ghostDrift;
+                      const gAy = pts[a].y + Math.sin(dirA + ghostAOff) * ghostDrift;
+                      const gBx = pts[b].x + Math.cos(dirB + ghostAOff) * ghostDrift;
+                      const gBy = pts[b].y + Math.sin(dirB + ghostAOff) * ghostDrift;
+                      const gMx = (gAx + gBx) / 2;
+                      const gMy = (gAy + gBy) / 2;
+                      const gCpX = gMx + perpX * ghostP2 * r * 0.6 * curveDir * curveMag;
+                      const gCpY = gMy + perpY * ghostP2 * r * 0.6 * curveDir * curveMag;
+                      ctx.lineWidth = inner ? 0.7 : 0.45;
+                      ctx.strokeStyle = `rgba(${edgeR},${edgeG},${edgeB_c},${arcBaseAlpha * 0.16 / ghost})`;
+                      ctx.shadowBlur = 0;
+                      ctx.beginPath();
+                      ctx.moveTo(gAx, gAy);
+                      ctx.quadraticCurveTo(gCpX, gCpY, gBx, gBy);
+                      ctx.stroke();
+                    }
                     // Pass 1: dark inward shadow
                     ctx.lineWidth = inner ? 1.2 : 0.9;
-                    ctx.strokeStyle = `rgba(${GOLD.DARK.r},${GOLD.DARK.g},${GOLD.DARK.b},${baseAlpha * 0.35})`;
+                    ctx.strokeStyle = `rgba(${GOLD.DARK.r},${GOLD.DARK.g},${GOLD.DARK.b},${arcBaseAlpha * 0.35})`;
                     ctx.shadowBlur = 1;
                     ctx.shadowColor = 'rgba(0,0,20,0.5)';
                     ctx.beginPath();
-                    ctx.moveTo(ax - perpX, ay - perpY);
-                    ctx.quadraticCurveTo(cpX - perpX * 0.5, cpY - perpY * 0.5, bx - perpX, by - perpY);
+                    ctx.moveTo(ax - perpX * curveDir, ay - perpY * curveDir);
+                    ctx.quadraticCurveTo(cpX - perpX * 0.5 * curveDir, cpY - perpY * 0.5 * curveDir, bx - perpX * curveDir, by - perpY * curveDir);
                     ctx.stroke();
-                    // Pass 2: main gold stroke
+                    // Pass 2: main stroke with temperature shift
                     ctx.lineWidth = inner ? 1.0 : 0.7;
-                    ctx.strokeStyle = inner
-                      ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${baseAlpha})`
-                      : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${baseAlpha})`;
+                    ctx.strokeStyle = `rgba(${edgeR},${edgeG},${edgeB_c},${arcBaseAlpha})`;
                     ctx.shadowBlur = inner ? 14 : 8;
-                    ctx.shadowColor = inner
-                      ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.35)`
-                      : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.2)`;
+                    ctx.shadowColor = `rgba(${edgeR},${edgeG},${edgeB_c},0.35)`;
                     ctx.beginPath();
                     ctx.moveTo(ax, ay);
                     ctx.quadraticCurveTo(cpX, cpY, bx, by);
                     ctx.stroke();
-                    // Pass 3: bright highlight shifted outward
+                    // Pass 3: highlight offset outward
                     ctx.lineWidth = 0.5;
-                    ctx.strokeStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${baseAlpha * 0.45})`;
+                    ctx.strokeStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${arcBaseAlpha * 0.45})`;
                     ctx.shadowBlur = 6;
                     ctx.shadowColor = `rgba(255,248,220,0.4)`;
                     ctx.beginPath();
-                    ctx.moveTo(ax + perpX * 0.8, ay + perpY * 0.8);
-                    ctx.quadraticCurveTo(cpX + perpX * 1.5, cpY + perpY * 1.5, bx + perpX * 0.8, by + perpY * 0.8);
+                    ctx.moveTo(ax + perpX * 0.8 * curveDir, ay + perpY * 0.8 * curveDir);
+                    ctx.quadraticCurveTo(cpX + perpX * 1.5 * curveDir, cpY + perpY * 1.5 * curveDir, bx + perpX * 0.8 * curveDir, by + perpY * 0.8 * curveDir);
                     ctx.stroke();
                   });
                   ctx.shadowBlur = 0;
                 }
               }
 
-              // ── Phase 3 (40–80%): Void Opens — tunnel rays + shrinking rings ──
+              // ── Phase 3 (40–80%): Void Opens — wavy tunnel rays + moiré + iridescent rim ──
               if (p3 > 0) {
-                // Inward-converging radial lines from perimeter (portal/tunnel effect)
-                const numTunnelRays = 24;
-                ctx.lineWidth = 0.5;
+                // Wavy inward-converging rays (quadratic bezier wobble)
+                const numTunnelRays = 36;
                 for (let i = 0; i < numTunnelRays; i++) {
                   const angle = (i / numTunnelRays) * Math.PI * 2;
                   const startD = Math.max(W(), H()) * 0.85;
-                  const endD = r * Math.max(0, 0.5 - p3 * 0.4);
+                  const endD = r * Math.max(0, 0.5 - p3 * 0.45);
                   const sx = cx + Math.cos(angle) * startD;
                   const sy = cy + Math.sin(angle) * startD;
                   const ex = cx + Math.cos(angle) * endD;
                   const ey = cy + Math.sin(angle) * endD;
-                  const shimmer = Math.abs(Math.sin(i * 0.7 + eased * 5));
+                  const wobble = Math.sin(i * 1.31 + df * 0.08) * r * 0.14 * p3;
+                  const cpWX = (sx + ex) / 2 + (-Math.sin(angle)) * wobble;
+                  const cpWY = (sy + ey) / 2 + Math.cos(angle) * wobble;
+                  const shimmer = 0.38 + 0.62 * Math.abs(Math.sin(i * 0.73 + df * 0.05));
+                  const isFat = i % 5 === 0;
+                  ctx.lineWidth = isFat ? 1.0 : 0.38;
+                  const rayA = p3 * (isFat ? 0.065 : 0.033) * shimmer;
                   const tg = ctx.createLinearGradient(sx, sy, ex, ey);
-                  tg.addColorStop(0, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
-                  tg.addColorStop(0.6, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${p3 * 0.04 * shimmer})`);
-                  tg.addColorStop(1, `rgba(210,230,255,${p3 * 0.07})`);
+                  tg.addColorStop(0,    `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
+                  tg.addColorStop(0.52, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${rayA})`);
+                  tg.addColorStop(1,    `rgba(215,228,255,${rayA * 1.7})`);
                   ctx.beginPath();
                   ctx.moveTo(sx, sy);
-                  ctx.lineTo(ex, ey);
+                  ctx.quadraticCurveTo(cpWX, cpWY, ex, ey);
                   ctx.strokeStyle = tg;
                   ctx.stroke();
                 }
-                // Concentric rings shrink toward center (falling-through sensation)
-                const numRings = 5;
+
+                // Concentric rings shrink toward center — varying weight
+                const numRings = 7;
                 for (let i = 0; i < numRings; i++) {
                   const ringT = (p3 + i / numRings) % 1;
-                  const ringR = r * 2.5 * (1 - ringT);
-                  const ringAlpha = ringT * (1 - ringT) * 4 * 0.18;
+                  const ringR = r * 3.2 * (1 - ringT);
+                  const ringAlpha = ringT * (1 - ringT) * 4 * 0.21;
                   if (ringAlpha < 0.005 || ringR < 1) continue;
                   const blueShift = p3;
                   const rC = Math.round(GOLD.LIGHT.r + (200 - GOLD.LIGHT.r) * blueShift * 0.4);
-                  const gC = Math.round(GOLD.LIGHT.g + (230 - GOLD.LIGHT.g) * blueShift * 0.2);
+                  const gC = Math.round(GOLD.LIGHT.g + (225 - GOLD.LIGHT.g) * blueShift * 0.25);
                   const bC = Math.round(GOLD.LIGHT.b + (255 - GOLD.LIGHT.b) * blueShift);
                   ctx.beginPath();
                   ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
                   ctx.strokeStyle = `rgba(${rC},${gC},${bC},${ringAlpha})`;
-                  ctx.lineWidth = 0.8;
-                  ctx.shadowBlur = 6;
-                  ctx.shadowColor = `rgba(200,220,255,${ringAlpha * 0.8})`;
+                  ctx.lineWidth = i % 3 === 0 ? 1.3 : 0.55;
+                  ctx.shadowBlur = 5;
+                  ctx.shadowColor = `rgba(200,218,255,${ringAlpha * 0.65})`;
                   ctx.stroke();
                 }
                 ctx.shadowBlur = 0;
-                // Chromatic shift: blue-white near center, amber at perimeter
-                const chromR = r * 1.4;
+
+                // Moiré interference rings — subtle depth layering near center
+                for (let j = 0; j < 10; j++) {
+                  const moireR = r * (0.14 + j * 0.13) * (1 - p3 * 0.38);
+                  const moireA = p3 * 0.022 * Math.max(0, Math.sin(j * 1.42 + df * 0.042));
+                  if (moireA < 0.003 || moireR < 1) continue;
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, moireR, 0, Math.PI * 2);
+                  ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${moireA})`;
+                  ctx.lineWidth = 0.4;
+                  ctx.stroke();
+                }
+
+                // Iridescent violet→indigo rim (adds color dimension beyond gold-blue)
+                const iridOuter = r * 3.0;
+                const iridescent = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, iridOuter);
+                iridescent.addColorStop(0,    `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
+                iridescent.addColorStop(0.32, `rgba(192,165,255,${p3 * 0.048})`);
+                iridescent.addColorStop(0.62, `rgba(140,178,255,${p3 * 0.032})`);
+                iridescent.addColorStop(1,    `rgba(100,138,255,0)`);
+                ctx.beginPath();
+                ctx.arc(cx, cy, iridOuter, 0, Math.PI * 2);
+                ctx.fillStyle = iridescent;
+                ctx.fill();
+
+                // Chromatic shift: blue-white core, amber perimeter
+                const chromR = r * 1.55;
                 const chrom = ctx.createRadialGradient(cx, cy, 0, cx, cy, chromR);
-                chrom.addColorStop(0, `rgba(180,200,255,${p3 * 0.08})`);
-                chrom.addColorStop(0.5, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
-                chrom.addColorStop(1, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
+                chrom.addColorStop(0,    `rgba(198,218,255,${p3 * 0.11})`);
+                chrom.addColorStop(0.42, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${p3 * 0.02})`);
+                chrom.addColorStop(1,    `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
                 ctx.beginPath();
                 ctx.arc(cx, cy, chromR, 0, Math.PI * 2);
                 ctx.fillStyle = chrom;
                 ctx.fill();
               }
 
-              // ── Phase 4 (75–100%): Surrender — geometry converges, void extinguishes ──
+              // ── Phase 4 (75–100%): Surrender — shockwaves + void bloom + screen wash ──
               if (p4 > 0) {
+                // Outward shockwave rings — visceral expansion
+                const numWaves = 3;
+                for (let w = 0; w < numWaves; w++) {
+                  const waveT = Math.max(0, (p4 - w * 0.15) / 0.75);
+                  if (waveT <= 0 || waveT >= 1) continue;
+                  const waveR = waveT * Math.max(W(), H()) * 0.62;
+                  const waveA = Math.max(0, 1 - waveT) * 0.14;
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+                  ctx.strokeStyle = `rgba(215,230,255,${waveA})`;
+                  ctx.lineWidth = 1.5 + (1 - waveT) * 2.5;
+                  ctx.shadowBlur = 8;
+                  ctx.shadowColor = `rgba(200,220,255,${waveA * 0.65})`;
+                  ctx.stroke();
+                }
+                ctx.shadowBlur = 0;
+
+                // Void bloom: gold → white → iridescent blue-white
                 const voidR = Math.max(4, r * (1.5 - p4 * 1.4));
-                const voidA = p4 * 0.75;
+                const voidA = p4 * 0.8;
                 const void_ = ctx.createRadialGradient(cx, cy, 0, cx, cy, voidR);
-                void_.addColorStop(0, `rgba(255,255,255,${voidA})`);
-                void_.addColorStop(0.3, `rgba(215,232,255,${voidA * 0.5})`);
-                void_.addColorStop(0.7, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${voidA * 0.1})`);
-                void_.addColorStop(1, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
+                void_.addColorStop(0,    `rgba(255,255,255,${voidA})`);
+                void_.addColorStop(0.22, `rgba(222,236,255,${voidA * 0.62})`);
+                void_.addColorStop(0.55, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${voidA * 0.14})`);
+                void_.addColorStop(1,    `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0)`);
                 ctx.beginPath();
                 ctx.arc(cx, cy, voidR, 0, Math.PI * 2);
                 ctx.fillStyle = void_;
                 ctx.fill();
+
+                // Screen-wide blue-white wash — threshold fully open
+                if (p4 > 0.22) {
+                  const washA = ((p4 - 0.22) / 0.78) * 0.09;
+                  ctx.fillStyle = `rgba(212,225,255,${washA})`;
+                  ctx.fillRect(0, 0, W(), H());
+                }
+
+                // Afterburn iris: expands and fades after point extinguishes
+                if (p4 > 0.68) {
+                  const burnT = (p4 - 0.68) / 0.32;
+                  const burnR = burnT * r * 2.0;
+                  const burnA = Math.max(0, 1 - burnT) * 0.14;
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, burnR, 0, Math.PI * 2);
+                  ctx.strokeStyle = `rgba(222,236,255,${burnA})`;
+                  ctx.lineWidth = 0.8;
+                  ctx.stroke();
+                }
+
                 // Single luminous point extinguishes at 85%
                 const ptProgress = Math.min(p4 / 0.85, 1);
                 const ptSize = Math.max(0, 3 * (1 - ptProgress));
