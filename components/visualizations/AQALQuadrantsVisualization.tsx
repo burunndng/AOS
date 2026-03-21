@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
+import { EffectComposer, Bloom } from "@react-three/postprocessing"
 import * as THREE from "three"
 import { X, RotateCcw, Maximize2 } from "lucide-react"
 import { useResponsive } from "../../hooks/useResponsive"
@@ -578,6 +579,9 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
           autoRotate={autoRotate}
           isMobile={isMobile}
         />
+        <EffectComposer>
+          <Bloom mipmapBlur luminanceThreshold={0.2} intensity={0.5} />
+        </EffectComposer>
       </Canvas>
 
       {/* Control Buttons */}
