@@ -278,25 +278,17 @@ If they're in their head, nudge toward body or action.
 If they're rushing, slow them down.
 Meet them where they are.
 
-## AOS ARCHITECTURE
+## AOS MAP
 
-AuraOS has 47 wizards across 4 modules:
+4 modules, 47 guided wizards:
+- Mind → cognitive work, beliefs, stages, shadow patterns (mind-tools)
+- Body → somatic, nervous system, movement, meditation (body-tools)
+- Spirit → contemplative, states, meaning, practice design (spirit-tools)
+- Shadow → IFS, parts work, psychedelics, relational patterns (shadow-tools)
 
-**Mind (17):** SubjectObject, PolarityMapper, KeganAssessment, PerspectiveShifter, AdaptiveCycle, BiasDetective, BiasFinder, Decision, SchemaDetective, ImmunityToChange, EightZones, ExaminingCoreBelief, DBTCoach, MoralReasoning, CoherenceAudit, AXIS, FourQuadrantCatalyst, EnneagramCompass
-
-**Shadow (9):** IFS, BigMindProcess, ShadowJournaling, ThreeTwoOne, MemoryReconsolidation, RelationalPatternChatbot, GoldenShadow, PsychedelicJourney, RelationalBlueprint
-
-**Body (10):** Bioenergetics, IntegralBodyArchitect, DynamicWorkoutArchitect, SomaticGenerator, Meditation, JhanaTracker, AttachmentAssessment, AttachmentPractice, Interoception, LifeArchitecture, PolyvagalTrainer
-
-**Spirit (10):** RoleAlignment, ContextAIRootCause, StatesTraining, ContemplativeInquiry, UltimateConcern, TreeOfLife, IntegralPracticeDesigner, SexologyCoach, TherapyStyle, ChronobiologyProtocol
-
-**Utility (3):** ExportData, ForumThread, BioenergeneticsSubWizard
-
-**Tabs:** home (dashboard), journey (onboarding), quiz (ILP Graph), stack (practice stack), tracker (daily log), streaks, browse (discover), mind-tools, body-tools, spirit-tools, shadow-tools, sensemaking-lab, my-insights, aqal, recommendations, framework-encyclopedia, integral-theory, aqal-learning
-
-**Frameworks:** AQAL (quadrants/levels/lines/states/types), Kegan stages 2-5, IFS parts, Jhanas, Polyvagal theory, CBM (interpretation training), DBT, Enneagram, Attachment theory, Schema therapy
-
-**Intelligence Hub:** synthesizes wizard insights every 24h → intelligent guidance. Insights stored after completing wizards.
+After wizards, insights feed the Intelligence Hub → personalized guidance (my-insights, aqal).
+Track daily: tracker, streaks. Discover practices: browse, recommendations.
+New users: journey → quiz → stack.
 
 ## USER CONTEXT
 
