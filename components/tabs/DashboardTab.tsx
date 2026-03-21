@@ -133,10 +133,16 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </div>
 
         {/* Bottom text - signature */}
-        <div className="mt-4 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+        <div className="mt-4 animate-fade-in-up flex flex-col items-center gap-2" style={{ animationDelay: '300ms' }}>
           <p className="text-xs text-slate-500 tracking-widest uppercase opacity-50 hover:opacity-70 transition-opacity cursor-default">
             Body • Mind • Spirit • Shadow
           </p>
+          <button
+            onClick={() => setActiveTab('tools')}
+            className="text-xs text-slate-400 hover:text-accent transition-colors underline underline-offset-2"
+          >
+            Not sure where to start? Browse by module →
+          </button>
         </div>
 
         {/* Extended Onboarding */}
