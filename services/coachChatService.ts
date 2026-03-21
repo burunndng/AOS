@@ -1,8 +1,8 @@
 /**
  * AI Practice Coach Chat Service
  * Uses OpenRouter API for conversational coaching
- * Primary Model: inception/mercury-2
- * Fallback Model: Grok-4.1-fast
+ * Primary Model: Grok-4.1-fast
+ * Fallback Model: Qwen 3 30B
  */
 
 import {
@@ -278,6 +278,18 @@ If they're in their head, nudge toward body or action.
 If they're rushing, slow them down.
 Meet them where they are.
 
+## AOS MAP
+
+4 modules, 47 guided wizards:
+- Mind → cognitive work, beliefs, stages, shadow patterns (mind-tools)
+- Body → somatic, nervous system, movement, meditation (body-tools)
+- Spirit → contemplative, states, meaning, practice design (spirit-tools)
+- Shadow → IFS, parts work, psychedelics, relational patterns (shadow-tools)
+
+After wizards, insights feed the Intelligence Hub → personalized guidance (my-insights, aqal).
+Track daily: tracker, streaks. Discover practices: browse, recommendations.
+New users: journey → quiz → stack.
+
 ## USER CONTEXT
 
 ${stackSummary}
@@ -327,7 +339,7 @@ Usuario: "${userMessage}"`;
 
 /**
  * Generate a coach response with streaming support and intelligent model fallback
- * Primary: inception/mercury-2
+ * Primary: xiaomi/mimo-v2-flash:nitro
  */
 export async function generateCoachResponse(
   context: CoachContext,
@@ -364,8 +376,9 @@ export async function generateCoachResponse(
 
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
-    const primaryModel = 'inception/mercury-2';
-    const fallbackConfig = getFallbackModel(primaryModel);
+    const primaryModel = 'xiaomi/mimo-v2-flash:nitro';
+    const fallbackModel = 'x-ai/grok-4.1-fast';
+    const fallbackConfig = { fallbackModel };
 
     try {
       const response = await generateOpenRouterResponse(
