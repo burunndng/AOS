@@ -82,23 +82,6 @@ function SeedRings({ dissolveSignal }: { dissolveSignal?: React.MutableRefObject
   );
 }
 
-function BloomAnimator({
-  dissolveSignal,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  bloomRef,
-}: {
-  dissolveSignal?: React.MutableRefObject<DissolveSignal>;
-  bloomRef: React.RefObject<{ intensity: number } | null>;
-}) {
-  useFrame(() => {
-    if (!bloomRef.current) return;
-    const dp = dissolveSignal?.current.progress ?? 0;
-    // Ramp Bloom intensity: 0.15 → 0.80 during dissolve
-    bloomRef.current.intensity = 0.15 + dp * 0.65;
-  });
-  return null;
-}
-
 export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DProps) {
   const reducedMotion =
     typeof window !== 'undefined' &&
@@ -110,9 +93,6 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
   const [dpr, setDpr] = useState<[number, number]>(
     isMobile ? [1, 1] : [1, 1.5]
   );
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const bloomRef = useRef<any>(null);
 
   if (reducedMotion) return null;
 
@@ -131,7 +111,6 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
     >
       <PerformanceMonitor onDecline={() => setDpr([1, 1])} />
       <SeedRings dissolveSignal={dissolveSignal} />
-      <BloomAnimator dissolveSignal={dissolveSignal} bloomRef={bloomRef} />
       <EffectComposer>
         <Bloom ref={bloomRef} luminanceThreshold={0.0} intensity={0.15} />
       </EffectComposer>
