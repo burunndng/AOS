@@ -1,8 +1,8 @@
 /**
  * AI Practice Coach Chat Service
  * Uses OpenRouter API for conversational coaching
- * Primary Model: inception/mercury-2
- * Fallback Model: Grok-4.1-fast
+ * Primary Model: Grok-4.1-fast
+ * Fallback Model: Qwen 3 30B
  */
 
 import {
@@ -278,6 +278,26 @@ If they're in their head, nudge toward body or action.
 If they're rushing, slow them down.
 Meet them where they are.
 
+## AOS ARCHITECTURE
+
+AuraOS has 47 wizards across 4 modules:
+
+**Mind (17):** SubjectObject, PolarityMapper, KeganAssessment, PerspectiveShifter, AdaptiveCycle, BiasDetective, BiasFinder, Decision, SchemaDetective, ImmunityToChange, EightZones, ExaminingCoreBelief, DBTCoach, MoralReasoning, CoherenceAudit, AXIS, FourQuadrantCatalyst, EnneagramCompass
+
+**Shadow (9):** IFS, BigMindProcess, ShadowJournaling, ThreeTwoOne, MemoryReconsolidation, RelationalPatternChatbot, GoldenShadow, PsychedelicJourney, RelationalBlueprint
+
+**Body (10):** Bioenergetics, IntegralBodyArchitect, DynamicWorkoutArchitect, SomaticGenerator, Meditation, JhanaTracker, AttachmentAssessment, AttachmentPractice, Interoception, LifeArchitecture, PolyvagalTrainer
+
+**Spirit (10):** RoleAlignment, ContextAIRootCause, StatesTraining, ContemplativeInquiry, UltimateConcern, TreeOfLife, IntegralPracticeDesigner, SexologyCoach, TherapyStyle, ChronobiologyProtocol
+
+**Utility (3):** ExportData, ForumThread, BioenergeneticsSubWizard
+
+**Tabs:** home (dashboard), journey (onboarding), quiz (ILP Graph), stack (practice stack), tracker (daily log), streaks, browse (discover), mind-tools, body-tools, spirit-tools, shadow-tools, sensemaking-lab, my-insights, aqal, recommendations, framework-encyclopedia, integral-theory, aqal-learning
+
+**Frameworks:** AQAL (quadrants/levels/lines/states/types), Kegan stages 2-5, IFS parts, Jhanas, Polyvagal theory, CBM (interpretation training), DBT, Enneagram, Attachment theory, Schema therapy
+
+**Intelligence Hub:** synthesizes wizard insights every 24h → intelligent guidance. Insights stored after completing wizards.
+
 ## USER CONTEXT
 
 ${stackSummary}
@@ -327,7 +347,7 @@ Usuario: "${userMessage}"`;
 
 /**
  * Generate a coach response with streaming support and intelligent model fallback
- * Primary: inception/mercury-2
+ * Primary: xiaomi/mimo-v2-flash:nitro
  */
 export async function generateCoachResponse(
   context: CoachContext,
@@ -364,8 +384,9 @@ export async function generateCoachResponse(
 
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
-    const primaryModel = 'inception/mercury-2';
-    const fallbackConfig = getFallbackModel(primaryModel);
+    const primaryModel = 'xiaomi/mimo-v2-flash:nitro';
+    const fallbackModel = 'x-ai/grok-4.1-fast';
+    const fallbackConfig = { fallbackModel };
 
     try {
       const response = await generateOpenRouterResponse(
