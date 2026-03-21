@@ -25,6 +25,16 @@ const RAYS_PER_VERTEX = 4;
 const RAYS_FROM_CENTER = 10;
 const RAY_SPREAD = 1.3;       // radians of angular spread per vertex ray
 
+// ── Phase 2 (Petal Unfurl) dissolution timing ────────────────────────────
+const PETAL_UNFURL_START = 0.10;          // eased progress when Phase 2 ignites
+const PETAL_UNFURL_DURATION = 0.45;       // eased progress span of Phase 2
+const PETAL_STAGGER_MAX_DELAY = 0.08;     // max time offset between earliest/latest edge
+const PETAL_STAGGER_GROUP_SIZE = 8;       // edges 0–7 vs 8–15 grouped for stagger
+
+// ── Knuth multiplicative hash constants ────────────────────────────────────
+const KNUTH_MULTIPLIER = 2654435761;      // (φ - 1) / 2 * 2^32, distributes low bits
+const TWO_POW_32 = 4294967296;            // 2^32, modulo for uint32 conversion
+
 // ── Canonical Gold Palette (Tier 1: structural) ────────────────────────────
 const GOLD = {
   DARK: { r: 210, g: 185, b: 115 },    // structure, shadows
@@ -687,7 +697,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
               if (p2 > 0) {
                 // Pre-compute per-edge geometry once to avoid double traversal
                 const eg = edges.map(([a, b], i) => {
-                  const ep2 = Math.max(0, Math.min((eased - 0.10 - (i % 8) / 8 * 0.08) / 0.45, 1));
+                  const stagger = (i % PETAL_STAGGER_GROUP_SIZE) / PETAL_STAGGER_GROUP_SIZE * PETAL_STAGGER_MAX_DELAY;
+                  const ep2 = Math.max(0, Math.min((eased - PETAL_UNFURL_START - stagger) / PETAL_UNFURL_DURATION, 1));
                   if (ep2 <= 0) return null;
                   const inner = i < 8;
                   const driftScale = inner ? 1.0 : 0.7;
@@ -705,7 +716,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                   if (len < 0.5) return null;
                   const px = -dy / len, py = dx / len;
                   // Knuth multiplicative hash — well-distributed curl depth (fix: replaces arithmetic series)
-                  const iH = ((i * 2654435761) >>> 0) / 4294967296;
+                  const iH = ((i * KNUTH_MULTIPLIER) >>> 0) / TWO_POW_32;
                   const cDir = i % 3 === 0 ? -1 : 1;
                   const cMag = 0.38 + iH * 0.42;
                   const cpX = mx + px * ep2 * r * 0.6 * cDir * cMag;
