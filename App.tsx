@@ -264,7 +264,7 @@ function AuraApp() {
         </div>
       </main>
 
-      <AppOnboarding />
+      <AppOnboarding onStartWizard={(id) => setActiveWizard(id)} />
 
       <div className="fixed bottom-24 lg:bottom-6 right-6 z-50 pointer-events-none">
         <div className="pointer-events-auto">
