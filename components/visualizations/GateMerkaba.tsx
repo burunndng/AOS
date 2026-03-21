@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, MeshTransmissionMaterial } from '@react-three/drei';
+import { MeshTransmissionMaterial } from '@react-three/drei';
 import { EffectComposer, Bloom, ChromaticAberration, Vignette } from '@react-three/postprocessing';
 import { BlendFunction } from 'postprocessing';
 import { motion } from 'framer-motion';
@@ -122,7 +122,9 @@ export default function GateMerkaba() {
         dpr={isMobile ? 1 : Math.min(window.devicePixelRatio, 1.5)}
         style={{ width: '100%', height: '100%' }}
       >
-        <Environment preset="studio" environmentIntensity={0.4} />
+        <ambientLight intensity={0.6} />
+        <directionalLight position={[3, 5, 3]} intensity={1.2} />
+        <pointLight position={[-3, -2, 2]} intensity={0.5} color="#c8b8e8" />
         <MerkabaGeometry />
         <EffectComposer>
           <Bloom mipmapBlur luminanceThreshold={0.1} intensity={0.4} />
