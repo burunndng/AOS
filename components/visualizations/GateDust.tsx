@@ -7,6 +7,11 @@ import { Application, Graphics, Container } from 'pixi.js';
 const GOLD_MID   = 0xDCC382; // rgba(220,195,130)
 const GOLD_LIGHT = 0xF0E1A5; // rgba(240,225,165)
 
+// ── Dust physics constants ──────────────────────────────────────────────────
+const IMPULSE_FORCE = 0.008;              // one-time radial burst on dissolution
+const REPULSION_FORCE = 0.00002;          // continuous outward push during dissolution
+const GRAVITATIONAL_FORCE = 0.00004;      // gentle inward pull during idle
+
 interface Mote {
   gfx: Graphics;
   vx: number;
@@ -31,8 +36,8 @@ export default function GateDust({ phase }: { phase?: string }) {
       for (const m of motesRef.current) {
         const dx = m.gfx.x - centerX;
         const dy = m.gfx.y - centerY;
-        m.vx += dx * 0.008;
-        m.vy += dy * 0.008;
+        m.vx += dx * IMPULSE_FORCE;
+        m.vy += dy * IMPULSE_FORCE;
       }
     }
     prevPhaseRef.current = phase;
@@ -124,12 +129,12 @@ export default function GateDust({ phase }: { phase?: string }) {
             // Slight outward push continues after initial impulse
             const dx = m.gfx.x - centerX;
             const dy = m.gfx.y - centerY;
-            m.vx += dx * 0.00002;
-            m.vy += dy * 0.00002;
+            m.vx += dx * REPULSION_FORCE;
+            m.vy += dy * REPULSION_FORCE;
           } else {
             // Default: weak gravitational attraction toward center
-            m.vx += (centerX - m.gfx.x) * 0.00004;
-            m.vy += (centerY - m.gfx.y) * 0.00004;
+            m.vx += (centerX - m.gfx.x) * GRAVITATIONAL_FORCE;
+            m.vy += (centerY - m.gfx.y) * GRAVITATIONAL_FORCE;
           }
 
           m.gfx.x += m.vx;
