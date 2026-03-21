@@ -70,6 +70,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [step, setStep] = useState(0);
     const nextButtonRef = useRef<HTMLButtonElement>(null);
+    const dialogRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const hasOnboarded = StorageManager.getUntyped(ONBOARDING_KEY);
@@ -84,6 +85,26 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             nextButtonRef.current.focus();
         }
     }, [isOpen, step]);
+
+    // Focus trap: keep Tab/Shift+Tab within the modal
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleTab = (e: KeyboardEvent) => {
+            if (e.key !== 'Tab' || !dialogRef.current) return;
+            const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            );
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey) {
+                if (document.activeElement === first) { e.preventDefault(); last?.focus(); }
+            } else {
+                if (document.activeElement === last) { e.preventDefault(); first?.focus(); }
+            }
+        };
+        document.addEventListener('keydown', handleTab);
+        return () => document.removeEventListener('keydown', handleTab);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
@@ -120,6 +141,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             accentDot: 'bg-amber-500',
             subtitleColor: 'text-amber-300',
             gradient: 'from-amber-600/10 via-stone-900 to-stone-950',
+            buttonColor: 'bg-amber-600 hover:bg-amber-500 shadow-lg shadow-amber-900/30 focus:ring-amber-400',
         },
         {
             title: "The Four Modules",
@@ -139,6 +161,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             accentDot: 'bg-teal-500',
             subtitleColor: 'text-teal-300',
             gradient: 'from-teal-600/10 via-stone-900 to-stone-950',
+            buttonColor: 'bg-teal-600 hover:bg-teal-500 shadow-lg shadow-teal-900/30 focus:ring-teal-400',
         },
         {
             title: "The Intelligence Hub",
@@ -153,6 +176,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             accentDot: 'bg-purple-500',
             subtitleColor: 'text-purple-300',
             gradient: 'from-purple-600/10 via-stone-900 to-stone-950',
+            buttonColor: 'bg-purple-600 hover:bg-purple-500 shadow-lg shadow-purple-900/30 focus:ring-purple-400',
         },
         {
             title: "Ready to Begin?",
@@ -167,6 +191,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             accentDot: 'bg-emerald-500',
             subtitleColor: 'text-emerald-300',
             gradient: 'from-emerald-600/10 via-stone-900 to-stone-950',
+            buttonColor: 'bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 focus:ring-emerald-400',
         },
         {
             title: "Where do you want to start?",
@@ -186,6 +211,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
 
     return (
         <div
+            ref={dialogRef}
             className="fixed bottom-0 left-0 right-0 z-[100] flex items-end justify-center p-4 sm:p-6 pb-8"
             role="dialog"
             aria-modal="true"
@@ -273,7 +299,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                             <motion.div
                                 initial={{ scale: 0.8, opacity: 0 }}
                                 animate={{ scale: 1, opacity: 1 }}
-                                transition={{ delay: 0.1, duration: 0.5, ease: 'easeOut' }}
+                                transition={{ delay: 0.1, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                             >
                                 {slide.icon}
                             </motion.div>
@@ -324,12 +350,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                             <button
                                 ref={nextButtonRef}
                                 onClick={handleNext}
-                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-stone-950 ${
-                                    step === 0 ? 'bg-amber-600 hover:bg-amber-500 shadow-lg shadow-amber-900/30 focus:ring-amber-400' :
-                                    step === 1 ? 'bg-teal-600 hover:bg-teal-500 shadow-lg shadow-teal-900/30 focus:ring-teal-400' :
-                                    step === 2 ? 'bg-purple-600 hover:bg-purple-500 shadow-lg shadow-purple-900/30 focus:ring-purple-400' :
-                                    'bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 focus:ring-emerald-400'
-                                }`}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-stone-950 ${'buttonColor' in slide ? slide.buttonColor : ''}`}
                             >
                                 Continue
                                 <ChevronRight size={16} />
