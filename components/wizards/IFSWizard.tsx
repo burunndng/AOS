@@ -874,7 +874,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <div className="flex gap-2 sm:gap-3 items-end">
           <textarea
             value={userInput}
-            onChange={(e) => { setUserInput(e.target.value); userInputRef.current = e.target.value; }}
+            onChange={handleInputChange}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
