@@ -5,6 +5,7 @@ import AethonGatewayIcon from './visualizations/SacredGeometryIcons/AethonGatewa
 
 const GateSeedOfLife3D = lazy(() => import('./visualizations/GateSeedOfLife3D'));
 const GateDust = lazy(() => import('./visualizations/GateDust'));
+const GateMerkaba = lazy(() => import('./visualizations/GateMerkaba'));
 
 // ── Configuration ──────────────────────────────────────────────────────────
 const CORRECT_CODE = 'enter';
@@ -1092,6 +1093,11 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       <Suspense fallback={null}>
         <GateDust phase={phase} />
       </Suspense>
+      {phase === 'granted' && (
+        <Suspense fallback={null}>
+          <GateMerkaba />
+        </Suspense>
+      )}
       <div className="gate-vignette" />
       <div className="gate-noise" />
       <canvas ref={canvasRef} aria-hidden="true" className="gate-canvas" />
