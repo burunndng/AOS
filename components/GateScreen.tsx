@@ -14,9 +14,10 @@ const FADE_DURATION_MS = 800;
 const FADE_INTERVAL_MS = 40;
 const FADE_STEP = FADE_INITIAL_VOLUME / (FADE_DURATION_MS / FADE_INTERVAL_MS);
 
-const DRAW_FRAMES = 240;      // ~4s at 60fps — octagram drawing duration
+const DRAW_FRAMES = 300;      // ~5s at 60fps — slower, more ceremonial draw
 const HOLD_FRAMES = 30;       // ~0.5s pause before rays spawn
-const DISSOLVE_FRAMES = 210;  // ~3.5s at 60fps — sacred geometry dissolution
+const DISSOLVE_FRAMES = 240;  // ~4s at 60fps — sacred geometry dissolution
+const INHALE_FRAMES = 24;     // ~0.4s contraction before dissolution burst
 const PARALLAX_PX = 8;        // max mouse-parallax offset in pixels
 const IDLE_THROTTLE = 1;      // render every frame for smooth shimmer (was 3)
 const OCTAGRAM_SCALE = 0.16;  // radius as fraction of min(W,H)
@@ -24,6 +25,11 @@ const OCTAGRAM_Y_OFFSET = 0.44; // vertical center as fraction of height
 const RAYS_PER_VERTEX = 4;
 const RAYS_FROM_CENTER = 10;
 const RAY_SPREAD = 1.3;       // radians of angular spread per vertex ray
+
+// ── Golden ratio constants ───────────────────────────────────────────────────
+const PHI = (1 + Math.sqrt(5)) / 2;       // 1.618033…
+const PHI_INV = 1 / PHI;                  // 0.618033…
+const TAU = Math.PI * 2;
 
 // ── Canonical Gold Palette (Tier 1: structural) ────────────────────────────
 const GOLD = {
@@ -249,6 +255,13 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     resize();
 
     // ── Geometry helpers ──────────────────────────────────────
+    type EdgeTier = 'star' | 'ring' | 'inner-ring' | 'spoke';
+    interface RichEdge {
+      a: number; b: number; tier: EdgeTier;
+      width: number; alpha: number; blur: number;
+      color: { r: number; g: number; b: number };
+    }
+
     const octoPts = (cx: number, cy: number, r: number, rotOffset = 0) => {
       return Array.from({ length: 8 }, (_, i) => {
         const a = (Math.PI / 4) * i - Math.PI / 2 + rotOffset;
@@ -256,12 +269,39 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       });
     };
 
-    const octoEdges = (): [number, number][] => {
-      const e: [number, number][] = [];
-      for (let i = 0; i < 8; i++) e.push([i, (i + 2) % 8]); // star
-      for (let i = 0; i < 8; i++) e.push([i, (i + 1) % 8]); // ring
+    // Inner ring vertices: r × φ⁻¹, offset by half-step (22.5°)
+    const innerPts = (cx: number, cy: number, r: number, rotOffset = 0) => {
+      return Array.from({ length: 8 }, (_, i) => {
+        const a = (Math.PI / 4) * i - Math.PI / 2 + rotOffset + Math.PI / 8;
+        return { x: cx + Math.cos(a) * r * PHI_INV, y: cy + Math.sin(a) * r * PHI_INV };
+      });
+    };
+
+    const buildEdges = (): RichEdge[] => {
+      const e: RichEdge[] = [];
+      // {8/3} star polygon — skip-3 connections
+      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 3) % 8, tier: 'star', width: 1.0, alpha: 0.8, blur: 10, color: GOLD.MID });
+      // Outer ring
+      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 1) % 8, tier: 'ring', width: 0.7, alpha: 0.5, blur: 6, color: GOLD.LIGHT });
+      // Inner ring (indices 8–15 map to innerPts)
+      for (let i = 0; i < 8; i++) e.push({ a: 8 + i, b: 8 + ((i + 1) % 8), tier: 'inner-ring', width: 0.5, alpha: 0.3, blur: 4, color: GOLD.LIGHT });
+      // Spokes: outer vertices to center (index 16 = center sentinel)
+      for (let i = 0; i < 8; i++) e.push({ a: i, b: 16, tier: 'spoke', width: 0.35, alpha: 0.15, blur: 2, color: GOLD.DARK });
       return e;
     };
+
+    // Resolve a point index to coordinates: 0–7 = outer, 8–15 = inner, 16 = center
+    const resolvePoint = (
+      idx: number,
+      outer: { x: number; y: number }[],
+      inner: { x: number; y: number }[],
+      cx: number, cy: number
+    ) => {
+      if (idx < 8) return outer[idx];
+      if (idx < 16) return inner[idx - 8];
+      return { x: cx, y: cy };
+    };
+
 
     // ── Screen dimensions ─────────────────────────────────────
     const W = () => window.innerWidth;
@@ -350,8 +390,11 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     let idleFrame = 0;
     let holdFrame = 0;
 
-    const edges = octoEdges();
+    const edges = buildEdges();
     const totalEdges = edges.length;
+    // Edge tier layout for layered draw-on
+    const tierStarts: Record<EdgeTier, number> = { star: 0, ring: 8, 'inner-ring': 16, spoke: 24 };
+    const tierLengths: Record<EdgeTier, number> = { star: 8, ring: 8, 'inner-ring': 8, spoke: 8 };
 
     const animate = () => {
       // Skip-animation support
@@ -384,51 +427,125 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
       // ── Drawing phase ───────────────────────────────────────
       if (frame <= DRAW_FRAMES) {
-        // Tier 2, item 8: Crisper draw-phase trail (increased alpha)
+        // Crisper draw-phase trail
         ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},0.11)`;
         ctx.fillRect(0, 0, W(), H());
 
-        const pts = octoPts(cx, cy, r);
+        const outerV = octoPts(cx, cy, r);
+        const innerV = innerPts(cx, cy, r);
         const rawProgress = frame / DRAW_FRAMES;
         const progress = easeInOutSine(rawProgress);
         const eDone = Math.floor(progress * totalEdges);
         const frac = (progress * totalEdges) - eDone;
 
+        // Helper: draw an edge with optional bloom pass
+        const drawEdge = (pA: { x: number; y: number }, pB: { x: number; y: number }, edge: RichEdge, alphaMul: number) => {
+          const c = edge.color;
+          const a = edge.alpha * alphaMul;
+          // Main stroke
+          ctx.lineWidth = edge.width;
+          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a})`;
+          ctx.shadowBlur = edge.blur;
+          ctx.shadowColor = `rgba(${c.r},${c.g},${c.b},${a * 0.35})`;
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+          // Bloom pass — same geometry, wider + fainter
+          ctx.lineWidth = edge.width + 2;
+          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a * 0.15})`;
+          ctx.shadowBlur = edge.blur + 4;
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+        };
+
         ctx.save();
 
+        // Draw completed edges
         for (let i = 0; i < eDone; i++) {
-          const [a, b] = edges[i];
-          const inner = i < 8;
-          ctx.lineWidth = inner ? 1.0 : 0.7;
-          ctx.strokeStyle = inner
-            ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.8)`
-            : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.5)`;
-          ctx.shadowBlur = inner ? 10 : 5; // Tier 2: structural blur (4→5 for ring)
-          ctx.shadowColor = inner
-            ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.3)`
-            : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.15)`;
+          const edge = edges[i];
+          const pA = resolvePoint(edge.a, outerV, innerV, cx, cy);
+          const pB = resolvePoint(edge.b, outerV, innerV, cx, cy);
+          drawEdge(pA, pB, edge, 1.0);
+        }
+
+        // Draw inscribed circles (appear as inner-ring tier draws)
+        const innerRingProgress = Math.max(0, (eDone - tierStarts['inner-ring']) / tierLengths['inner-ring']);
+        if (innerRingProgress > 0) {
+          const circAlpha1 = 0.2 * innerRingProgress;
+          const circAlpha2 = 0.1 * innerRingProgress;
+          // First inscribed circle at r × φ⁻¹
           ctx.beginPath();
-          ctx.moveTo(pts[a].x, pts[a].y);
-          ctx.lineTo(pts[b].x, pts[b].y);
+          ctx.arc(cx, cy, r * PHI_INV, 0, TAU);
+          ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${circAlpha1})`;
+          ctx.lineWidth = 0.4;
+          ctx.shadowBlur = 4;
+          ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${circAlpha1 * 0.3})`;
+          ctx.stroke();
+          // Second inscribed circle at r × φ⁻²
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * PHI_INV * PHI_INV, 0, TAU);
+          ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${circAlpha2})`;
+          ctx.lineWidth = 0.3;
+          ctx.shadowBlur = 3;
           ctx.stroke();
         }
 
+        // Draw vertex jewels at completed vertices
+        const completedOuterVerts = new Set<number>();
+        const completedInnerVerts = new Set<number>();
+        for (let i = 0; i < eDone; i++) {
+          const edge = edges[i];
+          if (edge.a < 8) completedOuterVerts.add(edge.a);
+          else if (edge.a < 16) completedInnerVerts.add(edge.a - 8);
+          if (edge.b < 8) completedOuterVerts.add(edge.b);
+          else if (edge.b < 16) completedInnerVerts.add(edge.b - 8);
+        }
+        for (const vi of completedOuterVerts) {
+          const p = outerV[vi];
+          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 12);
+          halo.addColorStop(0, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.25)`);
+          halo.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 12, 0, TAU);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.2, 0, TAU);
+          ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.7)`;
+          ctx.shadowBlur = 0;
+          ctx.fill();
+        }
+        for (const vi of completedInnerVerts) {
+          const p = innerV[vi];
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.0, 0, TAU);
+          ctx.fillStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.4)`;
+          ctx.shadowBlur = 0;
+          ctx.fill();
+        }
+
+        // Partially-drawn current edge + glint
         if (eDone < totalEdges) {
-          const [a, b] = edges[eDone];
-          const ex = pts[a].x + (pts[b].x - pts[a].x) * frac;
-          const ey = pts[a].y + (pts[b].y - pts[a].y) * frac;
+          const edge = edges[eDone];
+          const pA = resolvePoint(edge.a, outerV, innerV, cx, cy);
+          const pB = resolvePoint(edge.b, outerV, innerV, cx, cy);
+          const ex = pA.x + (pB.x - pA.x) * frac;
+          const ey = pA.y + (pB.y - pA.y) * frac;
           ctx.lineWidth = 1.0;
           ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.95)`;
           ctx.shadowBlur = 8;
           ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.35)`;
           ctx.beginPath();
-          ctx.moveTo(pts[a].x, pts[a].y);
+          ctx.moveTo(pA.x, pA.y);
           ctx.lineTo(ex, ey);
           ctx.stroke();
 
           // Glint dot
           ctx.beginPath();
-          ctx.arc(ex, ey, 1.8, 0, Math.PI * 2);
+          ctx.arc(ex, ey, 1.8, 0, TAU);
           ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.95)`;
           ctx.shadowBlur = 16;
           ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.6)`;
@@ -436,11 +553,11 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
           // Bloom halo behind glint
           ctx.beginPath();
-          ctx.arc(ex, ey, 18, 0, Math.PI * 2);
-          const halo = ctx.createRadialGradient(ex, ey, 0, ex, ey, 18);
-          halo.addColorStop(0, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.2)`);
-          halo.addColorStop(1, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
-          ctx.fillStyle = halo;
+          ctx.arc(ex, ey, 18, 0, TAU);
+          const glintHalo = ctx.createRadialGradient(ex, ey, 0, ex, ey, 18);
+          glintHalo.addColorStop(0, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.2)`);
+          glintHalo.addColorStop(1, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
+          ctx.fillStyle = glintHalo;
           ctx.shadowBlur = 0;
           ctx.fill();
         }
@@ -478,25 +595,83 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
 
         const pulse = (0.85 + 0.15 * Math.sin(holdFrame * 0.08)) * pulseMod;
         const rotOffset = idleFrame > 0 ? idleFrame * 0.0003 : 0;
-        const pts = octoPts(cx, cy, r * scaleMod, rotOffset);
+        const outerV = octoPts(cx, cy, r * scaleMod, rotOffset);
+        const innerV = innerPts(cx, cy, r * scaleMod, rotOffset);
+        const idleT = idleFrame * 0.012;
 
         ctx.save();
-        edges.forEach(([a, b], i) => {
-          const inner = i < 8;
-          ctx.lineWidth = inner ? 1.0 : 0.7;
-          ctx.strokeStyle = inner
-            ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${0.75 * pulse})`
-            : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.45 * pulse})`;
-          // Tier 2, item 6: Widen shadowBlur hierarchy (ring: 4→10, star remains 10)
-          ctx.shadowBlur = inner ? 10 * pulse : 10 * pulse;
-          ctx.shadowColor = inner
-            ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.25)`
-            : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.1)`;
+        for (const edge of edges) {
+          const pA = resolvePoint(edge.a, outerV, innerV, cx, cy);
+          const pB = resolvePoint(edge.b, outerV, innerV, cx, cy);
+          const c = edge.color;
+          const a = edge.alpha * pulse;
+          // Main stroke
+          ctx.lineWidth = edge.width;
+          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a})`;
+          ctx.shadowBlur = edge.blur * pulse;
+          ctx.shadowColor = `rgba(${c.r},${c.g},${c.b},${a * 0.35})`;
           ctx.beginPath();
-          ctx.moveTo(pts[a].x, pts[a].y);
-          ctx.lineTo(pts[b].x, pts[b].y);
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
           ctx.stroke();
-        });
+          // Bloom pass
+          ctx.lineWidth = edge.width + 2;
+          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a * 0.15})`;
+          ctx.shadowBlur = edge.blur + 4;
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+        }
+
+        // Inscribed circles (idle)
+        ctx.lineWidth = 0.4;
+        ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.18 * pulse})`;
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.06 * pulse})`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * scaleMod * PHI_INV, 0, TAU);
+        ctx.stroke();
+        ctx.lineWidth = 0.3;
+        ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.09 * pulse})`;
+        ctx.shadowBlur = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * scaleMod * PHI_INV * PHI_INV, 0, TAU);
+        ctx.stroke();
+
+        // Vertex jewel dots — pulsing subtly offset per vertex
+        for (let vi = 0; vi < 8; vi++) {
+          const p = outerV[vi];
+          const jewAlpha = 0.7 * (0.85 + 0.15 * Math.sin(idleT + vi * 0.8)) * pulse;
+          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 12);
+          halo.addColorStop(0, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${jewAlpha * 0.35})`);
+          halo.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
+          ctx.fillStyle = halo;
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 12, 0, TAU);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.4, 0, TAU);
+          ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${jewAlpha})`;
+          ctx.fill();
+        }
+        for (let vi = 0; vi < 8; vi++) {
+          const p = innerV[vi];
+          const jewAlpha = 0.4 * (0.85 + 0.15 * Math.sin(idleT + (vi + 8) * 0.8)) * pulse;
+          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 8);
+          halo.addColorStop(0, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${jewAlpha * 0.3})`);
+          halo.addColorStop(1, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 8, 0, TAU);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.0, 0, TAU);
+          ctx.fillStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${jewAlpha})`;
+          ctx.fill();
+        }
+
         ctx.shadowBlur = 0;
         ctx.restore();
 
@@ -527,14 +702,14 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         // Spawn rays after hold
         if (holdFrame >= HOLD_FRAMES && !raysSpawned) {
           raysSpawned = true;
-          pts.forEach(p => {
+          outerV.forEach(p => {
             for (let k = 0; k < RAYS_PER_VERTEX; k++) {
               const base = Math.atan2(p.y - cy, p.x - cx);
               rays.push(new Ray(p.x, p.y, base + (Math.random() - 0.5) * RAY_SPREAD));
             }
           });
           for (let k = 0; k < RAYS_FROM_CENTER; k++) {
-            const a = Math.random() * Math.PI * 2;
+            const a = Math.random() * TAU;
             const d = Math.random() * r * 0.3;
             rays.push(new Ray(cx + Math.cos(a) * d, cy + Math.sin(a) * d, a));
           }
@@ -554,57 +729,188 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
               setTimeout(() => setPhase('input'), 300);
             }
 
-            // ── Dissolution (granted phase) ──────────────────────
+            // ── Dissolution ceremony (granted phase) ──────────────
             if (dissolveRef.current.active) {
               dissolveRef.current.frame++;
               const dp = Math.min(dissolveRef.current.frame / DISSOLVE_FRAMES, 1);
-              const eased = dp < 0.5
-                ? 2 * dp * dp
-                : 1 - Math.pow(-2 * dp + 2, 2) / 2; // easeInOutQuad
 
-              // Fragmenting octagram — each edge drifts outward from center
-              ctx.save();
-              edges.forEach(([a, b], i) => {
-                const inner = i < 8;
-                const drift = eased * r * 0.9;
-                // Each vertex gets a unique outward direction
-                const dirA = Math.atan2(pts[a].y - cy, pts[a].x - cx);
-                const dirB = Math.atan2(pts[b].y - cy, pts[b].x - cx);
-                const ax = pts[a].x + Math.cos(dirA) * drift;
-                const ay = pts[a].y + Math.sin(dirA) * drift;
-                const bx = pts[b].x + Math.cos(dirB) * drift;
-                const by = pts[b].y + Math.sin(dirB) * drift;
-                const alpha = (inner ? 0.75 : 0.45) * (1 - eased);
-                ctx.lineWidth = inner ? 1.0 : 0.7;
-                ctx.strokeStyle = inner
-                  ? `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${alpha})`
-                  : `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${alpha})`;
-                ctx.shadowBlur = (1 - eased) * 14;
-                ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.3)`;
+              // 3-phase dissolution: Inhale (0–10%), Burst (10–60%), Fade (60–100%)
+              const inhaleEnd = INHALE_FRAMES / DISSOLVE_FRAMES; // ~0.1
+              const burstEnd = 0.6;
+
+              if (dp <= inhaleEnd) {
+                // Phase A — Inhale: contract, intensify glow, accelerate rotation
+                const ip = dp / inhaleEnd; // 0→1 within inhale
+                const inhaleScale = 1.0 - ip * 0.08; // 1.0 → 0.92
+                const inhaleGlowMul = 1.0 + ip * 1.0; // glow alpha ×2 at peak
+                const inhaleRot = rotOffset + ip * 0.02;
+                const iPts = octoPts(cx, cy, r * scaleMod * inhaleScale, inhaleRot);
+                const iInner = innerPts(cx, cy, r * scaleMod * inhaleScale, inhaleRot);
+
+                ctx.save();
+                for (const edge of edges) {
+                  const pA = resolvePoint(edge.a, iPts, iInner, cx, cy);
+                  const pB = resolvePoint(edge.b, iPts, iInner, cx, cy);
+                  const c = edge.color;
+                  const a = edge.alpha * inhaleGlowMul;
+                  ctx.lineWidth = edge.width;
+                  ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a})`;
+                  ctx.shadowBlur = edge.blur * inhaleGlowMul;
+                  ctx.shadowColor = `rgba(${c.r},${c.g},${c.b},${a * 0.4})`;
+                  ctx.beginPath();
+                  ctx.moveTo(pA.x, pA.y);
+                  ctx.lineTo(pB.x, pB.y);
+                  ctx.stroke();
+                }
+                // Inscribed circles contract too
+                ctx.lineWidth = 0.4;
+                ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.3 * inhaleGlowMul})`;
+                ctx.shadowBlur = 6;
                 ctx.beginPath();
-                ctx.moveTo(ax, ay);
-                ctx.lineTo(bx, by);
+                ctx.arc(cx, cy, r * scaleMod * inhaleScale * PHI_INV, 0, TAU);
                 ctx.stroke();
-              });
-              ctx.shadowBlur = 0;
-              ctx.restore();
+                ctx.lineWidth = 0.3;
+                ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.15 * inhaleGlowMul})`;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * scaleMod * inhaleScale * PHI_INV * PHI_INV, 0, TAU);
+                ctx.stroke();
+                // Intensified vertex jewels
+                for (let vi = 0; vi < 8; vi++) {
+                  const p = iPts[vi];
+                  ctx.beginPath();
+                  ctx.arc(p.x, p.y, 1.4, 0, TAU);
+                  ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${0.9 * inhaleGlowMul})`;
+                  ctx.shadowBlur = 12 * inhaleGlowMul;
+                  ctx.shadowColor = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.5)`;
+                  ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+                ctx.restore();
 
-              // Dissolving rays shoot outward
+              } else if (dp <= burstEnd) {
+                // Phase B — Burst: spiral fragmentation
+                const bp = (dp - inhaleEnd) / (burstEnd - inhaleEnd); // 0→1 within burst
+                const eased = bp < 0.5 ? 2 * bp * bp : 1 - Math.pow(-2 * bp + 2, 2) / 2;
+
+                ctx.save();
+                for (const edge of edges) {
+                  const pA = resolvePoint(edge.a, outerV, innerV, cx, cy);
+                  const pB = resolvePoint(edge.b, outerV, innerV, cx, cy);
+                  // Spiral path for each edge fragment
+                  const midX = (pA.x + pB.x) / 2;
+                  const midY = (pA.y + pB.y) / 2;
+                  const baseAngle = Math.atan2(midY - cy, midX - cx);
+                  const spiralAngle = baseAngle + eased * 2.4; // ~1.3 full turns
+                  const drift = eased * r * 1.2;
+                  const driftX = Math.cos(spiralAngle) * drift;
+                  const driftY = Math.sin(spiralAngle) * drift;
+                  const c = edge.color;
+                  const alpha = edge.alpha * (1 - eased);
+                  if (alpha <= 0.001) continue;
+                  ctx.lineWidth = edge.width;
+                  ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${alpha})`;
+                  ctx.shadowBlur = (1 - eased) * 14;
+                  ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.3)`;
+                  ctx.beginPath();
+                  ctx.moveTo(pA.x + driftX, pA.y + driftY);
+                  ctx.lineTo(pB.x + driftX, pB.y + driftY);
+                  ctx.stroke();
+                }
+
+                // Vertex spark particles trailing along spiral paths
+                for (let vi = 0; vi < 8; vi++) {
+                  const p = outerV[vi];
+                  const angle = Math.atan2(p.y - cy, p.x - cx);
+                  const sparkAngle = angle + eased * 2.4;
+                  const sparkDist = eased * r * 1.3;
+                  const sx = p.x + Math.cos(sparkAngle) * sparkDist;
+                  const sy = p.y + Math.sin(sparkAngle) * sparkDist;
+                  const sparkAlpha = (1 - eased) * 0.8;
+                  ctx.beginPath();
+                  ctx.arc(sx, sy, 1.2 * (1 - eased * 0.5), 0, TAU);
+                  ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${sparkAlpha})`;
+                  ctx.shadowBlur = 8 * (1 - eased);
+                  ctx.shadowColor = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.4)`;
+                  ctx.fill();
+                }
+
+                // Shockwave rings from inscribed circles expanding
+                const ringAlpha = 0.2 * (1 - eased);
+                ctx.lineWidth = 0.5;
+                ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${ringAlpha})`;
+                ctx.shadowBlur = 6 * (1 - eased);
+                ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${ringAlpha * 0.5})`;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * PHI_INV * (1 + eased * 2.5), 0, TAU);
+                ctx.stroke();
+                ctx.lineWidth = 0.3;
+                ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${ringAlpha * 0.5})`;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * PHI_INV * PHI_INV * (1 + eased * 3), 0, TAU);
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+                ctx.restore();
+
+              } else {
+                // Phase C — Fade: everything dissolves, afterimage pulse at 80%
+                const fp = (dp - burstEnd) / (1 - burstEnd); // 0→1 within fade
+                const fadeAlpha = (1 - fp) * 0.3;
+
+                // Afterimage flash at ~80% total progress (50% of fade phase)
+                if (fp > 0.45 && fp < 0.55) {
+                  const flashIntensity = 1 - Math.abs(fp - 0.5) / 0.05;
+                  const afterAlpha = 0.03 * flashIntensity;
+                  ctx.save();
+                  for (const edge of edges) {
+                    if (edge.tier === 'spoke') continue; // skip faint spokes in afterimage
+                    const pA = resolvePoint(edge.a, outerV, innerV, cx, cy);
+                    const pB = resolvePoint(edge.b, outerV, innerV, cx, cy);
+                    ctx.lineWidth = edge.width;
+                    ctx.strokeStyle = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${afterAlpha})`;
+                    ctx.shadowBlur = 0;
+                    ctx.beginPath();
+                    ctx.moveTo(pA.x, pA.y);
+                    ctx.lineTo(pB.x, pB.y);
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                }
+
+                // Residual fading spark particles
+                if (fadeAlpha > 0.001) {
+                  for (let vi = 0; vi < 8; vi++) {
+                    const p = outerV[vi];
+                    const angle = Math.atan2(p.y - cy, p.x - cx);
+                    const sparkAngle = angle + 2.4;
+                    const sparkDist = r * 1.3 + fp * r * 0.5;
+                    const sx = p.x + Math.cos(sparkAngle) * sparkDist;
+                    const sy = p.y + Math.sin(sparkAngle) * sparkDist;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 0.8 * (1 - fp), 0, TAU);
+                    ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${fadeAlpha})`;
+                    ctx.fill();
+                  }
+                }
+              }
+
+              // Rays extend and dissolve throughout all phases
+              const overallEased = dp < 0.5 ? 2 * dp * dp : 1 - Math.pow(-2 * dp + 2, 2) / 2;
               for (const ray of rays) {
-                ray.drawDissolve(ctx, eased);
+                ray.drawDissolve(ctx, overallEased);
               }
             } else {
             idleFrame++;
 
-            // Tier 3, item 11: Continuous rendering with time-smoothed shimmer (no frame-skip)
-            const idleT = idleFrame * 0.012;
+            // Continuous rendering with time-smoothed shimmer
+            const idleT2 = idleFrame * 0.012;
             for (const ray of rays) {
-              let shimmer = (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(idleT + ray.angle * 3.7))) * rayDim;
+              let shimmer = (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(idleT2 + ray.angle * 3.7))) * rayDim;
 
-              // Tier 1, item 4: Flicker rays arrhythmically during error flash (~400ms)
+              // Flicker rays arrhythmically during error flash
               if (errorFlashRef.current.active) {
                 const flickerSeed = (ray.angle * 1000 + errorFlashRef.current.frame * 137) % 1;
-                shimmer *= flickerSeed < 0.5 ? 0.3 : 0.8; // arrhythmic flicker pattern
+                shimmer *= flickerSeed < 0.5 ? 0.3 : 0.8;
               }
 
               ray.drawIdle(ctx, shimmer);
@@ -709,7 +1015,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         <GateSeedOfLife3D />
       </Suspense>
       <Suspense fallback={null}>
-        <GateDust />
+        <GateDust phase={phase} />
       </Suspense>
       <div className="gate-vignette" />
       <div className="gate-noise" />
