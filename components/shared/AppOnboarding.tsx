@@ -15,6 +15,9 @@ import {
 } from '../visualizations/SacredGeometryIcons';
 
 const ONBOARDING_KEY = 'aura-has-onboarded';
+
+// Update this URL once the showcase video is hosted (YouTube, Vimeo, or direct MP4)
+const SHOWCASE_VIDEO_URL: string = '';
 const INTAKE_MCQ_KEY = 'aura-intake-mcq';
 
 // Gateway wizards for the quadrant entry slide
@@ -574,6 +577,19 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             buttonColor: 'bg-amber-600 hover:bg-amber-500 shadow-lg shadow-amber-900/30 focus:ring-amber-400',
         },
         {
+            id: 'showcase',
+            isVideoSlide: true,
+            title: "See AuraOS in Action",
+            subtitle: "60-second overview",
+            description: '',
+            icon: null,
+            accentBorder: 'border-amber-500/20',
+            accentDot: 'bg-amber-500',
+            subtitleColor: 'text-amber-300',
+            gradient: 'from-amber-700/8 via-stone-900 to-stone-950',
+            buttonColor: 'bg-amber-600 hover:bg-amber-500 shadow-lg shadow-amber-900/30 focus:ring-amber-400',
+        },
+        {
             id: 'modules',
             title: "The Four Modules",
             subtitle: "A balanced practice ecosystem",
@@ -688,7 +704,72 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                     {/* Top decorative line */}
                     <div className={`absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-current to-transparent ${slide.subtitleColor} opacity-40`} />
 
-                    {'isIntakeSlide' in slide && slide.isIntakeSlide ? (
+                    {'isVideoSlide' in slide && slide.isVideoSlide ? (
+                        <div className="relative flex flex-col">
+                            {/* Video area */}
+                            <div className="relative w-full bg-black" style={{ aspectRatio: '16/9' }}>
+                                {SHOWCASE_VIDEO_URL ? (
+                                    SHOWCASE_VIDEO_URL.includes('youtube') || SHOWCASE_VIDEO_URL.includes('youtu.be') || SHOWCASE_VIDEO_URL.includes('vimeo') ? (
+                                        <iframe
+                                            src={SHOWCASE_VIDEO_URL}
+                                            className="absolute inset-0 w-full h-full"
+                                            allow="autoplay; fullscreen"
+                                            allowFullScreen
+                                        />
+                                    ) : (
+                                        <video
+                                            src={SHOWCASE_VIDEO_URL}
+                                            className="absolute inset-0 w-full h-full object-cover"
+                                            controls
+                                            playsInline
+                                        />
+                                    )
+                                ) : (
+                                    /* Placeholder until video is hosted */
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-stone-900/80">
+                                        <div className="text-amber-400/60">
+                                            <MerkabaIcon size={48} color="currentColor" />
+                                        </div>
+                                        <p className="text-stone-500 text-xs tracking-wide">Video coming soon</p>
+                                    </div>
+                                )}
+                            </div>
+                            {/* Footer */}
+                            <div className="relative px-6 py-4 bg-stone-950/70 border-t border-stone-800/60">
+                                <div className="flex items-center justify-between mb-3">
+                                    <div>
+                                        <p className="text-stone-100 text-sm font-semibold">{slide.title}</p>
+                                        <p className={`text-xs uppercase tracking-wide ${slide.subtitleColor}`}>{slide.subtitle}</p>
+                                    </div>
+                                    <button
+                                        onClick={handleNext}
+                                        className="text-xs text-stone-500 hover:text-stone-300 transition-colors"
+                                    >
+                                        Skip
+                                    </button>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <div className="flex gap-1.5 items-center">
+                                        {slides.map((_, idx) => (
+                                            <motion.div
+                                                key={idx}
+                                                animate={{ width: idx === step ? 24 : 6, opacity: idx === step ? 1 : 0.35 }}
+                                                transition={{ duration: 0.3 }}
+                                                className={`h-1.5 rounded-full ${slide.accentDot}`}
+                                            />
+                                        ))}
+                                    </div>
+                                    <button
+                                        ref={nextButtonRef}
+                                        onClick={handleNext}
+                                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-stone-950 ${'buttonColor' in slide ? slide.buttonColor : 'bg-amber-600 hover:bg-amber-500'}`}
+                                    >
+                                        Continue <ArrowRight size={14} />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ) : ('isIntakeSlide' in slide && slide.isIntakeSlide) ? (
                         <IntakeSlide
                             onNext={handleIntakeComplete}
                             onSkip={() => setStep(s => s + 1)}
