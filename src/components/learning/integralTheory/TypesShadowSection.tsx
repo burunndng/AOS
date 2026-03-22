@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Users, Ghost, ArrowRight } from 'lucide-react';
+import { Users, Ghost, ArrowRight, AlertCircle } from 'lucide-react';
 import { typography, getButtonClass } from '../../../../theme';
 
 interface ShadowProcess {
@@ -143,6 +143,22 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
         <p className={`${typography.body} mb-6`}>
           {data.shadow.intro}
         </p>
+
+        {/* Safety note */}
+        <div className="mb-6 p-4 rounded-xl bg-amber-900/20 border border-amber-500/30 flex gap-3">
+          <AlertCircle className="text-amber-400 shrink-0 mt-0.5" size={16} />
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-amber-200">A note before you begin</p>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Shadow work is genuinely powerful—which means it can be genuinely activating. If strong
+              emotions, dissociation, or overwhelm arise, pause. Open your eyes, feel your feet on the
+              floor, look around the room. You're grounding, not escaping. This tool works best with
+              minor charges—irritations, social friction, mild projections. For deeper material
+              (trauma, grief, significant relational wounds), this process is a complement to
+              professional support, not a replacement for it.
+            </p>
+          </div>
+        </div>
 
         {!isStarted ? (
           /* Initial prompt */

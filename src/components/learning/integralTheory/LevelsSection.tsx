@@ -212,6 +212,30 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
         </div>
       </div>
 
+      {/* Reflection prompt */}
+      <div className="max-w-3xl mx-auto">
+        <div className="bg-slate-900/50 border border-slate-700 rounded-2xl p-8 space-y-4">
+          <div className="text-xs uppercase tracking-wider text-slate-500">Apply It</div>
+          <h4 className="font-semibold text-slate-200">Scenario: The Activist and the Entrepreneur</h4>
+          <p className="text-slate-300 leading-relaxed text-sm">
+            An activist (operating primarily from Green) and an entrepreneur (primarily Orange) are
+            arguing about climate policy. The activist says the entrepreneur "only cares about profit
+            and is destroying the planet." The entrepreneur says the activist is "naive and doesn't
+            understand how change actually happens." Both are frustrated. Both feel completely
+            misunderstood.
+          </p>
+          <p className="text-slate-300 leading-relaxed text-sm">
+            Using the levels framework: What is each person likely seeing? What is each person likely
+            missing? What would it take for either of them to genuinely hear the other—not just
+            tolerate them? And which stage's worldview are <em>you</em> most sympathetic to in this
+            scenario, and what does that reveal about your own center of gravity?
+          </p>
+          <p className="text-xs text-slate-500 italic">
+            There's no single right answer. The framework is a lens, not a verdict.
+          </p>
+        </div>
+      </div>
+
       {/* Callout */}
       <div className="max-w-3xl mx-auto">
         <div className="bg-amber-900/20 border-2 border-amber-600/30 rounded-2xl p-8 backdrop-blur-sm">
@@ -226,6 +250,19 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
               <p className={typography.body}>{data.callout.text}</p>
             </div>
           </div>
+        </div>
+      </div>
+      {/* Cross-reference */}
+      <div className="max-w-3xl mx-auto">
+        <div className="border-l-2 border-teal-500/30 pl-6 space-y-2">
+          <div className="text-xs uppercase tracking-wider text-teal-500/70">Connected to: Lines of Development →</div>
+          <p className="text-sm text-slate-400 leading-relaxed">
+            You now have a sense of altitude—the overall level of complexity from which a person
+            makes meaning. But consciousness doesn't develop as a single block. Your cognitive line
+            might be at one level while your emotional or moral lines are somewhere else entirely.
+            The next section explores why development is always more uneven—and more
+            interesting—than a single altitude number would suggest.
+          </p>
         </div>
       </div>
     </section>
