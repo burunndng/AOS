@@ -1,7 +1,7 @@
 /**
  * AXISStorage — IndexedDB-backed storage for AXIS wizard data via localforage.
  * Replaces direct localStorage usage to handle large conversation histories
- * without hitting the 5MB quota.
+ * without hitting the 5MB quota. 
  */
 
 import localforage from 'localforage';
