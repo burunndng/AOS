@@ -36,8 +36,8 @@ export const FALLBACK_MODELS = {
   /** Qwen 3 30B - Default fallback for most tasks */
   QWEN_3_30B: 'qwen/qwen3-30b-a3b-instruct-2507',
 
-  /** MiMo V2 Flash Nitro - Fallback for Relational Blueprint wizard */
-  MIMO_V2_FLASH_NITRO: 'xiaomi/mimo-v2-flash:nitro',
+  /** MiMo V2 Flash - Fallback for Relational Blueprint wizard */
+  MIMO_V2_FLASH_NITRO: 'xiaomi/mimo-v2-flash',
 } as const;
 
 /**
