@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
-import { ChevronRight, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence, useSpring as useFramerSpring } from 'framer-motion';
+import { useSpring, animated } from '@react-spring/web';
+import { ChevronRight, Check, Sparkles, ArrowRight } from 'lucide-react';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { updatePreferences } from '../../services/authService';
 import {
@@ -14,7 +15,7 @@ import {
 } from '../visualizations/SacredGeometryIcons';
 
 const ONBOARDING_KEY = 'aura-has-onboarded';
-const INTAKE_MCQ_KEY = 'aura-intake-mcq'; // localStorage mirror of MCQ answers only
+const INTAKE_MCQ_KEY = 'aura-intake-mcq';
 
 // Gateway wizards for the quadrant entry slide
 const quadrantPaths = [
@@ -23,7 +24,8 @@ const quadrantPaths = [
         sublabel: 'Mind',
         description: 'Map your thinking patterns and developmental edges',
         color: 'text-teal-400',
-        bg: 'bg-teal-500/10 border-teal-500/30 hover:bg-teal-500/20',
+        bg: 'bg-teal-500/10 border-teal-500/30',
+        hoverGlow: 'rgba(45,212,191,0.12)',
         icon: <TesseractIcon size={28} color="currentColor" />,
         wizardId: 'kegan',
     },
@@ -32,7 +34,8 @@ const quadrantPaths = [
         sublabel: 'Shadow',
         description: 'Explore the hidden parts driving your reactions',
         color: 'text-purple-400',
-        bg: 'bg-purple-500/10 border-purple-500/30 hover:bg-purple-500/20',
+        bg: 'bg-purple-500/10 border-purple-500/30',
+        hoverGlow: 'rgba(168,85,247,0.12)',
         icon: <ResonatorIcon size={28} color="currentColor" />,
         wizardId: 'ifs',
     },
@@ -41,7 +44,8 @@ const quadrantPaths = [
         sublabel: 'Body',
         description: 'Ground yourself through somatic awareness',
         color: 'text-emerald-400',
-        bg: 'bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/20',
+        bg: 'bg-emerald-500/10 border-emerald-500/30',
+        hoverGlow: 'rgba(52,211,153,0.12)',
         icon: <CelestialRoseIcon size={28} color="currentColor" />,
         wizardId: 'integral-body-architect',
     },
@@ -50,7 +54,8 @@ const quadrantPaths = [
         sublabel: 'Spirit',
         description: 'Open to states beyond ordinary awareness',
         color: 'text-amber-400',
-        bg: 'bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20',
+        bg: 'bg-amber-500/10 border-amber-500/30',
+        hoverGlow: 'rgba(251,191,36,0.12)',
         icon: <ThirdEyeIcon size={28} color="currentColor" />,
         wizardId: 'contemplative-inquiry',
     },
@@ -64,7 +69,6 @@ const moduleCards = [
     { label: 'Spirit', color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/30', icon: <ThirdEyeIcon size={28} color="currentColor" /> },
 ];
 
-// Q1 options
 const Q1_OPTIONS = [
     { value: "I'm stuck in a pattern I can't break", label: "I'm stuck in a pattern I can't break" },
     { value: 'I want to understand myself better', label: 'I want to understand myself better' },
@@ -72,7 +76,6 @@ const Q1_OPTIONS = [
     { value: 'Just exploring', label: 'Just exploring' },
 ] as const;
 
-// Q2 options
 const Q2_OPTIONS = [
     { value: 'In my body — tension, numbness, restlessness', label: 'In my body', sub: 'tension, numbness, restlessness' },
     { value: 'In my mind — looping thoughts, confusion', label: 'In my mind', sub: 'looping thoughts, confusion' },
@@ -80,7 +83,6 @@ const Q2_OPTIONS = [
     { value: "Not sure yet", label: 'Not sure yet', sub: '' },
 ] as const;
 
-// Q3 options (multi-select)
 const Q3_OPTIONS = [
     { value: 'Therapy / coaching', label: 'Therapy / coaching' },
     { value: 'Meditation / mindfulness', label: 'Meditation / mindfulness' },
@@ -89,7 +91,6 @@ const Q3_OPTIONS = [
     { value: "Nothing yet — this is new", label: "Nothing yet — this is new" },
 ] as const;
 
-// Conditional free-text prompt based on Q1
 function getFreeTextPrompt(q1: string): string {
     switch (q1) {
         case "I'm stuck in a pattern I can't break":
@@ -116,7 +117,7 @@ interface AppOnboardingProps {
     onStartWizard?: (wizardId: string) => void;
 }
 
-// Animated option button component
+// Option button with react-spring glow on selection
 function OptionButton({
     selected,
     onClick,
@@ -128,28 +129,58 @@ function OptionButton({
     children: React.ReactNode;
     delay?: number;
 }) {
+    // Spring-driven glow shadow
+    const glowSpring = useSpring({
+        boxShadow: selected
+            ? '0 0 0 1px rgba(139,92,246,0.5), 0 0 18px rgba(139,92,246,0.18), inset 0 0 12px rgba(139,92,246,0.06)'
+            : '0 0 0 1px rgba(68,64,60,0.6), 0 0 0px rgba(139,92,246,0), inset 0 0 0px rgba(139,92,246,0)',
+        config: { tension: 280, friction: 24 },
+    });
+
     return (
-        <motion.button
+        <motion.div
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay, duration: 0.3 }}
-            onClick={onClick}
-            className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all duration-200 relative overflow-hidden group
-                ${selected
-                    ? 'border-violet-400/60 bg-violet-500/15 text-stone-100 shadow-[0_0_12px_rgba(139,92,246,0.15)]'
-                    : 'border-stone-700/60 bg-stone-900/40 text-stone-400 hover:border-stone-600 hover:text-stone-300 hover:bg-stone-800/40'
-                }`}
         >
-            {selected && (
-                <motion.div
-                    layoutId="intake-selection-bg"
-                    className="absolute inset-0 bg-violet-500/10 rounded-xl"
-                    initial={false}
-                    transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+            <animated.button
+                onClick={onClick}
+                style={glowSpring}
+                className={`w-full text-left px-4 py-3 rounded-xl border-0 text-sm transition-colors duration-200 relative overflow-hidden group
+                    ${selected
+                        ? 'bg-violet-500/12 text-stone-100'
+                        : 'bg-stone-900/40 text-stone-400 hover:text-stone-300 hover:bg-stone-800/40'
+                    }`}
+            >
+                {/* Sliding left-border accent */}
+                <motion.span
+                    className="absolute left-0 top-0 bottom-0 w-0.5 bg-violet-400 rounded-r-full"
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: selected ? 1 : 0 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                    style={{ transformOrigin: 'top' }}
                 />
-            )}
-            <span className="relative">{children}</span>
-        </motion.button>
+
+                <span className="relative flex items-center justify-between">
+                    <span>{children}</span>
+                    {/* Checkmark spring-in */}
+                    <AnimatePresence>
+                        {selected && (
+                            <motion.span
+                                key="check"
+                                initial={{ scale: 0, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0, opacity: 0 }}
+                                transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+                                className="ml-2 shrink-0 w-4 h-4 rounded-full bg-violet-500/30 border border-violet-400/50 flex items-center justify-center"
+                            >
+                                <Check size={9} className="text-violet-300" strokeWidth={2.5} />
+                            </motion.span>
+                        )}
+                    </AnimatePresence>
+                </span>
+            </animated.button>
+        </motion.div>
     );
 }
 
@@ -160,6 +191,8 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
     const [q3, setQ3] = useState<string[]>([]);
     const [freeText, setFreeText] = useState('');
     const [focusedQuestion, setFocusedQuestion] = useState(1);
+    const [charCountVisible, setCharCountVisible] = useState(false);
+    const charCountTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
     // Restore MCQ answers from localStorage on mount
@@ -182,15 +215,13 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
         }
     }, [q1, q2, q3]);
 
-    // Auto-advance focus as questions are answered
+    // Auto-advance focus
     useEffect(() => {
         if (q1 && focusedQuestion === 1) setFocusedQuestion(2);
     }, [q1]);
-
     useEffect(() => {
         if (q2 && focusedQuestion === 2) setFocusedQuestion(3);
     }, [q2]);
-
     useEffect(() => {
         if (q3.length > 0 && focusedQuestion === 3) setFocusedQuestion(4);
     }, [q3]);
@@ -206,24 +237,76 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
         }
     };
 
+    const handleFreeTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        setFreeText(e.target.value);
+        setCharCountVisible(true);
+        if (charCountTimer.current) clearTimeout(charCountTimer.current);
+        charCountTimer.current = setTimeout(() => setCharCountVisible(false), 2000);
+    };
+
+    // Progress: count answered questions (q1, q2, q3 each = 1, freeText is optional)
+    const answeredCount = [q1, q2, q3.length > 0 ? 'yes' : ''].filter(Boolean).length;
+    const totalRequired = 3;
+
     const freeTextPrompt = q1 ? getFreeTextPrompt(q1) : "What's the pattern you keep running into?";
     const canContinue = q1 && q2 && q3.length > 0;
 
+    // Spring scale for continue button
+    const continueSpring = useSpring({
+        transform: canContinue ? 'scale(1)' : 'scale(0.88)',
+        opacity: canContinue ? 1 : 0,
+        config: { tension: 380, friction: 22 },
+    });
+
     return (
         <div className="relative px-5 pt-6 pb-5 flex flex-col space-y-4 max-h-[80dvh] overflow-y-auto">
-            {/* Header */}
+            {/* Header with subtle noise shimmer behind */}
             <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="text-center"
+                className="text-center relative"
             >
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-400/20 mb-3">
-                    <Sparkles size={11} className="text-violet-400" />
-                    <span className="text-[10px] font-semibold tracking-widest uppercase text-violet-300">A few quick questions</span>
+                {/* Subtle radial shimmer behind heading */}
+                <div className="absolute inset-0 pointer-events-none"
+                    style={{
+                        background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(139,92,246,0.07) 0%, transparent 70%)',
+                    }}
+                />
+                <div className="relative">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-400/20 mb-3">
+                        <Sparkles size={11} className="text-violet-400" />
+                        <span className="text-[10px] font-semibold tracking-widest uppercase text-violet-300">A few quick questions</span>
+                    </div>
+                    <h1 className="text-xl font-serif font-bold text-stone-100 tracking-tight">Help us see you clearly</h1>
+                    <p className="text-xs text-stone-500 mt-1">This makes your first reading specific to you</p>
+
+                    {/* Progress indicator */}
+                    <AnimatePresence>
+                        {answeredCount > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: -4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0 }}
+                                className="mt-2 flex items-center justify-center gap-2"
+                            >
+                                <div className="flex gap-1">
+                                    {Array.from({ length: totalRequired }).map((_, i) => (
+                                        <motion.div
+                                            key={i}
+                                            className="h-0.5 w-4 rounded-full"
+                                            animate={{
+                                                backgroundColor: i < answeredCount ? 'rgba(139,92,246,0.7)' : 'rgba(68,64,60,0.5)',
+                                            }}
+                                            transition={{ duration: 0.3 }}
+                                        />
+                                    ))}
+                                </div>
+                                <span className="text-[10px] text-stone-600">{answeredCount} of {totalRequired} answered</span>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
-                <h1 className="text-xl font-serif font-bold text-stone-100 tracking-tight">Help us see you clearly</h1>
-                <p className="text-xs text-stone-500 mt-1">This makes your first reading specific to you</p>
             </motion.div>
 
             {/* Q1 */}
@@ -245,15 +328,15 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 </div>
             </div>
 
-            {/* Q2 — revealed after Q1 */}
+            {/* Q2 — revealed after Q1, with blur transition */}
             <AnimatePresence>
                 {(q1 || focusedQuestion >= 2) && (
                     <motion.div
                         key="q2"
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        initial={{ opacity: 0, height: 0, filter: 'blur(4px)' }}
+                        animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
+                        exit={{ opacity: 0, height: 0, x: -8, filter: 'blur(4px)' }}
+                        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
                         className="space-y-2 overflow-hidden"
                     >
                         <p className="text-xs font-medium text-stone-400 uppercase tracking-wider">Where do you feel it most?</p>
@@ -269,18 +352,20 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 )}
             </AnimatePresence>
 
-            {/* Q3 — revealed after Q2 */}
+            {/* Q3 — revealed after Q2, with blur transition */}
             <AnimatePresence>
                 {(q2 || focusedQuestion >= 3) && (
                     <motion.div
                         key="q3"
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        initial={{ opacity: 0, height: 0, filter: 'blur(4px)' }}
+                        animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
+                        exit={{ opacity: 0, height: 0, x: -8, filter: 'blur(4px)' }}
+                        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
                         className="space-y-2 overflow-hidden"
                     >
-                        <p className="text-xs font-medium text-stone-400 uppercase tracking-wider">What have you worked with before? <span className="normal-case text-stone-600">(pick all that apply)</span></p>
+                        <p className="text-xs font-medium text-stone-400 uppercase tracking-wider">
+                            What have you worked with before? <span className="normal-case text-stone-600">(pick all that apply)</span>
+                        </p>
                         <div className="space-y-1.5">
                             {Q3_OPTIONS.map((opt, i) => (
                                 <OptionButton key={opt.value} selected={q3.includes(opt.value)} onClick={() => toggleQ3(opt.value)} delay={i * 0.04}>
@@ -292,15 +377,15 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 )}
             </AnimatePresence>
 
-            {/* Free text — revealed after Q3 */}
+            {/* Free text — revealed after Q3, with blur transition */}
             <AnimatePresence>
                 {(q3.length > 0 || focusedQuestion >= 4) && (
                     <motion.div
                         key="freetext"
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        initial={{ opacity: 0, height: 0, filter: 'blur(4px)' }}
+                        animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
+                        exit={{ opacity: 0, height: 0, x: -8, filter: 'blur(4px)' }}
+                        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
                         className="space-y-2 overflow-hidden"
                     >
                         <div className="flex items-start justify-between">
@@ -311,12 +396,36 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                             <textarea
                                 ref={textAreaRef}
                                 value={freeText}
-                                onChange={e => setFreeText(e.target.value)}
+                                onChange={handleFreeTextChange}
                                 placeholder="This is what makes your reading specific to you…"
                                 rows={2}
                                 className="w-full bg-stone-900/60 border border-stone-700/60 rounded-xl px-4 py-3 text-sm text-stone-300 placeholder-stone-600 resize-none focus:outline-none focus:border-violet-400/50 focus:bg-stone-900/80 transition-all duration-200"
+                                style={{
+                                    boxShadow: undefined,
+                                }}
+                                onFocus={e => {
+                                    e.currentTarget.style.boxShadow = '0 0 16px rgba(139,92,246,0.12)';
+                                }}
+                                onBlur={e => {
+                                    e.currentTarget.style.boxShadow = '';
+                                }}
                             />
-                            {freeText && (
+                            {/* Character count — fades in on typing, fades out after pause */}
+                            <AnimatePresence>
+                                {freeText.length > 0 && charCountVisible && (
+                                    <motion.span
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        exit={{ opacity: 0 }}
+                                        transition={{ duration: 0.2 }}
+                                        className="absolute bottom-2 right-3 text-[10px] text-stone-600 pointer-events-none"
+                                    >
+                                        {freeText.length}
+                                    </motion.span>
+                                )}
+                            </AnimatePresence>
+                            {/* Persistent dot indicator when text present but count hidden */}
+                            {freeText && !charCountVisible && (
                                 <motion.div
                                     initial={{ opacity: 0, scale: 0.8 }}
                                     animate={{ opacity: 1, scale: 1 }}
@@ -338,21 +447,27 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 <button onClick={onSkip} className="text-xs text-stone-600 hover:text-stone-400 transition-colors">
                     Skip for now
                 </button>
-                <AnimatePresence>
-                    {canContinue && (
-                        <motion.button
-                            initial={{ opacity: 0, scale: 0.9, x: 8 }}
-                            animate={{ opacity: 1, scale: 1, x: 0 }}
-                            exit={{ opacity: 0, scale: 0.9 }}
-                            transition={{ duration: 0.25 }}
-                            onClick={() => onNext({ q1, q2, q3, freeText })}
-                            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/30 transition-all focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2 focus:ring-offset-stone-950"
+
+                {/* Spring-driven continue button */}
+                <animated.div style={continueSpring} className="pointer-events-none">
+                    <motion.button
+                        onClick={() => canContinue && onNext({ q1, q2, q3, freeText })}
+                        disabled={!canContinue}
+                        className="pointer-events-auto flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/30 transition-colors focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2 focus:ring-offset-stone-950 group"
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
+                    >
+                        Continue
+                        <motion.span
+                            className="inline-flex"
+                            animate={{ x: 0 }}
+                            whileHover={{ x: 3 }}
+                            transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                         >
-                            Continue
-                            <ChevronRight size={16} />
-                        </motion.button>
-                    )}
-                </AnimatePresence>
+                            <ArrowRight size={16} />
+                        </motion.span>
+                    </motion.button>
+                </animated.div>
             </div>
         </div>
     );
@@ -371,14 +486,12 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
         }
     }, []);
 
-    // Auto-focus next button for keyboard accessibility
     useEffect(() => {
         if (isOpen && nextButtonRef.current) {
             nextButtonRef.current.focus();
         }
     }, [isOpen, step]);
 
-    // Focus trap: keep Tab/Shift+Tab within the modal
     useEffect(() => {
         if (!isOpen) return;
         const handleTab = (e: KeyboardEvent) => {
@@ -420,7 +533,6 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
     };
 
     const handleIntakeComplete = async (intake: IntakeState) => {
-        // Save intake to Supabase preferences (fire-and-forget — doesn't block UX)
         updatePreferences({
             firstSessionIntake: {
                 whatBringsYouHere: intake.q1,
@@ -431,7 +543,6 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             },
         }).catch(() => { /* non-critical */ });
 
-        // Always persist to localStorage so anonymous users get the benefit too
         try {
             localStorage.setItem('aura-intake-data', JSON.stringify({
                 whatBringsYouHere: intake.q1,
@@ -610,13 +721,18 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                 {quadrantPaths.map((path) => (
                                     <motion.button
                                         key={path.wizardId}
-                                        whileHover={{ scale: 1.02 }}
-                                        whileTap={{ scale: 0.98 }}
+                                        whileHover={{
+                                            scale: 1.03,
+                                            y: -2,
+                                            boxShadow: `0 8px 24px ${path.hoverGlow}, 0 0 0 1px ${path.hoverGlow}`,
+                                        }}
+                                        whileTap={{ scale: 0.97 }}
+                                        transition={{ type: 'spring', stiffness: 400, damping: 24 }}
                                         onClick={() => {
                                             handleComplete();
                                             onStartWizard?.(path.wizardId);
                                         }}
-                                        className={`flex flex-col items-center gap-2 p-4 rounded-xl border text-left transition-all duration-200 ${path.bg} ${path.color}`}
+                                        className={`flex flex-col items-center gap-2 p-4 rounded-xl border text-left transition-colors duration-200 ${path.bg} ${path.color}`}
                                     >
                                         {path.icon}
                                         <span className="text-xs font-bold tracking-wide">{path.label}</span>
@@ -698,14 +814,22 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                 ))}
                             </div>
 
-                            <button
+                            <motion.button
                                 ref={nextButtonRef}
                                 onClick={handleNext}
-                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-stone-950 ${'buttonColor' in slide ? slide.buttonColor : ''}`}
+                                whileHover={{ scale: 1.03 }}
+                                whileTap={{ scale: 0.97 }}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-stone-950 ${'buttonColor' in slide ? slide.buttonColor : ''} group`}
                             >
                                 Continue
-                                <ChevronRight size={16} />
-                            </button>
+                                <motion.span
+                                    animate={{ x: 0 }}
+                                    whileHover={{ x: 3 }}
+                                    transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                                >
+                                    <ChevronRight size={16} />
+                                </motion.span>
+                            </motion.button>
                         </div>
                         </>
                     )}
