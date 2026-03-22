@@ -83,7 +83,10 @@ export default function RecommendationsTab({
 
   // First-session state
   const [missedFeedback, setMissedFeedback] = useState('');
-  const [missedSubmitted, setMissedSubmitted] = useState(false);
+  const [missedSubmitted, setMissedSubmitted] = useState(() => {
+    try { return !!JSON.parse(localStorage.getItem('aura-day1-portrait') || '{}').missedFeedback; }
+    catch { return false; }
+  });
   const missedRef = useRef<HTMLTextAreaElement>(null);
   const [textareaFocused, setTextareaFocused] = useState(false);
   const isFirstSession = integratedInsights.length <= 1;
@@ -414,15 +417,17 @@ export default function RecommendationsTab({
             )}
           </AnimatePresence>
 
-          {/* 3. Cross-Modal Pattern */}
-          <CrossModalPatternsSection
-            integratedInsights={integratedInsights}
-            allPractices={allPractices}
-            onAddPractice={handleAddPracticeToStack}
-          />
+          {/* 3. Cross-Modal Pattern — hidden on first session */}
+          {!isFirstSession && (
+            <CrossModalPatternsSection
+              integratedInsights={integratedInsights}
+              allPractices={allPractices}
+              onAddPractice={handleAddPracticeToStack}
+            />
+          )}
 
-          {/* 4. Recommended Next Steps */}
-          <section>
+          {/* 4–6 + Pattern-Based: hidden on first session — portrait is enough */}
+          {!isFirstSession && (<><section>
             <p className="text-xs uppercase tracking-widest text-slate-500 mb-5">Recommended Next Steps</p>
             <div className="space-y-4">
 
@@ -620,13 +625,14 @@ export default function RecommendationsTab({
           <p className="text-xs text-slate-600">
             Generated {new Date(intelligentGuidance.generatedAt).toLocaleString()} · cached 24 h
           </p>
+          </>)}
         </>
       )}
 
       <SectionDivider />
 
-      {/* Pattern-Based Recommendations */}
-      {pendingInsights.length > 0 && (
+      {/* Pattern-Based Recommendations — hidden on first session */}
+      {!isFirstSession && pendingInsights.length > 0 && (
         <section>
           <p className="text-xs uppercase tracking-widest text-slate-500 mb-5">Pattern-Based Recommendations</p>
           <VirtualizedInsightList
