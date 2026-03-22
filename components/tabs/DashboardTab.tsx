@@ -1,4 +1,4 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { FileText } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
@@ -16,41 +16,46 @@ interface DashboardTabProps {
 }
 
 export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab }: DashboardTabProps) {
-  const audioRef = React.useRef<HTMLAudioElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const hasPlayedRef = useRef(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [audioSource, setAudioSource] = useState<string | null>(null);
   const [show3DVisualization, setShow3DVisualization] = useState(false);
   const [showPDF, setShowPDF] = useState(false);
 
-  // Initialize audio on first interaction
-  const initAudio = () => {
-    if (!audioSource) {
-      setAudioSource("https://files.catbox.moe/kbn0ap.mp3");
-      // Use a timeout to ensure source is set before playing
-      setTimeout(() => {
-        if (audioRef.current) {
-          audioRef.current.play().catch(() => {
-            // Autoplay might still be blocked, but at least we tried after interaction
-          });
-          setIsPlaying(true);
-        }
-      }, 50);
+  // Play once on first click anywhere inside the dashboard container
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleFirstClick = () => {
+      if (hasPlayedRef.current) return;
+      hasPlayedRef.current = true;
+      const audio = audioRef.current;
+      if (!audio) return;
+      audio.volume = 0.25;
+      audio.play().then(() => setIsPlaying(true)).catch(() => {});
+    };
+
+    container.addEventListener('click', handleFirstClick);
+    return () => container.removeEventListener('click', handleFirstClick);
+  }, []);
+
+  // Manual pause/resume via bottom bar
+  const toggleAudio = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
     } else {
-      // Toggle play/pause if already initialized
-      if (audioRef.current) {
-        if (isPlaying) {
-          audioRef.current.pause();
-          setIsPlaying(false);
-        } else {
-          audioRef.current.play();
-          setIsPlaying(true);
-        }
-      }
+      audio.play().catch(() => {});
+      setIsPlaying(true);
     }
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-32 lg:pb-8">
+    <div ref={containerRef} className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-32 lg:pb-8">
       {/* Subtle background effect - background icon */}
       <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none animate-dash-spin" />
 
@@ -82,8 +87,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           type="button"
           className="animate-fade-in-up relative py-4 mb-4 cursor-pointer bg-transparent border-0 p-0 hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950 rounded-lg"
           style={{ animationDelay: '100ms' }}
-          onClick={initAudio}
-          aria-label={isPlaying ? "Pause ambient audio" : "Play ambient audio"}
+          aria-label="Dashboard icon"
         >
           {/* Subtle icon halo */}
           <div className="absolute inset-0 flex items-center justify-center -z-10 animate-icon-breathe">
@@ -214,18 +218,18 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
 
       </div>
 
-      {/* Background Audio - starts on interaction */}
+      {/* Background Audio */}
       <audio ref={audioRef} loop>
-        {audioSource && <source src={audioSource} type="audio/mpeg" />}
+        <source src="/ambient.mp3" type="audio/mpeg" />
       </audio>
 
-      {/* Pause Control Line - thin horizontal line at bottom */}
-      {audioSource && (
+      {/* Pause/resume bar — only visible once audio has started */}
+      {isPlaying !== false && hasPlayedRef.current && (
         <button
-          onClick={initAudio}
+          onClick={toggleAudio}
           className={`fixed bottom-0 left-0 right-0 h-1 transition-colors cursor-pointer z-40 ${isPlaying ? 'bg-accent/50' : 'bg-transparent hover:bg-white/10'}`}
-          title={isPlaying ? "Click to pause" : "Click to play"}
-          aria-label={isPlaying ? "Pause audio" : "Play audio"}
+          title={isPlaying ? "Click to pause" : "Click to resume"}
+          aria-label={isPlaying ? "Pause audio" : "Resume audio"}
         />
       )}
     </div>
