@@ -5,6 +5,7 @@ import WizardErrorBoundary from './shared/WizardErrorBoundary';
 const AXISWizard = lazy(() => import('./wizards/AXIS/AXISWizard')); // Fixed: Moved to lazy load
 const ThreeTwoOneWizard = lazy(() => import('./wizards/ThreeTwoOneWizard.tsx'));
 const IFSWizard = lazy(() => import('./wizards/IFSWizard'));
+const MourningFieldWizard = lazy(() => import('./wizards/MourningFieldWizard'));
 const BiasDetectiveWizard = lazy(() => import('./wizards/BiasDetectiveWizard.tsx'));
 const BiasFinderWizard = lazy(() => import('./wizards/BiasFinderWizard.tsx'));
 const SubjectObjectWizard = lazy(() => import('./wizards/SubjectObjectWizard.tsx'));
@@ -46,6 +47,7 @@ const ContemplativeInquiryWizard = lazy(() => import('./wizards/ContemplativeInq
 const InteroceptionWizard = lazy(() => import('./wizards/InteroceptionWizard.tsx'));
 const IntegralPracticeDesignerWizard = lazy(() => import('./wizards/IntegralPracticeDesignerWizard.tsx'));
 const UltimateConcernWizard = lazy(() => import('./wizards/UltimateConcernWizard.tsx'));
+const GenerativityMapWizard = lazy(() => import('./wizards/GenerativityMapWizard.tsx'));
 const CoherenceAuditWizard = lazy(() => import('./wizards/CoherenceAuditWizard.tsx'));
 const RelationalFieldMapper = lazy(() => import('./wizards/RelationalFieldMapper.tsx'));
 const LifeArchitectureWizard = lazy(() => import('./wizards/LifeArchitectureWizard.tsx'));
@@ -59,6 +61,8 @@ const RelationalPatternTracker = lazy(() => import('./wizards/RelationalPatternT
 const InterpretationLensWizard = lazy(() => import('./wizards/InterpretationLensWizard.tsx'));
 const DailyCheckinWizard = lazy(() => import('./wizards/DailyCheckinWizard.tsx'));
 const DefusionLabWizard = lazy(() => import('./wizards/DefusionLabWizard.tsx'));
+const EnneagramCompassWizard = lazy(() => import('./wizards/EnneagramCompassWizard.tsx'));
+const EpistemicCrucibleWizard = lazy(() => import('./wizards/EpistemicCrucibleWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -455,7 +459,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 />
               );
             case 'dbt-coach':
-              return <DBTCoachWizard onClose={() => navigateBack()} />;
+              return <DBTCoachWizard onClose={() => navigateBack()} userId={userId} />;
 
             case 'advaita':
               return (
@@ -509,6 +513,12 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
             case 'ultimate-concern':
               return (
                 <UltimateConcernWizard
+                  onClose={() => navigateBack()}
+                />
+              );
+            case 'generativity-map':
+              return (
+                <GenerativityMapWizard
                   onClose={() => navigateBack()}
                 />
               );
@@ -640,6 +650,31 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <DailyCheckinWizard
                   onClose={() => navigateBack()}
                   onSave={handlers.handleSaveDailyCheckin}
+                  userId={userId}
+                />
+              );
+            case 'enneagram-compass':
+              return (
+                <EnneagramCompassWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  userId={userId}
+                />
+              );
+            case 'epistemic-crucible':
+              return (
+                <EpistemicCrucibleWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  userId={userId}
+                />
+              );
+            case 'mourning-field':
+              return (
+                <MourningFieldWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  insightContext={insightContext}
                   userId={userId}
                 />
               );

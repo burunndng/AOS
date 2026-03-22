@@ -5,13 +5,15 @@
 
 import type { IntegratedInsight, AXISSession, AXISActivityType, AXISReflection, AXISConversationMessage, AXISSynthesisBrief, AXISAnchor, AXISMetaSynthesis } from '../types';
 import { callGrokThenAIJson } from './ai/aiCore';
-import { axisSynthesisSchema } from './ai/wizardSchemas';
+import { axisSynthesisSchema, axisInsightSchema } from './ai/wizardSchemas';
 import { wizardSessionService } from './wizardSessionService';
 import { z } from 'zod';
 import { readLatestSynthesis, writeLatestSynthesis } from './AXISStorage';
 
 export const AXIS_LATEST_SYNTHESIS_KEY = 'aura-axis-synthesis-latest';
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const AXIS_AI_INSIGHT_ENABLED = true; // flip to false to revert to sync path
 
 const ACTIVITY_LABELS: Record<AXISActivityType, string> = {
   'ai-conversation': 'AI Conversation',
@@ -28,13 +30,14 @@ const generateId = () =>
     : Math.random().toString(36).substring(2, 11);
 
 /**
- * Create an IntegratedInsight from an AXIS session reflection
+ * Sync fallback: create an IntegratedInsight from an AXIS session (no AI call).
+ * Used when AXIS_AI_INSIGHT_ENABLED is false, or as a base for the async path.
  */
-export function createAXISInsight(
+function createAXISInsightSync(
   session: AXISSession,
-  reflection: AXISReflection,
   userId: string,
-  authUserId?: string
+  authUserId?: string,
+  reflection?: AXISReflection
 ): IntegratedInsight {
   const activityLabel = ACTIVITY_LABELS[session.activityType];
 
@@ -43,11 +46,10 @@ export function createAXISInsight(
     `**Intention:** ${session.intention}`,
     session.successCriteria ? `**Success Criteria:** ${session.successCriteria}` : null,
     ``,
-    `**What stood out:**`,
-    reflection.salience,
-    reflection.delta ? `\n**What changed:**\n${reflection.delta}` : null,
-    reflection.residue ? `\n**What remains open:**\n${reflection.residue}` : null,
-    reflection.selfNoticing ? `\n**Self-noticing:**\n${reflection.selfNoticing}` : null,
+    reflection ? `**What stood out:**\n${reflection.salience}` : null,
+    reflection?.delta ? `\n**What changed:**\n${reflection.delta}` : null,
+    reflection?.residue ? `\n**What remains open:**\n${reflection.residue}` : null,
+    reflection?.selfNoticing ? `\n**Self-noticing:**\n${reflection.selfNoticing}` : null,
   ].filter(Boolean).join('\n');
 
   return {
@@ -56,15 +58,141 @@ export function createAXISInsight(
     mindToolSessionId: session.id,
     mindToolName: session.title,
     mindToolReport: reportParts,
-    mindToolShortSummary: reflection.salience.slice(0, 200),
+    mindToolShortSummary: (reflection?.salience ?? session.title).slice(0, 200),
     detectedPattern: session.title,
     suggestedShadowWork: [],
     suggestedNextSteps: [],
     dateCreated: new Date().toISOString(),
     status: 'pending',
-    generatedBy: 'user',
+    generatedBy: 'fallback',
     confidenceScore: 1.0,
   };
+}
+
+/**
+ * Generate an AI-powered IntegratedInsight from an AXIS session.
+ * Fires immediately after synthesis completes; reflection is merged in later if provided.
+ */
+export async function generateAXISInsight(
+  synthesisBrief: AXISSynthesisBrief | null,
+  session: AXISSession,
+  userId: string,
+  authUserId: string | undefined,
+  reflection?: AXISReflection
+): Promise<IntegratedInsight> {
+  // Sync path — feature flag off
+  if (!AXIS_AI_INSIGHT_ENABLED) {
+    return createAXISInsightSync(session, userId, authUserId, reflection);
+  }
+
+  const base = createAXISInsightSync(session, userId, authUserId, reflection);
+
+  try {
+    let prompt: string;
+    let isFallbackPrompt = false;
+
+    if (synthesisBrief) {
+      prompt = `You are analyzing an AXIS (AI-eXtended Integral Session) coaching session to extract developmental patterns.
+
+Session Topic: ${session.title}
+Intention: ${session.intention}
+Success Criteria: ${session.successCriteria || 'None specified'}
+
+Synthesis Brief:
+Key Insight: ${synthesisBrief.sessionFindings.keyInsight}
+User Patterns: ${Array.isArray(synthesisBrief.userPatterns) ? (synthesisBrief.userPatterns as string[]).join('; ') : [synthesisBrief.userPatterns?.coreDynamic, synthesisBrief.userPatterns?.typicalDefenses].filter(Boolean).join('; ')}
+Hypothesis to Test: ${synthesisBrief.nextSession.hypothesisToTest}
+Open Threads: ${synthesisBrief.openThreads.join('; ')}
+
+${reflection ? `User's own reflection:
+Salience: ${reflection.salience}
+Delta (what shifted): ${reflection.delta || 'Not provided'}
+Residue (what remains): ${reflection.residue || 'Not provided'}
+Self-noticing: ${reflection.selfNoticing || 'Not provided'}` : ''}
+
+Identify:
+1. detectedPattern: A specific psychological/developmental pattern evident in this session (not just the topic). Be concrete and behavioral. Max 300 chars.
+2. suggestedShadowWork: Up to 3 shadow work practices directly addressing patterns surfaced. Be specific, not generic.
+3. suggestedNextSteps: Up to 3 next steps based on the synthesis brief's open threads and hypothesis.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "detectedPattern": "Tendency to intellectualize emotional content as a defense against felt uncertainty",
+  "suggestedShadowWork": ["Notice when analysis replaces felt sense in body", "Journal on what 'not knowing' feels like somatically"],
+  "suggestedNextSteps": ["Test hypothesis: Does slowing down improve clarity?", "Bring one open thread to next session"]
+}`;
+    } else {
+      // No synthesis brief — use raw conversation + intention
+      isFallbackPrompt = true;
+      const lastMessages = (session.conversationHistory ?? []).slice(-10);
+      const transcript = lastMessages
+        .map(m => `${m.role === 'user' ? 'User' : 'AXIS'}: ${m.content}`)
+        .join('\n\n');
+
+      prompt = `You are analyzing an AXIS coaching session to extract developmental patterns.
+
+Session Topic: ${session.title}
+Intention: ${session.intention}
+
+${transcript ? `Recent conversation:\n${transcript}\n` : ''}
+
+${reflection ? `User's own reflection:
+Salience: ${reflection.salience}
+Delta (what shifted): ${reflection.delta || 'Not provided'}
+Residue (what remains): ${reflection.residue || 'Not provided'}` : ''}
+
+Identify:
+1. detectedPattern: A specific psychological/developmental pattern evident in this session. Be concrete and behavioral. Max 300 chars.
+2. suggestedShadowWork: Up to 3 shadow work practices. Be specific.
+3. suggestedNextSteps: Up to 3 next steps.
+
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
+{
+  "detectedPattern": "Tendency to intellectualize emotional content as a defense against felt uncertainty",
+  "suggestedShadowWork": ["Notice when analysis replaces felt sense in body", "Journal on what 'not knowing' feels like somatically"],
+  "suggestedNextSteps": ["Test hypothesis: Does slowing down improve clarity?", "Bring one open thread to next session"]
+}`;
+    }
+
+    const result = await callGrokThenAIJson('AXIS-insight', prompt, undefined, axisInsightSchema);
+
+    const keyInsight = synthesisBrief?.sessionFindings?.keyInsight || session.title;
+    // Last complete sentence within 200 chars
+    const shortSummaryRaw = keyInsight.slice(0, 200);
+    const lastPeriod = shortSummaryRaw.lastIndexOf('.');
+    const mindToolShortSummary = lastPeriod > 0 ? shortSummaryRaw.slice(0, lastPeriod + 1) : shortSummaryRaw;
+
+    const mindToolReport = synthesisBrief
+      ? `AXIS Session: ${session.title}\n\nKey Insight: ${synthesisBrief.sessionFindings.keyInsight}\nPatterns: ${[synthesisBrief.userPatterns?.coreDynamic].filter(Boolean).join(', ')}\nNext: ${synthesisBrief.nextSession.hypothesisToTest}`
+      : base.mindToolReport;
+
+    // Map AI string arrays to the IntegratedInsight object shape
+    const toInsightItems = (items: string[]) =>
+      items.map((text, i) => ({
+        practiceId: `axis-${i}`,
+        practiceName: text.slice(0, 60),
+        rationale: text,
+      }));
+
+    return {
+      ...base,
+      detectedPattern: result.detectedPattern,
+      suggestedShadowWork: toInsightItems(result.suggestedShadowWork),
+      suggestedNextSteps: toInsightItems(result.suggestedNextSteps),
+      mindToolShortSummary,
+      mindToolReport,
+      generatedBy: isFallbackPrompt ? 'ai-fallback' : 'ai',
+      confidenceScore: isFallbackPrompt ? 0.5 : 0.75,
+      status: 'pending',
+    };
+  } catch (err) {
+    console.error('[AXIS] generateAXISInsight AI call failed, using sync fallback:', err);
+    return {
+      ...base,
+      generatedBy: 'fallback',
+      status: 'pending',
+    };
+  }
 }
 
 export async function generateSynthesisBrief(
@@ -154,8 +282,23 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     'AXIS-synthesis',
     prompt,
     'qwen/qwen3-30b-a3b-instruct-2507', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
-    axisSynthesisSchema
+    axisSynthesisSchema,
+    undefined,
+    4000  // 8000 caused 400s on MiMo/Qwen — 4000 is within all model limits
   );
+
+  // Validate persistentCoreTruths accumulation — never remove prior truths
+  if (previousBrief?.persistentCoreTruths && previousBrief.persistentCoreTruths.length > 0) {
+    const priorTruthsSet = new Set(previousBrief.persistentCoreTruths.map(t => t.toLowerCase()));
+    const newTruthsSet = new Set(result.persistentCoreTruths.map(t => t.toLowerCase()));
+
+    const missingTruths = previousBrief.persistentCoreTruths.filter(t => !newTruthsSet.has(t.toLowerCase()));
+    if (missingTruths.length > 0) {
+      console.warn('[AXIS] persistentCoreTruths lost in synthesis:', missingTruths);
+      // Restore missing truths
+      result.persistentCoreTruths = [...new Set([...result.persistentCoreTruths, ...missingTruths])];
+    }
+  }
 
   return {
     userPatterns: result.userPatterns,

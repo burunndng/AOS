@@ -332,7 +332,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
             {integratedInsights.length === 0 && (
               <button
                 onClick={() => setActiveTab('browse')}
-                className="group relative btn-luminous font-bold py-3 px-8 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300 transform hover:scale-105 overflow-hidden"
+                className="group relative btn-luminous font-bold py-3 px-8 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300 hover:brightness-105 overflow-hidden"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
                 <span>Browse Practices</span>
@@ -424,7 +424,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
                                   e.stopPropagation();
                                   handleStartPractice(insight.id, sw.practiceId);
                                 }}
-                                className="ml-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:scale-105"
+                                className="ml-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg hover:brightness-105"
                                 style={{ boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)' }}
                               >
                                 <TransformativeArcIcon size={14} /> Start
@@ -453,7 +453,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
                                   e.stopPropagation();
                                   handleStartPractice(insight.id, step.practiceId);
                                 }}
-                                className="ml-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg transform hover:scale-105"
+                                className="ml-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300 flex items-center gap-1 shadow-md hover:shadow-lg hover:brightness-105"
                                 style={{ boxShadow: '0 4px 12px rgba(34, 197, 94, 0.3)' }}
                               >
                                 <TransformativeArcIcon size={14} /> Start

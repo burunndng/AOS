@@ -5,11 +5,11 @@ import { Practice } from '../../types.ts';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
 import { 
-  ChronolithIcon, 
-  VectorGateIcon, 
-  EngramArchiveIcon, 
-  FocusApertureIcon, 
-  DefusionPrismIcon, 
+  ChronolithIcon,
+  VectorGateIcon,
+  EngramArchiveIcon,
+  FocusApertureIcon,
+  DefusionPrismIcon,
   DecisionForkIcon,
   AOSArrowIcon,
   PolarityScaleIcon,
@@ -17,7 +17,8 @@ import {
   InquiryVortexIcon,
   StackArchitectIcon,
   DharmaLotusIcon,
-  PhaseWheelIcon
+  PhaseWheelIcon,
+  AstralCompassIcon
 } from '../visualizations/SacredGeometryIcons';
 
 interface MindToolsTabProps {
@@ -109,6 +110,12 @@ export default function MindToolsTab({
             onStart={() => setActiveWizard('immunity-to-change')}
           />
           <MindToolCard
+            icon={<AstralCompassIcon size={28} />}
+            title="Enneagram Compass"
+            description="Map your core motivational pattern through a structured, hypothesis-driven process. Leaves you with a provisional portrait and a targeted growth edge — not a label."
+            onStart={() => setActiveWizard('enneagram-compass')}
+          />
+          <MindToolCard
             icon={<EngramArchiveIcon size={28} />}
             title="Daily Integration Check-in"
             description="Close the insight-to-action loop. What did you notice? What did you enact? Audit your daily application of developmental insights."
@@ -144,7 +151,7 @@ export default function MindToolsTab({
               onClick={() => setShowAdvancedTools(!showAdvancedTools)}
               className="text-xs font-mono text-teal-500 hover:text-teal-400 transition-colors uppercase tracking-widest flex items-center gap-2"
             >
-              {showAdvancedTools ? 'Hide Archive' : 'Open Archive (9)'}
+              {showAdvancedTools ? 'Hide Archive' : 'Open Archive (10)'}
               {showAdvancedTools ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
           </div>
@@ -184,6 +191,7 @@ export default function MindToolsTab({
                 { id: 'bias', title: 'Bias Detective', desc: 'Diagnose bias in specific suboptimal decisions.' },
                 { id: 'examining-core-belief', title: 'Core Belief Inquiry', desc: 'Deep dive into limiting beliefs using CBT.' },
                 { id: '4-quadrant-catalyst', title: '4-Quadrant Catalyst', desc: 'Explore challenges across four dimensions.' },
+                { id: 'epistemic-crucible', title: 'Epistemic Crucible', desc: 'Stress-test a factual belief through evidence audit and steelman. Produces an insight ready for 4-Quadrant Catalyst.' },
                 { id: 'cobi4s', title: 'CoBi4s Database', desc: 'Interactive referential guide to biases.', url: 'https://burunndng.github.io/CoBi4s/' },
               ].map(tool => (
                 <button

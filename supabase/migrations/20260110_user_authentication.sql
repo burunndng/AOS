@@ -48,11 +48,12 @@ CREATE TRIGGER update_user_profiles_updated_at
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
-  INSERT INTO public.user_profiles (id, email, display_name)
+  INSERT INTO public.user_profiles (id, email, display_name, username)
   VALUES (
     NEW.id,
     NEW.email,
-    COALESCE(NEW.raw_user_meta_data->>'display_name', NEW.email)
+    COALESCE(NEW.raw_user_meta_data->>'display_name', NEW.email),
+    LOWER(REGEXP_REPLACE(COALESCE(NULLIF(TRIM(NEW.raw_user_meta_data->>'display_name'), ''), 'user_' || NEW.id::text), '[^a-zA-Z0-9]+', '_', 'g'))
   );
   RETURN NEW;
 END;

@@ -829,6 +829,11 @@ export default function AttachmentPracticeWizard({
             sessionSummary: `${attachmentProfile.primaryStyle} attachment pattern explored. Experiment: ${exp.experiment.slice(0, 100)}`,
             userId: '',
             availablePractices: [],
+            dataContext: {
+              totalSessions: 1,
+              sessionsInLastWeek: 1,
+              existingInsights: 0,
+            },
           });
           setFinalInsight(insight);
 
@@ -918,6 +923,11 @@ export default function AttachmentPracticeWizard({
           sessionSummary: `${attachmentProfile.primaryStyle} attachment pattern explored. Experiment: ${exp.experiment.slice(0, 100)}`,
           userId: '',
           availablePractices: [],
+          dataContext: {
+            totalSessions: 1,
+            sessionsInLastWeek: 1,
+            existingInsights: 0,
+          },
         });
         setFinalInsight(insight);
 

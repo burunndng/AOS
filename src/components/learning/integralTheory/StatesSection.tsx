@@ -203,9 +203,11 @@ export const StatesSection: React.FC<StatesProps> = ({ data }) => {
               <span>Trait</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              The goal isn't just to <em>visit</em> these states in meditation. It's to{' '}
-              <strong className="text-white">stabilize</strong> them—to make temporary states into
-              permanent traits. That's "waking up."
+              The goal isn't just to <em>visit</em> these states. It's to{' '}
+              <strong className="text-white">stabilize</strong> them—turning temporary glimpses into
+              stable traits. Repeated, disciplined exposure to higher states can help catalyze stage
+              development. But catalysis requires integration, not just repetition. That's why
+              meditation alone isn't enough—and why it matters.
             </p>
             <div className="flex items-center justify-center gap-4 pt-4">
               <div className="text-center">

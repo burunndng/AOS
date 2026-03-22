@@ -25,6 +25,7 @@ import {
 import type { DBTCoachMode, DBTCoachState, DBTMessage, DBTDiaryEntry, CopingWalletItem, DBTSkill } from '../../types';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
+import { generateInsightFromSession } from '../../services/insightGenerator';
 
 type Phase = 'consent' | 'mode-select' | 'chat' | 'sos' | 'diary' | 'urge-surf' | 'wallet' | 'integration' | 'handoff' | 'complete';
 type DiaryStep = 'emotions' | 'urges' | 'skills' | 'effectiveness' | 'notes' | 'review';
@@ -56,9 +57,10 @@ const PRESET_EMOTIONS = ['anger', 'fear', 'shame', 'sadness', 'joy', 'disgust', 
 
 interface DBTCoachWizardProps {
   onClose?: () => void;
+  userId?: string;
 }
 
-function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
+function DBTCoachWizard({ onClose, userId }: DBTCoachWizardProps) {
   const [phase, setPhase] = useState<Phase>('consent');
   const [state, setState] = useState<DBTCoachState | null>(null);
   const [userInput, setUserInput] = useState('');
@@ -269,6 +271,25 @@ function DBTCoachWizard({ onClose }: DBTCoachWizardProps) {
     setIntegrationNote('');
     setCrisisLevel('none');
     setPhase('integration');
+
+    // Fire-and-forget insight generation
+    if (userId && session.messages.length > 2) {
+      const userMessages = session.messages.filter(m => m.role === 'user').map(m => m.content);
+      const sessionReport = [
+        `DBT session mode: ${state.currentMode}`,
+        `Skills practiced: ${[...new Set(session.messages.filter(m => m.metadata?.skillTaught).map(m => m.metadata!.skillTaught!))].join(', ') || 'general support'}`,
+        `User reflections: ${userMessages.join(' | ')}`,
+      ].join('\n');
+      generateInsightFromSession({
+        wizardType: 'DBT Coach',
+        sessionId: session.id,
+        sessionName: `DBT Coach — ${state.currentMode} session`,
+        sessionReport,
+        sessionSummary: `DBT ${state.currentMode} session with ${userMessages.length} exchanges.`,
+        userId,
+        availablePractices: [],
+      }).catch(err => console.warn('[DBTCoach] Insight generation skipped:', err.message));
+    }
     setShowSudsBefore(false);
     setShowSudsAfter(false);
     setSudsBeforeSet(false);

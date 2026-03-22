@@ -1,5 +1,5 @@
 @import "tailwindcss";
-
+@import "./src/styles/tokens/void-tokens.css";
 @theme {
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --font-serif: 'Cormorant Garamond', serif;
@@ -292,6 +292,40 @@ html {
   animation: bounceSubtle 2s ease-in-out infinite;
 }
 
+@keyframes dash-spin {
+  from { transform: scale(2.5) rotate(0deg); }
+  to { transform: scale(2.5) rotate(360deg); }
+}
+
+@keyframes draw-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes icon-breathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.animate-dash-spin {
+  transform: scale(2.5);
+  animation: spinSlow 200s linear infinite;
+}
+
+.animate-draw-line-right {
+  transform-origin: right;
+  animation: draw-line 1.4s ease-out forwards;
+}
+
+.animate-draw-line-left {
+  transform-origin: left;
+  animation: draw-line 1.4s ease-out forwards;
+}
+
+.animate-icon-breathe {
+  animation: icon-breathe 8s cubic-bezier(0.45,0,0.55,1) infinite;
+}
+
 /* 3D Perspective Utilities */
 .perspective-1000 {
   perspective: 1000px;
@@ -348,6 +382,11 @@ h1, h2, h3, h4, h5, h6, .font-display {
   font-weight: 300;
   letter-spacing: -0.01em;
   line-height: 1.2;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .font-display {
@@ -361,7 +400,7 @@ code, pre, .font-mono {
 
 /* Atmospheric Backgrounds */
 .bg-cosmic {
-  background: linear-gradient(135deg, #0a0a0f 0%, #14141f 50%, #0f0a14 100%);
+  background: linear-gradient(135deg in oklch, oklch(0.06 0.01 270°) 0%, oklch(0.12 0.02 270°) 50%, oklch(0.08 0.01 300°) 100%);
   background-attachment: fixed;
 }
 
@@ -504,7 +543,7 @@ code, pre, .font-mono {
   --bg-deep: #0a0a0f;
   --bg-elevated: #14141f;
   --bg-card: #1a1a24;
-  --border-base: rgba(64, 64, 64, 0.3);
+  --border-base: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(115, 115, 115, 0.5);
 
   /* Mind Module - Cyan/Blue (Clarity) */
@@ -529,11 +568,11 @@ code, pre, .font-mono {
   --body-border-hover: rgba(251, 146, 60, 0.6);
 
   /* Spirit Module - Gold/Teal (Transcendence) */
-  --spirit-primary: #facc15;
+  --spirit-primary: #d4a90e;
   --spirit-secondary: #14b8a6;
-  --spirit-glow: rgba(250, 204, 21, 0.25);
-  --spirit-border: rgba(250, 204, 21, 0.3);
-  --spirit-border-hover: rgba(250, 204, 21, 0.6);
+  --spirit-glow: rgba(212, 169, 14, 0.25);
+  --spirit-border: rgba(212, 169, 14, 0.3);
+  --spirit-border-hover: rgba(212, 169, 14, 0.6);
 }
 
 /* Card with Module-Specific Accent Colors */
@@ -621,6 +660,32 @@ code, pre, .font-mono {
   border-color: var(--mind-border-hover);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9), 0 0 32px var(--mind-glow);
   transform: translateY(-3px);
+}
+
+/* Module Inner Glow Utilities */
+.glow-mind {
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.15), inset 0 0 16px rgba(245, 158, 11, 0.06);
+}
+.glow-mind:hover {
+  box-shadow: 0 0 40px rgba(245, 158, 11, 0.25), inset 0 0 24px rgba(245, 158, 11, 0.10);
+}
+.glow-body {
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.15), inset 0 0 16px rgba(16, 185, 129, 0.06);
+}
+.glow-body:hover {
+  box-shadow: 0 0 40px rgba(16, 185, 129, 0.25), inset 0 0 24px rgba(16, 185, 129, 0.10);
+}
+.glow-shadow {
+  box-shadow: 0 0 24px rgba(192, 132, 252, 0.15), inset 0 0 16px rgba(192, 132, 252, 0.06);
+}
+.glow-shadow:hover {
+  box-shadow: 0 0 40px rgba(192, 132, 252, 0.25), inset 0 0 24px rgba(192, 132, 252, 0.10);
+}
+.glow-spirit {
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.15), inset 0 0 16px rgba(45, 212, 191, 0.06);
+}
+.glow-spirit:hover {
+  box-shadow: 0 0 40px rgba(45, 212, 191, 0.25), inset 0 0 24px rgba(45, 212, 191, 0.10);
 }
 
 /* Touch Target Utilities - WCAG 2.1 AA Compliance */

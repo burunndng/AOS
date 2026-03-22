@@ -99,7 +99,9 @@ function isMindModality(mindToolType: string | undefined | null): boolean {
     'interpretation',
     'Examining Core Belief',
     'Core Belief',
-    'Defusion'
+    'Defusion',
+    'Daily Integration',
+    'Epistemic Crucible',
   ];
   return mindKeywords.some(keyword => mindToolType.includes(keyword));
 }
@@ -120,6 +122,7 @@ function isSpiritModality(mindToolType: string | undefined | null): boolean {
     'Practice Designer',
     'Therapy Style',
     'Sexology',
+    'Generativity Map',
   ];
   return spiritKeywords.some(keyword => mindToolType.includes(keyword));
 }
@@ -140,6 +143,8 @@ function isShadowModality(mindToolType: string | undefined | null): boolean {
     'Psychedelic',
     'Cultural Shadow',
     'Blueprint',
+    'Mourning Field',
+    'grief',
   ];
   return shadowKeywords.some(keyword => mindToolType.includes(keyword));
 }

@@ -11,7 +11,9 @@ import React, { useState, useEffect, useCallback, memo } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
-import { callGrokThenAIJson } from '../../services/ai/aiCore';
+import { useAuth } from '../../contexts/AuthContext';
+import { callInceptionMercuryJson } from '../../services/ai/aiCore';
+import { wizardSessionService } from '../../services/wizardSessionService';
 import VoidEclipseIcon from '../visualizations/SacredGeometryIcons/VoidEclipseIcon';
 import {
   qualityExtractionSchema,
@@ -302,6 +304,7 @@ interface GoldenShadowWizardProps {
 
 export default function GoldenShadowWizard({ onClose }: GoldenShadowWizardProps) {
   const { setIntegratedInsights } = useInsightsContext();
+  const { user } = useAuth();
 
   // Draft persistence
   const [draft, updateDraft, , clearDraft] = useWizardDraft<GoldenShadowSession>(
@@ -453,10 +456,9 @@ What the user admires about them: ${draft.admiredDescription}
   ]
 }`;
 
-      const result = await callGrokThenAIJson<QualityExtraction>(
+      const result = await callInceptionMercuryJson<QualityExtraction>(
         'GoldenShadowWizard.extractGoldenQualities',
         prompt,
-        'qwen-fallback-default',
         qualityExtractionSchema
       );
 
@@ -509,10 +511,9 @@ Probing answer context: ${draft.probingAnswers}
   "attributionPattern": "Crediting external factors for successes while internalising failures as personal deficits."
 }`;
 
-      const result = await callGrokThenAIJson<GoldenShadowAnalysis>(
+      const result = await callInceptionMercuryJson<GoldenShadowAnalysis>(
         'GoldenShadowWizard.analyzeGoldenResistance',
         prompt,
-        'qwen-fallback-default',
         goldenShadowAnalysisSchema
       );
 
@@ -564,10 +565,9 @@ Design ONE small, concrete behavioural experiment they can run this week.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
-      const result = await callGrokThenAIJson<BehavioralExperiment>(
+      const result = await callInceptionMercuryJson<BehavioralExperiment>(
         'GoldenShadowWizard.generateExperiment',
         prompt,
-        'qwen-fallback-default',
         behavioralExperimentSchema
       );
 
@@ -648,12 +648,19 @@ Note: Include 1-3 items in suggestedShadowWork and suggestedNextSteps. Use pract
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
-      const raw = await callGrokThenAIJson(
+      const raw = await callInceptionMercuryJson<any>(
         'GoldenShadowWizard.generateInsight',
         prompt,
-        'qwen-fallback-default',
         wizardInsightSchema
       );
+
+      // Calibrate confidence based on session history count
+      let sessionCount = 0;
+      try {
+        const raw2 = localStorage.getItem(HISTORY_KEY);
+        if (raw2) sessionCount = (JSON.parse(raw2) as GoldenShadowSession[]).length;
+      } catch { /* ignore */ }
+      const confidenceScore = Math.min(0.85, 0.6 + sessionCount * 0.05);
 
       const insight: IntegratedInsight = {
         id: `golden-shadow-insight-${Date.now()}`,
@@ -665,6 +672,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
         detectedPattern: raw.detectedPattern,
         suggestedShadowWork: raw.suggestedShadowWork,
         suggestedNextSteps: raw.suggestedNextSteps,
+        confidenceScore,
         dateCreated: new Date().toISOString(),
         status: 'pending',
         generatedBy: 'grok',
@@ -780,6 +788,21 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
         setIntegratedInsights((prev) => [...prev, insight]);
         updateDraft({ linkedInsightId: insight.id, completedAt: new Date().toISOString() });
         saveToHistory({ ...draft, linkedInsightId: insight.id, completedAt: new Date().toISOString() });
+
+        // Persist session to Supabase
+        if (user?.id) {
+          try {
+            await wizardSessionService.saveSession({
+              user_id: user.id,
+              session_id: draft.id,
+              type: 'golden_shadow',
+              content: draft,
+              created_at: draft.dateStarted,
+            });
+          } catch (error) {
+            console.error('[GoldenShadowWizard] Failed to save session:', error);
+          }
+        }
       }
       return;
     }

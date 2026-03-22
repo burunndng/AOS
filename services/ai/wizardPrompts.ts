@@ -45,8 +45,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 {
   "assessedState": "gross",
   "stabilityScore": 0.6,
-  "developmentalEdge": "50-300 char description of what to work on next",
-  "nextPracticeSuggestion": "50-200 char specific practice recommendation",
+  "developmentalEdge": "Deepen your capacity to hold witnessing awareness without immediately labeling or narrating what arises.",
+  "nextPracticeSuggestion": "Practice 10 minutes of silent sitting daily, noting when the witness dissolves into thought.",
   "suggestedAdjustment": "gross",
   "calibrationNote": "optional explanation if assessed state differs from selected track"
 }

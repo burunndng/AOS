@@ -31,7 +31,6 @@ import {
     QuaternityIcon,
     AnkhIcon,
     EyeOfHorusIcon,
-    SealedDocumentIcon,
     EndlessKnotIcon,
     HendecagramIcon,
     MandalaIcon,
@@ -44,6 +43,7 @@ import {
 } from './SacredNavIcons';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 import { useIsMobile } from '../../hooks/useResponsive';
+import LanguageSelector from './LanguageSelector';
 
 interface NavSidebarProps {
     activeTab: ActiveTab;
@@ -56,6 +56,8 @@ interface NavSidebarProps {
     hasUnlockedFlabbergaster?: boolean;
     isOpen?: boolean; // External control for mobile drawer
     onToggle?: () => void; // External toggle handler
+    isAdmin?: boolean;
+    onOpenAdmin?: () => void;
 }
 
 // Map section headers to their hub tab IDs (matching mobile bottom nav structure)
@@ -74,7 +76,7 @@ export const navItems = [
 
     // 2. Start Here (Onboarding)
     { id: 'journey', label: 'The Journey', icon: LabyrinthIcon, group: 'Start Here' },
-    { id: 'quiz', label: 'ILP Graph Quiz', icon: OctagramIcon, group: 'Start Here' },
+    { id: 'quiz', label: 'ILP Quiz', icon: OctagramIcon, group: 'Start Here' },
     { id: 'tool-guide', label: 'Tool Guide', icon: CompassRoseIcon, group: 'Start Here' },
 
     // 3. Practice (Daily Actions)
@@ -93,9 +95,8 @@ export const navItems = [
     // 5. Insights & Analysis
     { id: 'aqal', label: 'AQAL Report', icon: QuaternityIcon, group: 'Insights & Analysis' },
     { id: 'my-insights', label: 'My Insights', icon: LotusIcon, group: 'Insights & Analysis' },
-    { id: 'recommendations', label: 'Recommendations', icon: EyeOfHorusIcon, group: 'Insights & Analysis' },
+    { id: 'insights-hub', label: 'Analysis', icon: EyeOfHorusIcon, group: 'Insights & Analysis' },
     { id: 'forum', label: 'Community Forum', icon: FlowerOfLifeIcon, group: 'Insights & Analysis' },
-    { id: 'print-report', label: 'Print Report', icon: SealedDocumentIcon, group: 'Insights & Analysis' },
 
     // 6. Theory & Knowledge (Reference)
     { id: 'framework-encyclopedia', label: 'Framework Encyclopedia', icon: EndlessKnotIcon, group: 'Theory & Knowledge' },
@@ -318,7 +319,7 @@ const NavGroup: React.FC<NavGroupProps> = ({ group, items, isCollapsed, onToggle
 };
 
 
-export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport, onImport, onReset, onSummonFlabbergaster, hasUnlockedFlabbergaster = false, isOpen, onToggle }: NavSidebarProps) {
+export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignIn, onExport, onImport, onReset, onSummonFlabbergaster, hasUnlockedFlabbergaster = false, isOpen, onToggle, isAdmin, onOpenAdmin }: NavSidebarProps) {
     const [clickCount, setClickCount] = React.useState(0);
     const clickTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
@@ -540,6 +541,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                             background: 'linear-gradient(135deg, rgba(50,40,60,0.2), rgba(40,50,60,0.1))',
                             border: '1px solid rgba(192,132,252,0.12)'
                         }}>
+                            <LanguageSelector />
                             <button
                                 onClick={onExport}
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-amber-300 hover:bg-amber-900/20 hover:border hover:border-amber-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
@@ -567,6 +569,19 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                             {/* Auth Profile Menu */}
                             <UserProfileMenu />
+
+                            {/* Admin Panel — only visible to admins */}
+                            {isAdmin && onOpenAdmin && (
+                                <button
+                                    onClick={() => { onOpenAdmin(); setIsMobileMenuOpen(false); }}
+                                    className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-red-400 hover:text-red-300 hover:bg-red-900/20 hover:border hover:border-red-500/40 transition-all duration-500 group touch-target"
+                                    style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)', backdropFilter: 'blur(8px)' }}
+                                >
+                                    <span className="text-base leading-none">⚙️</span>
+                                    <span>Admin Panel</span>
+                                    <span className="ml-auto w-2 h-2 bg-red-500 rounded-full flex-shrink-0" />
+                                </button>
+                            )}
 
                             <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-purple-500/10">
                                 <button onClick={() => setIsTermsOpen(true)} className="text-xs uppercase tracking-wider text-neutral-400 hover:text-neutral-200 transition-colors flex items-center gap-1 min-h-[44px] min-w-[44px] px-2 justify-center">
@@ -672,6 +687,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     background: 'linear-gradient(135deg, rgba(50,40,60,0.2), rgba(40,50,60,0.1))',
                     border: '1px solid rgba(192,132,252,0.12)'
                 }}>
+                    <LanguageSelector />
                     <button
                         onClick={onExport}
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-amber-300 hover:bg-amber-900/20 hover:border hover:border-amber-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"

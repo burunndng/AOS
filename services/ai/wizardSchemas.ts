@@ -145,22 +145,39 @@ export const relationalMomentSchema = z.object({
 });
 
 // ============================================================================
+// AXIS Insight Schema
+// ============================================================================
+
+export const axisInsightSchema = z.object({
+  detectedPattern: z.string().max(300),
+  suggestedShadowWork: z.array(z.string().max(200)).max(3),
+  suggestedNextSteps: z.array(z.string().max(200)).max(3),
+});
+
+// ============================================================================
 // Moral Reasoning Wizard Schemas
 // ============================================================================
 
 export const moralDilemmaSchema = z.object({
-  scenario: z.string().min(100).max(600),
-  domain: z.enum(['justice', 'care', 'honesty', 'loyalty', 'sanctity', 'liberty']),
-  probeQuestions: z.array(z.string()).min(3).max(5),
+  scenario: z.string().min(1),
+  domainTag: z.string().min(1),
+  stakeholders: z.array(z.string()).min(2),
+  coreConflict: z.string().min(1),
+  probe: z.string().min(1),
+  keyStakeholder: z.string().min(1),
 });
 
 export const moralAnalysisSchema = z.object({
-  dominantStage: z.string().min(50).max(200), // Descriptive string, NOT a stage number
-  structureDescription: z.string().min(200).max(500),
-  reasoningIndicators: z.array(z.string()).min(3).max(6),
-  justiceCarBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice, 0 = balanced
-  blindSpots: z.array(z.string()).min(0).max(3),
-  stretchExercise: z.string().min(100).max(400),
+  dominantStage: z.string().min(1), // Descriptive string, NEVER a number
+  structureDescription: z.string().min(1),
+  reasoningIndicators: z.array(z.string()).min(1),
+  justiceCareBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice
+  blindSpots: z.array(z.string()).min(1),
+  stretchExercise: z.string().min(1),
+  stretchRationale: z.string().min(1),
+  crossSituationalPattern: z.string().min(1),
+  perspectiveTakingScore: z.number().min(0).max(1),
+  perspectiveTakingNotes: z.string().min(1),
 });
 
 // ============================================================================
@@ -183,19 +200,52 @@ export type ContextAIRootCause = z.infer<typeof contextAIRootCauseSchema>;
 // ============================================================================
 
 export const interoceptionExerciseSchema = z.object({
-  exerciseType: z.string().min(20).max(100),
-  instructions: z.string().min(100).max(400),
-  targetRegions: z.array(z.string()).min(1).max(4),
-  difficulty: z.number().min(1).max(10),
+  title: z.string(),
+  duration: z.number().int().min(1).max(30),
+  difficulty: z.number().int().min(1).max(5),
+  instructions: z.string(),
+  targetRegions: z.array(z.string()).min(1).max(8),
+  focusPrompt: z.string(),
 });
 
 export const interoceptionFeedbackSchema = z.object({
-  granularityScore: z.number().min(0).max(1),
-  feedbackText: z.string().min(100).max(400),
+  granularityScore: z.number().min(0).max(10),
+  feedbackText: z.string(),
+  strengthAreas: z.array(z.string()),
+  growthAreas: z.array(z.string()),
   crossModalInsight: z.string().optional(),
-  vocabularyStrengths: z.array(z.string()).min(0).max(3),
-  vocabularyGaps: z.array(z.string()).min(0).max(3),
 });
+
+// ============================================================================
+// Memory Reconsolidation Wizard Schemas
+// ============================================================================
+
+export const memoryReconBeliefAnalysisSchema = z.object({
+  reflection: z.string(),
+  coreTheme: z.string(),
+  gentleChallenge: z.string(),
+});
+
+export const memoryReconContradictionSchema = z.object({
+  amplifiedTruth: z.string(),
+  somaticCue: z.string(),
+  flexibilityObservation: z.string(),
+});
+
+export const memoryReconSynthesisSchema = z.object({
+  shiftAnalysis: z.string(),
+  contradictionInsight: z.string(),
+  processReflection: z.string(),
+  weeklyPractice: z.string(),
+  routing: z.object({
+    domain: z.string(),
+    intensity: z.string(),
+  }),
+});
+
+export type MemoryReconBeliefAnalysis = z.infer<typeof memoryReconBeliefAnalysisSchema>;
+export type MemoryReconContradiction = z.infer<typeof memoryReconContradictionSchema>;
+export type MemoryReconSynthesis = z.infer<typeof memoryReconSynthesisSchema>;
 
 // ============================================================================
 // Ultimate Concern Wizard Schemas
@@ -386,12 +436,49 @@ export type RelationalFieldShadow = z.infer<typeof relationalFieldShadowSchema>;
 // ============================================================================
 
 export const architectureAuditSchema = z.object({
-  primaryValueGaps: z.array(z.string()),
-  energyDrains: z.array(z.string()),
-  energySources: z.array(z.string()),
-  habitLoops: z.array(z.object({ trigger: z.string(), behavior: z.string(), reward: z.string() })),
-  redesignTargets: z.array(z.string()),
-  practiceStackAlignment: z.array(z.object({ practiceId: z.string(), supported: z.boolean(), note: z.string() })),
+  valueBehaviorGaps: z.array(z.object({
+    value: z.string(),
+    contradiction: z.string(),
+    severity: z.enum(['high', 'medium', 'low']),
+  })),
+  energyArchitecture: z.object({
+    primaryDrains: z.array(z.string()),
+    primarySources: z.array(z.string()),
+    chronotypeAlignment: z.string(),
+    overallAssessment: z.string(),
+  }),
+  timeRedesign: z.array(z.object({
+    domain: z.string(),
+    currentHours: z.number(),
+    recommendedHours: z.number(),
+    rationale: z.string(),
+  })),
+  roleClarity: z.array(z.object({
+    role: z.string(),
+    recommendation: z.enum(['reinvest', 'renegotiate', 'release', 'honor']),
+    note: z.string(),
+  })),
+  environmentChanges: z.array(z.object({
+    change: z.string(),
+    impactLevel: z.enum(['high', 'medium', 'low']),
+    implementation: z.string(),
+  })),
+  frictionDissolution: z.array(z.object({
+    friction: z.string(),
+    intervention: z.string(),
+  })),
+  redesignStack: z.array(z.object({
+    change: z.string(),
+    priority: z.number(),
+    timeframe: z.string(),
+    successIndicator: z.string(),
+  })),
+  practiceStackAlignment: z.array(z.object({
+    practiceId: z.string(),
+    supported: z.boolean(),
+    note: z.string(),
+  })),
+  closingReflection: z.string(),
 });
 export type ArchitectureAudit = z.infer<typeof architectureAuditSchema>;
 
@@ -439,11 +526,11 @@ export const keganScoringSchema = z.object({
   ]),
   numericScore: z.number().min(2.0).max(5.0),
   subjectObjectMap: z.object({
-    subjectTo: z.string().min(20).max(300),
-    objectTo: z.string().min(20).max(300),
+    subjectTo: z.string().min(20).max(600),
+    objectTo: z.string().min(20).max(600),
   }),
-  domainSplit: z.string().min(30).max(600),
-  growthEdge: z.string().min(30).max(800),
+  domainSplit: z.string().min(30).max(800),
+  growthEdge: z.string().min(30).max(1000),
 });
 
 export type KeganScoringResult = z.infer<typeof keganScoringSchema>;
@@ -614,4 +701,18 @@ export const defusionPatternObservationSchema = z.object({
     .describe('A brief, non-evaluative observation about how the user\'s relationship with sticky thoughts is evolving.'),
 });
 export type DefusionPatternObservation = z.infer<typeof defusionPatternObservationSchema>;
+
+// ============================================================================
+// Generativity Map Wizard Schemas
+// ============================================================================
+
+export const generativityPortraitSchema = z.object({
+  para1: z.string().min(60).max(400)
+    .describe('Who this person has become through what they have lived. Use their own words and earned wisdom statements. Grounded — not inflated.'),
+  para2: z.string().min(60).max(400)
+    .describe('The specific form their contribution takes. Reference the contribution forms they chose. Concrete and specific.'),
+  para3: z.string().min(60).max(400)
+    .describe('Who needs what they carry — the beneficiary of their contribution. Written in second person.'),
+});
+export type GenerativityPortrait = z.infer<typeof generativityPortraitSchema>;
 

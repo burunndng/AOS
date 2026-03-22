@@ -68,12 +68,19 @@ export default function KeganAssessmentWizard({
 
   const [interpretation, setInterpretation] = useState<KeganInterpretation | null>(() => {
     if (!session?.overallInterpretation) return null;
+    const oi = session.overallInterpretation;
     return {
-      centerOfGravityLabel: (session.overallInterpretation.centerOfGravityLabel ?? 'The Socialized Mind') as KeganInterpretation['centerOfGravityLabel'],
-      numericScore: session.overallInterpretation.numericScore ?? 3.0,
-      subjectObjectMap: session.overallInterpretation.subjectObjectMap ?? { subjectTo: '', objectTo: '' },
-      domainSplit: session.overallInterpretation.domainSplit ?? '',
-      growthEdge: session.overallInterpretation.growthEdge ?? '',
+      centerOfGravityLabel: (oi.centerOfGravityLabel ?? 'The Socialized Mind') as KeganInterpretation['centerOfGravityLabel'],
+      numericScore: oi.numericScore ?? 3.0,
+      confidenceLevel: (oi.confidenceLevel ?? 'insufficient_data') as KeganInterpretation['confidenceLevel'],
+      subjectObjectMap: oi.subjectObjectMap ?? { subjectTo: '', objectTo: '' },
+      domainVariation: oi.domainVariation == null ? '' : typeof oi.domainVariation === 'string' ? oi.domainVariation : JSON.stringify(oi.domainVariation),
+      consolidationStrengths: oi.consolidationStrengths ?? '',
+      growthFrontier: oi.growthFrontier ?? '',
+      tightness: oi.tightness ?? '',
+      practiceRecommendation: oi.practiceRecommendation ?? { storyReference: '', practice: '', observation: '' },
+      domainSplit: oi.domainSplit ?? '',
+      growthEdge: oi.growthEdge ?? '',
     };
   });
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
@@ -102,14 +109,14 @@ export default function KeganAssessmentWizard({
     if (forcedChoiceIndex < KEGAN_FORCED_CHOICE_QUESTIONS.length - 1) {
       setForcedChoiceIndex(forcedChoiceIndex + 1);
     } else {
-      setStep('MAGIC_SETUP');
+      setStep('DILEMMA_INPUT');
     }
   }, [forcedChoiceIndex, forcedChoiceAnswers]);
 
   // ── Dilemma options ────────────────────────────────────────────────────────
 
   const handleDilemmaSubmit = useCallback(async () => {
-    if (!dilemmaInput.trim()) return;
+    if (!dilemmaInput.trim() || loadingOptions) return;
     setLoadingOptions(true);
     try {
       const opts = await generateKeganDilemmaOptions(dilemmaInput.trim());
@@ -117,7 +124,7 @@ export default function KeganAssessmentWizard({
     } finally {
       setLoadingOptions(false);
     }
-  }, [dilemmaInput]);
+  }, [dilemmaInput, loadingOptions]);
 
   const handleOptionSelect = useCallback(async (idx: number) => {
     setSelectedOptionIndex(idx);
@@ -262,6 +269,24 @@ export default function KeganAssessmentWizard({
     );
   }
 
+  // Fallback: if forced choice step but no current question, show error
+  if (step === 'FORCED_CHOICE' && !currentQ) {
+    console.error('Forced choice question not found at index:', forcedChoiceIndex);
+    return (
+      <div className="fixed inset-0 bg-stone-950/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="bg-stone-900 border border-stone-700/50 rounded-2xl w-full max-w-2xl p-6 text-center space-y-4">
+          <p className="text-stone-300">An error occurred loading the assessment. Please close and try again.</p>
+          <button
+            onClick={onClose}
+            className="w-full bg-amber-700/80 hover:bg-amber-600/80 text-amber-100 font-medium py-3 px-6 rounded-xl transition-colors min-h-[44px]"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 bg-stone-950/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-stone-900 border border-stone-700/50 rounded-2xl w-full max-w-2xl max-h-[90dvh] overflow-y-auto">
@@ -356,7 +381,7 @@ export default function KeganAssessmentWizard({
           )}
 
           {/* ── MAGIC SETUP ──────────────────────────────────────────────── */}
-          {step === 'MAGIC_SETUP' && (
+          {step === 'DILEMMA_INPUT' && (
             <div className="space-y-6">
               <div className="space-y-2">
                 <h3 className="font-serif text-base text-stone-200">Bring a real dilemma</h3>

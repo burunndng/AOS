@@ -24,6 +24,9 @@ export const PRIMARY_MODELS = {
 
   /** DeepSeek V3.2 - Used in DBT Coach */
   DEEPSEEK_V3_2: 'deepseek-v3.2@preset/32exp',
+
+  /** Inception Mercury 2 - Used for slow multi-step wizards */
+  INCEPTION_MERCURY_2: 'inception/mercury-2',
 } as const;
 
 /**

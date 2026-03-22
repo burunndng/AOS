@@ -1,14 +1,13 @@
 // services/ai/aiCore.ts
 // Core LLM functions extracted from aiService.ts
-// Primary: Grok 4.1 via /api/openrouter-proxy
-// Fallback: Qwen 3 30B Instruct via /api/openrouter-proxy
+// All LLM calls route through /api/openrouter-proxy (server-side key, never exposed to browser)
 import { z } from 'zod';
 import { ErrorHandler } from '../../.claude/lib/errorHandler';
 import { safeJsonParse } from '../../.claude/lib/safeJson';
 import { executeWithFallback } from '../../utils/modelFallback';
 import { PRIMARY_MODELS, FALLBACK_MODELS } from '../../config/modelConfig';
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const PROXY_URL = '/api/openrouter-proxy';
 const AI_TIMEOUT_MS = 30_000;
 
 /** fetch with 30s timeout — prevents hung AI requests */
@@ -32,20 +31,12 @@ async function fetchWithTimeout(url: string, options: RequestInit): Promise<Resp
  */
 export async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(OPENROUTER_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: PRIMARY_MODELS.GPT_OSS_120B_EXACTO,
-        messages: [
-          {
-            role: 'user',
-            content: prompt
-          }
-        ],
+        messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,
         provider: { sort: "throughput" }
@@ -69,20 +60,12 @@ export async function callOpenRouterFallback(prompt: string, maxTokens: number =
  */
 export async function callOpenRouterGPTOssNitro(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(OPENROUTER_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: PRIMARY_MODELS.GPT_OSS_120B_NITRO,
-        messages: [
-          {
-            role: 'user',
-            content: prompt
-          }
-        ],
+        messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,
         provider: { sort: "throughput" }
@@ -97,6 +80,52 @@ export async function callOpenRouterGPTOssNitro(prompt: string, maxTokens: numbe
     return data.choices[0]?.message?.content || '';
   } catch (error) {
     throw new Error(`GPT OSS Nitro failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * JSON schema call using Inception Mercury 2 as primary, Grok → MiMo as fallback
+ * Used for slow multi-step wizards (GoldenShadow, MemoryRecon, Interoception, ContextAIRootCause, Chronobiology)
+ */
+export async function callInceptionMercuryJson<T>(
+  wizardName: string,
+  prompt: string,
+  responseSchema?: z.ZodSchema<T>
+): Promise<T> {
+  const parseAndValidate = (text: string, source: string): T => {
+    const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
+    if (!parsed) throw new Error(`${source} JSON parsing failed`);
+
+    if (responseSchema) {
+      const result = responseSchema.safeParse(parsed);
+      if (!result.success) {
+        console.error(`[AI] ${source} validation failed for ${wizardName}:`, result.error);
+        throw new Error(`${source} schema validation failed`);
+      }
+      return result.data;
+    }
+    return parsed as T;
+  };
+
+  try {
+    const mercuryResponse = await callProxyWithProviderConfig(PRIMARY_MODELS.INCEPTION_MERCURY_2, prompt, 2000, !!responseSchema);
+    return parseAndValidate(mercuryResponse, 'InceptionMercury2');
+  } catch (mercuryError) {
+    console.warn(`[AI] Inception Mercury 2 failed for ${wizardName}, falling back to Grok:`, mercuryError);
+    try {
+      const grokResponse = await callProxyWithProviderConfig(PRIMARY_MODELS.GROK_4_1_FAST, prompt, 2000, !!responseSchema);
+      return parseAndValidate(grokResponse, 'Grok4.1Fast');
+    } catch (grokError) {
+      console.warn(`[AI] Grok failed for ${wizardName}, falling back to MiMo:`, grokError);
+      try {
+        const mimoResponse = await callProxyWithProviderConfig(FALLBACK_MODELS.MIMO_V2_FLASH_NITRO, prompt, 2000, !!responseSchema);
+        return parseAndValidate(mimoResponse, 'MiMoFlash');
+      } catch (mimoError) {
+        throw new Error(
+          `All models failed for ${wizardName}. Final error: ${String(mimoError).substring(0, 100)}`
+        );
+      }
+    }
   }
 }
 
@@ -163,12 +192,9 @@ async function callProxyWithProviderConfig(
     payload.response_format = { type: 'json_object' };
   }
 
-  const response = await fetchWithTimeout(OPENROUTER_URL, {
+  const response = await fetchWithTimeout(PROXY_URL, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   });
 
@@ -186,20 +212,12 @@ async function callProxyWithProviderConfig(
  */
 export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(OPENROUTER_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: PRIMARY_MODELS.GROK_4_1_FAST,
-        messages: [
-          {
-            role: 'user',
-            content: prompt
-          }
-        ],
+        messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,
         provider: { sort: "throughput" }
@@ -223,20 +241,12 @@ export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: numbe
  */
 export async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(OPENROUTER_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: FALLBACK_MODELS.QWEN_3_30B,
-        messages: [
-          {
-            role: 'user',
-            content: prompt
-          }
-        ],
+        messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,
         provider: { sort: "throughput" }
@@ -260,20 +270,12 @@ export async function callOpenRouterQwenFallback(prompt: string, maxTokens: numb
  */
 export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(OPENROUTER_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'deepseek/deepseek-v3.2',
-        messages: [
-          {
-            role: 'user',
-            content: prompt
-          }
-        ],
+        messages: [{ role: 'user', content: prompt }],
         temperature: 0.8,
         max_tokens: maxTokens,
         provider: { sort: "throughput" }
@@ -309,12 +311,9 @@ export async function callGeminiFallback(
  */
 export async function callOpenRouterMimoFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetchWithTimeout(OPENROUTER_URL, {
+    const response = await fetchWithTimeout(PROXY_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: FALLBACK_MODELS.MIMO_V2_FLASH_NITRO,
         messages: [{ role: 'user', content: prompt }],
@@ -391,7 +390,9 @@ export async function callGrokThenAIJson<T>(
   wizardName: string,
   prompt: string,
   _geminiModel: string = 'qwen-fallback-default', // Ignored, kept for compat
-  responseSchema?: z.ZodSchema<T>
+  responseSchema?: z.ZodSchema<T>,
+  staticFallback?: T,
+  maxTokens: number = 2000
 ): Promise<T> {
   const parseAndValidate = (text: string, source: string): T => {
     const parsed = safeJsonParse(text, null, `${wizardName}.${source}`);
@@ -413,7 +414,7 @@ export async function callGrokThenAIJson<T>(
     const grokResponse = await callProxyWithProviderConfig(
       PRIMARY_MODELS.GROK_4_1_FAST,
       prompt,
-      2000,
+      maxTokens,
       !!responseSchema
     );
     return parseAndValidate(grokResponse, 'Grok');
@@ -423,7 +424,7 @@ export async function callGrokThenAIJson<T>(
       const mimoResponse = await callProxyWithProviderConfig(
         FALLBACK_MODELS.MIMO_V2_FLASH_NITRO,
         prompt,
-        2000,
+        maxTokens,
         !!responseSchema
       );
       return parseAndValidate(mimoResponse, 'MiMo');
@@ -433,15 +434,21 @@ export async function callGrokThenAIJson<T>(
         const qwenResponse = await callProxyWithProviderConfig(
           FALLBACK_MODELS.QWEN_3_30B,
           prompt,
-          2000,
+          maxTokens,
           !!responseSchema
         );
         return parseAndValidate(qwenResponse, 'Qwen');
       } catch (qwenError) {
-        throw new Error(
+        const finalError = new Error(
           `Grok, MiMo, and Qwen all failed for ${wizardName}. ` +
           `Final error: ${String(qwenError).substring(0, 100)}`
         );
+        console.error(`[AI] All models exhausted for ${wizardName}:`, finalError.message);
+        if (staticFallback !== undefined) {
+          console.warn(`[AI] Using static fallback for ${wizardName}`);
+          return staticFallback;
+        }
+        throw finalError;
       }
     }
   }

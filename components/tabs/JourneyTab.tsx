@@ -234,20 +234,20 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
         </svg>
       </div>
 
-      <div className="flex flex-col lg:flex-row h-[calc(100dvh-80px)] min-h-[600px] overflow-hidden rounded-2xl border border-stone-800/60 bg-stone-950/80 backdrop-blur-sm shadow-2xl relative mx-4 my-4">
+      <div className="flex flex-col lg:flex-row h-[calc(100dvh-80px)] min-h-[600px] rounded-2xl border border-stone-800/60 bg-stone-950/80 backdrop-blur-sm shadow-2xl relative mx-4 my-4">
 
         {/* Mobile Backdrop when Sidebar is Open */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-20 lg:hidden"
+            className="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-20 lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
 
         {/* SIDEBAR: The Path */}
-        <div className={`flex-shrink-0 bg-gradient-to-b from-slate-950 to-stone-950 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 border-slate-800/50 lg:inset-auto border-0 lg:border-r transition-all duration-400 ease-out ${sidebarOpen
-          ? 'w-72 lg:w-80 opacity-100 translate-x-0 shadow-2xl border-r'
-          : 'w-0 lg:w-80 opacity-0 lg:opacity-100 -translate-x-full lg:translate-x-0 lg:border-r pointer-events-none lg:pointer-events-auto'
+        <div className={`flex-shrink-0 bg-gradient-to-b from-slate-950 to-stone-950 overflow-y-auto overflow-x-hidden custom-scrollbar fixed lg:relative inset-y-0 left-0 z-30 lg:inset-auto border-0 lg:border-r w-72 lg:w-80 transition-transform duration-300 ease-out ${sidebarOpen
+          ? 'translate-x-0 shadow-2xl border-r border-slate-800/50'
+          : '-translate-x-full lg:translate-x-0 pointer-events-none lg:pointer-events-auto lg:border-slate-800/50'
           }`}>
 
           {/* Header with Sacred Geometry accent */}
@@ -290,7 +290,9 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                           }`}>
                           {region.name}
                         </span>
-                        <span className="text-[10px] text-stone-600 truncate block">{region.cards.length} lessons</span>
+                        <span className="text-[10px] text-stone-600 truncate block">
+                          {region.cards.filter(c => journeyProgress.completedCards.includes(c.id)).length}/{region.cards.length} complete
+                        </span>
                       </div>
                       {isRegionComplete && <CheckCircle2 size={14} className="flex-shrink-0 text-emerald-400" />}
                     </button>
@@ -337,22 +339,19 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
             <SacredGeometryIcon regionId={selectedRegion} size={300} />
           </div>
 
-          {/* Mobile Sidebar Toggle */}
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="fixed lg:hidden top-8 left-8 z-40 p-2.5 rounded-xl bg-slate-800/90 backdrop-blur-sm hover:bg-slate-700 border border-slate-700/50 hover:border-slate-600 text-slate-300 hover:text-slate-100 active:bg-slate-600 transition-all duration-300 shadow-lg hover:shadow-xl"
-            title={sidebarOpen ? 'Close navigation' : 'Open navigation'}
-            aria-label={sidebarOpen ? 'Close navigation sidebar' : 'Open navigation sidebar'}
-            aria-expanded={sidebarOpen}
-          >
-            {sidebarOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
-          </button>
-
           {currentCard ? (
             <div className="max-w-3xl mx-auto p-4 sm:p-6 lg:p-10 lg:py-12 relative z-10 pb-32">
 
-              {/* Breadcrumb with sacred geometry accent */}
-              <div className="flex items-center gap-3 text-xs font-mono text-stone-500 mb-10 uppercase tracking-wider">
+              {/* Breadcrumb with mobile toggle */}
+              <div className="flex items-center gap-3 text-xs font-sans text-stone-500 mb-4 uppercase tracking-widest">
+                <button
+                  onClick={() => setSidebarOpen(!sidebarOpen)}
+                  className="lg:hidden flex-shrink-0 p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/50 text-slate-400 hover:text-slate-200 transition-all duration-200"
+                  aria-label={sidebarOpen ? 'Close navigation sidebar' : 'Open navigation sidebar'}
+                  aria-expanded={sidebarOpen}
+                >
+                  {sidebarOpen ? <X size={16} strokeWidth={1.5} /> : <Menu size={16} strokeWidth={1.5} />}
+                </button>
                 <div className="flex-shrink-0 opacity-60">
                   <SacredGeometryIcon regionId={selectedRegion} size={18} />
                 </div>
@@ -361,8 +360,17 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                 <span>Lesson {selectedCardIndex + 1} of {currentRegion?.cards.length}</span>
               </div>
 
+              {/* Progress bar */}
+              <div className="h-0.5 w-full bg-stone-800/60 rounded-full overflow-hidden mb-10">
+                <div
+                  className="h-full bg-amber-500/50 rounded-full transition-all duration-500"
+                  style={{ width: `${((selectedCardIndex + 1) / (currentRegion?.cards.length || 1)) * 100}%` }}
+                />
+              </div>
+
               {/* The Card Content */}
               <LearningCard
+                key={currentCard.id}
                 card={currentCard}
                 isCompleted={journeyProgress.completedCards.includes(currentCard.id)}
                 onComplete={handleCardComplete}
@@ -381,10 +389,19 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                 {selectedCardIndex < (currentRegion?.cards.length || 0) - 1 ? (
                   <button
                     onClick={() => setSelectedCardIndex(i => i + 1)}
-                    className="text-stone-400 hover:text-stone-100 transition-colors flex items-center gap-2 font-medium group"
+                    className="text-stone-400 hover:text-stone-100 transition-colors flex items-center gap-2 font-medium group text-right"
                   >
-                    Next Lesson
-                    <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                    <div className="flex flex-col items-end">
+                      <span className="flex items-center gap-1.5">
+                        Next Lesson
+                        <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                      {currentRegion?.cards[selectedCardIndex + 1] && (
+                        <span className="text-[10px] text-stone-600 font-normal">
+                          {currentRegion.cards[selectedCardIndex + 1].title}
+                        </span>
+                      )}
+                    </div>
                   </button>
                 ) : (
                   <span className="text-emerald-500/80 font-mono text-xs border border-emerald-900/30 px-4 py-1.5 rounded-full bg-emerald-950/30">

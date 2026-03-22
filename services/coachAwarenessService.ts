@@ -22,7 +22,7 @@ export interface InterventionScore {
 }
 
 export interface SuggestedAction {
-  type: 'module_balance' | 'streak_alert' | 'wizard_suggestion' | 'time_reality_check' | 'practice_discovery' | 'insight_integration' | 'milestone_celebration' | 'atmospheric_inquiry';
+  type: 'module_balance' | 'streak_alert' | 'wizard_suggestion' | 'time_reality_check' | 'practice_discovery' | 'insight_integration' | 'milestone_celebration' | 'atmospheric_inquiry' | 'shadow_onboarding';
   message: string;
   metadata?: any;
 }
@@ -154,6 +154,10 @@ class CoachAwarenessService {
       if (milestoneScore) scores.push(milestoneScore);
     }
 
+    // Shadow Onboarding (fires on shadow tab for users with few shadow sessions)
+    const shadowOnboarding = this.checkShadowOnboarding(context);
+    if (shadowOnboarding) scores.push(shadowOnboarding);
+
     // Atmospheric Inquiry (New: Spices up the experience with variety)
     // Low priority, only if nothing else is urgent
     if (scores.length === 0) {
@@ -176,6 +180,68 @@ class CoachAwarenessService {
     }
 
     return winner.score >= 70 ? winner : null;
+  }
+
+  /**
+   * Direct shadow onboarding check — bypasses global cooldown.
+   * Use this when the user navigates to the shadow tab for an immediate check.
+   * Still respects shadow_onboarding-specific dismissal suppression.
+   */
+  getDirectShadowOnboarding(): { message: string; type: 'shadow_onboarding' } | null {
+    if (this.isSuppressed('shadow_onboarding')) return null;
+    return this.buildShadowOnboardingResult();
+  }
+
+  /**
+   * Check if user is a shadow-work newbie visiting the shadow tab
+   * Fires a path recommendation when total shadow sessions < 3
+   */
+  private checkShadowOnboarding(context: AwarenessContext): InterventionScore | null {
+    if (context.currentTab !== 'shadow-tools') return null;
+    const result = this.buildShadowOnboardingResult();
+    if (!result) return null;
+    const isNewbie = (JSON.parse(localStorage.getItem('history321') || '[]') as unknown[]).length +
+      (JSON.parse(localStorage.getItem('historyIFS') || '[]') as unknown[]).length +
+      (JSON.parse(localStorage.getItem('historyBigMind') || '[]') as unknown[]).length === 0;
+    return {
+      score: isNewbie ? 88 : 80,
+      reason: isNewbie ? 'No shadow sessions — new to shadow tab' : 'Early-stage shadow practitioner',
+      suggestedAction: {
+        type: 'shadow_onboarding',
+        message: result.message,
+        metadata: { module: 'shadow' },
+      },
+    };
+  }
+
+  /**
+   * Shared logic for building the shadow onboarding message
+   */
+  private buildShadowOnboardingResult(): { message: string; type: 'shadow_onboarding' } | null {
+    try {
+      const count321 = (JSON.parse(localStorage.getItem('history321') || '[]') as unknown[]).length;
+      const countIFS = (JSON.parse(localStorage.getItem('historyIFS') || '[]') as unknown[]).length;
+      const countBigMind = (JSON.parse(localStorage.getItem('historyBigMind') || '[]') as unknown[]).length;
+      const total = count321 + countIFS + countBigMind;
+
+      if (total === 0) {
+        return {
+          type: 'shadow_onboarding',
+          message: "Shadow work is where most people avoid looking — and where the biggest leverage hides. A good path: start with 3-2-1 (gentlest entry, 10 min), then try IFS when you're ready to meet specific parts of yourself, then Shadow Journaling for longer integration. Each one builds on the last.",
+        };
+      }
+
+      if (total < 3) {
+        const nextStep = count321 === 0 ? '3-2-1' : countIFS === 0 ? 'IFS' : 'Shadow Journaling';
+        return {
+          type: 'shadow_onboarding',
+          message: `You've started. Shadow work compounds — each session makes the next one easier. The next step on the path is ${nextStep}. Consistency matters more than depth at this stage.`,
+        };
+      }
+    } catch {
+      // ignore localStorage parse errors
+    }
+    return null;
   }
 
   /**

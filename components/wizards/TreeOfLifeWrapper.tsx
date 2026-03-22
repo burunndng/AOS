@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import TreeOfLifeVisualization from '../visualizations/TreeOfLifeVisualization';
+import React, { lazy, Suspense, useState } from 'react';
+const TreeOfLifeVisualization = lazy(() => import('../visualizations/TreeOfLifeVisualization'));
 import TreeOfLifeWizard from './TreeOfLifeWizard';
 
 interface TreeOfLifeWrapperProps {
@@ -24,10 +24,12 @@ export default function TreeOfLifeWrapper({ onClose, userId }: TreeOfLifeWrapper
   if (showVisualization) {
     return (
       <div className="fixed inset-0 bg-stone-950 z-50">
-        <TreeOfLifeVisualization
-          onSelectSephira={handleSelectSephira}
-          onSkip={handleSkip}
-        />
+        <Suspense fallback={<div className="flex items-center justify-center h-full text-stone-500 text-sm">Loading visualization…</div>}>
+          <TreeOfLifeVisualization
+            onSelectSephira={handleSelectSephira}
+            onSkip={handleSkip}
+          />
+        </Suspense>
       </div>
     );
   }

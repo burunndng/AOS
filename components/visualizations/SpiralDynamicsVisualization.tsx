@@ -131,10 +131,10 @@ function StageModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-md" />
+      <div className="absolute inset-0 bg-stone-950/80 backdrop-blur-md" />
 
       <div
-        className="relative bg-black/90 border rounded-2xl p-8 max-w-lg w-full transform transition-all animate-in fade-in zoom-in-95"
+        className="relative bg-stone-950/90 border rounded-2xl p-8 max-w-lg w-full transform transition-all animate-in fade-in zoom-in-95"
         style={{ borderColor: hexColor, boxShadow: `0 0 60px ${hexColor}30` }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -652,7 +652,7 @@ export const SpiralDynamicsVisualization: React.FC<
   return (
     <div
       ref={mountRef}
-      className="fixed inset-0 z-0 bg-black overflow-hidden select-none"
+      className="fixed inset-0 z-0 bg-stone-950 overflow-hidden select-none"
     >
       {/* Close button */}
       {onClose && (

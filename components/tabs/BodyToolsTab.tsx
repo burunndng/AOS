@@ -3,17 +3,18 @@ import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../../types.ts';
 import { formatIntegralBodyPlanAsText, formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
-import { 
-  VesselFrameIcon, 
-  PulseMatrixIcon, 
-  SenseMandalaIcon, 
-  AetherBreathIcon, 
-  RosaCrucisIcon, 
-  SomaticPillarIcon, 
+import {
+  VesselFrameIcon,
+  PulseMatrixIcon,
+  SenseMandalaIcon,
+  AetherBreathIcon,
+  RosaCrucisIcon,
+  SomaticPillarIcon,
   AOSClockIcon,
   EngramArchiveIcon,
   VectorGateIcon,
-  ChronolithIcon
+  ChronolithIcon,
+  ResonanceFieldIcon,
 } from '../visualizations/SacredGeometryIcons';
 
 interface BodyToolsTabProps {
@@ -39,22 +40,24 @@ interface BodyToolsTabProps {
 }
 
 const BodyToolCard = ({ icon, title, description, onStart }: { icon: React.ReactNode; title: string; description: string; onStart: () => void }) => (
-  <div className="group relative bg-slate-900/60 border border-emerald-500/30 rounded-xl p-6 flex flex-col transition-all duration-300 hover:border-emerald-400/60 hover:shadow-lg hover:shadow-emerald-500/10">
-    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+  <div className="group relative bg-neutral-900/60 border border-neutral-800 rounded-2xl p-7 sm:p-8 flex flex-col transition-all duration-[280ms] [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] hover:border-emerald-500/30 hover:bg-neutral-900/80 hover:shadow-[0_8px_32px_rgba(0,0,0,0.7),0_0_20px_rgba(16,185,129,0.05)] hover:-translate-y-1 overflow-hidden">
+    {/* Emerald edge glow */}
+    <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
     <div className="relative z-10 flex flex-col h-full">
-      <div className="flex items-center gap-4 mb-4">
-        <div className="p-2.5 bg-emerald-500/10 rounded-lg border border-emerald-500/20 text-emerald-400 group-hover:scale-110 transition-transform duration-300">
+      <div className="flex flex-col gap-5 mb-5 sm:flex-row sm:items-center">
+        <div className="p-3.5 rounded-xl bg-neutral-950 border border-neutral-800 text-emerald-400 group-hover:text-emerald-300 group-hover:border-emerald-500/20 transition-all duration-[280ms] w-fit shadow-inner">
           {icon}
         </div>
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 font-serif leading-tight">{title}</h2>
+        <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-neutral-100 font-serif group-hover:text-white transition-colors">{title}</h2>
       </div>
-      <p className="text-slate-300 mb-6 flex-grow leading-relaxed">{description}</p>
-      <button 
-        onClick={onStart} 
-        className="group/btn relative overflow-hidden bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-5 py-2.5 rounded-lg font-medium transition-all duration-200 text-sm self-start shadow-md hover:shadow-emerald-500/25 flex items-center gap-2"
+      <p className="text-neutral-400 mb-8 flex-grow leading-relaxed font-light group-hover:text-neutral-300 transition-colors text-lg">{description}</p>
+      <button
+        onClick={onStart}
+        className="group/btn min-h-[44px] bg-neutral-950 text-neutral-200 hover:text-white px-7 rounded-xl font-mono text-xs uppercase tracking-widest transition-all duration-[280ms] self-start border border-neutral-800 hover:border-emerald-500/50 focus-visible:outline-none focus-visible:border-emerald-500/70 focus-visible:shadow-[0_0_0_2px_rgba(16,185,129,0.3)] flex items-center gap-3 relative overflow-hidden"
       >
-        <span>Start New Session</span>
-        <ArrowRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />
+        <span className="relative z-10">Begin Practice</span>
+        <ArrowRight size={14} className="relative z-10 text-emerald-500 group-hover/btn:text-emerald-400 transform group-hover/btn:translate-x-1 transition-transform" />
+        <div className="absolute inset-0 bg-emerald-500/5 opacity-0 group-hover/btn:opacity-100 transition-opacity" />
       </button>
     </div>
   </div>
@@ -103,88 +106,100 @@ export default function BodyToolsTab({
   const [expandedWorkout, setExpandedWorkout] = useState<string | null>(null);
 
   return (
-    <div className="relative min-h-[100dvh]">
+    <div className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
       {/* Background Pattern Layer */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
         <OrganicWavePattern />
       </div>
 
       {/* Ambient Glow Effects */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 left-0 w-80 h-80 bg-teal-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/[5%] rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 left-0 w-80 h-80 bg-teal-500/[5%] rounded-full blur-3xl pointer-events-none" />
 
       {/* Content */}
-      <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-32 lg:pb-8">
-        <header className="relative pt-4">
-          <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-emerald-400 via-emerald-500 to-teal-600 rounded-full" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif bg-gradient-to-r from-emerald-400 via-emerald-300 to-teal-400 bg-clip-text text-transparent tracking-tighter pl-4">Body Tools.</h1>
-          <p className="text-slate-300 mt-2 pl-4 max-w-2xl leading-relaxed">Wizards and guided experiences for physical and energetic cultivation.</p>
+      <div className="relative z-10 space-y-12 sm:space-y-16 max-w-6xl mx-auto px-4 sm:px-8 md:px-12 py-16 pb-32">
+        <header className="relative max-w-3xl">
+          <div className="font-mono text-xs tracking-[0.2em] text-emerald-400/80 uppercase mb-6 flex items-center gap-4">
+            <span className="opacity-60">03</span>
+            <span className="w-8 h-px bg-emerald-500/30"></span>
+            <span>Somatic Systems</span>
+          </div>
+          <h1 className="text-5xl sm:text-6xl font-light font-serif text-neutral-50 tracking-tight mb-6 leading-tight" style={{ textShadow: '0 0 8px rgba(16,185,129,0.15)' }}>
+            Body Tools<span className="text-emerald-500 font-normal">.</span>
+          </h1>
+          <p className="text-neutral-400 text-lg font-light leading-relaxed border-l border-neutral-800 pl-6">
+            Wizards and guided experiences for physical and energetic cultivation.
+          </p>
         </header>
 
-        <SectionDivider />
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <BodyToolCard
-            icon={<VesselFrameIcon size={28} />}
-            title="Nervous System State Check-In"
-            description="Before cognitive or shadow work — locate your polyvagal state (Ventral/Sympathetic/Dorsal) and return to nervous system safety through somatic co-regulation and state-appropriate interventions."
-            onStart={() => setActiveWizard('polyvagal-trainer')}
-          />
-          <BodyToolCard
-            icon={<VesselFrameIcon size={28} />}
-            title="Integral Body Architect"
-            description="Synthesize a 7-day plan that balances Yang programming (training, sleep, nutrition) with Yin cultivation (Qigong, breathing, subtle body work)."
-            onStart={() => setActiveWizard('integral-body-architect')}
-          />
-          <BodyToolCard
-            icon={<PulseMatrixIcon size={28} />}
-            title="Dynamic Workout Architect"
-            description="Generate personalized, adaptive workout programs tailored to your goals, equipment, experience level, and somatic awareness."
-            onStart={() => setActiveWizard('dynamic-workout-architect')}
-          />
-          <BodyToolCard
-            icon={<SenseMandalaIcon size={28} />}
-            title="Somatic Practice Generator"
-            description="Generate precise, spatially-aware guided practices like Qigong or Somatic Movement using an AI trained on human movement."
-            onStart={() => setActiveWizard('somatic')}
-          />
-          <BodyToolCard
-            icon={<AetherBreathIcon size={28} />}
-            title="Bioenergetics & Breathing"
-            description="Explore Reichian-Lowenian bioenergetics practices: grounding, chest opening, pelvic release, and nervous system discharge techniques."
-            onStart={() => setActiveWizard('bioenergetics')}
-          />
-          <BodyToolCard
-            icon={<RosaCrucisIcon size={28} />}
-            title="Scarlett"
-            description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Dr. Vex."
-            onStart={() => setActiveWizard('sexology-coach')}
-          />
-          <BodyToolCard
-            icon={<SomaticPillarIcon size={28} />}
-            title="Interoception Training"
-            description="Develop sensitivity to internal body signals and somatic wisdom through guided interoceptive awareness practices."
-            onStart={() => setActiveWizard('interoception')}
-          />
-          <BodyToolCard
-            icon={<AOSClockIcon size={28} />}
-            title="Chronobiology Protocol"
-            description="Map your biological rhythms over 3–5 days, identify peak energy windows, and redesign your weekly schedule for optimal alignment."
-            onStart={() => setActiveWizard('chronobiology')}
-          />
-        </div>
+        <section>
+          <div className="flex items-center gap-6 mb-10">
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-neutral-500">Core Somatic Protocols</h2>
+            <div className="flex-grow h-px bg-neutral-900"></div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            <BodyToolCard
+              icon={<VesselFrameIcon size={28} />}
+              title="Integral Body Architect"
+              description="Synthesize a 7-day plan that balances Yang programming (training, sleep, nutrition) with Yin cultivation (Qigong, breathing, subtle body work)."
+              onStart={() => setActiveWizard('integral-body-architect')}
+            />
+            <BodyToolCard
+              icon={<SenseMandalaIcon size={28} />}
+              title="Somatic Practice Generator"
+              description="Generate precise, spatially-aware guided practices like Qigong or Somatic Movement using an AI trained on human movement."
+              onStart={() => setActiveWizard('somatic')}
+            />
+            <BodyToolCard
+              icon={<ResonanceFieldIcon size={28} />}
+              title="Nervous System State Check-In"
+              description="Before cognitive or shadow work — locate your polyvagal state (Ventral/Sympathetic/Dorsal) and return to nervous system safety through somatic co-regulation and state-appropriate interventions."
+              onStart={() => setActiveWizard('polyvagal-trainer')}
+            />
+            <BodyToolCard
+              icon={<PulseMatrixIcon size={28} />}
+              title="Dynamic Workout Architect"
+              description="Generate personalized, adaptive workout programs tailored to your goals, equipment, experience level, and somatic awareness."
+              onStart={() => setActiveWizard('dynamic-workout-architect')}
+            />
+            <BodyToolCard
+              icon={<AetherBreathIcon size={28} />}
+              title="Bioenergetics & Breathing"
+              description="Explore Reichian-Lowenian bioenergetics practices: grounding, chest opening, pelvic release, and nervous system discharge techniques."
+              onStart={() => setActiveWizard('bioenergetics')}
+            />
+            <BodyToolCard
+              icon={<RosaCrucisIcon size={28} />}
+              title="Scarlett"
+              description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Dr. Vex."
+              onStart={() => setActiveWizard('sexology-coach')}
+            />
+            <BodyToolCard
+              icon={<SomaticPillarIcon size={28} />}
+              title="Interoception Training"
+              description="Develop sensitivity to internal body signals and somatic wisdom through guided interoceptive awareness practices."
+              onStart={() => setActiveWizard('interoception')}
+            />
+            <BodyToolCard
+              icon={<AOSClockIcon size={28} />}
+              title="Chronobiology Protocol"
+              description="Map your biological rhythms over 3–5 days, identify peak energy windows, and redesign your weekly schedule for optimal alignment."
+              onStart={() => setActiveWizard('chronobiology')}
+            />
+          </div>
+        </section>
 
         {/* Saved Reports Section */}
         {(integralBodyPlans.length > 0 || workoutPrograms.length > 0) && (
           <>
             <SectionDivider />
             <section className="space-y-6">
-              <h2 className="text-2xl font-bold text-slate-100 font-serif">Your Saved Reports</h2>
+              <h2 className="text-2xl font-light text-neutral-100 font-serif">Your Saved Reports</h2>
 
               {/* Integral Body Plans */}
               {integralBodyPlans.length > 0 && (
                 <div className="space-y-4">
-                  <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2 font-serif">
+                  <h3 className="text-sm font-mono uppercase tracking-[0.2em] text-neutral-500 flex items-center gap-2">
                     <VesselFrameIcon size={20} className="text-emerald-400" />
                     Integral Body Plans ({integralBodyPlans.length})
                   </h3>
@@ -204,7 +219,7 @@ export default function BodyToolsTab({
               {/* Workout Programs */}
               {workoutPrograms.length > 0 && (
                 <div className="space-y-4">
-                  <h3 className="text-xl font-semibold text-slate-200 flex items-center gap-2 font-serif">
+                  <h3 className="text-sm font-mono uppercase tracking-[0.2em] text-neutral-500 flex items-center gap-2">
                     <PulseMatrixIcon size={20} className="text-teal-400" />
                     Workout Programs ({workoutPrograms.length})
                   </h3>
@@ -249,28 +264,31 @@ function PlanReportCard({
   onToggle: () => void;
 }) {
   return (
-    <div className="bg-slate-900/60 border border-emerald-500/30 rounded-lg overflow-hidden transition-all duration-300 hover:border-emerald-400/50">
+    <div className="bg-neutral-900/60 border border-neutral-800 rounded-xl overflow-hidden transition-all duration-[280ms] [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] hover:border-emerald-500/30 hover:bg-neutral-900/80">
       <button
         onClick={onToggle}
-        className="w-full p-4 flex items-start justify-between hover:bg-emerald-500/5 transition text-left"
+        className="w-full p-5 flex items-start justify-between hover:bg-emerald-500/5 transition-colors duration-[280ms] text-left focus-visible:outline-none focus-visible:bg-emerald-500/5"
       >
         <div className="flex-1">
-          <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-3 mb-3">
             <ChronolithIcon size={18} className="text-emerald-400" />
-            <h4 className="text-lg font-semibold text-slate-100 font-serif">{plan.goalStatement}</h4>
+            <h4 className="text-lg font-normal text-neutral-100 font-serif">{plan.goalStatement}</h4>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm text-slate-300">
-            <span>📅 Week of {new Date(plan.weekStartDate).toLocaleDateString()}</span>
-            <span>🏋️ {plan.dailyTargets.workoutDays}x workouts</span>
-            <span>🧘 {plan.dailyTargets.yinPracticeMinutes}min Yin daily</span>
-            <span>💪 {plan.dailyTargets.proteinGrams}g protein target</span>
+          <div className="flex flex-wrap gap-4 font-mono text-xs text-neutral-500 uppercase tracking-wide">
+            <span>Week of {new Date(plan.weekStartDate).toLocaleDateString()}</span>
+            <span className="text-neutral-700">·</span>
+            <span>{plan.dailyTargets.workoutDays}× workouts</span>
+            <span className="text-neutral-700">·</span>
+            <span>{plan.dailyTargets.yinPracticeMinutes}min yin</span>
+            <span className="text-neutral-700">·</span>
+            <span>{plan.dailyTargets.proteinGrams}g protein</span>
           </div>
         </div>
-        {isExpanded ? <ChevronUp size={20} className="text-emerald-400" /> : <ChevronDown size={20} className="text-slate-300" />}
+        {isExpanded ? <ChevronUp size={18} className="text-emerald-400 mt-1 shrink-0" /> : <ChevronDown size={18} className="text-neutral-600 mt-1 shrink-0" />}
       </button>
 
       {isExpanded && (
-        <div className="border-t border-emerald-500/20 p-4 bg-slate-950/30 space-y-4">
+        <div className="border-t border-emerald-500/20 p-4 bg-neutral-950/30 space-y-4">
           {/* Export Buttons */}
           <div className="flex flex-wrap gap-2 pb-4 border-b border-emerald-500/20">
             <button
@@ -279,7 +297,7 @@ function PlanReportCard({
                 const textContent = formatIntegralBodyPlanAsText(plan);
                 downloadAsFile(textContent, `Integral-Body-Plan-${new Date().toISOString().split('T')[0]}`, 'txt');
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
+              className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
             >
               <EngramArchiveIcon size={16} className="text-emerald-400" />
               Download as TXT
@@ -290,7 +308,7 @@ function PlanReportCard({
                 const textContent = formatIntegralBodyPlanAsText(plan);
                 downloadAsFile(textContent, `Integral-Body-Plan-${new Date().toISOString().split('T')[0]}`, 'pdf');
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
+              className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 border border-emerald-500/30 rounded-md font-medium transition-colors text-sm"
             >
               <VectorGateIcon size={16} className="text-emerald-400" />
               Download as PDF
@@ -298,17 +316,17 @@ function PlanReportCard({
           </div>
 
           <div>
-            <h5 className="font-semibold text-slate-200 mb-2">Week Summary</h5>
-            <p className="text-slate-300 text-sm">{plan.weekSummary}</p>
+            <h5 className="font-semibold text-neutral-200 mb-2">Week Summary</h5>
+            <p className="text-neutral-300 text-sm">{plan.weekSummary}</p>
           </div>
 
           <div>
-            <h5 className="font-semibold text-slate-200 mb-2 font-serif">Daily Schedule</h5>
+            <h5 className="font-semibold text-neutral-200 mb-2 font-serif">Daily Schedule</h5>
             <div className="space-y-2">
               {plan.days.map((day, idx) => (
-                <div key={idx} className="bg-slate-900/50 border border-emerald-500/20 rounded p-3">
-                  <h6 className="font-medium text-slate-100 mb-1">{day.dayName}</h6>
-                  <p className="text-xs text-slate-300">{day.summary}</p>
+                <div key={idx} className="bg-neutral-900/50 border border-emerald-500/20 rounded p-3">
+                  <h6 className="font-medium text-neutral-100 mb-1">{day.dayName}</h6>
+                  <p className="text-xs text-neutral-300">{day.summary}</p>
                   <div className="mt-2 flex flex-wrap gap-2 text-xs">
                     {day.workout && (
                       <span className="bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded border border-emerald-500/30">
@@ -328,14 +346,14 @@ function PlanReportCard({
 
           {plan.shoppingList && plan.shoppingList.length > 0 && (
             <div>
-              <h5 className="font-semibold text-slate-200 mb-2 font-serif">Shopping List</h5>
-              <div className="bg-slate-900/50 border border-emerald-500/20 rounded p-3">
-                <ul className="text-sm text-slate-300 space-y-1">
+              <h5 className="font-semibold text-neutral-200 mb-2 font-serif">Shopping List</h5>
+              <div className="bg-neutral-900/50 border border-emerald-500/20 rounded p-3">
+                <ul className="text-sm text-neutral-300 space-y-1">
                   {plan.shoppingList.slice(0, 5).map((item, idx) => (
                     <li key={idx}>• {item}</li>
                   ))}
                   {plan.shoppingList.length > 5 && (
-                    <li className="text-slate-500">... and {plan.shoppingList.length - 5} more items</li>
+                    <li className="text-neutral-500">... and {plan.shoppingList.length - 5} more items</li>
                   )}
                 </ul>
               </div>
@@ -358,26 +376,27 @@ function WorkoutReportCard({
   onToggle: () => void;
 }) {
   return (
-    <div className="bg-slate-900/60 border border-teal-500/30 rounded-lg overflow-hidden transition-all duration-300 hover:border-teal-400/50">
+    <div className="bg-neutral-900/60 border border-neutral-800 rounded-xl overflow-hidden transition-all duration-[280ms] [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] hover:border-teal-500/30 hover:bg-neutral-900/80">
       <button
         onClick={onToggle}
-        className="w-full p-4 flex items-start justify-between hover:bg-teal-500/5 transition text-left"
+        className="w-full p-5 flex items-start justify-between hover:bg-teal-500/5 transition-colors duration-[280ms] text-left focus-visible:outline-none focus-visible:bg-teal-500/5"
       >
         <div className="flex-1">
-          <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-3 mb-3">
             <PulseMatrixIcon size={18} className="text-teal-400" />
-            <h4 className="text-lg font-semibold text-slate-100 font-serif">{program.title}</h4>
+            <h4 className="text-lg font-normal text-neutral-100 font-serif">{program.title}</h4>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm text-slate-300">
-            <span>📅 {new Date(program.date).toLocaleDateString()}</span>
-            <span>💪 {program.workouts.length} workout{program.workouts.length > 1 ? 's' : ''}</span>
+          <div className="flex flex-wrap gap-4 font-mono text-xs text-neutral-500 uppercase tracking-wide">
+            <span>{new Date(program.date).toLocaleDateString()}</span>
+            <span className="text-neutral-700">·</span>
+            <span>{program.workouts.length} workout{program.workouts.length > 1 ? 's' : ''}</span>
           </div>
         </div>
-        {isExpanded ? <ChevronUp size={20} className="text-teal-400" /> : <ChevronDown size={20} className="text-slate-300" />}
+        {isExpanded ? <ChevronUp size={18} className="text-teal-400 mt-1 shrink-0" /> : <ChevronDown size={18} className="text-neutral-600 mt-1 shrink-0" />}
       </button>
 
       {isExpanded && (
-        <div className="border-t border-teal-500/20 p-4 bg-slate-950/30 space-y-4">
+        <div className="border-t border-teal-500/20 p-4 bg-neutral-950/30 space-y-4">
           {/* Export Buttons */}
           <div className="flex flex-wrap gap-2 pb-4 border-b border-teal-500/20">
             <button
@@ -386,7 +405,7 @@ function WorkoutReportCard({
                 const textContent = formatWorkoutProgramAsText(program);
                 downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'txt');
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
+              className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
             >
               <EngramArchiveIcon size={16} className="text-teal-400" />
               Download as TXT
@@ -397,7 +416,7 @@ function WorkoutReportCard({
                 const textContent = formatWorkoutProgramAsText(program);
                 downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'pdf');
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
+              className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 border border-teal-500/30 rounded-md font-medium transition-colors text-sm"
             >
               <VectorGateIcon size={16} className="text-teal-400" />
               Download as PDF
@@ -405,24 +424,24 @@ function WorkoutReportCard({
           </div>
 
           <div>
-            <h5 className="font-semibold text-slate-200 mb-2">Program Summary</h5>
-            <p className="text-slate-300 text-sm">{program.summary}</p>
+            <h5 className="font-semibold text-neutral-200 mb-2">Program Summary</h5>
+            <p className="text-neutral-300 text-sm">{program.summary}</p>
           </div>
 
           {program.personalizationNotes && (
             <div>
-              <h5 className="font-semibold text-slate-200 mb-2 font-serif">Personalization Notes</h5>
-              <p className="text-slate-300 text-sm">{program.personalizationNotes}</p>
+              <h5 className="font-semibold text-neutral-200 mb-2 font-serif">Personalization Notes</h5>
+              <p className="text-neutral-300 text-sm">{program.personalizationNotes}</p>
             </div>
           )}
 
           <div>
-            <h5 className="font-semibold text-slate-200 mb-2 font-serif">Workouts</h5>
+            <h5 className="font-semibold text-neutral-200 mb-2 font-serif">Workouts</h5>
             <div className="space-y-2">
               {program.workouts.map((workout, idx) => (
-                <div key={idx} className="bg-slate-900/50 border border-teal-500/20 rounded p-3">
+                <div key={idx} className="bg-neutral-900/50 border border-teal-500/20 rounded p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <h6 className="font-medium text-slate-100">{workout.name}</h6>
+                    <h6 className="font-medium text-neutral-100">{workout.name}</h6>
                     <span className={`text-xs px-2 py-0.5 rounded border ${workout.intensity === 'light' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
                       workout.intensity === 'moderate' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
                         'bg-red-500/20 text-red-300 border-red-500/30'
@@ -430,7 +449,7 @@ function WorkoutReportCard({
                       {workout.intensity}
                     </span>
                   </div>
-                  <div className="text-xs text-slate-300 space-y-1">
+                  <div className="text-xs text-neutral-300 space-y-1">
                     <p>⏱️ {workout.duration}min • 🎯 {workout.muscleGroupsFocused.join(', ')}</p>
                     <p>📝 {workout.exercises.length} exercises</p>
                   </div>
@@ -441,9 +460,9 @@ function WorkoutReportCard({
 
           {program.progressionRecommendations && program.progressionRecommendations.length > 0 && (
             <div>
-              <h5 className="font-semibold text-slate-200 mb-2 font-serif">Progression Tips</h5>
-              <div className="bg-slate-900/50 border border-teal-500/20 rounded p-3">
-                <ul className="text-sm text-slate-300 space-y-1">
+              <h5 className="font-semibold text-neutral-200 mb-2 font-serif">Progression Tips</h5>
+              <div className="bg-neutral-900/50 border border-teal-500/20 rounded p-3">
+                <ul className="text-sm text-neutral-300 space-y-1">
                   {program.progressionRecommendations.map((rec, idx) => (
                     <li key={idx}>→ {rec}</li>
                   ))}

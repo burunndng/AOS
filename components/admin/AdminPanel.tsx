@@ -5,9 +5,10 @@ import {
   fetchAppStats,
   deleteForumPost,
   deleteForumThread,
-  fetchBotConfig,
-  updateBotConfig,
+  getBotConfigFromDB,
+  updateBotConfigInDB,
   type BotConfig,
+  DEFAULT_PERSONAS,
 } from '../../services/adminService';
 import type { AdminUserRow } from '../../types';
 
@@ -219,26 +220,39 @@ function StatsTab() {
 
 // ── Bot Tab ───────────────────────────────────────────────────────────────────
 
-const ALL_PERSONAS = ['Mara', 'Theo', 'Rin', 'Sola'];
+const ALL_PERSONAS = DEFAULT_PERSONAS.map(p => p.name);
 
 function BotTab() {
-  const [config, setConfig] = useState<BotConfig>(fetchBotConfig);
-  const [saved, setSaved] = useState(false);
+  const [config, setConfig] = useState<BotConfig | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'ok' | 'err'>('idle');
 
-  const save = () => {
-    updateBotConfig(config);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  useEffect(() => {
+    getBotConfigFromDB().then((c) => { setConfig(c); setLoading(false); });
+  }, []);
+
+  const save = async () => {
+    if (!config) return;
+    setSaving(true);
+    setSaveStatus('idle');
+    const ok = await updateBotConfigInDB(config);
+    setSaving(false);
+    setSaveStatus(ok ? 'ok' : 'err');
+    setTimeout(() => setSaveStatus('idle'), 3000);
   };
 
   const togglePersona = (name: string) => {
-    setConfig((prev) => ({
+    if (!config) return;
+    setConfig((prev) => prev ? ({
       ...prev,
       active_persona_ids: prev.active_persona_ids.includes(name)
         ? prev.active_persona_ids.filter((p) => p !== name)
         : [...prev.active_persona_ids, name],
-    }));
+    }) : prev);
   };
+
+  if (loading || !config) return <div className="text-slate-400 py-8 text-center">Loading bot config…</div>;
 
   return (
     <div className="space-y-6">
@@ -251,7 +265,24 @@ function BotTab() {
           min={0}
           max={20}
           value={config.posts_per_day}
-          onChange={(e) => setConfig((prev) => ({ ...prev, posts_per_day: Number(e.target.value) }))}
+          onChange={(e) => setConfig((prev) => prev ? ({ ...prev, posts_per_day: Number(e.target.value) }) : prev)}
+          className="w-full accent-amber-500"
+        />
+        <div className="flex justify-between text-xs text-slate-500 mt-1">
+          <span>0</span><span>20</span>
+        </div>
+      </div>
+
+      <div>
+        <label className="text-slate-300 text-sm block mb-2">
+          Replies per day: <span className="text-amber-400 font-semibold">{config.replies_per_day}</span>
+        </label>
+        <input
+          type="range"
+          min={0}
+          max={20}
+          value={config.replies_per_day}
+          onChange={(e) => setConfig((prev) => prev ? ({ ...prev, replies_per_day: Number(e.target.value) }) : prev)}
           className="w-full accent-amber-500"
         />
         <div className="flex justify-between text-xs text-slate-500 mt-1">
@@ -281,12 +312,19 @@ function BotTab() {
         </div>
       </div>
 
-      <button
-        onClick={save}
-        className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded text-sm transition-colors"
-      >
-        {saved ? 'Saved ✓' : 'Save Config'}
-      </button>
+      <div className="flex items-center gap-3">
+        <button
+          onClick={save}
+          disabled={saving}
+          className="px-4 py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white rounded text-sm transition-colors"
+        >
+          {saving ? 'Saving…' : 'Save to Supabase'}
+        </button>
+        {saveStatus === 'ok' && <span className="text-emerald-400 text-sm">Saved ✓</span>}
+        {saveStatus === 'err' && <span className="text-rose-400 text-sm">Save failed — check admin permissions</span>}
+      </div>
+
+      <p className="text-slate-600 text-xs">Config persisted in Supabase <code>bot_config</code> table (admin-only write).</p>
     </div>
   );
 }
@@ -313,7 +351,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 z-[60]"
+        className="fixed inset-0 bg-stone-950/60 z-[60]"
         onClick={onClose}
         aria-hidden="true"
       />

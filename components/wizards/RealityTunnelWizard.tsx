@@ -463,16 +463,16 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                 </div>
                 {/* Conservation flags */}
                 {flag === 'both-distressed' && (
-                    <div className="bg-red-950/30 border border-red-500/30 rounded-xl p-4 space-y-3">
+                    <div className="bg-purple-950/30 border border-purple-500/30 rounded-xl p-4 space-y-3">
                         <div className="flex items-start gap-2">
-                            <AlertTriangle size={16} className="text-red-400 shrink-0 mt-0.5" />
+                            <AlertTriangle size={16} className="text-purple-400 shrink-0 mt-0.5" />
                             <div>
-                                <p className="text-sm font-semibold text-red-300 mb-1">High distress on both maps</p>
-                                <p className="text-xs text-red-200/70 leading-relaxed">Both the original and counter-tunnel are showing significant somatic distress. This inquiry may benefit from a slower, supported approach. You can save your progress and return, or continue.</p>
+                                <p className="text-sm font-semibold text-purple-300 mb-1">High distress on both maps</p>
+                                <p className="text-xs text-purple-200/70 leading-relaxed">Both the original and counter-tunnel are showing significant somatic distress. This inquiry may benefit from a slower, supported approach. You can save your progress and return, or continue.</p>
                             </div>
                         </div>
                         <button type="button" onClick={() => { upd({ conservationFlag: 'both-distressed' }); handleSave(); }}
-                            className="w-full py-2.5 bg-red-900/50 hover:bg-red-800/60 border border-red-700/40 text-red-200 text-sm rounded-xl transition-all">
+                            className="w-full py-2.5 bg-purple-900/50 hover:bg-purple-800/60 border border-purple-700/40 text-purple-200 text-sm rounded-xl transition-all">
                             Save progress &amp; exit for now
                         </button>
                     </div>
@@ -684,7 +684,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                             </div>
                         )}
                         {aiError && (
-                            <div className="mb-4 bg-red-950/30 border border-red-700/30 rounded-xl p-3 text-xs text-red-300">{aiError}</div>
+                            <div className="mb-4 bg-purple-950/30 border border-purple-700/30 rounded-xl p-3 text-xs text-purple-300">{aiError}</div>
                         )}
                         {stepContent[step]?.()}
                     </div>

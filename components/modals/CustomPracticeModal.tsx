@@ -354,7 +354,7 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+    <div className="fixed inset-0 bg-stone-950/60 backdrop-blur-sm flex justify-center items-center z-50 p-4">
       <motion.div
         className="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl w-full max-w-2xl flex flex-col max-h-[70vh] sm:max-h-[80vh] md:max-h-[90vh]"
         initial={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}

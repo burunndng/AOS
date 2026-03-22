@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const initializeAuth = async () => {
       try {
-        console.log('[AuthContext] Initializing auth...');
+        if (import.meta.env.DEV) console.log('[AuthContext] Initializing auth...');
 
         // Get current session
         const currentSession = await authService.getSession();
@@ -80,10 +80,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               .maybeSingle();
             const updatedUser = { ...currentUser, isAdmin: (profile as { is_admin?: boolean })?.is_admin === true };
             setUser(updatedUser);
-            console.log('[AuthContext] User authenticated:', currentUser.email);
+            if (import.meta.env.DEV) console.log('[AuthContext] User authenticated:', currentUser.email);
           } else {
             setUser(null);
-            console.log('[AuthContext] No authenticated user');
+            if (import.meta.env.DEV) console.log('[AuthContext] No authenticated user');
           }
         }
       } catch (err) {
@@ -106,10 +106,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ============================================================================
 
   useEffect(() => {
-    console.log('[AuthContext] Setting up auth state listener');
+    if (import.meta.env.DEV) console.log('[AuthContext] Setting up auth state listener');
 
     const unsubscribe = authService.onAuthStateChange(async (authUser) => {
-      console.log('[AuthContext] Auth state changed:', authUser?.email || 'signed out');
+      if (import.meta.env.DEV) console.log('[AuthContext] Auth state changed:', authUser?.email || 'signed out');
 
       if (authUser) {
         // Fetch is_admin flag
@@ -143,7 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => {
-      console.log('[AuthContext] Cleaning up auth state listener');
+      if (import.meta.env.DEV) console.log('[AuthContext] Cleaning up auth state listener');
       unsubscribe();
     };
   }, []);

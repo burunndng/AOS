@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import type { Tier } from '../config/freemiumConfig';
+import { supabase } from '../services/supabaseClient';
 
 interface SubscriptionContextValue {
   showUpgradeModal: () => void;
@@ -42,7 +43,6 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const { supabase } = await import('../services/supabaseClient');
         const { data } = await supabase.auth.getSession();
         if (data?.session?.user?.id) {
           setUser({ id: data.session.user.id });

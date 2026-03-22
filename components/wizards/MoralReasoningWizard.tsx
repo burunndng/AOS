@@ -19,7 +19,6 @@
  */
 
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { z } from 'zod';
 import { WizardFrame } from '../shared/WizardFrame';
 import SafetyBanner from '../shared/SafetyBanner';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
@@ -30,6 +29,12 @@ import { practices } from '../../constants';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import type { IntegratedInsight, CrisisLevel } from '../../types';
 import { AlgorithmIcon } from '../visualizations/SacredGeometryIcons';
+import {
+  moralDilemmaSchema,
+  moralAnalysisSchema,
+  type MoralDilemma,
+  type MoralAnalysis,
+} from '../../services/ai/wizardSchemas';
 
 // ---------------------------------------------------------------------------
 // localStorage keys
@@ -55,32 +60,7 @@ const DOMAIN_OPTIONS = [
 ];
 
 // ---------------------------------------------------------------------------
-// Zod Schemas
-// ---------------------------------------------------------------------------
-const moralDilemmaSchema = z.object({
-  scenario: z.string().min(1),
-  domainTag: z.string().min(1),
-  stakeholders: z.array(z.string()).min(2),
-  coreConflict: z.string().min(1),
-  probe: z.string().min(1),
-  keyStakeholder: z.string().min(1),
-});
-
-const moralAnalysisSchema = z.object({
-  dominantStage: z.string().min(1), // descriptive string, NEVER a number
-  structureDescription: z.string().min(1),
-  reasoningIndicators: z.array(z.string()).min(1),
-  justiceCareBalance: z.number().min(-1).max(1), // -1 = pure care, +1 = pure justice
-  blindSpots: z.array(z.string()).min(1),
-  stretchExercise: z.string().min(1),
-  stretchRationale: z.string().min(1),
-  crossSituationalPattern: z.string().min(1),
-  perspectiveTakingScore: z.number().min(0).max(1),
-  perspectiveTakingNotes: z.string().min(1),
-});
-
-type MoralDilemma = z.infer<typeof moralDilemmaSchema>;
-type MoralAnalysis = z.infer<typeof moralAnalysisSchema>;
+// Schemas imported from services/ai/wizardSchemas.ts
 
 // ---------------------------------------------------------------------------
 // Session shape stored in localStorage
@@ -548,6 +528,11 @@ export default function MoralReasoningWizard({
         availablePractices: Object.values(practices).flatMap(category =>
           Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
         ),
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
       });
 
       if (draft.linkedInsightId && markInsightAsAddressed) {

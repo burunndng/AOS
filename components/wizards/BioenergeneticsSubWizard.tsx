@@ -40,6 +40,7 @@ export default function BioenergeneticsSubWizard({
   // View States
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isMobileChatOpen, setIsMobileChatOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(true);
 
   const [chatMessages, setChatMessages] = useState<ChatbotMessage[]>([
     {
@@ -297,7 +298,7 @@ export default function BioenergeneticsSubWizard({
         <div className="flex flex-1 overflow-hidden relative">
           
           {/* Content Area */}
-          <div className={`flex-1 flex flex-col overflow-hidden transition-all duration-500 ${isFocusMode ? 'w-full' : 'w-full sm:w-[65%] lg:w-[70%]'}`}>
+          <div className={`flex-1 flex flex-col overflow-hidden transition-all duration-500 ${isFocusMode ? 'w-full' : isChatOpen ? 'w-full sm:w-[65%] lg:w-[70%]' : 'w-full'}`}>
             
             {/* Navigation Tabs */}
             {wizardStep !== 'summary' && (
@@ -671,9 +672,9 @@ export default function BioenergeneticsSubWizard({
 
           {/* Chatbot Sidebar - Desktop (Right Side) & Mobile (Overlay) */}
           <aside className={`
-            ${isFocusMode ? 'hidden' : 'hidden sm:flex'} 
+            ${isFocusMode ? 'hidden' : 'hidden sm:flex'}
             ${isMobileChatOpen ? 'fixed inset-0 z-50 flex' : ''}
-            sm:relative sm:w-[35%] lg:w-[30%] sm:flex flex-col border-l border-stone-800 bg-stone-900/95 backdrop-blur-xl transition-all duration-500
+            sm:relative ${isChatOpen ? 'sm:w-[35%] lg:w-[30%]' : 'sm:w-14'} sm:flex flex-col border-l border-stone-800 bg-stone-900/95 backdrop-blur-xl transition-all duration-500 overflow-hidden
           `}>
             
             {/* Mobile Header for Chat */}
@@ -695,92 +696,123 @@ export default function BioenergeneticsSubWizard({
             )}
 
             {/* Desktop Header */}
-            <div className="hidden sm:flex border-b border-stone-800 p-6 items-center gap-4 bg-stone-950/20">
-              <div className="p-2.5 bg-amber-500/10 rounded-xl border border-amber-500/20">
-                <MessageCircle size={20} className="text-amber-500" />
-              </div>
-              <div>
-                <h4 className="font-serif italic text-stone-100 text-lg">AI Body Guide</h4>
-                <p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mt-0.5">Charge & Discharge Expert</p>
-              </div>
+            <div className={`hidden sm:flex border-b border-stone-800 bg-stone-950/20 ${isChatOpen ? 'p-6 items-center gap-4' : 'p-3 flex-col items-center gap-3 py-4'}`}>
+              {isChatOpen ? (
+                <>
+                  <div className="p-2.5 bg-amber-500/10 rounded-xl border border-amber-500/20 flex-shrink-0">
+                    <MessageCircle size={20} className="text-amber-500" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-serif italic text-stone-100 text-lg leading-tight">AI Body Guide</h4>
+                    <p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mt-0.5">Charge & Discharge Expert</p>
+                  </div>
+                  <button
+                    onClick={() => setIsChatOpen(false)}
+                    className="flex-shrink-0 p-2 text-stone-500 hover:text-stone-200 hover:bg-stone-800 rounded-lg transition-all"
+                    title="Collapse chat"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setIsChatOpen(true)}
+                    className="p-2 text-amber-500/70 hover:text-amber-400 hover:bg-stone-800 rounded-lg transition-all"
+                    title="Expand AI Guide"
+                  >
+                    <MessageCircle size={18} />
+                  </button>
+                  <button
+                    onClick={() => setIsChatOpen(true)}
+                    className="p-1 text-stone-600 hover:text-stone-300 rounded transition-all"
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+                </>
+              )}
             </div>
 
-            {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin scrollbar-thumb-stone-800 bg-stone-950/40">
-              {chatMessages.map((msg, idx) => (
-                <div
-                  key={idx}
-                  className={`flex ${msg.role === 'bot' ? 'justify-start' : 'justify-end'} animate-fade-in`}
-                >
-                  <div
-                    className={`max-w-[90%] rounded-2xl px-5 py-3.5 text-sm leading-relaxed shadow-lg ${
-                      msg.role === 'bot'
-                        ? 'bg-stone-800 border border-stone-700/50 text-stone-200 rounded-tl-none font-serif italic'
-                        : 'bg-amber-600 text-stone-950 font-bold rounded-tr-none'
-                    }`}
-                  >
-                    {msg.text}
+            {isChatOpen && (
+              <>
+                {/* Messages */}
+                <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin scrollbar-thumb-stone-800 bg-stone-950/40">
+                  {chatMessages.map((msg, idx) => (
+                    <div
+                      key={idx}
+                      className={`flex ${msg.role === 'bot' ? 'justify-start' : 'justify-end'} animate-fade-in`}
+                    >
+                      <div
+                        className={`max-w-[90%] rounded-2xl px-5 py-3.5 text-sm leading-relaxed shadow-lg ${
+                          msg.role === 'bot'
+                            ? 'bg-stone-800 border border-stone-700/50 text-stone-200 rounded-tl-none font-serif italic'
+                            : 'bg-amber-600 text-stone-950 font-bold rounded-tr-none'
+                        }`}
+                      >
+                        {msg.text}
+                      </div>
+                    </div>
+                  ))}
+                  <div ref={chatEndRef} />
+                </div>
+
+                {/* Quick Suggestions */}
+                <AnimatePresence>
+                  {chatMessages.length <= 2 && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="p-6 bg-stone-950/20 border-t border-stone-800"
+                    >
+                      <p className="text-[9px] uppercase tracking-[0.2em] font-bold text-stone-600 mb-4">Focus Threads</p>
+                      <div className="space-y-2">
+                        {universalChatbotQueries.slice(0, 3).map((query, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => handleQuickReply(query.text)}
+                            className="w-full text-left text-[11px] font-medium bg-stone-900/60 hover:bg-stone-800 border border-stone-800 hover:border-stone-700 text-stone-400 hover:text-stone-200 rounded-xl px-4 py-3 transition-all flex items-center gap-3 group italic"
+                          >
+                            <span className="text-amber-500 group-hover:scale-110 transition-transform">{query.icon}</span>
+                            {query.text}
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Input Area */}
+                <div className="p-6 border-t border-stone-800 bg-stone-900/90 backdrop-blur-md">
+                  <div className="flex gap-2 relative group">
+                    <input
+                      type="text"
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey && !isChatLoading) {
+                          e.preventDefault();
+                          handleChatSubmit();
+                        }
+                      }}
+                      placeholder="Ask the field..."
+                      disabled={isChatLoading}
+                      className="w-full bg-stone-950 border border-stone-800 rounded-2xl pl-5 pr-14 py-4 text-sm text-stone-200 placeholder-stone-700 focus:outline-none focus:border-amber-500/30 transition-all disabled:opacity-50 font-serif italic"
+                    />
+                    <button
+                      onClick={handleChatSubmit}
+                      disabled={isChatLoading || !chatInput.trim()}
+                      className="absolute right-2 top-2 bottom-2 aspect-square bg-stone-800 hover:bg-amber-600 hover:text-stone-950 disabled:bg-stone-900 disabled:text-stone-800 text-stone-400 rounded-xl transition-all flex items-center justify-center shadow-lg"
+                    >
+                      {isChatLoading ? (
+                        <Loader size={18} className="animate-spin" />
+                      ) : (
+                        <Send size={18} />
+                      )}
+                    </button>
                   </div>
                 </div>
-              ))}
-              <div ref={chatEndRef} />
-            </div>
-
-            {/* Quick Suggestions */}
-            <AnimatePresence>
-              {chatMessages.length <= 2 && (
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="p-6 bg-stone-950/20 border-t border-stone-800"
-                >
-                  <p className="text-[9px] uppercase tracking-[0.2em] font-bold text-stone-600 mb-4">Focus Threads</p>
-                  <div className="space-y-2">
-                    {universalChatbotQueries.slice(0, 3).map((query, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => handleQuickReply(query.text)}
-                        className="w-full text-left text-[11px] font-medium bg-stone-900/60 hover:bg-stone-800 border border-stone-800 hover:border-stone-700 text-stone-400 hover:text-stone-200 rounded-xl px-4 py-3 transition-all flex items-center gap-3 group italic"
-                      >
-                        <span className="text-amber-500 group-hover:scale-110 transition-transform">{query.icon}</span>
-                        {query.text}
-                      </button>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Input Area */}
-            <div className="p-6 border-t border-stone-800 bg-stone-900/90 backdrop-blur-md">
-              <div className="flex gap-2 relative group">
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey && !isChatLoading) {
-                      e.preventDefault();
-                      handleChatSubmit();
-                    }
-                  }}
-                  placeholder="Ask the field..."
-                  disabled={isChatLoading}
-                  className="w-full bg-stone-950 border border-stone-800 rounded-2xl pl-5 pr-14 py-4 text-sm text-stone-200 placeholder-stone-700 focus:outline-none focus:border-amber-500/30 transition-all disabled:opacity-50 font-serif italic"
-                />
-                <button
-                  onClick={handleChatSubmit}
-                  disabled={isChatLoading || !chatInput.trim()}
-                  className="absolute right-2 top-2 bottom-2 aspect-square bg-stone-800 hover:bg-amber-600 hover:text-stone-950 disabled:bg-stone-900 disabled:text-stone-800 text-stone-400 rounded-xl transition-all flex items-center justify-center shadow-lg"
-                >
-                  {isChatLoading ? (
-                    <Loader size={18} className="animate-spin" />
-                  ) : (
-                    <Send size={18} />
-                  )}
-                </button>
-              </div>
-            </div>
+              </>
+            )}
           </aside>
         </div>
       </div>

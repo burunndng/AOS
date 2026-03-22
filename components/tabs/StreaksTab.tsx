@@ -219,7 +219,7 @@ export default function StreaksTab({ practiceStack, completionHistory, findModul
       )}
 
       {showHeatmap && (
-        <Suspense fallback={<div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"><div className="text-neutral-400">Loading heatmap...</div></div>}>
+        <Suspense fallback={<div className="fixed inset-0 bg-stone-950/80 flex items-center justify-center z-50"><div className="text-neutral-400">Loading heatmap...</div></div>}>
           <PracticeFrequencyHeatmap
             completionHistory={completionHistory}
             findModuleKey={findModuleKey}

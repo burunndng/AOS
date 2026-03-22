@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { PostgrestError } from '@supabase/supabase-js';
 import { Database } from './database.types';
 
 export interface WizardSessionDTO {
@@ -35,10 +36,19 @@ export const wizardSessionService = {
         updated_at: new Date().toISOString()
       };
 
-      // Use upsert with onConflict for idempotent behavior on network retries
-      const { error } = await (supabase
+      // Try upsert first; fall back to insert-only if constraint doesn't exist yet
+      let error: PostgrestError | null = null;
+      const upsertResult = await (supabase
         .from('wizard_sessions') as any)
         .upsert([dbRow as any], { onConflict: 'session_id', ignoreDuplicates: false });
+
+      if (upsertResult.error?.code === '42P10') {
+        // Constraint doesn't exist yet; do plain insert
+        const insertResult = await supabase.from('wizard_sessions').insert([dbRow]);
+        error = insertResult.error;
+      } else {
+        error = upsertResult.error;
+      }
 
       if (error) {
         console.error('[wizardSessionService] Error saving session:', error);
@@ -94,6 +104,32 @@ export const wizardSessionService = {
       return { sessionCount: sessions ?? 0, insightCount: insights ?? 0 };
     } catch {
       return { sessionCount: 0, insightCount: 0 };
+    }
+  },
+
+  async getTopPractices(userId: string, limit = 5): Promise<{ wizardType: string; count: number }[]> {
+    try {
+      const { data, error } = await supabase
+        .from('wizard_sessions')
+        .select('type')
+        .eq('user_id', userId);
+
+      if (error || !data) return [];
+
+      // Count by type
+      const counts: Record<string, number> = {};
+      for (const row of data) {
+        if ((row as any).type) {
+          counts[(row as any).type] = (counts[(row as any).type] || 0) + 1;
+        }
+      }
+
+      return Object.entries(counts)
+        .map(([wizardType, count]) => ({ wizardType, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, limit);
+    } catch {
+      return [];
     }
   },
 
