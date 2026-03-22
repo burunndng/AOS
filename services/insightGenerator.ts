@@ -230,7 +230,7 @@ export async function generateInsightFromSession(
           mindToolName: sessionName,
           mindToolReport: sessionReport,
           mindToolShortSummary: sessionSummary,
-          detectedPattern: FALLBACK_PATTERN_MESSAGE,
+          detectedPattern: 'Pattern analysis unavailable — please try again.',
           suggestedShadowWork: [],
           suggestedNextSteps: [],
           dateCreated: new Date().toISOString(),
@@ -307,8 +307,18 @@ function buildAdaptivePrompt(
 ): string {
   const toneInstructions = buildToneInstructions(dataConfidence);
 
-  let basePrompt = `You are an expert at analyzing personal development sessions and suggesting transformative practices.
+  // Wizard-type preambles for the four onboarding wizards — shapes interpretation lens
+  const wizardPreambles: Record<string, string> = {
+    'Kegan Assessment': 'INTERPRETATION LENS — Kegan Assessment: This session produced developmental stage indicators. Focus on the user\'s current meaning-making complexity and developmental edge. Key question: what is the system ready to metabolize? Look for places where the user is embedded in a perspective vs. can take it as object.',
+    'IFS Session': 'INTERPRETATION LENS — IFS: This session mapped internal parts, protectors, and exiles. Focus on the protective structure: what is being guarded and why? What exile is the protector managing? Do not pathologize parts — understand their positive intent.',
+    'Integral Body Plan': 'INTERPRETATION LENS — Integral Body Architect: This session captured somatic patterns, tension, breath, and movement. The body is the primary data source. Focus on what the nervous system is organizing around — what communication is the body offering? Treat somatic data as signal, not symptom.',
+    'Contemplative Inquiry': 'INTERPRETATION LENS — Contemplative Inquiry: This session explored awareness patterns, observer capacity, and spiritual orientation. Focus on the quality of presence and where attention habitually lands. Note the difference between what the user says about awareness and what their responses reveal about it.',
+  };
 
+  const preamble = wizardPreambles[wizardType];
+
+  let basePrompt = `You are an expert at analyzing personal development sessions and suggesting transformative practices.
+${preamble ? `\n${preamble}\n` : ''}
 Wizard Session: ${wizardType}
 Session Name: ${sessionName}
 

@@ -4,8 +4,8 @@
  * Categories: Practice Sharing, Insights, Questions, Community
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import ForumConstellation from '../forum/ForumConstellation';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+const ForumConstellation = lazy(() => import('../forum/ForumConstellation'));
 import { ActiveTab, ForumThread, ForumCategory } from '../../types';
 import { getThreads, getForumStats, searchThreads, getTrendingThreads, setPinThread, archiveThread } from '../../services/forumService';
 import { forumAIService } from '../../services/forumAIService';
@@ -310,9 +310,11 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
       {/* Ambient gradient overlay */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-cyan-900/5 via-black/0 to-black/0 pointer-events-none" />
 
-      {/* Forum Banner — D3 Constellation */}
+      {/* Forum Banner — D3 Constellation (lazy-loaded to keep D3 out of main chunk) */}
       <div className="flex justify-center items-center w-full py-2 sm:py-4">
-        <ForumConstellation />
+        <Suspense fallback={<div className="h-32" />}>
+          <ForumConstellation />
+        </Suspense>
       </div>
 
       <div className="relative max-w-6xl mx-auto px-4 py-8 lg:py-12 pb-64">
