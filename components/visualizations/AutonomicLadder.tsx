@@ -69,7 +69,7 @@ export function AutonomicLadder({ value, onChange, disabled = false }: Props) {
               disabled:cursor-not-allowed disabled:opacity-40
               ${isActive
                 ? `${styles.active} ${styles.ring} ${styles.shadow} scale-[1.01]`
-                : `${styles.inactive} opacity-60 hover:opacity-85`
+                : `${styles.inactive} opacity-80 hover:opacity-100`
               }
             `}
           >
