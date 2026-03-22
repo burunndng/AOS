@@ -102,6 +102,42 @@ export const LinesSection: React.FC<LinesProps> = ({ data }) => {
         <p className="text-sm text-slate-500 italic border-l-2 border-teal-500/30 pl-4 leading-relaxed">
           {data.caption}
         </p>
+
+        {/* Reflection prompt */}
+        <div className="mt-6 p-5 rounded-xl bg-slate-900/50 border border-slate-700 space-y-3">
+          <div className="text-xs uppercase tracking-wider text-slate-500">Apply It</div>
+          <h4 className="font-semibold text-slate-200 text-sm">Scenario: The Spiritual Teacher</h4>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            A widely respected meditation teacher has guided thousands of people through genuine
+            breakthroughs. Their students describe them as transformative. But over time, people close
+            to the teacher notice a pattern: the teacher is dismissive in personal conflicts, avoids
+            accountability, and struggles to maintain equal relationships with peers. Their spiritual
+            and cognitive lines appear highly developed. Their interpersonal and emotional lines seem
+            significantly lower.
+          </p>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            How does the lines framework help explain this without either dismissing the teacher's
+            genuine gifts or excusing the harm? Now turn it inward: which of your strongest
+            lines might be functioning as cover for a line you're avoiding developing? What does the
+            radar chart on the right look like when it's honest about your actual profile—not the
+            one you'd want to show others?
+          </p>
+          <p className="text-xs text-slate-500 italic">
+            The psychograph is most useful when it's uncomfortable.
+          </p>
+        </div>
+        {/* Cross-reference */}
+        <div className="mt-6 border-l-2 border-violet-500/30 pl-6 space-y-2">
+          <div className="text-xs uppercase tracking-wider text-violet-500/70">Connected to: States vs. Stages →</div>
+          <p className="text-sm text-slate-400 leading-relaxed">
+            Lines describe stable, structural development—the capacity you've built over years.
+            But the next section addresses something different and easy to confuse with it: states.
+            A peak meditation experience, a psychedelic insight, a moment of profound clarity—these
+            are real and valuable, but they're temporary. Understanding why states aren't the same
+            as stages is one of the most practically important distinctions in the entire framework,
+            especially if you do any kind of contemplative or altered-state practice.
+          </p>
+        </div>
       </div>
 
       {/* Right: Interactive radar chart */}
