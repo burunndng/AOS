@@ -1,8 +1,9 @@
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 // FIX: Add file extension to import path.
 import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary, CrossModalPattern, ActiveTab } from '../../types.ts';
-import { CheckCircle, ArrowRight, Clock, Target, AlertTriangle, RefreshCw, Zap, ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckCircle, ArrowRight, Clock, Target, AlertTriangle, RefreshCw, Zap, ChevronDown, ChevronUp, MessageSquare, Sparkles, UserPlus } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { getPendingInsights, getHighImpactPractices } from '../../services/insightContext.ts';
@@ -50,6 +51,40 @@ export default function RecommendationsTab({
 }: RecommendationsTabProps) {
   const { addToast } = useToast();
   const [reasoningOpen, setReasoningOpen] = useState(false);
+
+  // First-session state
+  const [missedFeedback, setMissedFeedback] = useState('');
+  const [missedSubmitted, setMissedSubmitted] = useState(false);
+  const missedRef = useRef<HTMLTextAreaElement>(null);
+  const isFirstSession = integratedInsights.length <= 1;
+
+  // Persist synthesis to localStorage so users can return to it without account
+  useEffect(() => {
+    if (intelligentGuidance && isFirstSession) {
+      try {
+        localStorage.setItem('aura-day1-portrait', JSON.stringify({
+          synthesis: intelligentGuidance.synthesis,
+          primaryFocus: intelligentGuidance.primaryFocus,
+          openQuestion: intelligentGuidance.openQuestion,
+          generatedAt: intelligentGuidance.generatedAt,
+        }));
+      } catch { /* ignore */ }
+    }
+  }, [intelligentGuidance, isFirstSession]);
+
+  const handleMissedSubmit = () => {
+    if (!missedFeedback.trim()) return;
+    // Store feedback locally for now (future: feed into synthesis refinement)
+    try {
+      const existing = JSON.parse(localStorage.getItem('aura-day1-portrait') || '{}');
+      localStorage.setItem('aura-day1-portrait', JSON.stringify({
+        ...existing,
+        missedFeedback: missedFeedback.trim(),
+        missedAt: new Date().toISOString(),
+      }));
+    } catch { /* ignore */ }
+    setMissedSubmitted(true);
+  };
 
   const stripCitations = (text: string): string => {
     return text.replace(/\s*\[.*?\]/g, '');
@@ -163,6 +198,103 @@ export default function RecommendationsTab({
             <p className="text-xs uppercase tracking-widest text-slate-500 mb-3">Primary Focus</p>
             <p className="text-base leading-relaxed text-slate-300">{stripCitations(intelligentGuidance.primaryFocus)}</p>
           </section>
+
+          {/* openQuestion — shown when Hub generates a genuine question back */}
+          <AnimatePresence>
+            {intelligentGuidance.openQuestion && intelligentGuidance.openQuestion.length > 0 && (
+              <motion.section
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="relative rounded-2xl border border-violet-500/25 bg-violet-500/5 px-6 py-5 overflow-hidden"
+              >
+                {/* Subtle glow */}
+                <div className="absolute inset-0 bg-gradient-to-br from-violet-600/8 to-transparent pointer-events-none" />
+                <div className="relative flex items-start gap-3">
+                  <div className="mt-0.5 w-7 h-7 rounded-full bg-violet-500/15 border border-violet-400/30 flex items-center justify-center shrink-0">
+                    <Sparkles size={13} className="text-violet-400" />
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase tracking-widest text-violet-400/70 mb-2 font-medium">A question back</p>
+                    <p className="text-slate-200 text-base leading-relaxed italic">"{intelligentGuidance.openQuestion}"</p>
+                  </div>
+                </div>
+              </motion.section>
+            )}
+          </AnimatePresence>
+
+          {/* First-session: "What did this miss?" + account CTA */}
+          <AnimatePresence>
+            {isFirstSession && (
+              <motion.section
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-4"
+              >
+                {/* What did this miss */}
+                <div className="rounded-2xl border border-stone-700/50 bg-stone-900/40 px-6 py-5 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <MessageSquare size={14} className="text-stone-400" />
+                    <p className="text-xs uppercase tracking-widest text-stone-400 font-medium">What did this miss?</p>
+                  </div>
+                  <AnimatePresence mode="wait">
+                    {!missedSubmitted ? (
+                      <motion.div key="input" initial={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
+                        <textarea
+                          ref={missedRef}
+                          value={missedFeedback}
+                          onChange={e => setMissedFeedback(e.target.value)}
+                          placeholder="What's not landing? What did it overlook?"
+                          rows={2}
+                          className="w-full bg-stone-950/60 border border-stone-700/50 rounded-xl px-4 py-3 text-sm text-slate-300 placeholder-stone-600 resize-none focus:outline-none focus:border-stone-500 transition-all"
+                        />
+                        <button
+                          onClick={handleMissedSubmit}
+                          disabled={!missedFeedback.trim()}
+                          className="text-xs text-stone-400 hover:text-stone-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors px-3 py-1.5 rounded-lg border border-stone-700/50 hover:border-stone-600"
+                        >
+                          Submit
+                        </button>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="thanks"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex items-center gap-2 text-sm text-stone-400"
+                      >
+                        <CheckCircle size={14} className="text-emerald-400" />
+                        <span>Heard. Create an account and I'll incorporate this as your portrait develops.</span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Account CTA */}
+                <div className="rounded-2xl border border-stone-700/40 bg-gradient-to-br from-stone-900/60 to-stone-950/80 px-6 py-5">
+                  <div className="flex items-start gap-4">
+                    <div className="w-9 h-9 rounded-xl bg-stone-800/60 border border-stone-700/50 flex items-center justify-center shrink-0 mt-0.5">
+                      <UserPlus size={16} className="text-stone-300" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-stone-100 text-sm font-semibold mb-1">This is your Day 1 portrait.</p>
+                      <p className="text-stone-400 text-sm leading-relaxed mb-4">
+                        Create an account and it becomes the foundation of something that deepens every session. The mirror remembers.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-white text-stone-900 text-sm font-semibold transition-all shadow-sm">
+                          <UserPlus size={14} />
+                          Create account — $5/mo
+                        </button>
+                        <span className="text-xs text-stone-600">The reading is yours. The account buys the relationship.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.section>
+            )}
+          </AnimatePresence>
 
           {/* 3. Cross-Modal Pattern */}
           <CrossModalPatternsSection

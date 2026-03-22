@@ -42,6 +42,14 @@ export interface UserProfile {
     recentMoodKeywords: string[]; // e.g., ['stress', 'anxiety', 'joy']
     lastAnalyzedDate: string;
   };
+  // First-session intake context — passed through from Supabase UserProfile.preferences
+  firstSessionIntake?: {
+    whatBringsYouHere: string;
+    whereYouFeelIt: string;
+    priorModalities: string[];
+    patternFreeText?: string;
+    completedAt: string;
+  };
 }
 
 /**
