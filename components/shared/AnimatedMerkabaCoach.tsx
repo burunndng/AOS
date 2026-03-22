@@ -590,7 +590,7 @@ export default function AnimatedMerkabaCoach({
   const [isLoading, setIsLoading] = useState(false);
   const [animationState, setAnimationState] = useState<AnimationState>('idle');
   const [showSuggestionBadge, setShowSuggestionBadge] = useState(false);
-  const [currentSuggestion, setCurrentSuggestion] = useState<{ text: string; module?: ModuleKey } | null>(null);
+  const [currentSuggestion, setCurrentSuggestion] = useState<{ text: string; module?: ModuleKey; type?: string } | null>(null);
   const [useAlternatePrompt, setUseAlternatePrompt] = useState(false);
   const [hasEverOpened, setHasEverOpened] = useState(() => {
     return StorageManager.getUntyped('aura-coach-opened') === 'true';
@@ -630,8 +630,8 @@ export default function AnimatedMerkabaCoach({
     setTimeout(() => setAnimationState('idle'), 3000);
   }, []);
 
-  const showProactiveSuggestion = useCallback((text: string, module?: ModuleKey) => {
-    setCurrentSuggestion({ text, module });
+  const showProactiveSuggestion = useCallback((text: string, module?: ModuleKey, type?: string) => {
+    setCurrentSuggestion({ text, module, type });
     setShowSuggestionBadge(true);
     setAnimationState('alert');
 
@@ -645,7 +645,7 @@ export default function AnimatedMerkabaCoach({
 
   const dismissSuggestion = useCallback((recordDismissal: boolean = true) => {
     if (recordDismissal && currentSuggestion) {
-      coachAwarenessService.recordDismissal('user_dismissed');
+      coachAwarenessService.recordDismissal(currentSuggestion.type || 'user_dismissed');
     }
     setShowSuggestionBadge(false);
     setCurrentSuggestion(null);
@@ -806,7 +806,7 @@ export default function AnimatedMerkabaCoach({
       if (isOpen || showSuggestionBadge) return;
 
       // Only trigger proactivity on Hub-level tabs to avoid interrupting deep work
-      const hubTabs = ['dashboard', 'stack', 'practice-hub', 'learn-hub', 'tools', 'insights', 'journal'];
+      const hubTabs = ['dashboard', 'stack', 'practice-hub', 'learn-hub', 'tools', 'insights', 'journal', 'shadow-tools'];
       if (currentTab && !hubTabs.includes(currentTab)) return;
 
       const awarenessContext: AwarenessContext = {
@@ -831,13 +831,25 @@ export default function AnimatedMerkabaCoach({
 
       const intervention = coachAwarenessService.calculateInterventionScore(awarenessContext);
       if (intervention) {
-        showProactiveSuggestion(intervention.suggestedAction.message, intervention.suggestedAction.metadata?.module);
+        showProactiveSuggestion(intervention.suggestedAction.message, intervention.suggestedAction.metadata?.module, intervention.suggestedAction.type);
       }
     };
 
     const interval = setInterval(checkForInterventions, 120000);
     return () => clearInterval(interval);
   }, [isOpen, showSuggestionBadge, currentTab, practiceStack, completedCount, completionRate, modules, showProactiveSuggestion]);
+
+  // Immediate shadow onboarding check on tab entry — bypasses global cooldown
+  useEffect(() => {
+    if (currentTab !== 'shadow-tools' || isOpen || showSuggestionBadge) return;
+    const timeout = setTimeout(() => {
+      const result = coachAwarenessService.getDirectShadowOnboarding();
+      if (result) {
+        showProactiveSuggestion(result.message, 'shadow', result.type);
+      }
+    }, 3000); // 3s after entering tab to let content settle
+    return () => clearTimeout(timeout);
+  }, [currentTab, isOpen, showSuggestionBadge, showProactiveSuggestion]);
 
   // --- Dynamic Lighting Mapping ---
   const getThemeColors = useCallback(() => {
