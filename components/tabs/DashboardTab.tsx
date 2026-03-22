@@ -33,7 +33,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
       hasPlayedRef.current = true;
       const audio = audioRef.current;
       if (!audio) return;
-      audio.volume = 0.25;
+      audio.volume = 0.1;
       audio.play().then(() => setIsPlaying(true)).catch(() => {});
     };
 
