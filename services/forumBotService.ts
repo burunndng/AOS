@@ -1,3 +1,5 @@
+// @deprecated Use forumAIService.ts instead. This file is kept for reference only.
+
 /**
  * Forum Bot Service
  *

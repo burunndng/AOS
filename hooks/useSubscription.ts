@@ -39,6 +39,9 @@ export function useSubscription(): SubscriptionState {
   const { user } = useAuth();
 
   const tier: SubscriptionTierName = useMemo(() => {
+    // Check if admin first — admins get founding tier
+    if ((user as any)?.isAdmin) return 'founding';
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const prefs = (user as any)?.preferences as Record<string, any> | undefined;
     const t = prefs?.subscription_tier;

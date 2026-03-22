@@ -191,7 +191,7 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
 
             <button
               onClick={openGuidedPracticeGenerator}
-              className="group relative btn-luminous font-bold py-3 px-8 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300 transform hover:scale-105 overflow-hidden"
+              className="group relative btn-luminous font-bold py-3 px-8 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300 hover:brightness-105 overflow-hidden"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
               <AlgorithmIcon size={18} />

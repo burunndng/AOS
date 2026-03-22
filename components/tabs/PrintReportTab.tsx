@@ -95,7 +95,7 @@ export default function PrintReportTab() {
   return (
     <div
       ref={containerRef}
-      className="relative h-[100dvh] w-full overflow-hidden bg-black text-slate-200 selection:bg-purple-500/30"
+      className="relative h-[100dvh] w-full overflow-hidden bg-stone-950 text-slate-200 selection:bg-purple-500/30"
     >
       {/* Dynamic Background System */}
       <div className="absolute inset-0 z-0">
@@ -111,11 +111,11 @@ export default function PrintReportTab() {
 
       <div className="relative z-10 h-full flex flex-col">
         {/* Top Header - Glass Blur */}
-        <header className="px-8 py-6 border-b border-white/5 backdrop-blur-md bg-black/20">
+        <header className="px-8 py-6 border-b border-white/5 backdrop-blur-md bg-stone-950/20">
           <div className="max-w-7xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-blue-600 p-[1px]">
-                <div className="w-full h-full rounded-lg bg-black flex items-center justify-center">
+                <div className="w-full h-full rounded-lg bg-stone-950 flex items-center justify-center">
                   <Terminal className="w-5 h-5 text-purple-400" />
                 </div>
               </div>

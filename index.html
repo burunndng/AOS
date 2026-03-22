@@ -95,6 +95,27 @@
     }
   </style>
 
+  <!-- Google Translate (hidden default widget, custom trigger) -->
+  <div id="google_translate_element" style="display:none"></div>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'es,fr,de,pt,it,ja,zh-CN,ar',
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+  <style>
+    /* Hide Google Translate toolbar injected at top of page */
+    .goog-te-banner-frame, .skiptranslate { display: none !important; }
+    body { top: 0 !important; }
+    /* Hide "Powered by Google" branding */
+    .goog-logo-link, .goog-te-gadget span { display: none !important; }
+    .goog-te-gadget { font-size: 0 !important; }
+  </style>
+
   <title>Aura OS — Integral Life Practice</title>
   <!-- Distinctive Typography: Mystical Editorial -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,23 +123,6 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.28.0",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.552.0",
-    "d3": "https://aistudiocdn.com/d3@^7.9.0",
-    "d3-force": "https://aistudiocdn.com/d3-force@^3.0.0",
-    "d3-drag": "https://aistudiocdn.com/d3-drag@^3.0.0",
-    "d3-selection": "https://aistudiocdn.com/d3-selection@^3.0.0",
-    "d3-zoom": "https://aistudiocdn.com/d3-zoom@^3.0.0",
-    "d3-transition": "https://aistudiocdn.com/d3-transition@^3.0.1"
-  }
-}
-</script>
 </head>
 
 <body class="h-full font-sans bg-cosmic bg-noise" style="background-attachment: fixed;">

@@ -12,7 +12,7 @@ import type { AXISSynthesisBrief } from '../../../../types';
 
 const MAX_TOPIC_LENGTH = 100;
 const MAX_PROMPT_LENGTH = 800;
-const MAX_CONTEXT_LENGTH = 300;
+const MAX_CONTEXT_LENGTH = 500;
 const DRAFT_STORAGE_KEY = 'aura-AXIS-prompt-draft';
 
 interface AXISFramingProps {
@@ -53,10 +53,9 @@ ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` 
     }
 
     const rawStr = localStorage.getItem(DRAFT_STORAGE_KEY);
-    const raw = rawStr ? JSON.parse(rawStr) : null;
-    if (raw) {
+    if (rawStr) {
       try {
-        const draft = raw as any;
+        const draft = JSON.parse(rawStr) as any;
         setTopic(draft.topic || '');
         setPrompt(draft.prompt || '');
         setContext(draft.context || '');
@@ -201,7 +200,7 @@ ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` 
         <div className="space-y-2">
           <label className="text-xs text-stone-400">What kind of help do you need?</label>
           <div className="grid grid-cols-2 gap-2">
-            {['Analysis & clarity', 'Action planning', 'Validation & support', 'Devil\'s advocate'].map((option) => (
+            {['Decide', 'Understand', 'Process', 'Validate', 'Vent'].map((option) => (
               <ChipButton
                 key={option}
                 option={option}
@@ -216,7 +215,7 @@ ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` 
         <div className="space-y-2">
           <label className="text-xs text-stone-400">How much challenge do you want?</label>
           <div className="grid grid-cols-2 gap-2">
-            {['Gentle & supportive', 'Balanced', 'Push me hard', 'Socratic only'].map((option) => (
+            {['Steady & patient', 'Balanced', 'Press me hard', 'Fierce', 'Open exploration'].map((option) => (
               <ChipButton
                 key={option}
                 option={option}

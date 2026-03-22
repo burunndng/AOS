@@ -79,7 +79,7 @@ export default function PracticeHubTab({ setActiveTab }: PracticeHubTabProps) {
                         <button
                             key={item.id}
                             onClick={() => setActiveTab(item.id as ActiveTab)}
-                            className="group relative p-6 rounded-2xl text-left transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]"
+                            className="group relative p-6 rounded-2xl text-left transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98]"
                             style={{
                                 background: 'linear-gradient(135deg, rgba(15, 15, 20, 0.95), rgba(5, 5, 10, 0.98))',
                                 border: '1px solid rgba(255, 255, 255, 0.08)',

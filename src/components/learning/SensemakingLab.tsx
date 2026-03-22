@@ -1,5 +1,4 @@
 import React, { useState, Suspense, lazy } from 'react';
-import { BarChart3, Zap } from 'lucide-react';
 import { colors, spacing } from '../../../theme';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
 import AethonBloomIcon from '../../../components/visualizations/SacredGeometryIcons/AethonBloomIcon';
@@ -72,42 +71,14 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
         background: 'linear-gradient(180deg, rgba(10, 10, 15, 1) 0%, rgba(15, 15, 20, 1) 100%)',
       }}
     >
-      {/* Ambient Background Effects */}
-      <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
-        <div
-          style={{
-            position: 'absolute',
-            top: '15%',
-            left: '10%',
-            width: 500,
-            height: 500,
-            background: 'radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%)',
-            filter: 'blur(80px)',
-            animation: 'float 12s ease-in-out infinite',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            top: '50%',
-            right: '15%',
-            width: 450,
-            height: 450,
-            background: 'radial-gradient(circle, rgba(168, 85, 247, 0.06) 0%, transparent 70%)',
-            filter: 'blur(80px)',
-            animation: 'float 15s ease-in-out infinite',
-            animationDelay: '-5s',
-          }}
-        />
-      </div>
 
       {/* Main Content */}
-      <div style={{ position: 'relative', zIndex: 1, maxWidth: 1400, margin: '0 auto', padding: spacing.xl }}>
+      <div style={{ position: 'relative', zIndex: 1, maxWidth: 1400, margin: '0 auto', padding: 'clamp(12px, 3vw, 32px)' }}>
         {/* Header */}
         <div
           style={{
             marginBottom: spacing.xl,
-            padding: spacing.xl,
+            padding: 'clamp(16px, 3vw, 32px)',
             background: 'rgba(20, 20, 25, 0.6)',
             backdropFilter: 'blur(20px)',
             borderRadius: 24,
@@ -130,18 +101,17 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
           </div>
 
           <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.lg, marginBottom: spacing.md }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: spacing.lg, marginBottom: spacing.md, flexWrap: 'wrap' }}>
             <div
               style={{
                 width: 64,
                 height: 64,
                 borderRadius: 20,
-                background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.2))',
+                background: 'rgba(59, 130, 246, 0.1)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                border: '1px solid rgba(59, 130, 246, 0.3)',
-                boxShadow: '0 0 24px rgba(59, 130, 246, 0.2)',
+                border: '1px solid rgba(59, 130, 246, 0.25)',
                 color: '#3b82f6',
               }}
             >
@@ -150,21 +120,17 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
             <div>
               <h1
                 style={{
-                  fontSize: 42,
+                  fontSize: 'clamp(24px, 5vw, 42px)',
                   fontWeight: 700,
                   fontFamily: "'Cormorant Garamond', serif",
-                  background: 'linear-gradient(135deg, #3b82f6, #a855f7, #ec4899)',
-                  backgroundSize: '200% 200%',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
+                  color: colors.neutral[100],
                   margin: 0,
                   letterSpacing: '-0.02em',
-                  animation: 'gradientShift 8s ease infinite',
                 }}
               >
                 Sensemaking Lab
               </h1>
-              <p style={{ fontSize: 16, color: colors.neutral[400], margin: 0, marginTop: 8, letterSpacing: '0.02em' }}>
+              <p style={{ fontSize: 'clamp(13px, 2vw, 16px)', color: colors.neutral[400], margin: 0, marginTop: 8, letterSpacing: '0.02em' }}>
                 Transform confusion into clarity through structured inquiry and research-backed frameworks
               </p>
             </div>
@@ -176,6 +142,9 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
               display: 'flex',
               gap: spacing.sm,
               overflowX: 'auto',
+              WebkitOverflowScrolling: 'touch' as const,
+              scrollbarWidth: 'none' as const,
+              msOverflowStyle: 'none' as const,
               padding: spacing.sm,
               background: 'rgba(15, 15, 20, 0.6)',
               borderRadius: 16,
@@ -189,9 +158,10 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   style={{
-                    padding: `${spacing.md} ${spacing.lg}`,
-                    background: isActive ? `linear-gradient(135deg, ${tab.color}20, ${tab.color}10)` : 'transparent',
-                    border: `1px solid ${isActive ? tab.color : 'transparent'}`,
+                    padding: 'clamp(8px, 2vw, 14px) clamp(10px, 2.5vw, 20px)',
+                    background: isActive ? 'rgba(255, 255, 255, 0.06)' : 'transparent',
+                    border: '1px solid transparent',
+                    borderBottom: isActive ? '1px solid rgba(255,255,255,0.3)' : '1px solid transparent',
                     borderRadius: 12,
                     color: isActive ? colors.neutral[100] : colors.neutral[400],
                     cursor: 'pointer',
@@ -199,25 +169,22 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
                     alignItems: 'center',
                     gap: spacing.sm,
                     fontSize: 14,
-                    fontWeight: 600,
-                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                    fontWeight: isActive ? 600 : 400,
+                    transition: 'all 0.2s ease',
                     whiteSpace: 'nowrap',
-                    boxShadow: isActive ? `0 4px 20px ${tab.color}30` : 'none',
                   }}
                   onMouseEnter={(e) => {
                     if (!isActive) {
-                      e.currentTarget.style.background = 'rgba(45, 45, 45, 0.6)';
-                      e.currentTarget.style.borderColor = 'rgba(64, 64, 64, 0.5)';
+                      e.currentTarget.style.color = colors.neutral[200];
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (!isActive) {
-                      e.currentTarget.style.background = 'transparent';
-                      e.currentTarget.style.borderColor = 'transparent';
+                      e.currentTarget.style.color = colors.neutral[400];
                     }
                   }}
                 >
-                  <span style={{ color: tab.color }}>{tab.icon}</span>
+                  <span style={{ color: isActive ? colors.neutral[300] : colors.neutral[500] }}>{tab.icon}</span>
                   <span>{tab.label}</span>
                 </button>
               );
@@ -229,10 +196,10 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
         {/* Tab Content */}
         <div
           style={{
-            padding: spacing.xl,
+            padding: 'clamp(16px, 3vw, 32px)',
             background: 'rgba(20, 20, 25, 0.4)',
             backdropFilter: 'blur(16px)',
-            borderRadius: 24,
+            borderRadius: 16,
             border: '1px solid rgba(64, 64, 64, 0.3)',
             minHeight: 600,
           }}
@@ -262,7 +229,7 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
             {activeTab === 'patterns' && <PatternLibrary />}
             {activeTab === 'frameworks' && <FrameworkEncyclopedia />}
             {activeTab === 'lab' && <SensemakingLabLegacy />}
-            {activeTab === 'progress' && <ProgressSection />}
+            {activeTab === 'progress' && <ProgressSection onGoToLab={() => setActiveTab('lab')} />}
           </Suspense>
         </div>
       </div>
@@ -270,15 +237,6 @@ export default function SensemakingLab({ onLaunchEightZonesWizard }: Sensemaking
       {/* CSS Animations */}
       <style>
         {`
-          @keyframes float {
-            0%, 100% { transform: translateY(0px) translateX(0px); }
-            33% { transform: translateY(-20px) translateX(10px); }
-            66% { transform: translateY(10px) translateX(-10px); }
-          }
-          @keyframes gradientShift {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-          }
           @keyframes spin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -296,12 +254,12 @@ function OverviewSection() {
       <div
         style={{
           padding: spacing.xl,
-          background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(168, 85, 247, 0.1))',
+          background: 'rgba(59, 130, 246, 0.06)',
           borderRadius: 20,
-          border: '1px solid rgba(59, 130, 246, 0.2)',
+          border: '1px solid rgba(59, 130, 246, 0.15)',
         }}
       >
-        <h2 style={{ fontSize: 32, fontWeight: 700, color: colors.neutral[100], margin: 0, marginBottom: spacing.md }}>
+        <h2 style={{ fontSize: 'clamp(20px, 4vw, 32px)', fontWeight: 700, color: colors.neutral[100], margin: 0, marginBottom: spacing.md }}>
           What is Sensemaking?
         </h2>
         <p style={{ fontSize: 16, color: colors.neutral[300], lineHeight: 1.8, margin: 0 }}>
@@ -312,21 +270,21 @@ function OverviewSection() {
       </div>
 
       {/* Feature Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: spacing.lg }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: spacing.lg }}>
         <FeatureCard
-          icon={React.createElement(getIconComponent('PatternMandala') || 'div', { size: 24, style: { color: '#a855f7' } })}
+          icon={React.createElement(getIconComponent('PatternMandala') || 'div', { size: 24, color: '#a855f7' })}
           title="Recognize Patterns"
           description="Identify common stuck-points like binary thinking, blind spots, or inner conflict"
           color="#a855f7"
         />
         <FeatureCard
-          icon={React.createElement(getIconComponent('StructuralLattice') || 'div', { size: 24, style: { color: '#10b981' } })}
+          icon={React.createElement(getIconComponent('StructuralLattice') || 'div', { size: 24, color: '#10b981' })}
           title="Learn Frameworks"
           description="Explore 17 research-backed frameworks from Weick, Cynefin, Systems Thinking, and more"
           color="#10b981"
         />
         <FeatureCard
-          icon={React.createElement(getIconComponent('TransformativeArc') || 'div', { size: 24, style: { color: '#f59e0b' } })}
+          icon={React.createElement(getIconComponent('TransformativeArc') || 'div', { size: 24, color: '#f59e0b' })}
           title="Practice & Integrate"
           description="Work through your questions with AI insights, save sessions, and track progress"
           color="#f59e0b"
@@ -367,14 +325,10 @@ function FeatureCard({ icon, title, description, color }: { icon: React.ReactNod
         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-4px)';
-        e.currentTarget.style.borderColor = `${color}60`;
-        e.currentTarget.style.boxShadow = `0 12px 32px ${color}20`;
+        e.currentTarget.style.borderColor = `${color}55`;
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
         e.currentTarget.style.borderColor = `${color}30`;
-        e.currentTarget.style.boxShadow = 'none';
       }}
     >
       <div style={{ marginBottom: spacing.md }}>{icon}</div>
@@ -409,28 +363,44 @@ function Step({ number, text }: { number: number; text: string }) {
   );
 }
 
-function ProgressSection() {
+function ProgressSection({ onGoToLab }: { onGoToLab: () => void }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.xl }}>
       <div
         style={{
           padding: spacing.xl,
-          background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(245, 158, 11, 0.1))',
+          background: 'rgba(59, 130, 246, 0.06)',
           borderRadius: 20,
-          border: '1px solid rgba(236, 72, 153, 0.2)',
+          border: '1px solid rgba(59, 130, 246, 0.15)',
           textAlign: 'center',
         }}
       >
-        <BarChart3 size={48} style={{ color: '#ec4899', marginBottom: spacing.lg }} />
-        <h2 style={{ fontSize: 28, fontWeight: 700, color: colors.neutral[100], margin: 0, marginBottom: spacing.md }}>
+        <div style={{ marginBottom: spacing.lg, opacity: 0.4 }}>
+          {React.createElement(getIconComponent('EvolutionaryUnfolding') || 'div', { size: 48, color: colors.neutral[300] })}
+        </div>
+        <h2 style={{ fontSize: 28, fontWeight: 700, fontFamily: "'Cormorant Garamond', serif", color: colors.neutral[100], margin: 0, marginBottom: spacing.md }}>
           Progress Dashboard
         </h2>
-        <p style={{ fontSize: 16, color: colors.neutral[400], margin: 0, lineHeight: 1.6 }}>
-          Track your sensemaking journey, skill development, and pattern recognition over time
+        <p style={{ fontSize: 15, color: colors.neutral[400], margin: 0, lineHeight: 1.6, maxWidth: 420, marginLeft: 'auto', marginRight: 'auto' }}>
+          Your first session will appear here. Complete a practice in the Lab to begin tracking your growth.
         </p>
-        <div style={{ marginTop: spacing.xl, fontSize: 14, color: colors.neutral[500], fontStyle: 'italic' }}>
-          Coming soon: Detailed metrics, visualizations, and insights about your growth
-        </div>
+        <button
+          onClick={onGoToLab}
+          style={{
+            marginTop: spacing.xl,
+            padding: `${spacing.md} ${spacing.xl}`,
+            background: 'transparent',
+            border: '1px solid rgba(255,255,255,0.2)',
+            borderRadius: 10,
+            color: colors.neutral[200],
+            fontSize: 14,
+            fontWeight: 500,
+            cursor: 'pointer',
+            letterSpacing: '0.04em',
+          }}
+        >
+          Go to Practice Lab
+        </button>
       </div>
     </div>
   );

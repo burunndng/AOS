@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid } from 'lucide-react';
+import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid, Layers, Scale } from 'lucide-react';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { typography } from '../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
@@ -11,6 +11,8 @@ import { TypesShadowSection } from './integralTheory/TypesShadowSection';
 import { SynthesisSection } from './integralTheory/SynthesisSection';
 import { IntegralModelsSection } from './integralTheory/IntegralModelsSection';
 import { PracticeLabSection } from './integralTheory/PracticeLabSection';
+import { GoldStarSection } from './integralTheory/GoldStarSection';
+import { EthicsSection } from './integralTheory/EthicsSection';
 
 /**
  * INTEGRAL THEORY - Visual Design Document
@@ -39,7 +41,7 @@ const integralData = {
   levels: {
     title: "Altitude",
     concept: "Levels of Consciousness",
-    description: "The you at 7 couldn't imagine the you at 17. The you right now can't imagine who you'll become next. Consciousness doesn't just expand—it restructures.",
+    description: "The you at 7 couldn't imagine the you at 17. The you right now can't imagine who you'll become next. Consciousness doesn't just expand—it restructures. And crucially: each stage transcends and includes the one before. You keep Red's aliveness, Blue's discipline, Orange's rigor—while adding new capacity. Lose any link in that chain and you get pathology, not growth.",
     stages: [
       {
         color: "bg-red-500",
@@ -103,14 +105,14 @@ const integralData = {
       }
     ],
     callout: {
-      title: "The Pre/Trans Trap",
-      text: "A toddler and a sage both reject rules. One hasn't learned them. The other has outgrown them. Don't confuse the two—especially in yourself."
+      title: "The Pre/Trans Trap & Health at Every Level",
+      text: "A toddler and a sage both reject rules. One hasn't learned them. The other has outgrown them. Don't confuse the two—especially in yourself. And remember: every stage has healthy and pathological expressions. A healthy Red passion beats a pathological Yellow detachment. A healthy Blue community beats a nihilistic Green that's lost all standards. Development isn't a race to the top—it's expanding capacity without abandoning embodiment."
     }
   },
   lines: {
     title: "Your Developmental Fingerprint",
     concept: "Lines of Development",
-    description: "The brilliant quantum physicist who can't process their feelings. The emotionally intelligent therapist who avoids complex ideas. You. Growth is jagged. That's the point.",
+    description: "The brilliant quantum physicist who can't process their feelings. The emotionally intelligent therapist who avoids complex ideas. You. Growth is jagged. That's the point. One asymmetry matters: the cognitive line is a necessary but not sufficient condition for the others. You can't feel empathy for a perspective you can't yet conceive—but high cognition guarantees nothing about moral or emotional development.",
     axes: [
       { label: "Cognitive", desc: "How complex can you think?", example: "From concrete thinking to paradox fluency" },
       { label: "Emotional", desc: "How do you feel your feelings?", example: "From reactive to responsive to witnessing" },
@@ -121,12 +123,12 @@ const integralData = {
       { label: "Creative", desc: "How do you make meaning?", example: "From copying to innovating to channeling" },
       { label: "Shadow", desc: "What are you avoiding?", example: "From projection to ownership to integration" }
     ],
-    caption: "Your jagged shape isn't broken. It's your treasure map. The valleys show where your gold is buried."
+    caption: "Your jagged shape isn't broken. It's your treasure map. Shadow often lives in the gap between your strongest lines and your weakest—your gift becomes your defense. The intellectual who thinks through every feeling. The empath who senses into situations to avoid rigorous analysis. The valleys aren't failures. They're where your gold is buried."
   },
   states: {
     title: "States vs. Stages",
     concept: "Waking Up & Growing Up",
-    description: "You access profound peace in meditation—then flip someone off in traffic. States are glimpses. Stages are where you actually live. The practice: turn states into traits.",
+    description: "You access profound peace in meditation—then flip someone off in traffic. States are temporary visits; stages are stable residences. A child can feel wonder. A beginner can have a mystical opening. But trained access to specific states—sustained witnessing, stable nondual awareness—typically requires practice. And a profound psychedelic experience can fade without lasting transformation: the state was real, but without a stage-structure capable of holding it, the insight can't become capacity. Integration requires building structure, not just accumulating experiences.",
     cards: [
       {
         title: "Gross",
@@ -163,19 +165,19 @@ const integralData = {
       lesson: "You need both. You probably over-identify with one and disown the other. (That's your shadow.)"
     },
     shadow: {
-      intro: "You can't outgrow what you won't own. The parts of yourself you've exiled don't disappear—they run the show from backstage. Shadow work is the practice of taking back your projections.",
+      intro: "You can't outgrow what you won't own. The parts of yourself you've exiled don't disappear—they run the show from backstage. Shadow work is the practice of taking back your projections. Caveat: not every strong reaction is projection. Some people are genuinely harmful, and recognizing that is clarity, not shadow. The diagnostic is disproportionality—is your reaction larger, stickier, or more charged than the situation warrants? That excess is where shadow lives.",
       process: [
-        { step: "Face It", desc: "'That person is so arrogant.' (Describe it out there.)" },
-        { step: "Talk To It", desc: "'You think you're better than everyone.' (Speak to it directly.)" },
-        { step: "Be It", desc: "'I am arrogant sometimes.' (Own it as yourself.)" }
+        { step: "Face It", desc: "'That person is so arrogant.' Describe the figure in detail—what qualities do they embody, what do they seem to want or protect?" },
+        { step: "Talk To It", desc: "'You think you're better than everyone.' Ask questions and genuinely listen: 'What do you want? What are you protecting?' Let answers arise." },
+        { step: "Be It", desc: "'I am arrogant sometimes.' Don't just say the words—feel into the energy. Let your body take on its posture. Re-owning happens in the body, not just the grammar." }
       ],
-      prompt: "What irritates you most in others right now?"
+      prompt: "What irritates you most in others right now? (Start with a minor charge—save deep material for supported work.)"
     }
   },
   synthesis: {
     title: "The Living Mandala",
     concept: "Four Quadrants. One You.",
-    intro: "Every practice touches all four territories. But most people camp in one quadrant and wonder why growth feels partial. Balance isn't boring—it's holistic power.",
+    intro: "The quadrants aren't a theory to believe—they're a practice of attention. Try reducing any one to the others and notice what you lose. Most people camp in one quadrant and wonder why growth feels partial.",
     grid: [
       {
         title: "I",
@@ -202,7 +204,7 @@ const integralData = {
         title: "ITS",
         subtitle: "Exterior-Collective",
         text: "Systems. Structures. Institutions. The world we share.",
-        micro: "Name one system you're part of.",
+        micro: "Notice the room, the chair, the infrastructure holding your body right now. These are systems—not abstractions.",
         examples: "Organizational development, activism, policy work, ecological restoration"
       }
     ],
@@ -378,6 +380,22 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       icon: React.createElement(getIconComponent('NeuralConvergence') || 'div', { size: 20, className: "text-fuchsia-400" }),
       color: "border-fuchsia-500",
       component: <PracticeLabSection />
+    },
+    {
+      id: 'goldStar',
+      title: "Integral Practices",
+      subtitle: "Cross-training your growth — why multi-module practices work",
+      icon: <Layers size={20} className="text-fuchsia-400" />,
+      color: "border-fuchsia-500",
+      component: <GoldStarSection />
+    },
+    {
+      id: 'ethics',
+      title: "Integral Ethics",
+      subtitle: "Greatest depth for the greatest span",
+      icon: <Scale size={20} className="text-emerald-400" />,
+      color: "border-emerald-500",
+      component: <EthicsSection />
     }
   ];
 

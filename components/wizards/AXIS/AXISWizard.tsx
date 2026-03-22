@@ -5,13 +5,14 @@
  * Design: stone-950 base · Violet secondary accent · Shadow/depth identity
  */
 
-import React, { useState, useEffect, useRef } from 'react';
-import { X, Crosshair, History as HistoryIcon, Compass, MessageSquare, BookOpen, CheckCircle, Layers, Eye } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { X, Crosshair, Compass, MessageSquare, BookOpen, CheckCircle, Layers, Eye } from 'lucide-react';
+import { LabyrinthPathIcon } from '../../visualizations/SacredGeometryIcons';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief, AXISContextData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
 import { useAXISRPL } from './hooks/useAXISRPL';
-import { createAXISInsight, loadPreviousSynthesis } from '../../../services/AXISService';
+import { generateAXISInsight, loadPreviousSynthesis } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
 import AXISBridge from './views/AXISBridge';
@@ -28,7 +29,7 @@ import AXISMetaSynthesisView from './views/AXISMetaSynthesis';
 // Logic steps for the wizard state machine
 type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis';
 
-const STEP_LABELS: Record<Step, { label: string; icon: React.ElementType }> = {
+const STEP_LABELS: Record<Step, { label: string; icon: React.ComponentType<{ size?: number; className?: string }> }> = {
   'dashboard': { label: 'Dashboard', icon: Compass },
   'anchor-create': { label: 'Anchor', icon: Crosshair },
   'framing': { label: 'Framing', icon: BookOpen },
@@ -39,7 +40,7 @@ const STEP_LABELS: Record<Step, { label: string; icon: React.ElementType }> = {
   'waiting': { label: 'Waiting', icon: Compass },
   'reflection': { label: 'Reflection', icon: BookOpen },
   'closure': { label: 'Closure', icon: CheckCircle },
-  'history': { label: 'History', icon: HistoryIcon },
+  'history': { label: 'History', icon: LabyrinthPathIcon as unknown as React.ComponentType<{ size?: number; className?: string }> },
   'meta-synthesis': { label: 'Trajectory', icon: Eye },
 };
 
@@ -60,6 +61,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [conversationHistory, setConversationHistory] = useState<AXISConversationMessage[]>([]);
   const [previousSynthesis, setPreviousSynthesis] = useState<AXISSynthesisBrief | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const axisInsightRef = useRef<import('../../../types').IntegratedInsight | null>(null);
+  const [insightGenerating, setInsightGenerating] = useState(false);
 
   // Data hooks
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
@@ -136,10 +139,27 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setCurrentStep('reflection');
   };
 
-  const handleReflectionComplete = (reflection: AXISReflectionData) => {
+  const handleReflectionComplete = async (reflection?: AXISReflectionData) => {
     if (!currentSession) return;
     try {
-      const insight = createAXISInsight(currentSession, reflection, userId, authUserId);
+      let insight = axisInsightRef.current;
+      if (insight && reflection) {
+        // Merge user reflection text into the pre-generated insight
+        const reflectionText = [
+          reflection.salience ? `**What stood out:** ${reflection.salience}` : null,
+          reflection.delta ? `**What changed:** ${reflection.delta}` : null,
+          reflection.residue ? `**What remains open:** ${reflection.residue}` : null,
+          reflection.selfNoticing ? `**Self-noticing:** ${reflection.selfNoticing}` : null,
+        ].filter(Boolean).join('\n');
+        insight = {
+          ...insight,
+          mindToolReport: insight.mindToolReport + (reflectionText ? `\n\n---\n\n${reflectionText}` : ''),
+        };
+      } else if (!insight) {
+        // Insight not yet generated — generate now with reflection
+        insight = await generateAXISInsight(null, currentSession, userId, authUserId, reflection);
+      }
+      axisInsightRef.current = null;
       linkInsight(currentSession.id, insight.id);
       updateSessionStatus(currentSession.id, 'reflecting');
       setCurrentStep('closure');
@@ -147,6 +167,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       console.error('[AXIS] Error completing reflection:', e);
     }
   };
+
+  const handleReflectionSkip = () => handleReflectionComplete(undefined);
 
   const handleCloseSession = () => {
     if (currentSession) {
@@ -193,11 +215,31 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setCurrentStep('synthesis');
   };
 
-  const handleSynthesisComplete = (brief: AXISSynthesisBrief) => {
-    if (currentSession) {
-      updateSessionStatus(currentSession.id, 'closed');
+  const handleSynthesisComplete = useCallback((brief: AXISSynthesisBrief) => {
+    // Capture session ref before clearing state
+    const sessionSnap = currentSession;
+
+    if (sessionSnap) {
+      updateSessionStatus(sessionSnap.id, 'closed');
     }
     setPreviousSynthesis(brief);
+
+    // Fire AI insight generation immediately after synthesis — result stored in ref
+    if (sessionSnap) {
+      axisInsightRef.current = null;
+      setInsightGenerating(true);
+      generateAXISInsight(brief, sessionSnap, userId, authUserId)
+        .then(insight => {
+          axisInsightRef.current = insight;
+        })
+        .catch(err => {
+          console.error('[AXIS] Pre-generating insight failed:', err);
+        })
+        .finally(() => {
+          setInsightGenerating(false);
+        });
+    }
+
     setCurrentSession(null);
     setRefinedIntention('');
     setPreparationHistory([]);
@@ -206,12 +248,12 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     // Meta-Mirror: trigger after every 5th closed non-off-axis session
     const closedCount = sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length;
     const isMultipleOfFive = closedCount > 0 && closedCount % 5 === 0;
-    if (isMultipleOfFive && !currentSession?.isOffAxis) {
+    if (isMultipleOfFive && !sessionSnap?.isOffAxis) {
       setCurrentStep('meta-synthesis');
     } else {
       setCurrentStep('dashboard');
     }
-  };
+  }, [currentSession, sessions, userId, authUserId, updateSessionStatus]);
 
   const closedSessionCount = sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length;
   const stepInfo = STEP_LABELS[currentStep];
@@ -410,7 +452,9 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
               <AXISReflectionView
                 session={currentSession}
                 anchorMode={anchor?.mode}
+                insightGenerating={insightGenerating}
                 onComplete={handleReflectionComplete}
+                onSkip={handleReflectionSkip}
                 onBack={() => setCurrentStep('waiting')}
               />
             )}

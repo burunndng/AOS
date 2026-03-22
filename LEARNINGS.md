@@ -1,5 +1,117 @@
 # LEARNINGS.md Index
 
+## Color & Design
+
+### [OKLCH perceptual uniformity required for multi-module cohesion — 2026-03-10]
+What: AOS module colors (Mind cyan/Shadow purple/Body orange/Spirit yellow) must use consistent lightness (L) values in OKLCH space, not hand-picked Tailwind hex steps. Equal L = equal perceived brightness despite different hues. Hand-picked hex (#facc15 vs #22d3ee at same step level) causes yellow to appear 30% brighter.
+Where: `theme.ts` (colors.modules, theme.modules), `index.css` (CSS variables, gradients)
+Reuse when: Designing multi-color semantic systems (especially spiritual/developmental frameworks) where hierarchy must be visually equal. Apply OKLCH seed values to all module primaries; derive 12-step Radix-style scales with algorithmic L stepping. Test with color-system skill.
+
+### [RGB gradients cause muddy midtones; use OKLCH interpolation — 2026-03-10]
+What: CSS `linear-gradient(135deg, #0a0a0f 0%, #14141f 50%, #0f0a14 100%)` interpolates in RGB space by default, causing gray washout in midtones. Use `linear-gradient(135deg in oklch, oklch(...) 0%, ...)` syntax for clean transitions.
+Where: `index.css` .bg-cosmic gradient
+Reuse when: Creating atmospheric/cosmic backgrounds with multiple color stops — always specify `in oklch` to prevent color muddy.
+
+### [Pure gray (#737373) disconnects from saturated module colors — 2026-03-10]
+What: Neutrals must be hue-tinted toward the primary module hue (e.g., cyan-tinted grays for Mind-first systems). Pure gray (C=0) alongside saturated hues creates visual tension and looks "cold". Tinting toward primary H harmonizes UI depth.
+Where: `theme.ts` neutral palette (now #737385 with cyan tint instead of #737373)
+Reuse when: Pairing neutral text/borders with saturated accent colors — adjust gray H to match primary module by ~5-10° tint.
+
+## AI & Insight Generation
+
+### [Async insight generation: fire during prior screen, reflection is enrichment not blocker — 2026-03-11]
+What: In AXIS wizard, `generateAXISInsight()` fires the moment synthesis brief resolves while user is still reading synthesis screen. Insight is *typically* resolved by the time user reaches reflection — but requires a loading/pending state on reflection screen for the slow case (synthesis or insight call delayed). Reflection fields become optional enrichment: if filled, merged; if skipped, insight saves as-is.
+Where: `services/AXISService.ts` (generateAXISInsight), `components/wizards/AXIS/AXISWizard.tsx` (handleSynthesisComplete + handleReflectionComplete), `components/wizards/AXIS/views/AXISReflection.tsx`
+Reuse when: Multi-stage async pipelines where final output depends on an intermediate result but user attention is elsewhere. Fire second-stage during user's first-stage interaction. Always implement loading state on the receiving screen — "typically resolved" ≠ "always resolved."
+
+### [Null-brief AI fallback needs a separate degraded prompt, not an afterthought — 2026-03-11]
+What: When synthesis brief is null (crash/timeout), insight generation degrades to conversation-history-only prompt (last 10 messages + intention + anchor) — materially different from the full brief-based prompt. Mark result `generatedBy: 'ai-fallback'`, `confidenceScore: 0.5`, show user toast. Hard failure (AI call itself fails) → save with `generatedBy: 'fallback'` + empty arrays + user toast + retry button.
+Where: `services/AXISService.ts` generateAXISInsight fallback branches
+Reuse when: Any AI call where input data may be partially unavailable. Null input ≠ no call — write a degraded prompt for the degraded input, flag the output accordingly, and tell the user.
+
+### [persistentCoreTruths accumulation requires post-generation validation — 2026-03-11]
+What: LLM prompt says "MUST carry all prior truths forward — only add, never remove", but LLM can violate this if context is tight or token limit is hit. Post-validation (comparing prior truths case-insensitively against new truths) detects missing truths; auto-restore with warning log prevents silent data loss across sessions.
+Where: `services/AXISService.ts` generateSynthesisBrief (lines 288-300)
+Reuse when: Any accumulating state in AI-generated output (knowledge bases, confirmed facts, user preferences) — always post-validate against prior state even if prompt says "never remove."
+
+### [localStorage conversation persistence: cap at last N messages to prevent size blowup — 2026-03-11]
+What: Saving the full messages array for a long AXIS session (50+ turns, substantial AI responses) can hit 200-400KB per localStorage key. Recovery needs orientation, not full history. Cap at last 30 messages (`messages.slice(-30)`) before saving; full history is in React state for synthesis and only needs to survive browser crashes, not be stored indefinitely.
+Where: `components/wizards/AXIS/views/AXISLiveSession.tsx` auto-save useEffect
+Reuse when: Persisting any unbounded array (messages, log entries, history items) to localStorage. Set a hard cap before writing; choose the cap based on recovery purpose, not completeness.
+
+### [useEffect + stale closure causes silent data loss in wizard completion — 2026-03-15]
+What: Triggering `handleCompletion()` from a `useEffect` watching `step` changes causes the function to close over stale `draft` state. `updateDraft()` calls made just before `setStep('COMPLETION')` haven't propagated through React's state batching by the time the effect fires. Result: insight saves with default/empty values — no error thrown, silent failure.
+Where: `components/wizards/EnneagramCompassWizard.tsx` (was lines 438-444)
+Reuse when: Any wizard where the completion save depends on values computed in the final step. Fix: make the last async function (e.g. `generateRecommendation`) return the final value directly, then call `handleCompletion(value)` explicitly in the same async chain before navigating. Never rely on `useEffect` + state to coordinate multi-step async writes.
+
+### [insightDatabaseService.saveInsight vs direct supabase.insert — 2026-03-15]
+What: Direct `supabase.from('integrated_insights').insert()` bypasses the service layer, losing: (1) localStorage fallback for anonymous users, (2) field mapping validation, (3) consistency with how the Intelligence Hub reads insights. Also risks field name mismatches (e.g. `lineage` instead of `lineage_id`).
+Where: `services/insightDatabaseService.ts` saveInsight(), `components/wizards/EnneagramCompassWizard.tsx`
+Reuse when: Any wizard writing an integrated insight. Always use `insightDatabaseService.saveInsight(userId, insight)` — never raw supabase insert. Check `suggestedShadowWork` is array (not string) to match Hub schema.
+
+### [100dvh vs 100vh: always use dvh for full-height containers on mobile — 2026-03-11]
+What: `height: calc(100vh - 64px)` causes layout shift on mobile when the soft keyboard appears — the keyboard reduces viewport height but `vh` doesn't update, causing content to overflow or shift. `dvh` (dynamic viewport height) accounts for the keyboard and adjusts correctly.
+Where: `components/wizards/AXIS/views/AXISLiveSession.tsx` line 401 (and any chat/full-screen component)
+Reuse when: Any full-screen component with a text input on mobile (chat interfaces, wizard full-screen views). Grep for `100vh` in chat/wizard components before shipping.
+
+## Database Patterns
+
+### [Use database triggers for atomic counter maintenance — 2026-03-08]
+What: When a junction table tracks relationships (e.g., post_likes) and you need to maintain a denormalized counter (likes_count on posts), use a trigger on INSERT/DELETE instead of app-level updates. Eliminates race conditions where insert succeeds but count update fails.
+Where: `supabase/migrations/20260309_add_post_likes_table.sql`, `forum_posts_update_likes_count()` trigger function
+Reuse when: Denormalizing counts for performance (querying count is faster than SELECT COUNT(*) join). Triggers guarantee atomicity; RLS policies prevent unauthorized manipulation. Use GREATEST() to prevent negative counts.
+
+### [Migration column additions need atomic ordering — 2026-03-08]
+What: When adding a UNIQUE column, first add without constraint, populate values, then add UNIQUE. Adding UNIQUE to an empty column fails or causes 500 errors in Supabase (NULL uniqueness ambiguity). Also: use `public.table_name` schema prefix for clarity, and `IF NOT EXISTS` clauses to make migrations idempotent.
+Where: `supabase/migrations/20260308_add_username_field.sql` (corrected version)
+Reuse when: Adding UNIQUE/NOT NULL columns to existing tables — order matters; plan ALTER stages carefully.
+
+## UI Patterns
+
+### [Profile stat sections need semantic grouping — 2026-03-08]
+What: A single `grid-cols-4` mixing practice stats (Sessions, Insights) with community stats (Threads, Posts) is visually ambiguous. Users can't tell which numbers relate to their practice vs. forum activity.
+Where: `components/tabs/ProfileTab.tsx` stats section
+Reuse when: Any profile/dashboard with counts from different data domains — always group with a labeled divider.
+
+### [Practice stack from preferences vs. session history are different things — 2026-03-08]
+What: `preferences.practice_stack` is the user's *configured* stack (what they intend to do). `getTopPractices()` from `wizard_sessions` is *session history* (what they've actually done). Conflating these under "Your Practice Stack" misleads users.
+Where: `components/tabs/ProfileTab.tsx`, `services/wizardSessionService.ts`
+Reuse when: Showing "your practices" — decide which signal you mean and label accordingly.
+
+### [ReactMarkdown in forum posts: use arbitrary-variant Tailwind for styling — 2026-03-08]
+What: `prose prose-invert` classes work but override too much. `[&_blockquote]:...` arbitrary-variant selectors give precise control over specific markdown elements without fighting prose defaults.
+Where: `components/forum/PostCard.tsx`
+Reuse when: Rendering markdown in dark-themed components where prose defaults conflict with stone/slate backgrounds.
+
+### [Quote-reply: prepend to state, don't replace — 2026-03-08]
+What: `setReplyContent((prev) => quoted + prev)` preserves any text the user already typed. `setReplyContent(quoted)` would delete their draft.
+Where: `components/forum/ThreadView.tsx:handleQuote`
+Reuse when: Any "insert at top" pattern for text areas with existing content.
+
+### [Linter silently modifies files after commit — 2026-03-08]
+What: The auto-linter/formatter runs on file save and can modify files (imports, service functions) that weren't part of the staged changes. If you commit specific files by name and push, linter-modified files that weren't staged are left behind — causing Vercel build failures on exports that exist locally but not on GitHub.
+Where: Any session where linter is active (this project always has one running)
+Reuse when: Before every push — run `git status` to see unstaged modifications and stage them before pushing.
+
+## Security
+
+### [aiCore.ts bypass of openrouter-proxy — 2026-03-07]
+What: The proxy (`api/openrouter-proxy.ts`) existed with model whitelist + rate limiting, but `aiCore.ts` still called OpenRouter directly with `VITE_OPENROUTER_API_KEY`. The proxy was never wired up.
+Where: `services/ai/aiCore.ts`, `services/openRouterService.ts`
+Reuse when: Auditing any service file that mentions a proxy — grep for direct external URL calls to confirm the proxy is actually used.
+
+### [VITE_ prefix bakes value into bundle via vite.config define — 2026-03-07]
+What: `vite.config.ts` `define` block with `process.env.OPENROUTER_API_KEY` compiled the raw key as a string literal into the JS bundle, independent of whether `VITE_` prefix was used in source files.
+Where: `vite.config.ts:144` (now removed)
+Reuse when: Checking for key exposure — always audit vite.config `define` block in addition to `import.meta.env.VITE_*` grep.
+
+### [CDN import map was vestigial — 2026-03-07]
+What: `index.html` had a `<script type="importmap">` loading React/d3/lucide from `aistudiocdn.com`. These were also in `package.json` and bundled by Vite. The import map was dead code from a prior architecture but forced `unsafe-eval` in CSP and created a supply chain risk.
+Where: `index.html` (now removed), `vercel.json` CSP
+Reuse when: Seeing `unsafe-eval` in CSP — first check if an import map or dynamic import is actually needed before assuming it's unavoidable.
+
+# LEARNINGS.md Index
+
 ## By Category
 
 ### Testing
@@ -101,6 +213,11 @@
 ---
 
 ## Full Entries
+
+### <a id="bloom-tuning"></a>Post-processing Bloom tuning — 2026-03-10
+What: When using Bloom with CSS-layered backgrounds, use `luminanceThreshold: 0.25` and low `intensity` (0.2-0.4) to only bloom highlights like rotating SVG geometries, without blowing out dark gradients and noise. Omit \`disableNormalPass\` if type errors occur on newer \`@react-three/postprocessing\` versions.
+Where: `components/viz/VoidWebGL.tsx`
+Reuse when: Building subtle ambient WebGL backgrounds behind React CSS UI where you don't want the Bloom pass ruining CSS composition layers.
 
 ### <a id="wizard-policy"></a>Wizard policy registration must match type union — 2026-02-28
 New wizards in `WIZARD_INSIGHT_POLICY.interactive` (constants.ts) but NOT in `InsightGenerationInput.wizardType` union (insightGenerator.ts) cause runtime errors on completion. Always update BOTH.
@@ -312,3 +429,28 @@ Reuse when: Registering a new insight-generating wizard — always add two place
 What: When an async effect early-returns before cleanup dispatches (e.g., `if (!user) return;`), state gets stuck. Component shows infinite loading spinner if the cleanup dispatch is in a finally block. Pattern: always dispatch cleanup state before early return.
 Where: `components/wizards/InterpretationLensWizard.tsx` lines 150-168. Bug: `if (!user) return;` skipped `SET_LOADING(false)` in finally block. Fix: `if (!user) { dispatch({type: 'SET_LOADING', isLoading: false}); return; }`.
 Reuse when: Writing async initialization effects with conditional auth/data checks. Structure: try { if (!condition) { dispatch(cleanup); return; } load data; } catch { error handling; } finally { dispatch(cleanup); } — ensures cleanup always runs.
+
+### [Canonical Zod schema and local wizard schema can silently diverge — 2026-03-08]
+What: Wizards that override `wizardSchemas.ts` with a local schema create two sources of truth. The canonical schema and the local schema can silently drift (different field names, ranges, extra fields). The local override masks the mismatch at runtime but nothing warns you.
+Where: `services/ai/wizardSchemas.ts` vs `components/wizards/InteroceptionWizard.tsx:30-36` and `MoralReasoningWizard.tsx:69-80`.
+Reuse when: Any wizard with a local `z.object(...)` — reconcile it against `wizardSchemas.ts` or delete the local copy and import the canonical one.
+
+### [Parallel session file corruption: escaped backticks in JSX — 2026-03-08]
+What: A parallel Claude session wrote JSX files with escaped backtick/dollar sequences (`\`` and `\$` literally) inside template literals, causing build-time syntax errors. `grep` for `\\`` won't find them — must use `od -c` to see actual bytes, then fix with python3 binary replace.
+Where: `RoleAlignmentWizard.tsx`, `SchemaDetectiveWizard.tsx`, `RelationalPatternTracker.tsx`.
+Reuse when: Build fails with "Syntax error \`" in a file you didn't touch — check for literal backslash-backtick bytes from a parallel session write. Fix: `python3 -c "content.replace(b'\\\\\`', b'\`').replace(b'\\\\\$', b'\$')"` on the raw bytes.
+
+### [Conflicting LLM instructions silently fail JSON parsing — 2026-03-16]
+What: DBT Skills Coach had systemPrompt ending with "Do NOT use JSON formatting" but then dbtAIStream appended "Respond with a JSON object: { ... }". Model followed first instruction (no JSON), returned plain text, JSON parsing failed on all 3 fallbacks. Appears as user-facing error "I'm having trouble processing right now" with no indication of root cause. The contradiction means the instruction nearest to the system prompt takes precedence.
+Where: `services/dbtService.ts:471` (systemPrompt), `services/dbtAIAdapter.ts:35` (dbtAIStream request).
+Reuse when: Debugging wizard AI failures with generic error messages. Check if systemPrompt and the AI request function have conflicting instructions (e.g., "never return JSON" vs. "return JSON object"). Also applies to any multi-stage prompt building where later appends override earlier text.
+
+### [OpenRouter proxy hard-caps max_tokens at 4000 — 2026-03-16]
+What: `/api/openrouter-proxy` rejects requests with `max_tokens > 4000` with a 400 error. AI calls silently fail with no user-friendly message when this is exceeded.
+Where: `services/AXISService.ts` (was 8000, fixed to 4000). Proxy validation in `/api/openrouter-proxy`.
+Reuse when: Adding or auditing any service that calls the openrouter proxy. Always set `max_tokens ≤ 4000`. If a wizard needs long responses, split into multiple calls or summarize.
+
+### [AppOnboarding full-screen overlay covers app content — 2026-03-16]
+What: `fixed inset-0 z-[100]` placed as first child of App.tsx covered the entire viewport including the hero AOS symbol. Changed to `fixed bottom-0` bottom sheet so hero remains visible. Render position in JSX tree also matters — placing it before background divs caused z-stacking conflicts.
+Where: `components/shared/AppOnboarding.tsx`, `App.tsx`.
+Reuse when: Adding any global overlay/modal that must coexist with key brand elements. Use bottom-sheet pattern or ensure z-index + DOM order don't bury critical content. Place late in JSX tree.

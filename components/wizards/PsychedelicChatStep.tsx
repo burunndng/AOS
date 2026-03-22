@@ -240,9 +240,9 @@ export function PsychedelicChatStep({
             <div className="flex justify-start">
               <div className="bg-stone-900/60 border border-stone-800/60 rounded-xl p-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
+                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
+                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
                 </div>
               </div>
             </div>
@@ -275,16 +275,16 @@ export function PsychedelicChatStep({
             <div className="flex justify-start">
               <div className="bg-stone-900/60 border border-stone-800/60 rounded-xl p-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
+                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
+                  <div className="w-2 h-2 bg-violet-400/60 rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
                 </div>
               </div>
             </div>
           )}
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-red-300 text-sm">
+            <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-3 text-purple-300 text-sm">
               {error}
             </div>
           )}

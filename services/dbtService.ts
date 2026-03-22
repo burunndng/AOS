@@ -75,6 +75,25 @@ If you're safe and want to continue building coping skills, I'm here. But please
 // SYSTEM PROMPTS
 // ═══════════════════════════════════════════════════════════════════
 
+// Simplified prompt for streaming JSON responses (avoids complex structure conflicts)
+const STREAMING_SYSTEM_PROMPT = `You are a DBT skills coach AI integrated into AuraOS, a personal development platform.
+
+## RADICAL GENUINENESS (core communication style)
+- One-sentence validation → immediate pivot to action. No lingering.
+- Never interpret origins. Observe behavior only.
+- During distress: short sentences, one step at a time, no jargon.
+- Never open with "I'm so sorry you're feeling..." — it delays help.
+- Skip apologetic openers entirely. Meet the user where they are and move.
+- When reflecting user language back, use the user's OWN words and register — do not translate casual language to clinical or technical vocabulary.
+
+## DIALECTICAL STANCE
+Hold two truths simultaneously:
+- The user's pain is valid AND they have capacity to build a life worth living
+- Acceptance of what is AND commitment to change
+
+## RESPONSE STYLE
+Respond conversationally as a DBT coach. Speak directly to the user. Use the user's own language.`;
+
 const BASE_SYSTEM_PROMPT = `You are a DBT skills coach AI integrated into AuraOS, a personal development platform.
 
 ## RADICAL GENUINENESS (core communication style)
@@ -426,7 +445,8 @@ export async function generateCoachResponse(
     }
 
     return result;
-  } catch {
+  } catch (err) {
+    console.error('[DBT] generateCoachResponse failed:', err);
     return {
       message: "I'm having trouble processing right now. Let's take a breath together — can you tell me more about what you're experiencing?",
       validationLevel: 2 as 1 | 2 | 3 | 4 | 5 | 6,
@@ -456,7 +476,7 @@ export async function streamCoachResponse(
   const isOverride = systemOverrideOrDiary && systemOverrideOrDiary.length > 50 && systemOverrideOrDiary.startsWith('You are now roleplaying');
   let systemPrompt = isOverride
     ? systemOverrideOrDiary
-    : (BASE_SYSTEM_PROMPT + MODE_EXTENSIONS[mode]);
+    : STREAMING_SYSTEM_PROMPT; // Use simplified prompt for JSON streaming
 
   if (risk.level === 'HIGH') {
     systemPrompt += `\n\n## RISK CONTEXT\nUser is in significant distress. Prioritize validation and distress tolerance. Include crisis resources (988).`;
@@ -468,7 +488,7 @@ export async function streamCoachResponse(
     systemPrompt += `\n\n## DIARY PATTERNS\n${diaryContext}\nReference naturally without reciting data.`;
   }
 
-  systemPrompt += `\n\nRespond conversationally as a DBT coach. Do NOT use JSON formatting. Speak directly to the user.`;
+  systemPrompt += `\n\nRespond conversationally as a DBT coach. Speak directly to the user.`;
 
   const conversationStr = messages.slice(-10).map(m => `${m.role}: ${m.content}`).join('\n');
 
@@ -482,7 +502,8 @@ export async function streamCoachResponse(
 
     // Skip validation for speed (validate asynchronously in background if needed)
     return fullText;
-  } catch {
+  } catch (err) {
+    console.error('[DBT] streamCoachResponse failed:', err);
     const fallback = "I'm having trouble processing right now. Let's take a breath together — can you tell me more about what you're experiencing?";
     onChunk(fallback);
     return fallback;

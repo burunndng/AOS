@@ -61,7 +61,7 @@ const CONFIG = {
   AI_MODEL: 'x-ai/grok-4.1-fast',
   AI_MAX_TOKENS: 1800,
   AI_TEMPERATURE: 0.5,
-  INCREMENTAL_UPDATE_THRESHOLD: 3, // Skip AI if < 3 new insights
+  INCREMENTAL_UPDATE_THRESHOLD: 1, // Trigger AI from 1 new insight (enables first-session synthesis)
   INCREMENTAL_MAX_UPDATES: 5       // Force full reanalysis after 5 updates
 } as const;
 
@@ -262,7 +262,9 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     contradictions = workerAnalysisResult.value.contradictions;
     console.log('[IntelligenceHub] Worker analysis complete');
   } else {
-    console.warn('[IntelligenceHub] Worker analysis failed, continuing without pattern analysis:', workerAnalysisResult.reason);
+    // Worker failed — guidance quality is degraded (no recurring themes / cross-practice connections).
+    // Log as error so it shows up in monitoring. TODO: replace with Sentry.captureException once VITE_SENTRY_DSN is configured.
+    console.error('[IntelligenceHub] Worker analysis failed — guidance generated without recurring-theme depth:', workerAnalysisResult.reason);
   }
 
   // Module 1: Detect cross-modal patterns (shadow themes appearing in body/mind/spirit)
@@ -505,7 +507,8 @@ The JSON structure must include these exact fields (output as pure JSON without 
   },
   "cautions": [
     "Data limitation or confidence caveat (one sentence — omit second item if not meaningful)"
-  ]
+  ],
+  "openQuestion": "One genuine question that proves you are thinking, not categorizing. Something the user could not have anticipated. Leave empty string if nothing compelling emerges."
 }
 
 ## CRITICAL REQUIREMENTS
@@ -525,6 +528,7 @@ The JSON structure must include these exact fields (output as pure JSON without 
 ✓ Sequence practices over 1-8 weeks, not all at once
 ✓ reasoning.whatINoticed: 2-3 items max. reasoning.howItConnects: 1-2 items max. cautions: 1-2 items max
 ✓ practiceChanges.add: 2-3 practices max — do not pad with low-value additions
+✓ openQuestion: One specific question that proves you are thinking, not categorizing. If you cannot generate a genuinely specific question from the available data, use exactly: "What would you add to this portrait that I couldn't see from here?" — never leave a generic or presumptuous question
 
 ## WIZARD CHOICE GUIDE
 
@@ -581,6 +585,34 @@ function buildUserPrompt(
   crossModalPatterns: string[] = []
 ): string {
   const parts: string[] = [];
+
+  // Inject first-session intake context if present (shapes synthesis without being quoted back)
+  const intake = userProfile?.firstSessionIntake;
+  if (intake) {
+    parts.push('## User Context (background only — shapes interpretation, do not quote intake directly)');
+    parts.push(`What brought them here: ${intake.whatBringsYouHere}`);
+    parts.push(`Where they feel it: ${intake.whereYouFeelIt}`);
+    if (intake.priorModalities.length > 0) {
+      parts.push(`Prior modalities: ${intake.priorModalities.join(', ')}`);
+    } else {
+      parts.push('Prior modalities: None listed');
+    }
+    if (intake.patternFreeText) {
+      parts.push(`In their own words: "${intake.patternFreeText}" — weight this heavily`);
+    } else {
+      parts.push('Note: no free-text provided — work with thin signal. Be shorter, ask more back in openQuestion, be explicit about what you cannot see yet.');
+    }
+    const sessionCount = context.wizardSessions.length;
+    const lastSession = context.wizardSessions.length > 0
+      ? context.wizardSessions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0]
+      : null;
+    const daysSinceLastSession = lastSession
+      ? Math.floor((Date.now() - new Date(lastSession.date).getTime()) / (1000 * 60 * 60 * 24))
+      : null;
+    parts.push(`Sessions completed: ${sessionCount} | ${daysSinceLastSession !== null ? `Last session: ${daysSinceLastSession} day(s) ago` : 'No sessions yet'}`);
+    parts.push('=== END USER CONTEXT ===');
+    parts.push('');
+  }
 
   // Calculate completion rate for last 30 days
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
@@ -641,7 +673,7 @@ function buildUserPrompt(
     parts.push('No insights available.');
   } else {
     for (const insight of insightsToSend) {
-      parts.push(`- **${insight.mindToolType}** [${insight.id}]`);
+      parts.push(`- **${insight.mindToolType}**`);
       parts.push(`  Pattern: ${insight.detectedPattern}`);
       parts.push(`  Summary: ${insight.mindToolShortSummary}`);
       parts.push(`  Date: ${insight.dateCreated}`);
@@ -891,6 +923,9 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
     // Ensure cautions is an array, capped at 2
     const cautions = (Array.isArray(parsed.cautions) ? parsed.cautions : []).slice(0, 2);
 
+    // Extract openQuestion — a genuine question back to the user
+    const openQuestion = typeof parsed.openQuestion === 'string' ? parsed.openQuestion.trim() : undefined;
+
     // Convert the JSON back to markdown for rawMarkdown field (for backward compatibility)
     const rawMarkdown = generateMarkdownFromJson(parsed);
 
@@ -900,6 +935,7 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
       recommendations: parsed.recommendations,
       reasoning,
       cautions,
+      openQuestion: openQuestion || undefined,
       rawMarkdown,
     };
   } catch (error) {

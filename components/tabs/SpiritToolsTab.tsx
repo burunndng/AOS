@@ -1,17 +1,17 @@
 import React from 'react';
-import { SectionDivider } from '../shared/SectionDivider.tsx';
-import { 
-  SenseMandalaIcon, 
-  WorldEngineIcon, 
-  InfiniteBridgeIcon, 
-  AscensionFlameIcon, 
-  TwinPillarsIcon, 
-  MerkabaIcon, 
-  VoidEclipseIcon, 
-  AOSClockIcon, 
-  AOSBrainIcon, 
-  AOSConfirmIcon, 
-  AOSArrowIcon 
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+  SenseMandalaIcon,
+  WorldEngineIcon,
+  InfiniteBridgeIcon,
+  AscensionFlameIcon,
+  TwinPillarsIcon,
+  MerkabaIcon,
+  VoidEclipseIcon,
+  AOSClockIcon,
+  AOSBrainIcon,
+  AOSConfirmIcon,
+  AOSArrowIcon
 } from '../visualizations/SacredGeometryIcons';
 
 interface SpiritToolsTabProps {
@@ -19,374 +19,315 @@ interface SpiritToolsTabProps {
   historyBigMind?: any[];
 }
 
-const SpiritToolCard = ({ icon, title, description, onStart }: { icon: React.ReactNode, title: string, description: string, onStart: () => void }) => (
-  <div className="group relative bg-slate-900/60 border border-amber-500/30 rounded-xl p-6 flex flex-col transition-all duration-300 hover:border-amber-400/60 hover:shadow-lg hover:shadow-amber-500/10">
-    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-orange-500/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+// Spring tokens from motion-system.md
+const SPRING_STANDARD = { type: "spring" as const, stiffness: 220, damping: 26, mass: 0.9 };
+const EASE_QUICK = { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] as const };
+const NO_MOTION = { duration: 0 };
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: SPRING_STANDARD },
+};
+
+const staggerContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
+};
+
+const SpiritToolCard = ({
+  icon,
+  title,
+  description,
+  onStart,
+  cta,
+  reduceMotion,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  onStart: () => void;
+  cta: string;
+  reduceMotion?: boolean;
+}) => (
+  <motion.div
+    variants={cardVariants}
+    whileHover={reduceMotion ? {} : { scale: 1.015, transition: EASE_QUICK }}
+    className="group relative bg-slate-900/60 border border-amber-500/30 rounded-xl p-6 flex flex-col hover:border-amber-400/50 hover:shadow-lg hover:shadow-amber-500/10 focus-within:border-amber-400/50"
+  >
+    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-orange-500/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
     <div className="relative z-10 flex flex-col h-full">
-      <div className="flex items-center gap-4 mb-4">
-        <div className="p-2.5 bg-amber-500/10 rounded-lg border border-amber-500/20 text-amber-400 group-hover:scale-110 transition-transform duration-300">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="p-2 bg-amber-500/10 rounded-lg border border-amber-500/20 text-amber-400 shrink-0">
           {icon}
         </div>
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 font-serif leading-tight">{title}</h2>
+        <h3 className="text-lg font-bold tracking-tight text-slate-100 font-serif leading-tight">{title}</h3>
       </div>
-      <p className="text-slate-300 mb-6 flex-grow leading-relaxed">{description}</p>
-      <button 
-        onClick={onStart} 
-        className="group/btn relative overflow-hidden bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-5 py-2.5 rounded-lg font-medium transition-all duration-200 text-sm self-start shadow-md hover:shadow-amber-500/25 flex items-center gap-2"
+      <p className="text-sm text-slate-300 mb-5 flex-grow leading-relaxed">{description}</p>
+      <button
+        type="button"
+        onClick={onStart}
+        className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200 text-xs self-start shadow-md flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
       >
-        <span>Start New Session</span>
-        <AOSArrowIcon size={14} className="group-hover/btn:translate-x-1 transition-transform rotate-0" />
+        <span>{cta}</span>
+        <AOSArrowIcon size={12} className="group-hover/btn:translate-x-0.5 transition-transform" />
       </button>
     </div>
-  </div>
+  </motion.div>
 );
 
-const RadialRingsPattern = () => (
+// Enhanced sacred geometry background — concentric rings + 6-point cross-hair axes
+// Draws inspiration from ritual-3d.md (sacred geometry threshold, emissive halation via gradients)
+const SacredGeometryBackground = () => (
   <svg className="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <radialGradient id="spirit-radial-glow" cx="50%" cy="30%" r="70%" fx="50%" fy="30%">
-        <stop offset="0%" stopColor="rgba(245, 158, 11, 0.08)" />
-        <stop offset="50%" stopColor="rgba(249, 115, 22, 0.04)" />
+      {/* Radial glow — top-center ritual threshold feel */}
+      <radialGradient id="spirit-radial-glow" cx="50%" cy="20%" r="65%" fx="50%" fy="20%">
+        <stop offset="0%" stopColor="rgba(245, 158, 11, 0.09)" />
+        <stop offset="45%" stopColor="rgba(249, 115, 22, 0.04)" />
         <stop offset="100%" stopColor="rgba(245, 158, 11, 0)" />
       </radialGradient>
-      <pattern id="spirit-rings" x="0" y="0" width="300" height="300" patternUnits="userSpaceOnUse">
-        <circle cx="150" cy="150" r="30" fill="none" stroke="rgba(245, 158, 11, 0.06)" strokeWidth="0.5" />
-        <circle cx="150" cy="150" r="60" fill="none" stroke="rgba(249, 115, 22, 0.05)" strokeWidth="0.5" />
-        <circle cx="150" cy="150" r="90" fill="none" stroke="rgba(245, 158, 11, 0.04)" strokeWidth="0.5" />
-        <circle cx="150" cy="150" r="120" fill="none" stroke="rgba(249, 115, 22, 0.03)" strokeWidth="0.5" />
-        <circle cx="150" cy="150" r="150" fill="none" stroke="rgba(245, 158, 11, 0.02)" strokeWidth="0.5" />
+      {/* Warm bottom-right ember glow */}
+      <radialGradient id="spirit-ember-glow" cx="85%" cy="80%" r="40%">
+        <stop offset="0%" stopColor="rgba(234, 88, 12, 0.06)" />
+        <stop offset="100%" stopColor="rgba(234, 88, 12, 0)" />
+      </radialGradient>
+      {/* Repeating sacred geometry cell: concentric rings + axis lines */}
+      <pattern id="spirit-sacred" x="0" y="0" width="320" height="320" patternUnits="userSpaceOnUse">
+        {/* Concentric rings — decreasing opacity outward */}
+        <circle cx="160" cy="160" r="28"  fill="none" stroke="rgba(245, 158, 11, 0.07)" strokeWidth="0.6" />
+        <circle cx="160" cy="160" r="56"  fill="none" stroke="rgba(249, 115, 22, 0.055)" strokeWidth="0.5" />
+        <circle cx="160" cy="160" r="84"  fill="none" stroke="rgba(245, 158, 11, 0.04)" strokeWidth="0.5" />
+        <circle cx="160" cy="160" r="112" fill="none" stroke="rgba(249, 115, 22, 0.03)" strokeWidth="0.4" />
+        <circle cx="160" cy="160" r="140" fill="none" stroke="rgba(245, 158, 11, 0.02)" strokeWidth="0.4" />
+        <circle cx="160" cy="160" r="160" fill="none" stroke="rgba(249, 115, 22, 0.015)" strokeWidth="0.3" />
+        {/* Cross-hair axis lines — very subtle, grounds the rings in space */}
+        <line x1="160" y1="0"   x2="160" y2="320" stroke="rgba(245, 158, 11, 0.04)" strokeWidth="0.4" />
+        <line x1="0"   y1="160" x2="320" y2="160" stroke="rgba(245, 158, 11, 0.04)" strokeWidth="0.4" />
+        {/* Diagonal vesica lines at 45° — adds sacred geometry character */}
+        <line x1="0"   y1="0"   x2="320" y2="320" stroke="rgba(249, 115, 22, 0.025)" strokeWidth="0.3" />
+        <line x1="320" y1="0"   x2="0"   y2="320" stroke="rgba(249, 115, 22, 0.025)" strokeWidth="0.3" />
+        {/* Center dot — focal point */}
+        <circle cx="160" cy="160" r="1.5" fill="rgba(245, 158, 11, 0.12)" />
       </pattern>
     </defs>
-    <rect width="100%" height="100%" fill="url(#spirit-rings)" />
+    <rect width="100%" height="100%" fill="url(#spirit-sacred)" />
     <rect width="100%" height="100%" fill="url(#spirit-radial-glow)" />
+    <rect width="100%" height="100%" fill="url(#spirit-ember-glow)" />
   </svg>
 );
 
 export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: SpiritToolsTabProps) {
+  const reduceMotion = useReducedMotion() ?? false;
+  const hoverScale = reduceMotion ? {} : { scale: 1.008, transition: EASE_QUICK };
+  const hoverTransition = reduceMotion ? NO_MOTION : SPRING_STANDARD;
   return (
     <div className="relative min-h-[100dvh]">
-      {/* Background Pattern Layer */}
+      {/* Background — sacred geometry threshold */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
-        <RadialRingsPattern />
+        <SacredGeometryBackground />
       </div>
 
       {/* Content */}
-      <div className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-32 lg:pb-8">
-        <header className="relative pt-4">
-          <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-amber-400 via-amber-500 to-orange-600 rounded-full" />
+      <motion.div
+        className="relative z-10 space-y-6 sm:space-y-8 p-1 pb-32 lg:pb-8"
+        initial="hidden"
+        animate="visible"
+        variants={staggerContainer}
+      >
+        {/* Header */}
+        <motion.header
+          className="relative pt-4"
+          initial={{ opacity: 0, x: -12 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={hoverTransition}
+        >
+          <motion.div
+            className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-amber-400 via-amber-500 to-orange-600 rounded-full"
+            initial={reduceMotion ? false : { scaleY: 0, originY: 0 }}
+            animate={{ scaleY: 1 }}
+            transition={{ ...hoverTransition, delay: reduceMotion ? 0 : 0.1 }}
+          />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-amber-300 tracking-tight pl-4">Spirit Tools.</h1>
           <p className="text-sm sm:text-base text-slate-300 mt-2 pl-4 max-w-2xl leading-relaxed">Contemplative practices for deepening meditation, concentration, and spiritual insight.</p>
-        </header>
+        </motion.header>
 
-        {/* Meditation Practice Finder */}
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Discover Your Practice</h2>
-            <p className="text-sm text-slate-300">Find the meditation practice that matches your goals and personality</p>
+        {/* ── GROUP 1: The Map ── */}
+        <motion.section variants={cardVariants}>
+          <div className="border-t border-amber-900/40 pt-8 mb-1">
+            <h2 className="font-light tracking-widest uppercase text-sm text-amber-400/70">The Map</h2>
           </div>
-          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border border-amber-500/30 rounded-xl p-6 overflow-hidden transition-all hover:border-amber-400/40 shadow-lg hover:shadow-amber-950/20">
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-2.5 bg-amber-500/10 rounded-lg border border-amber-500/20 text-amber-400">
-                  <SenseMandalaIcon size={32} />
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100 font-serif">Meditation Practice Finder</h3>
-                <span className="text-[10px] font-mono uppercase bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full border border-amber-500/30 tracking-widest">NEW</span>
-              </div>
-              <p className="text-slate-300 mb-6 leading-relaxed max-w-3xl">
-                Not sure which meditation practice is right for you? Take our comprehensive assessment to discover
-                personalized recommendations from 12 major meditation traditions. find your perfect match based on your goals, personality, and lifestyle.
-              </p>
-              <button
-                onClick={() => setActiveWizard('meditation')}
-                className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-amber-500/25 flex items-center gap-2"
-              >
-                <span>Find Your Practice</span>
-                <AOSArrowIcon size={14} className="rotate-0" />
-              </button>
-            </div>
-          </div>
-        </section>
+          <p className="text-xs text-slate-400 mb-6">Understand the territory of consciousness before you enter it</p>
 
-        {/* Consciousness Maps & Models */}
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Consciousness Maps & Models</h2>
-            <p className="text-sm text-slate-300">Explore frameworks for understanding states, stages, and development</p>
-          </div>
-          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border border-orange-500/30 rounded-xl p-6 overflow-hidden transition-all hover:border-orange-400/40 shadow-lg hover:shadow-orange-950/20">
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-2.5 bg-orange-500/10 rounded-lg border border-orange-500/20 text-orange-400">
-                  <WorldEngineIcon size={32} />
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100 font-serif">Interactive Consciousness Graph</h3>
-                <span className="text-[10px] font-mono uppercase bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full border border-orange-500/30 tracking-widest">NEW</span>
-              </div>
-              <p className="text-slate-300 mb-6 leading-relaxed max-w-3xl">
-                Compare Timothy Leary's 8 Circuits of Consciousness with Ken Wilber's Integral Theory in an interactive,
-                visual exploration. Understand the crucial distinction between <strong>states</strong> and <strong>stages</strong>.
-              </p>
-              <div className="bg-amber-950/30 border border-amber-500/30 rounded-lg p-4 mb-6">
-                <p className="text-sm text-amber-200 mb-2 leading-relaxed">
-                  <strong>Key Insight:</strong> You can access advanced states from any stage of development - but your stage
-                  determines how you interpret and integrate what you experience.
-                </p>
-              </div>
-              <button
-                onClick={() => setActiveWizard('consciousness-graph')}
-                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-orange-500/25 flex items-center gap-2"
-              >
-                <span>Explore the Graph</span>
-                <AOSArrowIcon size={14} className="rotate-0" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Big Mind Process */}
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Inner Voice Work & Integration</h2>
-            <p className="text-sm text-slate-300">Explore and integrate the diverse voices within your consciousness</p>
-          </div>
-          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border border-amber-500/30 rounded-xl p-6 overflow-hidden transition-all hover:border-amber-400/40 shadow-lg hover:shadow-amber-950/20">
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-2.5 bg-amber-500/10 rounded-lg border border-amber-500/20 text-amber-400">
-                  <InfiniteBridgeIcon size={32} />
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100 font-serif">Big Mind Process</h3>
-                <span className="text-[10px] font-mono uppercase bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full border border-amber-500/30 tracking-widest">NEW</span>
-              </div>
-              <p className="text-slate-300 mb-6 leading-relaxed max-w-3xl">
-                A transformative dialogue with your inner voices. By shifting to the spacious witness perspective, you'll discover how these voices work together and integrate their wisdom.
-              </p>
-              <div className="bg-amber-950/30 border border-amber-500/30 rounded-lg p-4 mb-6">
-                <p className="text-sm text-amber-200 leading-relaxed">
-                  <strong>Core Practice:</strong> Identify voices → Dialogue deeply → Witness compassionately → Integrate wisdom
-                </p>
-              </div>
-              <button
-                onClick={() => setActiveWizard('big-mind')}
-                className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-amber-500/25 flex items-center gap-2"
-              >
-                <span>Start Big Mind Process</span>
-                <AOSArrowIcon size={14} className="rotate-0" />
-              </button>
-            </div>
-          </div>
-
-          {/* Big Mind History */}
-          {historyBigMind && historyBigMind.length > 0 && (
-            <div className="mt-6 pt-6 border-t border-amber-500/20">
-              <h4 className="text-lg font-semibold text-slate-100 mb-4 font-serif">Recent Sessions</h4>
-              <div className="space-y-3">
-                {historyBigMind.slice().reverse().slice(0, 5).map((session) => (
-                  <div
-                    key={session.id}
-                    className="bg-slate-900/50 border border-amber-500/20 rounded-lg p-4 flex justify-between items-start transition-all duration-300 hover:border-amber-400/40"
-                  >
-                    <div className="flex-grow">
-                      <div className="text-sm font-semibold text-slate-200">
-                        {new Date(session.date).toLocaleDateString()} at{' '}
-                        {new Date(session.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </div>
-                      {session.summary?.primaryVoices && (
-                        <div className="text-xs text-slate-300 mt-1">
-                          Voices: {session.summary.primaryVoices.join(', ')}
-                        </div>
-                      )}
-                      {session.summary?.witnessPerspective && (
-                        <div className="text-xs text-slate-300 mt-2 italic line-clamp-2">
-                          {session.summary.witnessPerspective}
-                        </div>
-                      )}
-                    </div>
-                    <button
-                      onClick={() => setActiveWizard('big-mind')}
-                      className="text-amber-400 hover:text-amber-300 text-sm font-medium ml-4 whitespace-nowrap transition-colors"
-                    >
-                      Review
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Concentration & Jhana Practice Section */}
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Concentration & Absorption States</h2>
-            <p className="text-sm text-slate-300">Deepen your meditation practice with structured guidance on jhana states</p>
-          </div>
-          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border border-orange-500/30 rounded-xl p-6 overflow-hidden transition-all hover:border-orange-400/40 shadow-lg hover:shadow-orange-950/20">
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-2.5 bg-orange-500/10 rounded-lg border border-orange-500/20 text-orange-400">
-                  <AscensionFlameIcon size={32} />
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100 font-serif">Jhana/Samadhi Guide</h3>
-                <span className="text-[10px] font-mono uppercase bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full border border-orange-500/30 tracking-widest">Instructional</span>
-              </div>
-              <p className="text-slate-300 mb-6 leading-relaxed max-w-3xl">
-                An instructional guide to understanding and working with concentration states and jhana practice.
-                Learn about the eight jhanas, the five factors of absorption, and how to stabilize these states.
-              </p>
-              <button
-                onClick={() => setActiveWizard('jhana')}
-                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-orange-500/25 flex items-center gap-2"
-              >
-                <span>Open Jhana Guide</span>
-                <AOSArrowIcon size={14} className="rotate-0" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Tree of Life Coaching */}
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Kabbalistic Developmental Coaching</h2>
-            <p className="text-sm text-slate-300">Archetypal wisdom through the 11 Sephirot of the Tree of Life</p>
-          </div>
-          <div className="relative bg-gradient-to-br from-orange-950/40 to-amber-950/40 border border-orange-500/30 rounded-xl p-6 overflow-hidden transition-all hover:border-orange-400/40 shadow-lg hover:shadow-orange-950/20">
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-2.5 bg-orange-500/10 rounded-lg border border-orange-500/20 text-orange-400">
-                  <TwinPillarsIcon size={32} />
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100 font-serif">Tree of Life Coaching</h3>
-                <span className="text-[10px] font-mono uppercase bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full border border-orange-500/30 tracking-widest">AI Coach</span>
-              </div>
-              <p className="text-slate-300 mb-6 leading-relaxed max-w-3xl">
-                Engage with archetypal coaching through the 11 Sephirot of the Kabbalistic Tree of Life. Choose the Sephira
-                that resonates with your current question and receive guided coaching rooted in its symbolic wisdom.
-              </p>
-              <button
-                onClick={() => setActiveWizard('tree-of-life')}
-                className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-orange-500/25 flex items-center gap-2"
-              >
-                <span>Begin Tree of Life Coaching</span>
-                <AOSArrowIcon size={14} className="rotate-0" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Advaita Master Coach */}
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Non-Dual Philosophy & Self-Inquiry</h2>
-            <p className="text-sm text-slate-300">Direct transmission of Advaita Vedanta wisdom</p>
-          </div>
-          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border border-amber-500/30 rounded-xl p-6 overflow-hidden transition-all hover:border-amber-400/40 shadow-lg hover:shadow-amber-950/20">
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-2.5 bg-amber-500/10 rounded-lg border border-amber-500/20 text-amber-400">
-                  <MerkabaIcon size={32} />
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100 font-serif">Advaita Master Coach</h3>
-                <span className="text-[10px] font-mono uppercase bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full border border-amber-500/30 tracking-widest">AI Guide</span>
-              </div>
-              <p className="text-slate-300 mb-6 leading-relaxed max-w-3xl">
-                Engage directly with the teachings of Advaita Vedanta through an AI transmission.
-                Explore the nature of the Self, the dissolution of the seeker, and recognition of what you already are.
-              </p>
-              <button
-                onClick={() => setActiveWizard('advaita')}
-                className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-amber-500/25 flex items-center gap-2"
-              >
-                <span>Begin Inquiry</span>
-                <AOSArrowIcon size={14} className="rotate-0" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Progress of Insight - 3D Ouroboros Visualizer */}
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Progress of Insight</h2>
-            <p className="text-sm text-slate-300">Navigate the 16 stages through an interactive 3D sacred cycle</p>
-          </div>
-          <div className="relative bg-gradient-to-br from-amber-950/40 to-orange-950/40 border border-amber-500/30 rounded-xl p-6 overflow-hidden transition-all hover:border-amber-400/40 shadow-lg hover:shadow-amber-950/20">
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-2.5 bg-amber-500/10 rounded-lg border border-amber-500/20 text-amber-400">
-                  <VoidEclipseIcon size={32} />
-                </div>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-100 font-serif">The Insight Ouroboros</h3>
-                <span className="text-[10px] font-mono uppercase bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full border border-amber-500/30 tracking-widest">3D Interactive</span>
-              </div>
-              <p className="text-slate-300 mb-6 leading-relaxed max-w-3xl">
-                Visualize the 16 ñanas as an ouroboros—the ancient symbol of a snake eating its tail. This 3D interactive visualization
-                shows the asymmetric narrative arc of insight meditation.
-              </p>
-              <button
-                onClick={() => setActiveWizard('insight-practice-map')}
-                className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white px-6 py-2.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-amber-500/25 flex items-center gap-2"
-              >
-                <span>Open Ouroboros</span>
-                <AOSArrowIcon size={14} className="rotate-0" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Contemplative Practices */}
-        <SectionDivider />
-
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1 font-serif">Contemplative Practices</h2>
-            <p className="text-sm text-slate-300">Guided tools for states work, inquiry, and ultimate questions</p>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-5" variants={staggerContainer}>
             <SpiritToolCard
-              icon={<AOSClockIcon size={28} />}
-              title="States Training"
-              description="Access and stabilize altered states of consciousness through structured practice sequences."
-              onStart={() => setActiveWizard('states-training')}
+              icon={<WorldEngineIcon size={24} />}
+              title="Interactive Consciousness Graph"
+              description="Compare Timothy Leary's 8 Circuits of Consciousness with Ken Wilber's Integral Theory in an interactive, visual exploration. Understand the crucial distinction between states and stages."
+              onStart={() => setActiveWizard('consciousness-graph')}
+              cta="Explore the Graph"
+              reduceMotion={reduceMotion}
             />
             <SpiritToolCard
-              icon={<AOSBrainIcon size={28} />}
-              title="Contemplative Inquiry"
-              description="Explore the deepest questions through sustained open inquiry and phenomenological reporting."
-              onStart={() => setActiveWizard('contemplative-inquiry')}
+              icon={<MerkabaIcon size={24} />}
+              title="Advaita Master Coach"
+              description="Engage directly with the teachings of Advaita Vedanta through an AI transmission. Explore the nature of the Self, the dissolution of the seeker, and recognition of what you already are."
+              onStart={() => setActiveWizard('advaita')}
+              cta="Begin Inquiry"
+              reduceMotion={reduceMotion}
             />
             <SpiritToolCard
-              icon={<AOSConfirmIcon size={28} />}
-              title="Ultimate Concern"
-              description="Clarify what you're ultimately committed to and willing to sacrifice for."
-              onStart={() => setActiveWizard('ultimate-concern')}
+              icon={<TwinPillarsIcon size={24} />}
+              title="Tree of Life Coaching"
+              description="Engage with archetypal coaching through the 11 Sephirot of the Kabbalistic Tree of Life. Choose the Sephira that resonates with your current question and receive guided coaching rooted in its symbolic wisdom."
+              onStart={() => setActiveWizard('tree-of-life')}
+              cta="Begin Coaching"
+              reduceMotion={reduceMotion}
             />
             <SpiritToolCard
-              icon={<AOSArrowIcon size={28} />}
+              icon={<InfiniteBridgeIcon size={24} />}
+              title="Big Mind Process"
+              description="A transformative dialogue with your inner voices. By shifting to the spacious witness perspective, you'll discover how these voices work together and integrate their wisdom."
+              onStart={() => setActiveWizard('big-mind')}
+              cta="Start Process"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<AOSConfirmIcon size={24} />}
               title="4-Quadrant Catalyst"
               description="Anchor an abstract insight into the four corners of reality with micro-actions and structural edits."
               onStart={() => setActiveWizard('4-quadrant-catalyst')}
+              cta="Open Catalyst"
+              reduceMotion={reduceMotion}
+            />
+
+            {/* Big Mind history — spans full width inside the group 1 grid */}
+            <AnimatePresence>
+              {historyBigMind && historyBigMind.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto', transition: SPRING_STANDARD }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="col-span-1 lg:col-span-2 mt-2 pt-6 border-t border-amber-500/20 overflow-hidden"
+                >
+                  <h4 className="text-lg font-semibold text-slate-100 mb-4 font-serif">Recent Sessions</h4>
+                  <motion.div className="space-y-3" variants={staggerContainer} initial="hidden" animate="visible">
+                    {historyBigMind.slice(-5).reverse().map((session) => (
+                      <motion.div
+                        key={session.id}
+                        variants={cardVariants}
+                        className="bg-slate-900/50 border border-amber-500/20 rounded-lg p-4 flex justify-between items-start hover:border-amber-400/40 transition-colors duration-200"
+                      >
+                        <div className="flex-grow">
+                          <div className="text-sm font-semibold text-slate-200">
+                            {new Date(session.date).toLocaleDateString()} at{' '}
+                            {new Date(session.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </div>
+                          {session.summary?.primaryVoices && (
+                            <div className="text-xs text-slate-300 mt-1">
+                              Voices: {session.summary.primaryVoices.join(', ')}
+                            </div>
+                          )}
+                          {session.summary?.witnessPerspective && (
+                            <div className="text-xs text-slate-300 mt-2 italic line-clamp-2">
+                              {session.summary.witnessPerspective}
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveWizard('big-mind')}
+                          className="text-amber-400 hover:text-amber-300 text-sm font-medium ml-4 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 rounded"
+                        >
+                          Review
+                        </button>
+                      </motion.div>
+                    ))}
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </motion.section>
+
+        {/* ── GROUP 2: The Practice ── */}
+        <motion.section variants={cardVariants}>
+          <div className="border-t-2 border-amber-600/50 pt-8 mb-1">
+            <h2 className="text-2xl font-semibold tracking-wide text-amber-300 font-serif">The Practice</h2>
+          </div>
+          <p className="text-xs text-slate-400 mb-6">Enter the territory through direct and sustained cultivation</p>
+
+          <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-5" variants={staggerContainer}>
+            <SpiritToolCard
+              icon={<SenseMandalaIcon size={24} />}
+              title="Meditation Practice Finder"
+              description="Not sure which meditation practice is right for you? Take our comprehensive assessment to discover personalized recommendations from 12 major meditation traditions."
+              onStart={() => setActiveWizard('meditation')}
+              cta="Find Your Practice"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<AscensionFlameIcon size={24} />}
+              title="Jhana/Samadhi Guide"
+              description="An instructional guide to understanding and working with concentration states and jhana practice. Learn about the eight jhanas, the five factors of absorption, and how to stabilize these states."
+              onStart={() => setActiveWizard('jhana')}
+              cta="Open Jhana Guide"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<AOSClockIcon size={24} />}
+              title="States Training"
+              description="Access and stabilize altered states of consciousness through structured practice sequences."
+              onStart={() => setActiveWizard('states-training')}
+              cta="Start Session"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<AOSBrainIcon size={24} />}
+              title="Contemplative Inquiry"
+              description="Explore the deepest questions through sustained open inquiry and phenomenological reporting."
+              onStart={() => setActiveWizard('contemplative-inquiry')}
+              cta="Start Session"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<VoidEclipseIcon size={24} />}
+              title="The Insight Ouroboros"
+              description="Visualize the 16 ñanas as an ouroboros — the ancient symbol of a snake eating its tail. This 3D interactive visualization shows the asymmetric narrative arc of insight meditation."
+              onStart={() => setActiveWizard('insight-practice-map')}
+              cta="Open Ouroboros"
+              reduceMotion={reduceMotion}
+            />
+          </motion.div>
+        </motion.section>
+
+        {/* ── GROUP 3: The Edge ── */}
+        <motion.section variants={cardVariants}>
+          <div className="mt-16 mb-1">
+            <h2 className="font-light italic text-xl text-amber-200/80 font-serif">The Edge</h2>
+          </div>
+          <p className="text-xs text-slate-400 mb-6">Approach the limits of self and meaning</p>
+
+          <div className="max-w-xl mx-auto space-y-4">
+            <SpiritToolCard
+              icon={<AOSArrowIcon size={24} className="rotate-[-90deg]" />}
+              title="Ultimate Concern"
+              description="Clarify what you're ultimately committed to and willing to sacrifice for."
+              onStart={() => setActiveWizard('ultimate-concern')}
+              cta="Begin"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<AscensionFlameIcon size={24} />}
+              title="The Generativity Map"
+              description="You've done the inner work. Now find what only you can give."
+              onStart={() => setActiveWizard('generativity-map')}
+              cta="Begin"
+              reduceMotion={reduceMotion}
             />
           </div>
-        </section>
+        </motion.section>
 
-      </div>
+      </motion.div>
     </div>
   );
 }

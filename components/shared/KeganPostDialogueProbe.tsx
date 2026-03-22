@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { KeganAssessmentSession, KeganProbeSession, KeganProbeExchange, KeganProbeType } from '../../types.ts';
 import { X, Send, Download, Brain, ChevronRight } from 'lucide-react';
 import * as aiService from '../../services/aiService.ts';
@@ -63,11 +63,23 @@ export default function KeganPostDialogueProbe({
   const [conversationHistory, setConversationHistory] = useState<Array<{ role: 'bot' | 'user'; text: string }>>([
     { role: 'bot', text: INTRODUCTION_MESSAGE }
   ]);
+  const [shouldAdvanceProbe, setShouldAdvanceProbe] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [conversationHistory]);
+
+  // Advance to next probe after delay (with proper cleanup)
+  useEffect(() => {
+    if (shouldAdvanceProbe) {
+      const timer = setTimeout(() => {
+        setCurrentProbeIndex(prev => prev + 1);
+        setShouldAdvanceProbe(false);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldAdvanceProbe]);
 
   // Generate the first probe when user starts
   const handleStart = async () => {
@@ -75,7 +87,7 @@ export default function KeganPostDialogueProbe({
     await generateNextProbe();
   };
 
-  const generateNextProbe = async () => {
+  const generateNextProbe = useCallback(async () => {
     if (currentProbeIndex >= PROBE_SEQUENCE.length) {
       // All probes complete, generate integrated insights
       await handleComplete();
@@ -128,7 +140,7 @@ export default function KeganPostDialogueProbe({
     } finally {
       setIsGenerating(false);
     }
-  };
+  }, [currentProbeIndex, assessmentSession]);
 
   const handleSend = async () => {
     if (!inputText.trim() || isAnalyzing) return;
@@ -139,14 +151,23 @@ export default function KeganPostDialogueProbe({
     setIsAnalyzing(true);
 
     try {
-      // Update the current exchange with the user's response
-      const updatedExchanges = [...probeSession.exchanges];
-      const currentExchange = updatedExchanges[currentProbeIndex];
-      currentExchange.userResponse = userResponse;
+      // Update the current exchange with the user's response (immutable update)
+      if (currentProbeIndex >= probeSession.exchanges.length) {
+        console.error(`Probe index ${currentProbeIndex} out of bounds. Exchanges length: ${probeSession.exchanges.length}`);
+        setIsAnalyzing(false);
+        return;
+      }
+      const currentExchange = probeSession.exchanges[currentProbeIndex];
 
       // Analyze the response
       const analysis = await aiService.analyzeProbeResponse(currentExchange, assessmentSession);
-      currentExchange.aiAnalysis = analysis;
+
+      // Create immutable update: only update the analyzed exchange
+      const updatedExchanges = probeSession.exchanges.map((ex, i) =>
+        i === currentProbeIndex
+          ? { ...ex, userResponse, aiAnalysis: analysis }
+          : ex
+      );
 
       setProbeSession(prev => ({
         ...prev,
@@ -164,11 +185,8 @@ export default function KeganPostDialogueProbe({
       } else {
         // Move to next probe
         setConversationHistory(prev => [...prev, { role: 'bot', text: feedbackMessage }]);
-
-        // Wait a moment, then generate the next probe
-        setTimeout(() => {
-          setCurrentProbeIndex(prev => prev + 1);
-        }, 1000);
+        // Signal to advance after delay (useEffect will handle cleanup)
+        setShouldAdvanceProbe(true);
       }
 
     } catch (error) {
@@ -178,9 +196,7 @@ export default function KeganPostDialogueProbe({
         { role: 'bot', text: 'I encountered an error analyzing your response. Please continue with your exploration.' }
       ]);
       // Move to next probe even if analysis fails
-      setTimeout(() => {
-        setCurrentProbeIndex(prev => prev + 1);
-      }, 1000);
+      setShouldAdvanceProbe(true);
     } finally {
       setIsAnalyzing(false);
     }
@@ -191,7 +207,7 @@ export default function KeganPostDialogueProbe({
     if (!showIntro && currentProbeIndex < PROBE_SEQUENCE.length && currentProbeIndex > 0) {
       generateNextProbe();
     }
-  }, [currentProbeIndex]);
+  }, [currentProbeIndex, generateNextProbe, showIntro]);
 
   const handleComplete = async () => {
     setIsAnalyzing(true);

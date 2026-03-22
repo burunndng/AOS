@@ -46,6 +46,7 @@ function checkRateLimit(ip: string): boolean {
 
 // Allowed model whitelist — prevent clients from routing to expensive or unauthorized models
 const ALLOWED_MODELS = new Set([
+  'inception/mercury-2', // AI Coach primary model
   'grok/grok-4.1-fast',
   'deepseek/deepseek-v3.2-exp',
   'qwen/qwen3-30b-a3b-instruct-2507',
@@ -61,6 +62,24 @@ const ALLOWED_MODELS = new Set([
   'deepseek-v3.2@preset/32exp',
   'deepseek/deepseek-v3.2@preset/32exp',
   'x-ai/grok-4.1-fast',
+  // STT / multimodal
+  'google/gemini-3.1-flash-lite-preview',
+  // AXIS + fallback models
+  'moonshotai/kimi-k2.5',
+  'xiaomi/mimo-v2-flash:nitro',
+]);
+
+// Multimodal content part schema
+const ContentPartSchema = z.union([
+  z.string().min(1),
+  z.array(
+    z.object({
+      type: z.string(),
+      text: z.string().optional(),
+      image_url: z.object({ url: z.string() }).optional(),
+      input_audio: z.object({ data: z.string(), format: z.string() }).optional(),
+    })
+  ),
 ]);
 
 // Request validation schema
@@ -70,7 +89,7 @@ const OpenRouterRequestSchema = z.object({
     .array(
       z.object({
         role: z.string().min(1),
-        content: z.string().min(1),
+        content: ContentPartSchema,
       })
     )
     .min(1, 'Messages array cannot be empty'),
@@ -149,7 +168,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     // Prompt length guard (~8000 tokens)
-    const totalChars = parsed.messages.reduce((sum, m) => sum + m.content.length, 0);
+    // For array content (multimodal), sum only the text parts; binary data (audio/image) excluded from char count
+    const totalChars = parsed.messages.reduce((sum, m) => {
+      if (typeof m.content === 'string') return sum + m.content.length;
+      return sum + m.content.reduce((s, part) => s + (part.text?.length ?? 0), 0);
+    }, 0);
     if (totalChars > 32_000) {
       return res.status(400).json({ error: 'Prompt too long' });
     }
@@ -175,9 +198,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...(parsed.provider && { provider: parsed.provider }),
     };
 
-    // 20-second timeout on upstream fetch
+    // 25-second timeout on upstream fetch (Vercel function maxDuration is 30s)
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20_000);
+    const timeoutId = setTimeout(() => controller.abort(), 25_000);
 
     // Call OpenRouter API
     let response: Response;

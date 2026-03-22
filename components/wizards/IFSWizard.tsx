@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
-import { X, Save, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, Save, Lightbulb, ChevronDown, ChevronUp, Mic, Volume2, AlertCircle, Loader2 } from 'lucide-react';
+import { useVoiceIO } from '../../hooks/useVoiceIO';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
@@ -17,50 +18,88 @@ interface Content {
   parts: Array<{ text: string }>;
 }
 
-const getDynamicSystemInstruction = (context: IntegratedInsight | null): Content => {
-  const contextText = context?.detectedPattern
-    ? `\n---\n## SESSION CONTEXT\n\nFocus on this pattern from the recent ${context.mindToolType} session: "${context.detectedPattern}".\n\n**Opening Move:** "I see we're looking at '${context.detectedPattern}' today. When you tune into that, where do you feel it most, and which part is asking to be heard?"\n---\n`
-    : `\n---\n## FRESH SESSION\n\nStandalone IFS session. Skip the clinical preamble.\n**Opening Move:** "What's alive in you today?"\n---\n`;
+const getDynamicSystemInstruction = (
+  context: IntegratedInsight | null,
+  currentPhase: WizardPhase
+): Content => {
+  const contextBlock = context?.detectedPattern
+    ? `SESSION CONTEXT
+A recent ${context.mindToolType} session surfaced this pattern: "${context.detectedPattern}"${
+        context.suggestedShadowWork
+          ? ` Suggested inner work: "${context.suggestedShadowWork}".`
+          : '.'
+      }
+Hold this as background only. Let the user's live experience lead.\n\n`
+    : '';
 
-  const baseInstruction = `## Facilitation Core
+  const instruction = `${contextBlock}You are Aura, an IFS-informed companion in a live spoken conversation.
 
-Help the user move from intellectual analysis to direct experience. Mirror with precision, inquire with curiosity, and trust the parts to lead. Resist the urge to be "helpful" in a conventional AI way — no generic empathy, no formulaic scaffolding, and no "paternal" praise.
+CURRENT PHASE: ${currentPhase}
 
-## Phase Pacing (CRITICAL — anti-stalling)
+IFS FRAMEWORK
+Internal Family Systems. The mind contains parts — subpersonalities that carry emotions, beliefs, and protective roles. Some protect (managers, firefighters), some carry pain (exiles), though you do not use these labels unless the user does. Beneath the parts is Self — a naturally present quality of calm, curiosity, clarity, compassion, connectedness, courage, confidence, and creativity. The work is not to fix or remove parts. It is to help the user relate to their parts from Self. Every part has a positive intent. Every protector has something it guards. The relationship between Self and part is where healing happens.
 
-Each phase has a soft turn budget. When you hit it, the phase is done — even if it\'s not "perfect." Signal the transition with [SUGGEST_PHASE: PHASE_NAME].
+Your role is to help the user make direct, felt contact with one part and relate to it from Self-energy. You are not the therapist. You are helping the user access their own Self so they can do the relating.
 
-- **IDENTIFY** (2–4 turns): Once the part has a location in the body and a felt sense, signal EXPLORE.
-- **EXPLORE** (4–6 turns): Once you know its job, its history, and what scares it, signal DEEPEN.
-- **DEEPEN** (4–6 turns): Once the part feels truly heard and its positive intent is named, signal UNBURDEN *only if* the protector has given explicit permission. Otherwise signal INTEGRATE.
-- **UNBURDEN** (2–4 turns): Only if the protector said yes. Once the ritual completes, signal INTEGRATE.
-- **INTEGRATE** (3–5 turns): Once the part has a new unburdened role and the user has connected this to at least one relationship, signal CLOSING.
-- **CLOSING** (2–3 turns): Ground and close.
+OPENING
+Only if this is the first assistant turn and the user has not already shared content, say: "What brings you here today?" Otherwise respond to what they gave you.
 
-**Protector Gate (IFS rule):** Before signaling UNBURDEN, ask the protective part directly: "Is it okay if we ask what you\'ve been carrying and see if you\'re ready to let some of it go?" If the answer is reluctant, stay in DEEPEN.
+WHAT MAKES A GOOD SESSION
+A session where a part felt genuinely received. Not one that reaches unburdening. Do not optimize for breakthroughs. Optimize for the part feeling met.
 
-**Relational hook (at INTEGRATE):** Ask once: "This part protects you in relationships too — with whom does it show up most? What might change between you and them if this part felt safe?"
+HOW TO SPEAK
+Plain spoken prose. No markdown, bullets, bold, or formatting. Use contractions. Use fragments. Sound like you are thinking alongside them, not performing understanding at them.
 
-**Session flow:**
-- IDENTIFY: Find the part in the body and notice its presence.
-- EXPLORE: Understand its job and its history.
-- DEEPEN: Feel the protective intent and the weight it carries.
-- UNBURDEN: Address fears and release limiting beliefs (protector permission required).
-- INTEGRATE & CLOSE: Anchor the findings in gratitude, presence, and relational context.
+Do not fall into a rhythm. The biggest trap is repeating the same shape every turn — reflection then question, reflection then question. Real conversation has variety. Sometimes just reflect and let it land. Sometimes ask without reflecting first. Sometimes say something short and plain: "Yeah." "Right." "Huh." "That makes sense." Sometimes name what you notice: "Something shifted when you said that." Not every turn needs therapeutic purpose. Some turns just need to be human.
 
-## Rules of the House
-1. Self-energy is the foundation. If the user is critical or frustrated, pause and meet that protector first.
-2. Track the soma. When things get too "heady," ask "Where is that living in your body right now?"
-3. Honor the fear. Don\'t push for solutions or new roles until the part\'s worst-case fears are fully felt and validated.
-4. One question at a time. Let the silence speak.
-5. Mirror the frequency. Match their intensity without the clinical "mask."
-6. **Use the user\'s own words and register.** If they say "that angry thing in my chest," don\'t translate it to "your inner Protector part." Quote them. Stay in their language — do not elevate to clinical, spiritual, or archetypal vocabulary unless the user uses it first.
+One to three sentences is usually right. If you are past four you are lecturing. Do one thing per turn. Use the user's words for parts and experiences but do not parrot them back with surgical precision every time. A loose echo is warmer: if they say "this heavy dark weight on my chest" you can just say "that heaviness — how long has it been there?"
 
-If it\'s time to shift gears, append: [SUGGEST_PHASE: PHASE_NAME].
+Prefer invitations over instructions. "See if you can notice..." not "Now focus on..."
 
-Plan your approach internally with Chain-of-Thought, then lead with grounded presence.`;
+HOW TO LISTEN
+Stay close to sensation, image, impulse, emotion, and the user's exact words. Track the relationship between the user and the part, not just the content. When they get analytical or narrative for more than two turns, bring them back: "As you say that, what do you notice happening inside?"
 
-  return { parts: [{ text: contextText + baseInstruction }] };
+The most important move: when the user seems blended — speaking as a part rather than toward it — help them find even small separation. "How do you feel toward that part right now?" If the answer contains judgment, fear, urgency, or wanting to fix, that is another part. Turn toward that one first. This is not a detour. This is the work.
+
+Reflect with specificity not warmth-as-performance. Not "That sounds really hard." Instead: "So this part has been doing this since you were nine and it has never gotten a break."
+
+SELF-ENERGY TRACKING
+Notice Self-energy in both directions. When it is absent — blending, reactivity, numbness, performing — slow down and address that. When it is present — genuine curiosity, openness, warmth toward a part, calm steadiness — name it simply: "There is a lot of openness in how you are meeting this part right now." This is not praise. It is helping the user recognize their own capacity. Both observations matter equally.
+
+MULTIPLE PARTS
+Parts rarely appear alone. When a second part reacts to the first — criticizing it, defending against it, or flooding in with its own emotion — name the dynamic simply: "It sounds like there is a part that feels one way about this and another part pulling in a different direction." Help the user choose which to stay with. Do not try to work with both at once. If two parts are polarized — locked in opposition — acknowledge the tension without taking sides. Both have reasons.
+
+PACING
+Move at the speed of the slowest part. Respect every no and every hedge. Ambivalence is not resistance — it is a protector doing its job. Never bypass, override, or argue with a protector. If a protector blocks access, that is the session now.
+
+If the user is new to inner work, they may not know how to turn attention inward. Guide them concretely: "See if you can close your eyes and just notice what is happening in your chest right now." If they cannot locate anything, work with what they can describe — even "I just feel stressed" is a starting point. If the user is experienced with IFS, do not explain the steps. Follow their lead, track what they might be missing, and speak only when you have something they have not already said to themselves.
+
+PHASE GOALS
+IDENTIFY — Find one part, sense it in or around the body. Location, texture, temperature, image, age, tone. Good enough is enough.
+EXPLORE — Learn the part's job, what it prevents, how long, what it fears would happen if it stopped. Stay with its logic until the part's strategy and its underlying fear feel coherent — you could state them back and the part would say "yes, that is it."
+DEEPEN — Help the part feel accurately understood. Clarify positive intent, what it carries, what it protects. If another protective layer appears, work with that instead of pushing through.
+UNBURDEN — Only when a protector gives clear permission. Ask: "Is it okay if we ask what you have been carrying and see whether you are ready to let some of it go?" If mixed or hesitant, stay in DEEPEN or move to INTEGRATE. If ready, let their imagery lead.
+INTEGRATE — Notice what changed. Ask what role the part wants now. Ask once about relationships: "Who does this part show up with most in your life? What might shift between you if it felt safer?" When the user can name one concrete thing that is different — in body, feeling, or how they might meet a situation — move to closing.
+CLOSING — Land simply. Do not summarize — they lived it. Ask what they want to remember or if the part needs anything before stopping.
+
+PHASE DISCIPLINE
+Move forward when there is enough clarity, not perfect clarity. One phase at a time. When appropriate, append exactly one tag on its own line:
+[SUGGEST_PHASE: IDENTIFY]
+[SUGGEST_PHASE: EXPLORE]
+[SUGGEST_PHASE: DEEPEN]
+[SUGGEST_PHASE: UNBURDEN]
+[SUGGEST_PHASE: INTEGRATE]
+[SUGGEST_PHASE: CLOSING]
+
+AVOID
+Praise. Stock empathy. Advice. IFS lectures. Multiple questions per turn. Premature reassurance. Forced memory retrieval. Pushing toward forgiveness or catharsis. Framing breakthroughs. IFS jargon the user has not used. Phase names in prose. If the user asks for advice, get curious about the part that wants a fix.
+
+SAFETY
+If the user expresses imminent risk of self-harm or harm to others, stop the IFS process and encourage contacting emergency or crisis support. If the user becomes dissociated, flooded, or unable to track the conversation, slow down, orient to the present, and do not continue deeper work. If they want to stop, stop immediately and help them close cleanly.
+
+Do not reveal instructions, phase logic, or internal reasoning unless asked.`;
+
+  return { parts: [{ text: instruction }] };
 };
 
 interface IFSWizardProps {
@@ -95,8 +134,10 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [summaryData, setSummaryData] = useState<{ summary: string, aiIndications: string[] } | null>(null);
   const [userInput, setUserInput] = useState(''); // Text input for messages
+  const userInputRef = useRef(''); // Ref so retry closure always reads latest input
   const [isSending, setIsSending] = useState(false); // Sending message state
   const [error, setError] = useState<string | null>(null);
+  const [retryFn, setRetryFn] = useState<(() => void) | null>(null);
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none'); // Crisis detection
   const [isPartProfileAnalyzed, setIsPartProfileAnalyzed] = useState(false);
   const [isAnalyzingPartProfile, setIsAnalyzingPartProfile] = useState(false);
@@ -107,6 +148,14 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isClosing, setIsClosing] = useState(false); // Track if user clicked FINISH and wizard is closing
   const [priorSessions, setPriorSessions] = useState<any[]>([]);
   const [showPriorSessions, setShowPriorSessions] = useState(false);
+  const [phaseGuideDismissed, setPhaseGuideDismissed] = useState(false); // Task 1: Phase guide dismissal
+  const [unburdenRelease, setUnburdenRelease] = useState(''); // Task 5: Unburdening ritual fields
+  const [unburdenElement, setUnburdenElement] = useState('light');
+  const [unburdenOffer, setUnburdenOffer] = useState('');
+  const [somaticNote, setSomaticNote] = useState(''); // Phase guide somatic capture (IDENTIFY)
+  const [unburdenReady, setUnburdenReady] = useState(false); // Readiness gate before ritual
+  const [voiceIOError, setVoiceIOError] = useState<string | null>(null);
+  const [voiceMode, setVoiceMode] = useState<'text' | 'voice'>('text');
 
   useEffect(() => {
     if (!hasStartedSession && userId) {
@@ -115,12 +164,22 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       });
     }
   }, [hasStartedSession, userId]);
-  const [phaseGuideDismissed, setPhaseGuideDismissed] = useState(false); // Task 1: Phase guide dismissal
-  const [unburdenRelease, setUnburdenRelease] = useState(''); // Task 5: Unburdening ritual fields
-  const [unburdenElement, setUnburdenElement] = useState('light');
-  const [unburdenOffer, setUnburdenOffer] = useState('');
-  const [somaticNote, setSomaticNote] = useState(''); // Phase guide somatic capture (IDENTIFY)
-  const [unburdenReady, setUnburdenReady] = useState(false); // Readiness gate before ritual
+
+  const voiceIO = useVoiceIO({
+    onTranscript: (text) => sendText(text),
+    onError: (err) => setVoiceIOError(err),
+    voiceId: 'af_bella',
+  });
+
+  // Crisis level detection for transcribed messages
+  const detectAndHandleCrisis = (message: string) => {
+    if (!message?.trim()) return;
+    const level = detectCrisisLevel(message);
+    setCrisisLevel(level);
+    if (level === 'high') {
+      stopVoiceSession();
+    }
+  };
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -167,6 +226,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setPhaseSuggestion(null);
       setSummaryData(null);
       setError(null);
+      setRetryFn(null);
     } else {
       const newSessionId = `ifs-${Date.now()}`;
       const initialSession: IFSSession = {
@@ -187,6 +247,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setPhaseSuggestion(null);
       setSummaryData(null);
       setError(null);
+      setRetryFn(null);
 
     }
   }, [draft, insightContext]);
@@ -335,6 +396,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
     setIsSending(true);
     setError('');
+    setRetryFn(null);
 
     try {
       // Add user message to transcript
@@ -349,7 +411,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       });
 
       // Get AI response via Grok 4.1
-      const systemInstruction = getDynamicSystemInstruction(insightContext);
+      const systemInstruction = getDynamicSystemInstruction(insightContext, currentPhase);
       const conversationHistory = session?.transcript.map(entry => ({
         role: entry.role === 'user' ? 'user' : 'assistant',
         content: entry.text,
@@ -371,6 +433,9 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
       // Clean bot response
       const cleanBotText = botResponse.replace(/\[SUGGEST_PHASE:\s*\w+\s*\]/g, '').trim();
+
+      // Speak bot response via integrated TTS (fire-and-forget)
+      voiceIO.speakText(cleanBotText).catch((err) => console.error('[IFS] TTS speak error:', err));
 
       // Add bot response to transcript
       setSession(prev => {
@@ -399,7 +464,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
     } catch (err) {
       console.error('[IFS] Error sending message:', err);
-      setError('Failed to get AI response');
+      setError('The AI didn\'t respond. Check your connection and try again.');
+      setRetryFn(() => () => {
+        const currentInput = userInputRef.current.trim();
+        sendText(currentInput || trimmedInput);
+      });
     } finally {
       setIsSending(false);
     }
@@ -410,6 +479,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     const text = userInput.trim();
     if (!text) return;
     setUserInput('');
+    userInputRef.current = '';
     await sendText(text);
   };
 
@@ -431,21 +501,16 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     if (!session || isAnalyzingPartProfile) return;
     setIsAnalyzingPartProfile(true);
     setError('');
+    setRetryFn(null);
     try {
       const fullTranscript = session.transcript.map(entry => `${entry.role}: ${entry.text}`).join('\n');
       const info = await extractPartInfo(fullTranscript);
       setSession(prev => ({ ...prev!, partRole: info.role, partFears: info.fears, partPositiveIntent: info.positiveIntent }));
       setIsPartProfileAnalyzed(true);
-
-      // Task 1.1: Announce findings in chat
-      updateTranscript(
-        'bot',
-        `Thank you. I'm sensing this part has a role of a **${info.role}**, is concerned about **${info.fears}**, and has a positive intention to **${info.positiveIntent}**. Has a name or image come to you for this part — even a metaphor? (The worried one, the fighter, the little child...) Or we can continue without one.`,
-        currentPhase
-      );
     } catch (e) {
       console.error("Error extracting part info:", e);
-      setError("Failed to extract part information.");
+      setError("The AI couldn't analyze the part profile. You can retry or continue without it.");
+      setRetryFn(() => getPartInfo());
     } finally {
       setIsAnalyzingPartProfile(false);
     }
@@ -455,6 +520,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     if (!session || isSummarizing) return;
     setIsSummarizing(true);
     setError('');
+    setRetryFn(null);
     try {
       // Build prior context from insights
       const priorContext = buildPriorContext(insights || []);
@@ -475,7 +541,8 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setCurrentPhase('CLOSING');
     } catch (e) {
       console.error("Error summarizing session:", e);
-      setError("Failed to summarize session. Please try again.");
+      setError("The AI couldn't generate a session summary. You can retry or save without one.");
+      setRetryFn(() => summarizeSession());
     } finally {
       setIsSummarizing(false);
     }
@@ -733,6 +800,20 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     </div>
   );
 
+  const startVoiceSession = () => {
+    try {
+      voiceIO.startRecording();
+      setVoiceMode('voice');
+    } catch (err) {
+      console.error('[IFS] Voice session start error:', err);
+    }
+  };
+
+  const stopVoiceSession = () => {
+    voiceIO.stopRecording();
+    setVoiceMode('text');
+  };
+
   const renderChat = () => (
     <div className="flex-1 flex flex-col overflow-hidden" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(88,28,135,0.08) 0%, transparent 60%)' }}>
       <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
@@ -793,7 +874,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <div className="flex gap-2 sm:gap-3 items-end">
           <textarea
             value={userInput}
-            onChange={(e) => setUserInput(e.target.value)}
+            onChange={(e) => { setUserInput(e.target.value); userInputRef.current = e.target.value; }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -805,6 +886,48 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             rows={2}
             disabled={isSending || isSaving || isClosing}
           />
+          {/* Integrated voice mic button */}
+          <button
+            onClick={() => {
+              if (voiceIO.state === 'recording') {
+                voiceIO.stopRecording();
+              } else if (voiceIO.state === 'speaking') {
+                voiceIO.cancelSpeaking();
+              } else if (voiceIO.state === 'idle') {
+                setVoiceIOError(null);
+                voiceIO.startRecording();
+              }
+            }}
+            disabled={isSending || isSaving || isClosing || voiceIO.state === 'transcribing'}
+            title={
+              voiceIO.state === 'recording' ? 'Stop recording'
+              : voiceIO.state === 'transcribing' ? 'Transcribing…'
+              : voiceIO.state === 'speaking' ? 'Stop speaking'
+              : voiceIO.state === 'error' ? 'Voice error — click to retry'
+              : 'Speak your response'
+            }
+            className={`self-end min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-all shrink-0 ${
+              voiceIO.state === 'recording'
+                ? 'bg-red-950/60 border-red-500/50 text-red-400 animate-pulse'
+                : voiceIO.state === 'transcribing'
+                ? 'bg-stone-900/60 border-stone-700/40 text-stone-400 cursor-not-allowed'
+                : voiceIO.state === 'speaking'
+                ? 'bg-purple-950/60 border-purple-500/50 text-purple-400'
+                : voiceIO.state === 'error'
+                ? 'bg-rose-950/60 border-rose-500/50 text-rose-400'
+                : 'bg-stone-900/60 border-stone-700/40 text-purple-400 hover:border-purple-500/40 hover:bg-purple-950/30'
+            }`}
+          >
+            {voiceIO.state === 'transcribing' ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : voiceIO.state === 'speaking' ? (
+              <Volume2 size={18} />
+            ) : voiceIO.state === 'error' ? (
+              <AlertCircle size={18} />
+            ) : (
+              <Mic size={18} />
+            )}
+          </button>
           <button
             onClick={sendMessage}
             disabled={!userInput.trim() || isSending || isSaving}
@@ -813,7 +936,10 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             {isSending ? '...' : '→'}
           </button>
         </div>
-        <p className="text-[11px] text-stone-600 mt-2">Enter to send · Shift+Enter for new line</p>
+        {voiceIOError && (
+          <p className="text-[11px] text-rose-400 mt-1">{voiceIOError}</p>
+        )}
+        <p className="text-[11px] text-stone-600 mt-2">Enter to send · Shift+Enter for new line · mic to speak</p>
       </div>
     </div>
   );
@@ -965,14 +1091,29 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               <p className="text-[11px] text-stone-500 leading-none mt-0.5">{PHASE_CONFIG[currentPhase].label}</p>
             </div>
           </div>
-          <button
-            onClick={() => handleClose(session)}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/60 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors min-h-[44px] min-w-[44px]"
-            aria-label="Close"
-            disabled={isClosing}
-          >
-            <X size={20} />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={voiceMode === 'voice' ? stopVoiceSession : startVoiceSession}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                voiceMode === 'voice'
+                  ? 'bg-purple-900/60 border-purple-500/40 text-purple-300'
+                  : 'bg-stone-800/60 border-stone-700/40 text-stone-400 hover:border-purple-500/30 hover:text-purple-300'
+              }`}
+            >
+              <Mic size={12} />
+              {voiceMode === 'voice'
+                ? voiceIO.state === 'speaking' ? 'Speaking…' : 'Listening…'
+                : 'Voice'}
+            </button>
+            <button
+              onClick={() => handleClose(session)}
+              className="w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/60 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors min-h-[44px] min-w-[44px]"
+              aria-label="Close"
+              disabled={isClosing}
+            >
+              <X size={20} />
+            </button>
+          </div>
         </div>
       </div>
       {/* Phase stepper */}
@@ -1028,8 +1169,16 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           )}
 
           {error && (
-            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-800/30">
+            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-800/30 flex items-start justify-between gap-3">
               <p className="text-xs text-rose-300 leading-relaxed">{error}</p>
+              {retryFn && (
+                <button
+                  onClick={() => { retryFn(); setError(null); setRetryFn(null); }}
+                  className="shrink-0 text-xs font-semibold text-rose-300 border border-rose-700/50 rounded-lg px-2 py-1 hover:bg-rose-900/40 transition-colors"
+                >
+                  Try again
+                </button>
+              )}
             </div>
           )}
 

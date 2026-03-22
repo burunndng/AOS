@@ -1,9 +1,10 @@
 import React, { useState, lazy, Suspense } from 'react';
-import { Box, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import { FlowerOfLifeIcon, CompassRoseIcon, OctagramStarIcon } from '../shared/SacredNavIcons';
 import LoadingFallback from '../shared/LoadingFallback.tsx';
+import ExtendedOnboarding from '../shared/ExtendedOnboarding';
 
 // Lazy load heavy components
 const AQALQuadrantsVisualization = lazy(() => import('../visualizations/AQALQuadrantsVisualization.tsx').then(module => ({ default: module.AQALQuadrantsVisualization })));
@@ -51,7 +52,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
   return (
     <div className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-32 lg:pb-8">
       {/* Subtle background effect - background icon */}
-      <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none" style={{ transform: 'scale(2.5)' }} />
+      <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none animate-dash-spin" />
 
 
       {/* Content container */}
@@ -60,9 +61,9 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         <header className="mb-8 animate-fade-in">
           {/* Subtle accent line above title */}
           <div className="flex items-center justify-center gap-3 mb-6">
-            <div className="h-px w-12 bg-gradient-to-r from-transparent to-accent/50"></div>
+            <div className="h-px w-12 bg-gradient-to-r from-transparent to-accent/50 animate-draw-line-right"></div>
             <span className="text-xs font-mono text-accent/70 tracking-wider uppercase">Integral Life Practice</span>
-            <div className="h-px w-12 bg-gradient-to-l from-transparent to-accent/50"></div>
+            <div className="h-px w-12 bg-gradient-to-l from-transparent to-accent/50 animate-draw-line-left"></div>
           </div>
 
           {/* Main heading - refined, readable, elegant */}
@@ -85,8 +86,8 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           aria-label={isPlaying ? "Pause ambient audio" : "Play ambient audio"}
         >
           {/* Subtle icon halo */}
-          <div className="absolute inset-0 flex items-center justify-center -z-10">
-            <div className={`w-48 h-48 bg-gradient-to-r from-purple-500/10 to-teal-500/10 rounded-full blur-2xl transition-all duration-1000 ${isPlaying ? 'animate-pulse scale-110' : ''}`} style={{ animationDuration: '6s' }}></div>
+          <div className="absolute inset-0 flex items-center justify-center -z-10 animate-icon-breathe">
+            <div className="w-48 h-48 rounded-full" style={{ boxShadow: '0 0 60px rgba(220,195,130,0.07), 0 0 120px rgba(220,195,130,0.03)' }} />
           </div>
 
           {/* Icon */}
@@ -100,7 +101,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           {/* Primary action button */}
           <button
             onClick={openGuidedPracticeGenerator}
-            className="group relative btn-luminous font-bold py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 transform hover:scale-105 overflow-hidden"
+            className="group relative btn-luminous font-bold py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:brightness-105 overflow-hidden"
             style={{
               boxShadow: '0 0 20px rgba(168, 85, 247, 0.2), 0 0 40px rgba(34, 197, 233, 0.1)'
             }}
@@ -114,7 +115,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           {/* Secondary action button */}
           <button
             onClick={() => setActiveTab('browse')}
-            className="group relative font-semibold py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 transform hover:scale-105"
+            className="group relative font-medium py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
             style={{
               background: 'rgba(51, 65, 85, 0.4)',
               border: '1px solid rgba(34, 197, 233, 0.3)',
@@ -132,10 +133,21 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         </div>
 
         {/* Bottom text - signature */}
-        <div className="mt-4 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+        <div className="mt-4 animate-fade-in-up flex flex-col items-center gap-2" style={{ animationDelay: '300ms' }}>
           <p className="text-xs text-slate-500 tracking-widest uppercase opacity-50 hover:opacity-70 transition-opacity cursor-default">
             Body • Mind • Spirit • Shadow
           </p>
+          <button
+            onClick={() => setActiveTab('tools')}
+            className="text-xs text-slate-400 hover:text-accent transition-colors underline underline-offset-2"
+          >
+            Not sure where to start? Browse by module →
+          </button>
+        </div>
+
+        {/* Extended Onboarding */}
+        <div className="w-full mt-16">
+          <ExtendedOnboarding />
         </div>
 
         {/* AQAL Quadrants Visualization Section */}
@@ -149,12 +161,12 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
             <div className="flex flex-col items-center justify-center py-20">
               <button
                 onClick={() => setShow3DVisualization(true)}
-                className="group relative btn-luminous font-bold py-4 px-8 rounded-lg flex items-center justify-center gap-3 transition-all duration-300 transform hover:scale-105"
+                className="group relative btn-luminous font-bold py-4 px-8 rounded-lg flex items-center justify-center gap-3 transition-all duration-300 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
                 style={{
                   boxShadow: '0 0 20px rgba(96, 165, 250, 0.2), 0 0 40px rgba(139, 92, 246, 0.1)'
                 }}
               >
-                <Box size={24} className="group-hover:rotate-12 transition-transform duration-300" />
+                <OctagramStarIcon size={24} className="group-hover:rotate-12 transition-transform duration-300" />
                 <span>Load 3D Visualization</span>
               </button>
               <p className="text-slate-500 text-sm mt-4">Click to load interactive 3D scene</p>
@@ -182,7 +194,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           <div className="max-w-2xl mx-auto mt-16 text-center">
             <button
               onClick={() => setShowPDF(true)}
-              className="group relative font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 mx-auto transition-all duration-300 transform hover:scale-105"
+              className="group relative font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 mx-auto transition-all duration-300 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
               style={{
                 background: 'rgba(51, 65, 85, 0.4)',
                 border: '1px solid rgba(34, 197, 233, 0.3)',
@@ -200,64 +212,6 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           </Suspense>
         )}
 
-        {/* Empty State / Welcome Component */}
-        <div className="max-w-4xl mx-auto mt-24 mb-16 animate-fade-in-up" style={{ animationDelay: '400ms' }}>
-          <div className="card-glass border border-accent/30 rounded-2xl p-8 relative overflow-hidden bg-stone-950/80">
-            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
-
-            <div className="flex flex-col items-center text-center relative z-10">
-              <FlowerOfLifeIcon size={48} className="text-accent mb-6 opacity-80" />
-
-              <h2 className="text-3xl font-serif text-slate-100 mb-4 tracking-wide">
-                Begin your integral journey
-              </h2>
-              <p className="text-slate-300 mb-10 max-w-lg leading-relaxed font-light">
-                You haven't completed any sessions yet. This dashboard will eventually become your central hub for self-discovery, mapping your evolution across Body, Mind, Spirit, and Shadow.
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
-                {/* Starter Option 1: Meditation */}
-                <button
-                  onClick={() => setActiveTab('browse')}
-                  className="card-glass-interactive bg-stone-900/50 p-6 flex flex-col items-center group"
-                >
-                  <div className="w-12 h-12 rounded-full bg-teal-900/30 border border-teal-500/30 flex items-center justify-center mb-4 text-teal-400 group-hover:scale-110 group-hover:bg-teal-900/50 transition-all duration-300">
-                    <CompassRoseIcon size={24} />
-                  </div>
-                  <h3 className="font-serif text-xl text-slate-200 mb-2">Try a Meditation practice</h3>
-                  <p className="text-sm text-slate-400">Centers your spirit and builds baseline concentration.</p>
-                </button>
-
-                {/* Starter Option 2: AI Coach */}
-                <button
-                  onClick={() => setActiveTab('spirit-tools')}
-                  className="card-glass-interactive bg-stone-900/50 p-6 flex flex-col items-center group"
-                >
-                  <div className="w-12 h-12 rounded-full bg-purple-900/30 border border-purple-500/30 flex items-center justify-center mb-4 text-purple-400 group-hover:scale-110 group-hover:bg-purple-900/50 transition-all duration-300">
-                    <MerkabaIcon size={24} />
-                  </div>
-                  <h3 className="font-serif text-xl text-slate-200 mb-2">Explore the AI Coach</h3>
-                  <p className="text-sm text-slate-400">Discuss your goals directly with your integral companion.</p>
-                </button>
-
-                {/* Starter Option 3: Assessment */}
-                <button
-                  onClick={() => setActiveTab('aqal')}
-                  className="card-glass-interactive bg-stone-900/50 p-6 flex flex-col items-center group"
-                >
-                  <div className="w-12 h-12 rounded-full bg-amber-900/30 border border-amber-500/30 flex items-center justify-center mb-4 text-amber-400 group-hover:scale-110 group-hover:bg-amber-900/50 transition-all duration-300">
-                    <Box size={24} />
-                  </div>
-                  <h3 className="font-serif text-xl text-slate-200 mb-2">Take an Assessment</h3>
-                  <p className="text-sm text-slate-400">Map your current developmental stage and active lines.</p>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* More spacer after Welcome */}
-        <div className="h-16"></div>
       </div>
 
       {/* Background Audio - starts on interaction */}

@@ -377,11 +377,6 @@ export const ILPGraphQuiz: React.FC = () => {
       subtitle="Deepen your integral understanding through contemplative inquiry"
     >
       <div className="w-full">
-        <h1 className="text-3xl md:text-4xl font-serif font-light mb-2 text-transparent bg-clip-text bg-gradient-to-br from-stone-100 via-stone-300 to-stone-400">
-          ILP Knowledge
-        </h1>
-        <p className="text-stone-500 mb-8">Explore and integrate the dimensions of Integral Life Practice</p>
-
         {isQuizDataLoading && step === 'menu' ? (
           <div className="flex items-center justify-center py-12">
             <div className="text-center">
@@ -418,8 +413,8 @@ export const ILPGraphQuiz: React.FC = () => {
 
               {/* Explanation Modal */}
               {showExplanation && selectedAnswerId && (
-                <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                  <div className="bg-stone-900 rounded-xl border border-stone-800 max-w-xl w-full p-8 space-y-6">
+                <div className="fixed inset-0 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                  <div className="bg-stone-900 rounded-xl border border-stone-800 max-w-xl w-full p-4 sm:p-8 space-y-6">
                     {/* Result Indicator */}
                     <div className="flex items-center gap-3">
                       {(() => {
@@ -458,8 +453,9 @@ export const ILPGraphQuiz: React.FC = () => {
                       disabled={isProcessing}
                       className={`w-full mt-4 px-6 py-3 rounded-lg font-medium text-sm transition-all duration-200 flex items-center justify-center gap-2 ${isProcessing
                         ? 'opacity-50 cursor-not-allowed bg-stone-800 text-stone-500'
-                        : 'bg-stone-800 border border-stone-700 text-stone-200 hover:bg-stone-700 hover:border-stone-600 cursor-pointer'
+                        : 'bg-stone-800 border text-stone-200 hover:bg-stone-700 cursor-pointer'
                         }`}
+                      style={!isProcessing ? { borderColor: `${moduleColorHex[currentSession.category]}60` } : {}}
                     >
                       {isProcessing ? (
                         <>
@@ -497,7 +493,7 @@ export const ILPGraphQuiz: React.FC = () => {
               <h2 className="text-xl font-serif text-stone-200">Review Session</h2>
               <button
                 onClick={resetQuiz}
-                className="text-sm text-stone-500 hover:text-stone-300 transition-colors"
+                className="text-sm px-4 py-2 rounded-lg border border-stone-700 text-stone-400 hover:text-stone-200 hover:border-stone-600 transition-all"
               >
                 Return to Menu
               </button>

@@ -3,6 +3,7 @@ import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useAuth } from '../../contexts/AuthContext';
 import { X, ChevronRight, ChevronLeft, Loader2, Save, Users, Eye, Heart, Layers, Shield, Compass, MessageSquare, FileText } from 'lucide-react';
 import { generateInsightFromSession } from '../../services/insightGenerator';
+import { wizardSessionService } from '../../services/wizardSessionService';
 import { callGPTOssExactoThenMimoJson } from '../../services/ai/aiCore';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { practices } from '../../constants';
@@ -510,21 +511,74 @@ export default function RelationalBlueprintWizard({ isOpen, onClose }: Relationa
       let insightSaved = false;
       if (user?.id) {
         try {
+          // Build narrative report from artifact
+          const relationshipLines = draft.relationships
+            .filter(r => r.pseudonym.trim())
+            .map(r => `  - ${r.pseudonym} (${r.relationshipType}): Self as ${r.selfRole}, other as ${r.otherRole}${r.breakdownMoment ? ` — breakdown: ${r.breakdownMoment}` : ''}`)
+            .join('\n');
+
+          const somaticSignature = artifact.somaticSignature?.length
+            ? `Somatic signature: ${artifact.somaticSignature.join(', ')}`
+            : '';
+
+          const relationalMoveSection = artifact.relationalMove?.message
+            ? `\nRelational move (${artifact.relationalMove.type}): "${artifact.relationalMove.message}" to ${artifact.relationalMove.recipient || 'TBD'}${artifact.relationalMove.sentStatus === 'sent' ? ' [SENT]' : ' [UNSENT]'}`
+            : '';
+
+          const sessionReport = `# Relational Blueprint Session
+Pattern identified: ${draft.confirmedPattern}
+
+Relationships examined:
+${relationshipLines}
+
+${somaticSignature}
+
+Interrupt trigger: ${artifact.interruptTrigger || 'Not identified'}
+
+Origin context:
+  - Usefulness: ${artifact.originNotes.usefulness || 'Not explored'}
+  - Source: ${artifact.originNotes.source || 'Not identified'}
+  - Protective function: ${artifact.originNotes.protection || 'Not examined'}
+
+Pattern mechanism: ${artifact.patternMechanismSummary || 'Under synthesis'}
+
+Relational strength: ${artifact.relationalStrengthIdentified || 'Being identified'}${relationalMoveSection}`;
+
           const practicesList = [
             ...(Array.isArray(practices.body) ? practices.body.map((p) => ({ id: p.id, name: p.name })) : []),
             ...(Array.isArray(practices.mind) ? practices.mind.map((p) => ({ id: p.id, name: p.name })) : []),
             ...(Array.isArray(practices.shadow) ? practices.shadow.map((p) => ({ id: p.id, name: p.name })) : []),
             ...(Array.isArray(practices.spirit) ? practices.spirit.map((p) => ({ id: p.id, name: p.name })) : []),
           ].slice(0, 30);
+
           await generateInsightFromSession({
             wizardType: 'Relational Blueprint',
             sessionId: `relational-blueprint-${Date.now()}`,
             sessionName: 'Relational Blueprint Session',
-            sessionReport: JSON.stringify(artifact),
+            sessionReport: sessionReport,
             sessionSummary: draft.confirmedPattern,
             userId: user.id,
             availablePractices: practicesList,
+            dataContext: {
+              totalSessions: 1,
+              sessionsInLastWeek: 1,
+              existingInsights: 0,
+            },
           });
+
+          // Persist session to Supabase
+          try {
+            await wizardSessionService.saveSession({
+              user_id: user.id,
+              session_id: `relational-blueprint-${Date.now()}`,
+              type: 'relational_blueprint',
+              content: artifact,
+              created_at: artifact.completionDate,
+            });
+          } catch (sessionErr) {
+            console.warn('[RelationalBlueprintWizard] Failed to save session:', sessionErr);
+          }
+
           insightSaved = true;
         } catch (insightErr) {
           console.warn('[RelationalBlueprintWizard] Insight generation failed:', insightErr);

@@ -211,6 +211,11 @@ Reflection: ${draft.finalReflection}
         sessionReport: `User anchored insight "${draft.insightStatement}" into four quadrants: somatic (${draft.somaticCues.join(', ')}), micro-action (${draft.implementationIntention}), relational (${draft.relationalMoveType} to ${draft.relationalRecipient}), structural (${draft.structuralEdits.map(e => e.what).join(', ')}).`,
         userId: userId || 'anonymous',
         availablePractices,
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
       });
 
       sessionData.linkedInsightId = insight.id;

@@ -4,13 +4,18 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { ForumThreadWithPosts, ForumPost } from '../../types';
 import { getThread, createPost, updatePost, deletePost } from '../../services/forumService';
-import { getCurrentUser, supabase } from '../../services/supabaseClient';
+import { supabase } from '../../services/supabaseClient';
 import { forumAIService } from '../../services/forumAIService';
+import { flagPost } from '../../services/forumModerationService';
+import { detectCrisisLevel, CrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
 import { useAuth } from '../../contexts/AuthContext';
-import { MessageCircle, Eye, Clock, Edit2, Trash2, X } from 'lucide-react';
+import { MessageCircle, Eye, Clock, Edit2, Trash2, X, EyeIcon } from 'lucide-react';
 import PostCard from './PostCard';
+import FlagPostModal from './FlagPostModal';
 import { formatTimeAgo } from '../../utils/formatters';
 
 interface ThreadViewProps {
@@ -22,10 +27,22 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
   const { user } = useAuth();
   const [thread, setThread] = useState<ForumThreadWithPosts | null>(null);
   const [loading, setLoading] = useState(true);
-  const [replyContent, setReplyContent] = useState('');
+  const draftKey = `aura-forum-reply-draft-${threadId}`;
+  const [replyContent, setReplyContent] = useState(() => {
+    try { return localStorage.getItem(draftKey) || ''; } catch { return ''; }
+  });
+  const replyTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [posting, setPosting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const currentUserId = user?.id ?? null;
+  const [showPreview, setShowPreview] = useState(false);
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
+  const [crisisConfirmed, setCrisisConfirmed] = useState(false);
+  const [flagReason, setFlagReason] = useState<'spam' | 'harmful' | 'off-topic' | 'crisis' | null>(null);
+  const [flagModalOpen, setFlagModalOpen] = useState(false);
+  const [flaggingPostId, setFlagggingPostId] = useState<string | null>(null);
+  const [flaggingThreadId, setFlagggingThreadId] = useState<string | null>(null);
+  const [flagging, setFlagging] = useState(false);
   const isMounted = useRef(true);
 
   // Track component mount/unmount to prevent memory leaks
@@ -35,24 +52,19 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
     };
   }, []);
 
-  // Get current user
+  // Persist draft to localStorage
   useEffect(() => {
-    const loadUser = async () => {
-      let userId: string | null = null;
-      try {
-        const user = await getCurrentUser();
-        userId = user?.id || null;
-      } catch (err) {
-        console.warn('[ThreadView] Could not get current user:', err);
+    try {
+      if (replyContent) {
+        localStorage.setItem(draftKey, replyContent);
+      } else {
+        localStorage.removeItem(draftKey);
       }
-      if (isMounted.current) {
-        setCurrentUserId(userId);
-      }
-    };
-    loadUser();
-  }, []);
+    } catch { /* quota exceeded — ignore */ }
+  }, [replyContent, draftKey]);
 
-  // Load thread
+
+  // Load thread + mark as read
   useEffect(() => {
     const loadThread = async () => {
       setLoading(true);
@@ -61,6 +73,10 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         setThread(data);
       }
       setLoading(false);
+      // Mark thread as read for unread indicators
+      try {
+        localStorage.setItem('aura-forum-last-read-' + threadId, new Date().toISOString());
+      } catch { /* ignore */ }
     };
     loadThread();
   }, [threadId]);
@@ -106,9 +122,38 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
     };
   }, [threadId]);
 
+  const handleQuote = (content: string, authorName: string) => {
+    const truncated = content.length > 200 ? content.slice(0, 200) + '…' : content;
+    const quoted = `> **${authorName}:** ${truncated}\n\n`;
+    setReplyContent((prev) => quoted + prev);
+    setTimeout(() => {
+      replyTextareaRef.current?.focus();
+      replyTextareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  };
+
+  // Crisis detection on reply content
+  const handleReplyChange = (value: string) => {
+    setReplyContent(value);
+    const level = detectCrisisLevel(value);
+    setCrisisLevel(level);
+    if (level !== 'concern') setCrisisConfirmed(false);
+  };
+
   const handleSubmitReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!replyContent.trim() || posting) return;
+
+    // Crisis gate
+    const level = detectCrisisLevel(replyContent);
+    if (level === 'high') {
+      setCrisisLevel('high');
+      return; // Block submission
+    }
+    if (level === 'concern' && !crisisConfirmed) {
+      setCrisisLevel('concern');
+      return; // Need confirmation
+    }
 
     setPosting(true);
     setErrorMsg(null);
@@ -132,16 +177,24 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         reply_count: thread.reply_count + 1,
       });
       setReplyContent('');
+      try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
 
       // Trigger AI response (async, don't wait)
       setTimeout(async () => {
-        const responded = await forumAIService.autoRespondToThread(threadId);
-        if (responded && isMounted.current) {
-          // Refresh thread to show AI response (skip view count — internal refetch)
-          const updated = await getThread(threadId, 100, true);
-          if (updated) {
-            setThread(updated);
+        const mentioned = forumAIService.detectMentionedPersonas(newPost.content);
+        let responded = false;
+        if (mentioned.length > 0) {
+          // @mention — each named persona must respond
+          for (const personaName of mentioned) {
+            const ok = await forumAIService.autoRespondToThread(threadId, personaName);
+            if (ok) responded = true;
           }
+        } else {
+          responded = await forumAIService.autoRespondToThread(threadId);
+        }
+        if (responded && isMounted.current) {
+          const updated = await getThread(threadId, 100, true);
+          if (updated) setThread(updated);
         }
       }, 1000); // Wait 1s before AI responds
     } else if (!newPost) {
@@ -161,6 +214,29 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
     } else if (!updated) {
       setErrorMsg('Failed to edit post. Please try again.');
     }
+  };
+
+  const handleFlag = (postId: string, flagThreadId: string) => {
+    setFlagggingPostId(postId);
+    setFlagggingThreadId(flagThreadId);
+    setFlagModalOpen(true);
+  };
+
+  const handleFlagSubmit = async (reason: 'spam' | 'harmful' | 'off-topic' | 'crisis') => {
+    if (!flaggingPostId || !flaggingThreadId) return;
+    setFlagging(true);
+    setErrorMsg(null);
+    const success = await flagPost(flaggingPostId, flaggingThreadId, reason);
+    if (success) {
+      setErrorMsg('Post has been flagged for review. Thank you.');
+      setFlagModalOpen(false);
+      setFlagggingPostId(null);
+      setFlagggingThreadId(null);
+    } else {
+      setErrorMsg('Could not flag post. Please try again later.');
+    }
+    setFlagging(false);
+    setTimeout(() => setErrorMsg(null), 3000);
   };
 
   const handleDeletePost = async (postId: string) => {
@@ -278,6 +354,8 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
                 currentUserId={currentUserId}
                 onEdit={handleEditPost}
                 onDelete={handleDeletePost}
+                onQuote={currentUserId ? handleQuote : undefined}
+                onFlag={currentUserId ? handleFlag : undefined}
               />
             ))
           ) : (
@@ -300,30 +378,73 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
           <div className="sticky bottom-0 bg-stone-950 pt-4 pb-8">
             <form onSubmit={handleSubmitReply} className="space-y-4">
               <div>
-                <label htmlFor="reply" className="block text-sm font-medium text-stone-300 mb-2">
-                  Add Your Reply
-                </label>
-                <textarea
-                  id="reply"
-                  value={replyContent}
-                  onChange={(e) => setReplyContent(e.target.value)}
-                  placeholder="Share your thoughts..."
-                  rows={4}
-                  maxLength={10000}
-                  className="
-                    w-full px-4 py-3 rounded-lg
-                    bg-stone-900/50 border border-stone-800
-                    text-stone-200 placeholder-stone-600
-                    focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-purple-500/50
-                    transition-all duration-200
-                    text-base
-                  "
-                />
+                <div className="flex items-center justify-between mb-2">
+                  <label htmlFor="reply" className="text-sm font-medium text-stone-300">
+                    Add Your Reply
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowPreview(!showPreview)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs transition-colors ${
+                      showPreview
+                        ? 'bg-teal-500/20 text-teal-300'
+                        : 'text-stone-500 hover:text-stone-300 hover:bg-stone-800/50'
+                    }`}
+                  >
+                    <EyeIcon size={12} />
+                    {showPreview ? 'Edit' : 'Preview'}
+                  </button>
+                </div>
+                {showPreview ? (
+                  <div className="w-full min-h-[6.5rem] px-4 py-3 rounded-lg bg-stone-900/50 border border-stone-800 text-stone-200 prose prose-invert prose-sm max-w-none
+                    [&_blockquote]:border-l-2 [&_blockquote]:border-stone-600 [&_blockquote]:pl-3 [&_blockquote]:text-stone-400 [&_blockquote]:italic
+                    [&_strong]:text-stone-200 [&_em]:text-stone-400
+                    [&_code]:bg-stone-800 [&_code]:text-amber-300 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs
+                  ">
+                    {replyContent.trim() ? (
+                      <ReactMarkdown>{replyContent}</ReactMarkdown>
+                    ) : (
+                      <p className="text-stone-600 italic">Nothing to preview</p>
+                    )}
+                  </div>
+                ) : (
+                  <textarea
+                    id="reply"
+                    ref={replyTextareaRef}
+                    value={replyContent}
+                    onChange={(e) => handleReplyChange(e.target.value)}
+                    placeholder="Share your thoughts... (supports **markdown**)"
+                    rows={4}
+                    maxLength={10000}
+                    className="
+                      w-full px-4 py-3 rounded-lg
+                      bg-stone-900/50 border border-stone-800
+                      text-stone-200 placeholder-stone-600
+                      focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-purple-500/50
+                      transition-all duration-200
+                      text-base
+                    "
+                  />
+                )}
               </div>
-              <div className="flex justify-end">
+              {/* Crisis safety banner */}
+              {crisisLevel !== 'none' && (
+                <SafetyBanner crisisLevel={crisisLevel} className="mt-2" />
+              )}
+
+              <div className="flex items-center justify-end gap-3">
+                {crisisLevel === 'concern' && !crisisConfirmed && (
+                  <button
+                    type="button"
+                    onClick={() => setCrisisConfirmed(true)}
+                    className="px-4 py-2 rounded-lg text-sm font-medium bg-amber-900/30 text-amber-300 border border-amber-700/40 hover:bg-amber-900/50 transition-colors"
+                  >
+                    I understand, post anyway
+                  </button>
+                )}
                 <button
                   type="submit"
-                  disabled={!replyContent.trim() || posting}
+                  disabled={!replyContent.trim() || posting || crisisLevel === 'high' || (crisisLevel === 'concern' && !crisisConfirmed)}
                   className="
                     px-6 py-3 rounded-lg text-sm font-medium
                     bg-gradient-to-br from-cyan-600 to-cyan-700
@@ -348,6 +469,14 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
             </p>
           </div>
         )}
+
+        {/* Flag Post Modal */}
+        <FlagPostModal
+          isOpen={flagModalOpen}
+          onClose={() => setFlagModalOpen(false)}
+          onSubmit={handleFlagSubmit}
+          isLoading={flagging}
+        />
       </div>
     </div>
   );

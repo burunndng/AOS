@@ -90,13 +90,13 @@ export function WizardFrame({
   }, [errorMessage, lastToastedError, addToast]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden" style={{ height: '100dvh' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden" style={{ height: '100dvh' }}>
       <div className="w-full sm:max-w-2xl lg:max-w-4xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden">
 
         {/* Header - Truly sticky because it is a direct flex child */}
         <div className="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md sticky top-0 z-20">
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
-            <h2 className="text-sm sm:text-xl font-bold text-slate-100 truncate">{title}</h2>
+            <h2 className="text-sm sm:text-xl font-bold font-serif text-slate-100 truncate">{title}</h2>
             <span className="text-[10px] sm:text-xs font-mono text-slate-400 bg-slate-800 px-1 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0">
               {currentStep}/{totalSteps}
             </span>
@@ -128,8 +128,8 @@ export function WizardFrame({
 
         {/* Inline error banner */}
         {errorMessage && (
-          <div className="mx-3 sm:mx-6 mt-3 flex items-start gap-2 p-3 rounded-lg bg-red-900/30 border border-red-700/50 text-red-200 text-sm">
-            <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-red-400" />
+          <div role="alert" className="mx-3 sm:mx-6 mt-3 flex items-start gap-2 p-3 rounded-lg bg-purple-900/30 border border-purple-700/50 text-purple-200 text-sm">
+            <AlertCircle aria-hidden="true" className="w-4 h-4 mt-0.5 flex-shrink-0 text-purple-400" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -182,7 +182,7 @@ export function WizardFrame({
                 onClick={onBack}
                 disabled={isLoading}
                 aria-label="Back"
-                className="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-slate-600"
+                className="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-purple-500/60"
               >
                 <ArrowLeft className="w-3 sm:w-4 h-3 sm:h-4" />
                 <span className="hidden sm:inline">Back</span>
@@ -196,7 +196,7 @@ export function WizardFrame({
             onClick={onNext}
             disabled={isLoading || nextButtonDisabled}
             aria-label={nextButtonText}
-            className={`w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-white/30 ${colorMap[accentColor]}`}
+            className={`w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-white/40 ${colorMap[accentColor]}`}
           >
             {isLoading ? (
               <>

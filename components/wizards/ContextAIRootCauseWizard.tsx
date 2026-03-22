@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { X, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 // Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
-import { callGrokThenAIJson } from '../../services/aiService.ts';
+import { callInceptionMercuryJson } from '../../services/ai/aiCore';
 import { generateInsightFromSession } from '../../services/insightGenerator.ts';
 import { contextAIRootCauseSchema } from '../../services/ai/wizardSchemas.ts';
 import { IntegratedInsight } from '../../types.ts';
@@ -158,10 +158,9 @@ Return a JSON object with this exact structure:
 
 Make the causes specific, actionable, and insightful. Ensure each quadrant has 2-3 causes.`;
 
-      const result = await callGrokThenAIJson<AIGeneratedCauses>(
+      const result = await callInceptionMercuryJson<AIGeneratedCauses>(
         'ContextAIRootCauseWizard',
         prompt,
-        undefined,
         contextAIRootCauseSchema
       );
 
@@ -229,7 +228,7 @@ Return JSON:
   "recommendations": "Numbered list of concrete actions..."
 }`;
 
-      const result = await callGrokThenAIJson<{ keyInsights: string; recommendations: string }>(
+      const result = await callInceptionMercuryJson<{ keyInsights: string; recommendations: string }>(
         'ContextAIRootCauseWizard',
         prompt
       );
@@ -268,6 +267,11 @@ Return JSON:
         sessionSummary: `Context AI root cause analysis for: ${problemStatement}`,
         userId: '', // Anonymous users supported
         availablePractices: [],
+        dataContext: {
+          totalSessions: 1,
+          sessionsInLastWeek: 1,
+          existingInsights: 0,
+        },
       });
     } catch (err) {
       console.error('[ContextAIRootCauseWizard] Insight generation failed:', err);

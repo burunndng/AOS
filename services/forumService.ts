@@ -22,6 +22,7 @@ import {
   ForumCategory,
   ForumPaginationParams,
 } from '../types';
+import { createMentionNotification, createReplyNotification } from './forumNotificationService';
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -42,7 +43,7 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
   try {
     const { data: profilesData, error: profilesError } = await supabase
       .from('user_profiles')
-      .select('id, preferences, created_at')
+      .select('id, display_name, preferences, created_at')
       .in('id', userIds);
 
     if (!profilesError && profilesData) {
@@ -51,7 +52,7 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
           const prefs = row.preferences || {};
           profilesMap.set(row.id, {
             id: row.id,
-            display_name: prefs.display_name || null,
+            display_name: row.display_name || prefs.display_name || null,
             avatar_url: prefs.avatar_url || null,
             created_at: row.created_at,
             subscription_tier: prefs.subscription_tier || undefined,
@@ -72,10 +73,14 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
  * Create placeholder author info for when profile fetch fails
  */
 function createPlaceholderAuthor(userId: string): ForumAuthor {
+  // Check if this is the bot user
+  const botUserId = import.meta.env.VITE_BOT_USER_ID;
+  const isBot = botUserId && userId === botUserId;
+
   return {
     id: userId,
-    email: 'User',
-    display_name: null,
+    email: undefined,
+    display_name: isBot ? 'AI Coach' : 'Anonymous',
     avatar_url: null,
   };
 }
@@ -157,12 +162,13 @@ export const getThread = async (
       return null;
     }
 
-    // Increment view count (skip for internal refetches to avoid inflation)
+    // Increment view count via RPC (bypasses RLS owner restriction on UPDATE)
     if (!skipViewCount) {
-      await (supabase as any)
-        .from('forum_threads')
-        .update({ view_count: ((threadData as any).view_count || 0) + 1 })
-        .eq('id', threadId);
+      try {
+        await (supabase as any).rpc('increment_thread_view_count', { thread_id_param: threadId });
+      } catch {
+        // Non-fatal — view count is cosmetic
+      }
     }
 
     // Fetch posts
@@ -380,7 +386,7 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
       return null;
     }
 
-    // Create post
+    // Create post — include explicit defaults for columns that may lack DB-level defaults
     const { data, error } = await (supabase as any)
       .from('forum_posts')
       .insert([
@@ -388,6 +394,9 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
           thread_id: input.thread_id,
           user_id: userData.user.id,
           content: input.content,
+          is_edited: false,
+          likes_count: 0,
+          is_deleted: false,
         },
       ])
       .select()
@@ -398,18 +407,44 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
       return null;
     }
 
-    // Increment reply_count on parent thread
-    const { data: threadRow } = await (supabase as any)
-      .from('forum_threads')
-      .select('reply_count')
-      .eq('id', input.thread_id)
-      .single();
+    // Increment reply_count via RPC (bypasses RLS owner restriction on UPDATE)
+    // Falls back gracefully if the function doesn't exist yet — trigger will handle it
+    try {
+      await (supabase as any).rpc('increment_thread_reply_count', { thread_id_param: input.thread_id });
+    } catch {
+      // Non-fatal: a database trigger on forum_posts handles this automatically
+    }
 
-    if (threadRow) {
-      await (supabase as any)
+    // Parse @mentions and send notifications (async, non-blocking)
+    const postId = (data as any).id;
+    const posterId = userData.user.id;
+    try {
+      const mentions = [...input.content.matchAll(/@(\w+)/g)].map((m) => m[1].toLowerCase());
+      if (mentions.length > 0) {
+        const { data: mentionedUsers } = await supabase
+          .from('user_profiles')
+          .select('id, username')
+          .in('username', mentions);
+        if (mentionedUsers) {
+          for (const mu of mentionedUsers as any[]) {
+            if (mu.id !== posterId) {
+              createMentionNotification(mu.id, input.thread_id, postId, posterId).catch(() => {});
+            }
+          }
+        }
+      }
+
+      // Notify thread author of reply
+      const { data: threadData2 } = await supabase
         .from('forum_threads')
-        .update({ reply_count: (threadRow.reply_count || 0) + 1 })
-        .eq('id', input.thread_id);
+        .select('user_id')
+        .eq('id', input.thread_id)
+        .single();
+      if (threadData2 && (threadData2 as any).user_id !== posterId) {
+        createReplyNotification((threadData2 as any).user_id, input.thread_id, postId, posterId).catch(() => {});
+      }
+    } catch (notifErr) {
+      console.warn('[forumService] Notification error (non-fatal):', notifErr);
     }
 
     return data as ForumPost;
@@ -479,18 +514,58 @@ export const deletePost = async (postId: string): Promise<boolean> => {
  */
 export const likePost = async (postId: string): Promise<boolean> => {
   try {
-    const { error } = await (supabase as any).rpc('increment_post_likes', {
-      post_id: postId,
-    });
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return false;
+    }
 
-    if (error) {
-      console.error('Error liking post:', error);
+    // Insert into post_likes to track the like
+    // Database trigger automatically increments forum_posts.likes_count
+    const { error: likeError } = await supabase
+      .from('post_likes')
+      .insert([{ post_id: postId, user_id: userData.user.id }]);
+
+    if (likeError) {
+      console.error('Error liking post:', likeError);
       return false;
     }
 
     return true;
   } catch (err) {
     console.error('Unexpected error liking post:', err);
+    return false;
+  }
+};
+
+/**
+ * Unlike a post (decrement likes_count via trigger)
+ * @param postId - Post ID
+ */
+export const unlikePost = async (postId: string): Promise<boolean> => {
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return false;
+    }
+
+    // Delete from post_likes to remove the like
+    // Database trigger automatically decrements forum_posts.likes_count
+    const { error: likeError } = await supabase
+      .from('post_likes')
+      .delete()
+      .eq('post_id', postId)
+      .eq('user_id', userData.user.id);
+
+    if (likeError) {
+      console.error('Error unliking post:', likeError);
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error('Unexpected error unliking post:', err);
     return false;
   }
 };

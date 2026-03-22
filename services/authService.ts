@@ -21,7 +21,8 @@ import type {
   AuthResult,
   AuthUser,
   AuthSession,
-  UserProfile
+  UserProfile,
+  UserPreferences
 } from '../types';
 import type { User, Session } from '@supabase/supabase-js';
 
@@ -398,14 +399,23 @@ export const updateProfile = async (
 export const ensureUserProfile = async (userId: string, userMetadata: Record<string, any>, email?: string): Promise<void> => {
   try {
     const displayName = userMetadata?.display_name || email?.split('@')[0] || 'User';
-    await (supabase as any)
+    const baseUsername = (userMetadata?.username || email?.split('@')[0] || userId.slice(0, 8)).replace(/[^a-z0-9_]/gi, '_').toLowerCase();
+    const username = userMetadata?.username ? baseUsername : `${baseUsername}_${userId.slice(0, 6)}`;
+    const upsertData: Record<string, any> = {
+      id: userId,
+      display_name: displayName,
+      username,
+      preferences: { display_name: displayName },
+    };
+    if (email) upsertData.email = email;
+    const { error } = await (supabase as any)
       .from('user_profiles')
-      .upsert(
-        { id: userId, preferences: { display_name: displayName } },
-        { onConflict: 'id', ignoreDuplicates: false }
-      );
-  } catch {
-    // Non-critical — silently ignore
+      .upsert(upsertData, { onConflict: 'id', ignoreDuplicates: false });
+    if (error) {
+      console.warn('[ensureUserProfile] upsert failed:', error.message, error.details);
+    }
+  } catch (err) {
+    console.warn('[ensureUserProfile] unexpected error:', err);
   }
 };
 
@@ -444,6 +454,50 @@ export const getUserProfile = async (): Promise<UserProfile | null> => {
   } catch (err) {
     console.error('Unexpected get profile error:', err);
     return null;
+  }
+};
+
+/**
+ * Update user preferences by merging partial updates into existing preferences JSONB
+ *
+ * @param updates - Partial UserPreferences to merge into existing preferences
+ */
+export const updatePreferences = async (updates: Partial<UserPreferences>): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) {
+      return { success: false, error: 'Not authenticated' };
+    }
+
+    const userId = userData.user.id;
+
+    // Fetch current preferences to merge
+    const { data: profileData, error: fetchError } = await supabase
+      .from('user_profiles')
+      .select('preferences')
+      .eq('id', userId)
+      .single();
+
+    if (fetchError) {
+      return { success: false, error: fetchError.message };
+    }
+
+    const currentPrefs = (profileData as any)?.preferences || {};
+    const mergedPrefs = { ...currentPrefs, ...updates };
+
+    const { error: updateError } = await supabase
+      .from('user_profiles')
+      .update({ preferences: mergedPrefs })
+      .eq('id', userId);
+
+    if (updateError) {
+      return { success: false, error: updateError.message };
+    }
+
+    return { success: true };
+  } catch (err: any) {
+    console.error('Unexpected updatePreferences error:', err);
+    return { success: false, error: err.message || 'Unexpected error' };
   }
 };
 
@@ -494,6 +548,7 @@ export const authService = {
   updateProfile,
   getUserProfile,
   ensureUserProfile,
+  updatePreferences,
   onAuthStateChange,
 };
 

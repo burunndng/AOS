@@ -333,6 +333,21 @@ export const mindTools: Tool[] = [
     wizardId: 'integral-practice-designer',
     module: 'mind',
     iconName: 'StackArchitect'
+  },
+  {
+    id: 'epistemic-crucible',
+    name: 'Epistemic Crucible',
+    description: 'Stress-test a factual belief through evidence audit and steelman. Produces an insight ready for 4-Quadrant Catalyst.',
+    whenToUse: [
+      'Holding a belief strongly but haven\'t actually tested it',
+      'About to make a decision based on an assumption',
+      'Want to generate a high-quality insight to take into 4-Quadrant Catalyst'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'epistemic-crucible',
+    module: 'mind',
+    iconName: 'Crucible'
   }
 ];
 
@@ -793,11 +808,11 @@ export const spiritTools: Tool[] = [
   {
     id: '4-quadrant-catalyst',
     name: '4-Quadrant Catalyst',
-    description: 'Anchor existing insights into reality across all four quadrants (Body, Mind, Relationships, Environment).',
+    description: 'Anchor a validated insight into concrete reality across body, relationships, and environment. The execution layer for insights produced by other Mind tools.',
     whenToUse: [
-      'You have an insight but aren\'t acting on it',
-      'You need a concrete 72-hour action plan',
-      'You want to stop relying on willpower'
+      'You have a clear insight but aren\'t acting on it',
+      'Just completed Epistemic Crucible and have a belief to act on',
+      'Want a 72-hour action plan grounded in somatic and structural change'
     ],
     timeEstimate: '15 mins',
     depth: 'Practice',

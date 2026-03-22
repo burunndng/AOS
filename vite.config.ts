@@ -67,6 +67,7 @@ export default defineConfig(({ mode }) => {
           ]
         },
         workbox: {
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024, // 3MiB — main bundle exceeds default 2MiB
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           runtimeCaching: [
             // App shell caching (HTML + critical JS)
@@ -141,7 +142,6 @@ export default defineConfig(({ mode }) => {
     define: {
       'process.env.API_KEY': JSON.stringify(geminiApiKey),
       'process.env.GEMINI_API_KEY': JSON.stringify(geminiApiKey),
-      'process.env.OPENROUTER_API_KEY': JSON.stringify(openrouterApiKey),
     },
     resolve: {
       alias: {
@@ -153,11 +153,12 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('react')) return 'vendor-react';
+              if (id.includes('react') && !id.includes('@react-three')) return 'vendor-react';
               if (id.includes('d3')) return 'vendor-d3';
-              // NOTE: three.js intentionally NOT pre-chunked here.
-              // It lazy-chunks with ConsciousnessGraph (only loaded when user opens that wizard).
-              // Pre-chunking was costing ~142KB gzip on every initial page load.
+              // NOTE: three.js and @react-three/* intentionally NOT pre-chunked here.
+              // They lazy-chunk with their consumers (ConsciousnessGraph, JhanaTracker, AqalTab).
+              // Pre-chunking three.js was costing ~142KB gzip on every initial page load;
+              // @react-three/fiber + drei add another ~80KB gzip if pulled into vendor-react.
               if (id.includes('topojson')) return 'vendor-topojson';
             }
 

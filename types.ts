@@ -194,6 +194,7 @@ export interface AXISMetaSynthesis {
 }
 
 export interface AXISAnchor {
+  id?: string;        // Stable key for per-anchor localStorage slots
   content: string;
   updatedAt: string;  // ISO timestamp
   mode?: AXISAnchorMode;
@@ -203,9 +204,9 @@ export interface AXISContextData {
   topic: string;
   prompt: string;
   context: string;
-  helpType: 'exploration' | 'problem-solving' | 'reflection' | 'integration';
-  challengeLevel: 'gentle' | 'moderate' | 'rigorous';
-  urgency: 'low' | 'medium' | 'high';
+  helpType: 'Decide' | 'Understand' | 'Process' | 'Validate' | 'Vent';
+  challengeLevel: 'Steady & patient' | 'Balanced' | 'Press me hard' | 'Fierce' | 'Open exploration';
+  urgency: 'Long-term exploration' | 'Moderate timeline' | 'This week' | 'Today';
   broaderContext?: string;
   broaderDetails?: string;
   priorBrief?: AXISSynthesisBrief;
@@ -669,7 +670,7 @@ export interface IntegratedInsight {
 
   // Transparency & Lineage Tracking
   lineageId?: string; // Reference to synthesisLineageService lineage record
-  generatedBy?: 'grok' | 'gemini' | 'qwen' | 'user'; // Which AI model generated this insight, or user for AXIS
+  generatedBy?: 'grok' | 'gemini' | 'qwen' | 'user' | 'ai' | 'ai-fallback' | 'fallback'; // Which AI model generated this insight, or user for AXIS
   confidenceScore?: number; // 0-1 confidence in the insight
 }
 
@@ -955,33 +956,126 @@ export interface KeganStressTestResult {
 }
 
 export interface KeganInterpretation {
-  centerOfGravityLabel: KeganStage;
+  centerOfGravityLabel: string;
   numericScore: number; // 2.0–5.0, internal only
+  confidenceLevel: 'clear_signal' | 'suggestive_pattern' | 'insufficient_data';
   subjectObjectMap: { subjectTo: string; objectTo: string };
-  domainSplit: string;
-  growthEdge: string;
+  domainVariation: string;
+  consolidationStrengths: string;
+  growthFrontier: string;
+  tightness: string;
+  practiceRecommendation: {
+    storyReference: string;
+    practice: string;
+    observation: string;
+  };
+  // Legacy compat (old wizard used these)
+  domainSplit?: string;
+  growthEdge?: string;
+}
+
+// Narrative-first assessment types (new architecture)
+export interface KeganNarrativeResponse {
+  domain: string;
+  promptUsed: string;
+  story: string;
+  stakesResponse: string;
+  perspectiveResponse: string;
+  retrospectiveResponse: string;
+  adaptiveProbeResponses?: Array<{
+    probeType: string;
+    question: string;
+    response: string;
+  }>;
+}
+
+export interface KeganDilemmaProbe {
+  dilemmaPrompt: string;
+  userDilemma: string;
+  narrativeResponse: string;
+  counterPerspective: string;
+  counterPerspectiveResponse?: string;
+}
+
+export interface KeganConfoundAnalysis {
+  theoryFluency: number;
+  performativeComplexity: number;
+  aspirationalResponding: number;
+  narrativeRichness: number;
+  rationale: string;
+}
+
+export interface KeganStructuralCoding {
+  subjectFusion: string;
+  objectCapacity: string;
+  conflictHandling: string;
+  keyEvidence: Array<{ quote: string; annotation: string }>;
+  preliminaryScore: number;
+  confidence: 'high' | 'medium' | 'low';
+}
+
+export interface KeganComparativeRating {
+  mostSimilarExemplar: number;
+  similarities: Array<{ exemplarNumber: number; similarityScore: number; explanation: string }>;
+  suggestedScore: number;
+}
+
+export interface KeganAdversarialScoring {
+  caseForStage2: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForStage3: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForTransition3to4: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForStage4: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForTransition4to5: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  caseForStage5: { strength: 'strong' | 'moderate' | 'weak' | 'none'; evidence: string };
+  disambiguationNeeded: string;
+}
+
+export interface KeganPracticeRecommendation {
+  storyReference: string;
+  practice: string;
+  observation: string;
+}
+
+export interface KeganScoringResult {
+  structuralCoding: KeganStructuralCoding;
+  comparativeRating: KeganComparativeRating;
+  adversarialScoring: KeganAdversarialScoring;
+  confoundAnalysis: KeganConfoundAnalysis;
+  finalInterpretation: KeganInterpretation;
 }
 
 export interface KeganAssessmentSession {
   id: string;
   date: string;
-  // New hybrid flow fields
+  // Narrative-first flow fields (new architecture)
+  userContext?: { ageRange: string | null; culturalContext: string | null };
+  selectedDomains?: string[];
+  growthEdgeNote?: string;
+  narratives?: KeganNarrativeResponse[];
+  dilemmaProbe?: KeganDilemmaProbe;
+  scoringResult?: KeganScoringResult;
+  resultResonance?: 'resonates' | 'partially' | 'doesnt' | null;
+  // Legacy hybrid flow fields (kept for KeganPostDialogueProbe compat)
   forcedChoiceAnswers?: KeganForcedChoiceAnswer[];
   dilemmaSetup?: KeganDilemmaSetup;
   stressTest?: KeganStressTestResult;
   overallInterpretation?: {
-    centerOfGravityLabel?: KeganStage;
+    centerOfGravityLabel?: string;
     numericScore?: number;
     subjectObjectMap?: { subjectTo: string; objectTo: string };
     domainSplit?: string;
     growthEdge?: string;
-    // Legacy fields for probe compatibility
-    centerOfGravity?: KeganStage;
+    centerOfGravity?: string;
     confidence?: 'Low' | 'Medium' | 'High';
-    domainVariation?: Record<KeganDomain, KeganStage>;
+    confidenceLevel?: 'clear_signal' | 'suggestive_pattern' | 'insufficient_data';
+    domainVariation?: Record<string, string>;
     developmentalEdge?: string;
     recommendations?: string[];
     fullAnalysis?: string;
+    consolidationStrengths?: string;
+    growthFrontier?: string;
+    tightness?: string;
+    practiceRecommendation?: { storyReference: string; practice: string; observation: string };
   };
   selfReflection?: string;
   notes?: string;
@@ -993,7 +1087,7 @@ export interface KeganAssessmentSession {
 export type KeganAssessmentStep =
   | 'INTRODUCTION'
   | 'FORCED_CHOICE'
-  | 'MAGIC_SETUP'
+  | 'DILEMMA_INPUT'
   | 'STRESS_TEST'
   | 'ANALYSIS'
   | 'RESULTS'
@@ -2057,6 +2151,7 @@ export interface IntelligentGuidance {
   };
 
   cautions: string[];
+  openQuestion?: string; // A genuine question back to the user that proves the AI is thinking
   generatedAt: string;
   rawMarkdown?: string; // Full markdown response for UI rendering
 }
@@ -2747,6 +2842,20 @@ export interface SchemaUnifiedProfile {
     frequency: string; // How often this mode is active
     description: string;
   }>;
+  summary?: string;
+  primaryDynamics?: Array<{
+    title: string;
+    description: string;
+    schemas: string[];
+    modes: string[];
+    copingStyles: string[];
+  }>;
+  recommendedInterventions?: Array<{
+    phase: string;
+    description: string;
+    actions: string[];
+    focus: string;
+  }>;
 
   primaryCopingStyles: Array<{
     style: CopingStyle;
@@ -3135,6 +3244,57 @@ export interface FourQuadrantCatalystDraft {
 }
 
 // ============================================================================
+// ENNEAGRAM COMPASS WIZARD TYPES
+// ============================================================================
+
+export interface EnneagramCompassSession {
+  id: string;
+  date: string;
+  wizardType: 'Enneagram Compass';
+  triadSelection: 'Gut' | 'Heart' | 'Head';
+  candidateTypes: number[];
+  forcedChoiceSelections: { pairIndex: number; type: number }[];
+  primaryCandidate: number;
+  secondaryCandidate: number;
+  triadEmotionSignal: number;
+  somaticSignal: 'Gut' | 'Heart' | 'Head';
+  triadConfidence: 'high' | 'medium' | 'low';
+  stressSignal: number;
+  relationalSignal: number;
+  patternNarrative: string;
+  signalSummary: string;
+  disambiguationQuestion: string;
+  disambiguationResponse: string;
+  portrait: string;
+  provisionalType: number;
+  typingConfidence: 'high' | 'medium' | 'low';
+  disconfirmationResponse: string;
+  practiceRecommendation: string;
+}
+
+export interface EnneagramCompassDraft {
+  triadSelection: 'Gut' | 'Heart' | 'Head' | null;
+  candidateTypes: number[];
+  forcedChoiceSelections: { pairIndex: number; type: number }[];
+  primaryCandidate: number;
+  secondaryCandidate: number;
+  triadEmotionSignal: number;
+  somaticSignal: 'Gut' | 'Heart' | 'Head' | null;
+  triadConfidence: 'high' | 'medium' | 'low';
+  stressSignal: number;
+  relationalSignal: number;
+  patternNarrative: string;
+  signalSummary: string;
+  disambiguationQuestion: string;
+  disambiguationResponse: string;
+  portrait: string;
+  provisionalType: number;
+  typingConfidence: 'high' | 'medium' | 'low';
+  disconfirmationResponse: string;
+  practiceRecommendation: string;
+}
+
+// ============================================================================
 // RELATIONAL BLUEPRINT WIZARD TYPES
 // ============================================================================
 
@@ -3226,6 +3386,7 @@ export interface LibraryVideo {
 export interface UserProfile {
   id: string; // UUID from auth.users
   email: string;
+  username: string; // Unique identifier for @mentions (forum)
   display_name: string | null;
   avatar_url: string | null;
   bio: string | null;
@@ -3252,6 +3413,13 @@ export interface UserPreferences {
   subscription_status?: 'active' | 'canceled' | 'trialing';
   subscription_expires_at?: string; // ISO date
   wizard_session_count?: number; // daily quota tracking
+  firstSessionIntake?: {
+    whatBringsYouHere: string; // Q1 MCQ answer
+    whereYouFeelIt: string;    // Q2 MCQ answer
+    priorModalities: string[]; // Q3 MCQ answers (multi-select)
+    patternFreeText?: string;  // Optional free-text: "what pattern do you keep running into?"
+    completedAt: string;       // ISO date — for temporal weighting
+  };
   [key: string]: any; // Allow custom preferences
 }
 
@@ -3399,6 +3567,8 @@ export interface ForumPost {
   likes_count: number;
   is_deleted: boolean;
   author?: ForumAuthor;
+  liked_by_user?: boolean; // Current user has liked this post (persistent)
+  bot_persona_name?: string | null; // Persona name for bot posts (e.g. "Mara", "Theo")
 }
 
 export interface ForumThreadWithPosts extends ForumThread {
@@ -3424,6 +3594,34 @@ export interface UpdatePostInput {
 export interface ForumPaginationParams {
   limit?: number;
   offset?: number;
+}
+
+export interface ForumFlag {
+  id: string;
+  post_id: string;
+  thread_id: string;
+  reporter_id: string;
+  reason: 'spam' | 'harmful' | 'off-topic' | 'crisis';
+  created_at: string;
+  resolved: boolean;
+  resolved_by?: string;
+  // joined fields (optional)
+  post_content?: string;
+  reporter_name?: string;
+}
+
+export interface ForumNotification {
+  id: string;
+  user_id: string;
+  type: 'mention' | 'reply_to_thread';
+  thread_id: string;
+  post_id?: string;
+  actor_id: string;
+  read: boolean;
+  created_at: string;
+  // joined
+  actor_name?: string;
+  thread_title?: string;
 }
 
 // ============================================================================
@@ -3638,6 +3836,7 @@ export interface CoherenceAuditAnalysis {
   }>;
   loyaltyReframe: string;
   shadowWork: string;
+  recommendations: string[];
 }
 
 export interface CoherenceAuditSession {
@@ -3694,12 +3893,15 @@ export interface RelationalFieldAnalysis {
 // ============================================================================
 
 export interface ArchitectureAudit {
-  primaryValueGaps: string[];
-  energyDrains: string[];
-  energySources: string[];
-  habitLoops: { trigger: string; behavior: string; reward: string }[];
-  redesignTargets: string[];
-  practiceStackAlignment: { practiceId: string; supported: boolean; note: string }[];
+  valueBehaviorGaps: { value: string; contradiction: string; severity: 'high' | 'low' | 'medium' }[];
+  energyArchitecture: { primaryDrains: string[]; primarySources: string[]; chronotypeAlignment: string; overallAssessment: string };
+  timeRedesign: { domain: string; currentHours: number; recommendedHours: number; rationale: string }[];
+  roleClarity: { role: string; recommendation: string; note: string }[];
+  environmentChanges: { change: string; impactLevel: string; implementation: string }[];
+  frictionDissolution: { friction: string; intervention: string }[];
+  redesignStack: { change: string; priority: number; timeframe: string; successIndicator: string }[];
+  practiceStackAlignment?: { practiceId: string; supported: boolean; note: string }[];
+  closingReflection: string;
 }
 
 export interface ArchitectureRedesign {
@@ -3749,14 +3951,37 @@ export interface RelationalFieldSession {
 export interface LifeArchSession {
   id: string;
   date: string;
-  environmentNotes: string;
-  habitNotes: string;
-  roleNotes: string;
-  energyNotes: string;
   currentStep: number;
+  valuePurpose?: string;
+  rankedValues?: string[];
+  valueConflictNotes?: string;
+  timeActual?: Record<string, number>;
+  timeIdeal?: Record<string, number>;
+  timePainNotes?: string;
+  envPhysical?: Record<string, number>;
+  envDigitalFrictions?: string[];
+  envSocialContacts?: Array<{ name: string; energy: 'draining' | 'neutral' | 'energizing' }>;
+  envWorstFriction?: string;
+  activeRoles?: Array<{ name: string; alignment: number; energyCost: number; chosen: boolean }>;
+  commitments?: Array<{ text: string; status: 'energizing' | 'neutral' | 'draining' | 'drop' }>;
+  roleConflictNotes?: string;
+  chronotype?: 'early' | 'middle' | 'night';
+  peakEnergyWindow?: string;
+  energyDrains?: string[];
+  energySources?: string[];
+  overallEnergyBalance?: number;
+  energyTheftNotes?: string;
+  frictionPoints?: string[];
+  oneYearVision?: string;
+  willingToChange?: string[];
+  nonNegotiable?: string;
   audit?: ArchitectureAudit;
-  redesigns?: ArchitectureRedesign[];
   linkedInsightId?: string;
+  // Legacy compat
+  environmentNotes?: string;
+  habitNotes?: string;
+  roleNotes?: string;
+  energyNotes?: string;
 }
 
 // ============================================================================
@@ -4098,5 +4323,73 @@ export interface DefusionSession {
   linkedInsightId?: string;
   completedAt?: string;
   crisisLevel?: CrisisLevel;
+}
+
+// ============================================================================
+// GenerativityMap Wizard Types
+// ============================================================================
+
+export type ContributionForm =
+  | 'teaching'
+  | 'creating'
+  | 'protecting'
+  | 'mentoring'
+  | 'building'
+  | 'holding-space'
+  | 'translating'
+  | 'modeling';
+
+export type LifeChapter = 'early' | 'middle' | 'later' | 'in-transition';
+
+export interface GenerativityMapDraft {
+  lifeChapter: LifeChapter | null;
+  ilpModulesEngaged: string[];
+  readinessScore: number;            // 1–5: still-in-work → ready-to-give
+  hardestLesson: string;
+  earnedWisdom: [string, string, string?];  // 3rd is optional
+  contributionForms: ContributionForm[];
+  somaticLocation: string;
+  somaticPhrase: string;             // 2-word description of felt quality
+  somaticQuality: 'expansive' | 'obligatory' | 'neutral' | null;
+  generativityPortrait: string;      // AI-generated 3-paragraph synthesis
+  clarityBefore: number;             // 1–10 bookend metric
+  clarityAfter: number;              // 1–10 bookend metric
+  selectedPortraitLine: string;
+  commitmentAction: string;
+  completedAt?: string;
+}
+
+// ============================================================================
+// The Mourning Field — Grief Practice Container Types
+// ============================================================================
+
+export type GriefPhase =
+  | 'ARRIVAL'
+  | 'DESCENT'          // loss-oriented track
+  | 'ADAPTATION'       // restoration-oriented track
+  | 'MEANING'
+  | 'CARRYING'
+  | 'CONTEMPLATIVE'    // unlocked only when conditions met
+  | 'CLOSING';
+
+export type DPMTrack = 'loss-oriented' | 'restoration-oriented' | null;
+
+export interface GriefTranscriptEntry {
+  role: 'user' | 'bot';
+  text: string;
+  phase: GriefPhase;
+}
+
+export interface MourningFieldSession {
+  id: string;
+  startedAt: string;
+  completedAt?: string;
+  lossDescription: string;         // user's own language, tracked for memory
+  dpmTrackChosen: DPMTrack;
+  contemplativeUnlocked: boolean;
+  prolongedGriefFlagged: boolean;
+  transcript: GriefTranscriptEntry[];
+  currentPhase: GriefPhase;
+  meaningThemes: string[];
 }
 
