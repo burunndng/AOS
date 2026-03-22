@@ -314,7 +314,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
                   >
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-sm font-semibold text-stone-100">{iv.name}</p>
-                      <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${colors.btn.includes('cyan') ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/20' : colors.btn.includes('amber') ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/20'}`}>
+                      <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${traversalLevel === 'ventral' ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/20' : traversalLevel === 'sympathetic' ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/20'}`}>
                         {iv.duration}
                       </span>
                     </div>
