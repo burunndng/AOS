@@ -2151,6 +2151,7 @@ export interface IntelligentGuidance {
   };
 
   cautions: string[];
+  openQuestion?: string; // A genuine question back to the user that proves the AI is thinking
   generatedAt: string;
   rawMarkdown?: string; // Full markdown response for UI rendering
 }
@@ -3412,6 +3413,13 @@ export interface UserPreferences {
   subscription_status?: 'active' | 'canceled' | 'trialing';
   subscription_expires_at?: string; // ISO date
   wizard_session_count?: number; // daily quota tracking
+  firstSessionIntake?: {
+    whatBringsYouHere: string; // Q1 MCQ answer
+    whereYouFeelIt: string;    // Q2 MCQ answer
+    priorModalities: string[]; // Q3 MCQ answers (multi-select)
+    patternFreeText?: string;  // Optional free-text: "what pattern do you keep running into?"
+    completedAt: string;       // ISO date — for temporal weighting
+  };
   [key: string]: any; // Allow custom preferences
 }
 

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight } from 'lucide-react';
+import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
+import { ChevronRight, Sparkles } from 'lucide-react';
 import { StorageManager } from '../../.claude/lib/storageManager';
+import { updatePreferences } from '../../services/authService';
 import {
     MerkabaIcon,
     TesseractIcon,
@@ -13,6 +14,7 @@ import {
 } from '../visualizations/SacredGeometryIcons';
 
 const ONBOARDING_KEY = 'aura-has-onboarded';
+const INTAKE_MCQ_KEY = 'aura-intake-mcq'; // localStorage mirror of MCQ answers only
 
 // Gateway wizards for the quadrant entry slide
 const quadrantPaths = [
@@ -62,8 +64,298 @@ const moduleCards = [
     { label: 'Spirit', color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/30', icon: <ThirdEyeIcon size={28} color="currentColor" /> },
 ];
 
+// Q1 options
+const Q1_OPTIONS = [
+    { value: "I'm stuck in a pattern I can't break", label: "I'm stuck in a pattern I can't break" },
+    { value: 'I want to understand myself better', label: 'I want to understand myself better' },
+    { value: "I'm going through a major transition", label: "I'm going through a major transition" },
+    { value: 'Just exploring', label: 'Just exploring' },
+] as const;
+
+// Q2 options
+const Q2_OPTIONS = [
+    { value: 'In my body — tension, numbness, restlessness', label: 'In my body', sub: 'tension, numbness, restlessness' },
+    { value: 'In my mind — looping thoughts, confusion', label: 'In my mind', sub: 'looping thoughts, confusion' },
+    { value: 'In my relationships — same dynamics repeating', label: 'In my relationships', sub: 'same dynamics repeating' },
+    { value: "Not sure yet", label: 'Not sure yet', sub: '' },
+] as const;
+
+// Q3 options (multi-select)
+const Q3_OPTIONS = [
+    { value: 'Therapy / coaching', label: 'Therapy / coaching' },
+    { value: 'Meditation / mindfulness', label: 'Meditation / mindfulness' },
+    { value: 'Somatic / body-based work', label: 'Somatic / body-based work' },
+    { value: 'Shadow work / IFS', label: 'Shadow work / IFS' },
+    { value: "Nothing yet — this is new", label: "Nothing yet — this is new" },
+] as const;
+
+// Conditional free-text prompt based on Q1
+function getFreeTextPrompt(q1: string): string {
+    switch (q1) {
+        case "I'm stuck in a pattern I can't break":
+            return "In a sentence — what's the pattern?";
+        case 'I want to understand myself better':
+            return "What are you most curious about?";
+        case "I'm going through a major transition":
+            return "What's shifting?";
+        case 'Just exploring':
+            return "Anything you'd want the system to know about you?";
+        default:
+            return "What's the pattern you keep running into?";
+    }
+}
+
+interface IntakeState {
+    q1: string;
+    q2: string;
+    q3: string[];
+    freeText: string;
+}
+
 interface AppOnboardingProps {
     onStartWizard?: (wizardId: string) => void;
+}
+
+// Animated option button component
+function OptionButton({
+    selected,
+    onClick,
+    children,
+    delay = 0,
+}: {
+    selected: boolean;
+    onClick: () => void;
+    children: React.ReactNode;
+    delay?: number;
+}) {
+    return (
+        <motion.button
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay, duration: 0.3 }}
+            onClick={onClick}
+            className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all duration-200 relative overflow-hidden group
+                ${selected
+                    ? 'border-violet-400/60 bg-violet-500/15 text-stone-100 shadow-[0_0_12px_rgba(139,92,246,0.15)]'
+                    : 'border-stone-700/60 bg-stone-900/40 text-stone-400 hover:border-stone-600 hover:text-stone-300 hover:bg-stone-800/40'
+                }`}
+        >
+            {selected && (
+                <motion.div
+                    layoutId="intake-selection-bg"
+                    className="absolute inset-0 bg-violet-500/10 rounded-xl"
+                    initial={false}
+                    transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                />
+            )}
+            <span className="relative">{children}</span>
+        </motion.button>
+    );
+}
+
+// Intake slide component
+function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void; onSkip: () => void }) {
+    const [q1, setQ1] = useState('');
+    const [q2, setQ2] = useState('');
+    const [q3, setQ3] = useState<string[]>([]);
+    const [freeText, setFreeText] = useState('');
+    const [focusedQuestion, setFocusedQuestion] = useState(1);
+    const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
+    // Restore MCQ answers from localStorage on mount
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem(INTAKE_MCQ_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed.q1) setQ1(parsed.q1);
+                if (parsed.q2) setQ2(parsed.q2);
+                if (parsed.q3) setQ3(parsed.q3);
+            }
+        } catch { /* ignore */ }
+    }, []);
+
+    // Persist MCQ to localStorage as user selects
+    useEffect(() => {
+        if (q1 || q2 || q3.length > 0) {
+            localStorage.setItem(INTAKE_MCQ_KEY, JSON.stringify({ q1, q2, q3 }));
+        }
+    }, [q1, q2, q3]);
+
+    // Auto-advance focus as questions are answered
+    useEffect(() => {
+        if (q1 && focusedQuestion === 1) setFocusedQuestion(2);
+    }, [q1]);
+
+    useEffect(() => {
+        if (q2 && focusedQuestion === 2) setFocusedQuestion(3);
+    }, [q2]);
+
+    useEffect(() => {
+        if (q3.length > 0 && focusedQuestion === 3) setFocusedQuestion(4);
+    }, [q3]);
+
+    const toggleQ3 = (val: string) => {
+        if (val === "Nothing yet — this is new") {
+            setQ3(q3.includes(val) ? [] : [val]);
+        } else {
+            setQ3(prev => {
+                const without = prev.filter(v => v !== "Nothing yet — this is new");
+                return without.includes(val) ? without.filter(v => v !== val) : [...without, val];
+            });
+        }
+    };
+
+    const freeTextPrompt = q1 ? getFreeTextPrompt(q1) : "What's the pattern you keep running into?";
+    const canContinue = q1 && q2 && q3.length > 0;
+
+    return (
+        <div className="relative px-5 pt-6 pb-5 flex flex-col space-y-4 max-h-[80dvh] overflow-y-auto">
+            {/* Header */}
+            <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="text-center"
+            >
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-400/20 mb-3">
+                    <Sparkles size={11} className="text-violet-400" />
+                    <span className="text-[10px] font-semibold tracking-widest uppercase text-violet-300">A few quick questions</span>
+                </div>
+                <h1 className="text-xl font-serif font-bold text-stone-100 tracking-tight">Help us see you clearly</h1>
+                <p className="text-xs text-stone-500 mt-1">This makes your first reading specific to you</p>
+            </motion.div>
+
+            {/* Q1 */}
+            <div className="space-y-2">
+                <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.1 }}
+                    className="text-xs font-medium text-stone-400 uppercase tracking-wider"
+                >
+                    What brings you here right now?
+                </motion.p>
+                <div className="space-y-1.5">
+                    {Q1_OPTIONS.map((opt, i) => (
+                        <OptionButton key={opt.value} selected={q1 === opt.value} onClick={() => setQ1(opt.value)} delay={0.12 + i * 0.05}>
+                            {opt.label}
+                        </OptionButton>
+                    ))}
+                </div>
+            </div>
+
+            {/* Q2 — revealed after Q1 */}
+            <AnimatePresence>
+                {(q1 || focusedQuestion >= 2) && (
+                    <motion.div
+                        key="q2"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        className="space-y-2 overflow-hidden"
+                    >
+                        <p className="text-xs font-medium text-stone-400 uppercase tracking-wider">Where do you feel it most?</p>
+                        <div className="space-y-1.5">
+                            {Q2_OPTIONS.map((opt, i) => (
+                                <OptionButton key={opt.value} selected={q2 === opt.value} onClick={() => setQ2(opt.value)} delay={i * 0.04}>
+                                    <span className="font-medium">{opt.label}</span>
+                                    {opt.sub && <span className="text-stone-500 ml-1">— {opt.sub}</span>}
+                                </OptionButton>
+                            ))}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Q3 — revealed after Q2 */}
+            <AnimatePresence>
+                {(q2 || focusedQuestion >= 3) && (
+                    <motion.div
+                        key="q3"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        className="space-y-2 overflow-hidden"
+                    >
+                        <p className="text-xs font-medium text-stone-400 uppercase tracking-wider">What have you worked with before? <span className="normal-case text-stone-600">(pick all that apply)</span></p>
+                        <div className="space-y-1.5">
+                            {Q3_OPTIONS.map((opt, i) => (
+                                <OptionButton key={opt.value} selected={q3.includes(opt.value)} onClick={() => toggleQ3(opt.value)} delay={i * 0.04}>
+                                    {opt.label}
+                                </OptionButton>
+                            ))}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Free text — revealed after Q3 */}
+            <AnimatePresence>
+                {(q3.length > 0 || focusedQuestion >= 4) && (
+                    <motion.div
+                        key="freetext"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        className="space-y-2 overflow-hidden"
+                    >
+                        <div className="flex items-start justify-between">
+                            <p className="text-xs font-medium text-stone-400 uppercase tracking-wider">{freeTextPrompt}</p>
+                            <span className="text-[10px] text-stone-600 ml-2 mt-0.5 shrink-0">optional</span>
+                        </div>
+                        <div className="relative">
+                            <textarea
+                                ref={textAreaRef}
+                                value={freeText}
+                                onChange={e => setFreeText(e.target.value)}
+                                placeholder="This is what makes your reading specific to you…"
+                                rows={2}
+                                className="w-full bg-stone-900/60 border border-stone-700/60 rounded-xl px-4 py-3 text-sm text-stone-300 placeholder-stone-600 resize-none focus:outline-none focus:border-violet-400/50 focus:bg-stone-900/80 transition-all duration-200"
+                            />
+                            {freeText && (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.8 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-violet-500/20 border border-violet-400/40 flex items-center justify-center"
+                                >
+                                    <div className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+                                </motion.div>
+                            )}
+                        </div>
+                        <p className="text-[10px] text-stone-600 leading-relaxed">
+                            This shapes your portrait. The more specific, the sharper the reading.
+                        </p>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Footer */}
+            <div className="pt-2 border-t border-stone-800/60 flex items-center justify-between">
+                <button onClick={onSkip} className="text-xs text-stone-600 hover:text-stone-400 transition-colors">
+                    Skip for now
+                </button>
+                <AnimatePresence>
+                    {canContinue && (
+                        <motion.button
+                            initial={{ opacity: 0, scale: 0.9, x: 8 }}
+                            animate={{ opacity: 1, scale: 1, x: 0 }}
+                            exit={{ opacity: 0, scale: 0.9 }}
+                            transition={{ duration: 0.25 }}
+                            onClick={() => onNext({ q1, q2, q3, freeText })}
+                            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/30 transition-all focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2 focus:ring-offset-stone-950"
+                        >
+                            Continue
+                            <ChevronRight size={16} />
+                        </motion.button>
+                    )}
+                </AnimatePresence>
+            </div>
+        </div>
+    );
 }
 
 export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
@@ -127,8 +419,35 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
         }
     };
 
+    const handleIntakeComplete = async (intake: IntakeState) => {
+        // Save intake to Supabase preferences (fire-and-forget — doesn't block UX)
+        updatePreferences({
+            firstSessionIntake: {
+                whatBringsYouHere: intake.q1,
+                whereYouFeelIt: intake.q2,
+                priorModalities: intake.q3,
+                patternFreeText: intake.freeText || undefined,
+                completedAt: new Date().toISOString(),
+            },
+        }).catch(() => { /* non-critical */ });
+
+        // Always persist to localStorage so anonymous users get the benefit too
+        try {
+            localStorage.setItem('aura-intake-data', JSON.stringify({
+                whatBringsYouHere: intake.q1,
+                whereYouFeelIt: intake.q2,
+                priorModalities: intake.q3,
+                patternFreeText: intake.freeText || undefined,
+                completedAt: new Date().toISOString(),
+            }));
+        } catch { /* ignore */ }
+
+        setStep(s => s + 1);
+    };
+
     const slides = [
         {
+            id: 'welcome',
             title: "Welcome to Aura OS",
             subtitle: "Your Integral Life Practice Environment",
             description: "A digital architecture for human development, built on the four quadrants of integral theory — Body, Mind, Spirit, and Shadow — woven together into one living practice.",
@@ -144,6 +463,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             buttonColor: 'bg-amber-600 hover:bg-amber-500 shadow-lg shadow-amber-900/30 focus:ring-amber-400',
         },
         {
+            id: 'modules',
             title: "The Four Modules",
             subtitle: "A balanced practice ecosystem",
             description: "Every part of you requires a different kind of attention. Mind for cognitive restructuring, Shadow for hidden integration, Body for somatic grounding, Spirit for non-dual awareness.",
@@ -164,6 +484,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             buttonColor: 'bg-teal-600 hover:bg-teal-500 shadow-lg shadow-teal-900/30 focus:ring-teal-400',
         },
         {
+            id: 'hub',
             title: "The Intelligence Hub",
             subtitle: "Pattern recognition across your life",
             description: "As you complete practices, Aura analyzes your sessions locally — connecting dots between physical symptoms, recurring shadow projections, and cognitive biases into one synthesized picture.",
@@ -179,6 +500,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             buttonColor: 'bg-purple-600 hover:bg-purple-500 shadow-lg shadow-purple-900/30 focus:ring-purple-400',
         },
         {
+            id: 'ready',
             title: "Ready to Begin?",
             subtitle: "Your data is entirely under your control",
             description: "Practice freely with local storage, or create an account to unlock cloud sync, cross-device access, and the full Intelligence Hub experience.",
@@ -194,6 +516,19 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             buttonColor: 'bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 focus:ring-emerald-400',
         },
         {
+            id: 'intake',
+            isIntakeSlide: true,
+            title: '',
+            subtitle: '',
+            description: '',
+            icon: null,
+            accentBorder: 'border-violet-500/20',
+            accentDot: 'bg-violet-500',
+            subtitleColor: 'text-violet-300',
+            gradient: 'from-violet-700/8 via-stone-900 to-stone-950',
+        },
+        {
+            id: 'choose',
             title: "Where do you want to start?",
             subtitle: "Choose your entry point",
             description: "",
@@ -218,6 +553,15 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
             aria-labelledby="onboarding-title"
             onKeyDown={handleKeyDown}
         >
+            {/* Backdrop blur */}
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+                onClick={handleComplete}
+            />
+
             <AnimatePresence mode="wait">
                 <motion.div
                     key={step}
@@ -233,7 +577,12 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                     {/* Top decorative line */}
                     <div className={`absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-current to-transparent ${slide.subtitleColor} opacity-40`} />
 
-                    {'isQuadrantSlide' in slide && slide.isQuadrantSlide ? (
+                    {'isIntakeSlide' in slide && slide.isIntakeSlide ? (
+                        <IntakeSlide
+                            onNext={handleIntakeComplete}
+                            onSkip={() => setStep(s => s + 1)}
+                        />
+                    ) : ('isQuadrantSlide' in slide && slide.isQuadrantSlide) ? (
                         <div className="relative px-6 pt-8 pb-6 flex flex-col items-center text-center space-y-4">
                             <motion.h1
                                 id="onboarding-title"
@@ -259,8 +608,10 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                 className="grid grid-cols-2 gap-3 w-full mt-2"
                             >
                                 {quadrantPaths.map((path) => (
-                                    <button
+                                    <motion.button
                                         key={path.wizardId}
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
                                         onClick={() => {
                                             handleComplete();
                                             onStartWizard?.(path.wizardId);
@@ -270,7 +621,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                         {path.icon}
                                         <span className="text-xs font-bold tracking-wide">{path.label}</span>
                                         <span className="text-[10px] text-stone-400 leading-tight">{path.description}</span>
-                                    </button>
+                                    </motion.button>
                                 ))}
                             </motion.div>
                             <div className="relative w-full pt-4 border-t border-stone-800/60 flex items-center justify-between">
