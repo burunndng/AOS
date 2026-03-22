@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Loader2, AlertCircle, ChevronLeft, ChevronDown, Crosshair } from 'lucide-react';
+import { Send, Loader2, AlertCircle, ChevronLeft, Crosshair } from 'lucide-react';
 import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage } from '../../../../types';
 import { generateOpenRouterResponse, buildMessagesWithSystem } from '../../../../services/openRouterService';
 
@@ -47,12 +47,7 @@ function parseIntentionWithBrief(intention: string): ParsedIntention {
   return { cleanIntention, prepBriefData };
 }
 
-const MODELS = [
-  { id: 'x-ai/grok-4.1-fast', label: 'Grok 4.1 Fast' },
-  { id: 'qwen/qwen3-30b-a3b-instruct-2507', label: 'Qwen 3 30B' },
-  { id: 'minimax/minimax-m2-her', label: 'MiniMax M2' },
-] as const;
-type ModelId = typeof MODELS[number]['id'];
+const AXIS_MODEL = 'x-ai/grok-4.1-fast';
 
 interface AXISLiveSessionProps {
   anchor: AXISAnchor;
@@ -231,7 +226,9 @@ ${hasPriorBrief ? `- Open with a bridge reference to the prior session's entry p
   const guidelinesDont = `- Do NOT summarize prior briefs back to me.
 - Do NOT ask multiple questions at once.
 - Do NOT give unsolicited advice or generic suggestions.
-- Do NOT be excessively validating.`;
+- Do NOT be excessively validating.
+- Do NOT re-pursue topics the user has dismissed, minimized, or closed — if they say "nothing", "drop it", or deflect explicitly, accept it and move on immediately.
+- Do NOT fixate on a single thread if the user has clearly moved past it.`;
 
   return `# AXIS SESSION PROTOCOL
 
@@ -289,11 +286,7 @@ export default function AXISLiveSession({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userExchangeCount, setUserExchangeCount] = useState(0);
-  const [selectedModel, setSelectedModel] = useState<ModelId>('x-ai/grok-4.1-fast');
-  const [modelLocked, setModelLocked] = useState(false);
-  const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const modelMenuRef = useRef<HTMLDivElement>(null);
 
   // Parse intention once to extract clean version
   const { cleanIntention } = parseIntentionWithBrief(intention);
@@ -312,16 +305,6 @@ export default function AXISLiveSession({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Close model menu on outside click
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (modelMenuRef.current && !modelMenuRef.current.contains(e.target as Node)) {
-        setModelMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
 
   const systemPrompt = buildSystemPrompt(
     anchor, intention, successCriteria, activityType,
@@ -331,8 +314,6 @@ export default function AXISLiveSession({
 
   const sendMessage = async (userText: string) => {
     if (!userText.trim() || isLoading) return;
-
-    if (!modelLocked) setModelLocked(true);
 
     const userMsg: AXISConversationMessage = {
       role: 'user',
@@ -358,7 +339,7 @@ export default function AXISLiveSession({
 
       const orMessages = buildMessagesWithSystem(systemPrompt, truncatedMessages);
       const result = await generateOpenRouterResponse(orMessages, undefined, {
-        model: selectedModel,
+        model: AXIS_MODEL,
         maxTokens: 350,
         temperature: 0.7,
       });
@@ -392,8 +373,6 @@ export default function AXISLiveSession({
 
   const exchangesRemaining = Math.max(0, MIN_EXCHANGES_TO_END - userExchangeCount);
   const canEnd = userExchangeCount >= MIN_EXCHANGES_TO_END;
-  const currentModelLabel = MODELS.find(m => m.id === selectedModel)?.label ?? selectedModel.split('/').pop() ?? '';
-
   return (
     <div className="flex flex-col -my-8 -mx-5" style={{ height: 'calc(100vh - 64px)' }}>
       {/* Header */}
@@ -413,38 +392,6 @@ export default function AXISLiveSession({
           </span>
         </div>
 
-        {/* Model selector — dropdown before first message, badge after */}
-        <div className="relative" ref={modelMenuRef}>
-          {modelLocked ? (
-            <span className="text-xs text-stone-600 border border-stone-800 rounded-lg px-2 py-1">
-              {currentModelLabel}
-            </span>
-          ) : (
-            <button
-              onClick={() => setModelMenuOpen(o => !o)}
-              className="flex items-center gap-1 text-xs text-stone-400 border border-stone-700/50 hover:border-stone-600 rounded-lg px-2 py-1 transition-all"
-            >
-              {currentModelLabel}
-              <ChevronDown size={10} />
-            </button>
-          )}
-          {modelMenuOpen && !modelLocked && (
-            <div className="absolute right-0 top-full mt-1 bg-stone-900 border border-stone-700/50 rounded-xl shadow-xl z-10 min-w-[140px] overflow-hidden">
-              {MODELS.map(m => (
-                <button
-                  key={m.id}
-                  onClick={() => { setSelectedModel(m.id); setModelMenuOpen(false); }}
-                  className={`w-full text-left px-3 py-2 text-xs transition-all ${selectedModel === m.id
-                    ? 'bg-amber-500/15 text-amber-300'
-                    : 'text-stone-300 hover:bg-stone-800'
-                    }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Intention banner */}

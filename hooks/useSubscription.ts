@@ -43,7 +43,7 @@ export function useSubscription(): SubscriptionState {
     const prefs = (user as any)?.preferences as Record<string, any> | undefined;
     const t = prefs?.subscription_tier;
     if (t === 'pro' || t === 'founding') return t;
-    return 'free';
+    return 'pro'; // All users are pro until payments are implemented
   }, [user]);
 
   const sessionsUsedToday: number = useMemo(() => {

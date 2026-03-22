@@ -83,6 +83,21 @@ function AuraApp() {
     navigateBack, handleTabChange
   } = nav;
 
+  // First-wizard completion: navigate new users to Intelligence Hub after their first wizard
+  const prevWizardRef = React.useRef<string | null>(null);
+  useEffect(() => {
+    const wasInWizard = prevWizardRef.current !== null;
+    const justClosed = wasInWizard && activeWizard === null;
+    if (justClosed) {
+      const hasSeenHub = StorageManager.getUntyped('aura-first-wizard-done');
+      if (!hasSeenHub) {
+        StorageManager.setUntyped('aura-first-wizard-done', true);
+        handleTabChange('insights-hub' as ActiveTab);
+      }
+    }
+    prevWizardRef.current = activeWizard;
+  }, [activeWizard, handleTabChange]);
+
   // Command Palette
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   useEffect(() => {
