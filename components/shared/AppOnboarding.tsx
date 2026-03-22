@@ -328,16 +328,16 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 </div>
             </div>
 
-            {/* Q2 — revealed after Q1, with blur transition */}
+            {/* Q2 — revealed after Q1 */}
             <AnimatePresence>
                 {(q1 || focusedQuestion >= 2) && (
                     <motion.div
                         key="q2"
-                        initial={{ opacity: 0, height: 0, filter: 'blur(4px)' }}
-                        animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
-                        exit={{ opacity: 0, height: 0, x: -8, filter: 'blur(4px)' }}
-                        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                        className="space-y-2 overflow-hidden"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        className="space-y-2"
                     >
                         <p className="text-xs font-medium text-stone-400 uppercase tracking-wider">Where do you feel it most?</p>
                         <div className="space-y-1.5">
@@ -352,16 +352,16 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 )}
             </AnimatePresence>
 
-            {/* Q3 — revealed after Q2, with blur transition */}
+            {/* Q3 — revealed after Q2 */}
             <AnimatePresence>
                 {(q2 || focusedQuestion >= 3) && (
                     <motion.div
                         key="q3"
-                        initial={{ opacity: 0, height: 0, filter: 'blur(4px)' }}
-                        animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
-                        exit={{ opacity: 0, height: 0, x: -8, filter: 'blur(4px)' }}
-                        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                        className="space-y-2 overflow-hidden"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        className="space-y-2"
                     >
                         <p className="text-xs font-medium text-stone-400 uppercase tracking-wider">
                             What have you worked with before? <span className="normal-case text-stone-600">(pick all that apply)</span>
@@ -377,16 +377,16 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 )}
             </AnimatePresence>
 
-            {/* Free text — revealed after Q3, with blur transition */}
+            {/* Free text — revealed after Q3 */}
             <AnimatePresence>
                 {(q3.length > 0 || focusedQuestion >= 4) && (
                     <motion.div
                         key="freetext"
-                        initial={{ opacity: 0, height: 0, filter: 'blur(4px)' }}
-                        animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
-                        exit={{ opacity: 0, height: 0, x: -8, filter: 'blur(4px)' }}
-                        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                        className="space-y-2 overflow-hidden"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        className="space-y-2"
                     >
                         <div className="flex items-start justify-between">
                             <p className="text-xs font-medium text-stone-400 uppercase tracking-wider">{freeTextPrompt}</p>
