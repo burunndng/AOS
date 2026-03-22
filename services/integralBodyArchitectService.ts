@@ -42,16 +42,16 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
     });
 
     if (!response.success) {
-      throw new Error(response.error || 'GPT OSS Exacto API call failed');
+      throw new Error(response.error || 'Grok 4.1 Fast API call failed');
     }
 
     jsonText = response.text.trim();
-    console.log('[IntegralArchitect] ✅ GPT OSS Exacto response received, length:', jsonText.length);
+    console.log('[IntegralArchitect] ✅ Grok 4.1 Fast response received, length:', jsonText.length);
 
   } catch (primaryError) {
-    console.warn('[IntegralArchitect] ⚠️ GPT OSS Exacto failed, falling back to MiMo:', primaryError instanceof Error ? primaryError.message : primaryError);
+    console.warn('[IntegralArchitect] ⚠️ Grok 4.1 Fast failed, falling back to MiMo:', primaryError instanceof Error ? primaryError.message : primaryError);
 
-    // Fallback to MiMo V2 Flash Nitro
+    // Fallback to MiMo V2 Flash
     try {
       console.log('[IntegralArchitect] Trying MiMo fallback model:', MIMO_FALLBACK_MODEL);
 
@@ -74,7 +74,7 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
       console.log('[IntegralArchitect] ✅ MiMo fallback response received, length:', jsonText.length);
 
     } catch (mimoError) {
-      console.error('[IntegralArchitect] ❌ Both GPT OSS Exacto and MiMo failed');
+      console.error('[IntegralArchitect] ❌ Both Grok 4.1 Fast and MiMo failed');
       throw new Error(`Failed to generate plan with both models: Primary error: ${primaryError instanceof Error ? primaryError.message : primaryError}, MiMo error: ${mimoError instanceof Error ? mimoError.message : mimoError}`);
     }
   }
