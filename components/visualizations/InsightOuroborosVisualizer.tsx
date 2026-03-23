@@ -549,14 +549,16 @@ export default function InsightOuroborosVisualizer({
   };
 
   return (
-    <div className="w-full space-y-4">
-      <div className="text-center space-y-1">
+    <div className="w-full h-screen flex flex-col overflow-hidden">
+      <div className="flex-shrink-0 text-center space-y-1 p-4">
         <h3 className="text-3xl font-bold text-slate-100">The Insight Ouroboros</h3>
         <p className="text-sm text-slate-500">A serpent biting its tail — 16 stages of insight in one sacred circle. Click any stage to explore.</p>
       </div>
 
-      {/* Canvas */}
-      <div className="w-full h-[420px] rounded-xl overflow-hidden border border-stone-800/50 bg-[#020617]">
+      {/* Scrollable content area */}
+      <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-4">
+        {/* Canvas */}
+        <div className="w-full h-[360px] rounded-xl overflow-hidden border border-stone-800/50 bg-[#020617] flex-shrink-0">
         <Canvas
           frameloop="demand"
           dpr={dpr}
@@ -576,19 +578,20 @@ export default function InsightOuroborosVisualizer({
             />
           </PerformanceMonitor>
         </Canvas>
-      </div>
+        </div>
 
-      {/* Info panel */}
-      <InfoPanel selectedStage={selectedStage} />
+        {/* Info panel */}
+        <InfoPanel selectedStage={selectedStage} />
 
-      {/* Phase legend */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {Object.entries(PHASE_COLORS).map(([phase, color]) => (
-          <div key={phase} className="flex items-center gap-2 text-xs p-2 rounded-lg bg-stone-900/40 backdrop-blur-sm border border-stone-800/50">
-            <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
-            <span className="text-stone-400 truncate">{phase}</span>
-          </div>
-        ))}
+        {/* Phase legend */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {Object.entries(PHASE_COLORS).map(([phase, color]) => (
+            <div key={phase} className="flex items-center gap-2 text-xs p-2 rounded-lg bg-stone-900/40 backdrop-blur-sm border border-stone-800/50">
+              <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
+              <span className="text-stone-400 truncate">{phase}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
