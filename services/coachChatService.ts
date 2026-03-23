@@ -1,8 +1,8 @@
 /**
  * AI Practice Coach Chat Service
  * Uses OpenRouter API for conversational coaching
- * Primary Model: Grok-4.1-fast
- * Fallback Model: Qwen 3 30B
+ * Primary Model: xiaomi/mimo-v2-flash:nitro
+ * Fallback Model: x-ai/grok-4.1-fast
  */
 
 import {
@@ -16,6 +16,61 @@ import {
 } from '../utils/modelFallback';
 import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
 import { StorageManager } from '../.claude/lib/storageManager';
+
+// Full wizard ID registry — keep in sync with WizardRoutes.tsx
+const WIZARD_IDS = [
+  // Shadow
+  'threeTwoOne', 'ifs', 'biasDetective', 'subjectObject', 'perspectiveShifter',
+  'polarityMapper', 'memoryReconsolidation', 'bigMind',
+  'shadowJournaling', 'goldenShadow', 'psychedelicJourney',
+  'realityTunnel', 'defusionLab', 'mourningField', 'relationalBlueprint',
+  // Mind
+  'keganAssessment', 'eightZones', 'meditationFinder',
+  'schemaDetective', 'examiningCoreBelief', 'enneagramCompass', 'dbtCoach',
+  'immunityToChange', 'adaptiveCycle', 'moralReasoning', 'coherenceAudit',
+  'axis', 'fourQuadrantCatalyst', 'interpretationLens',
+  // Body
+  'bodyArchitect', 'bioenergetics', 'somaticGenerator',
+  'polyvagalTrainer', 'dynamicWorkoutArchitect', 'interoception',
+  'attachmentAssessment', 'attachmentPractice', 'jhanaTracker',
+  // Spirit
+  'statesTraining', 'contemplativeInquiry', 'treeOfLife', 'roleAlignment',
+  'ultimateConcern', 'integralPracticeDesigner', 'sexologyCoach',
+  'therapyStyle', 'chronobiologyProtocol', 'lifeArchitecture',
+] as const;
+
+const VALID_WIZARD_IDS = new Set<string>(WIZARD_IDS);
+
+const VALID_TAB_IDS = new Set([
+  'home', 'journey', 'quiz', 'stack', 'tracker', 'streaks', 'browse',
+  'mind-tools', 'body-tools', 'spirit-tools', 'shadow-tools',
+  'sensemaking-lab', 'my-insights', 'aqal', 'recommendations',
+  'framework-encyclopedia', 'integral-theory', 'aqal-learning',
+]);
+
+/**
+ * Strip or repair any invalid action tokens from a coach response.
+ * Enforces: max one nav action, wizard IDs must be in registry.
+ */
+export function sanitizeCoachResponse(text: string): string {
+  // Remove invalid wizard IDs
+  let sanitized = text.replace(
+    /\[ACTION:OPEN_WIZARD:([^\]]+)\]/g,
+    (match, wizardId) => (VALID_WIZARD_IDS.has(wizardId) ? match : '')
+  );
+  // Remove invalid tab IDs
+  sanitized = sanitized.replace(
+    /\[ACTION:NAVIGATE_TO_TAB:([^\]]+)\]/g,
+    (match, tabId) => (VALID_TAB_IDS.has(tabId) ? match : '')
+  );
+  // Keep only the first nav action
+  let navCount = 0;
+  sanitized = sanitized.replace(/\[ACTION:NAVIGATE_TO_TAB:[^\]]+\]/g, (match) => {
+    navCount++;
+    return navCount === 1 ? match : '';
+  });
+  return sanitized.trim();
+}
 
 export interface CoachMessage {
   role: 'user' | 'coach';
@@ -252,13 +307,63 @@ framework-encyclopedia — theory reference
 integral-theory — core concepts
 aqal-learning — interactive quadrant learning
 
-## WIZARD IDS
+## WIZARD IDS AND ROUTING
 
-Shadow: threeTwoOne, ifs, biasDetective, subjectObject, perspectiveShifter, polarityMapper, memoryReconsolidation, bigMind
-Mind: keganAssessment, eightZones, meditationFinder
-Body: bodyArchitect, bioenergetics, somaticGenerator
-Spirit: jhanaTracker, attachmentAssessment
-Growth: immunityToChange, adaptiveCycle
+Shadow work (shadow-tools):
+- threeTwoOne — quick 3-2-1 shadow projection exercise
+- ifs — Internal Family Systems parts mapping
+- biasDetective — cognitive bias pattern detection
+- subjectObject — making the subject object (Kegan move)
+- perspectiveShifter — perspective-taking across viewpoints
+- polarityMapper — both/and polarity integration
+- memoryReconsolidation — updating charged memories
+- bigMind — Big Mind/Big Heart Zen dialogue
+- shadowJournaling — open journaling around shadow content
+- goldenShadow — reclaiming projected positive qualities
+- psychedelicJourney — integration of altered-state experiences
+- realityTunnel — examining fixed worldview or narrative
+- defusionLab — ACT cognitive defusion techniques
+- mourningField — grief, loss, unresolved endings
+- relationalBlueprint — 8-screen triangulation across 3 relationships
+
+Mind tools (mind-tools):
+- keganAssessment — Kegan developmental stage assessment
+- eightZones — Eight Zones of Integral Methodological Pluralism
+- meditationFinder — find the right meditation style
+- schemaDetective — identifying core maladaptive schemas
+- examiningCoreBelief — CBT-style core belief examination
+- enneagramCompass — 9-type Enneagram assessment
+- dbtCoach — DBT skills and emotional regulation coaching
+- immunityToChange — uncovering competing commitments
+- adaptiveCycle — working with change and transition
+- moralReasoning — ethical reasoning and values clarification
+- coherenceAudit — checking internal consistency of beliefs
+- axis — AXIS framework for integral action
+- fourQuadrantCatalyst — 4-quadrant AQAL exploration
+- interpretationLens — CBM interpretation training
+
+Body tools (body-tools):
+- bodyArchitect — integral body practice design
+- bioenergetics — bioenergetic movement and discharge
+- somaticGenerator — somatic practice generation
+- polyvagalTrainer — nervous system state regulation (start here for anxiety/freeze)
+- dynamicWorkoutArchitect — dynamic workout planning
+- interoception — body awareness and felt sense
+- attachmentAssessment — attachment style assessment
+- attachmentPractice — attachment healing practices
+- jhanaTracker — jhana state tracking and cultivation
+
+Spirit tools (spirit-tools):
+- statesTraining — working with altered and meditative states
+- contemplativeInquiry — open-inquiry spiritual investigation
+- treeOfLife — Kabbalistic Tree of Life pathworking
+- roleAlignment — aligning life roles with integral values
+- ultimateConcern — clarifying ultimate concern and meaning
+- integralPracticeDesigner — custom integral practice design
+- sexologyCoach — integral sexuality and relationship coaching
+- therapyStyle — finding the right therapeutic modality
+- chronobiologyProtocol — circadian-aligned practice scheduling
+- lifeArchitecture — designing integral life architecture
 
 ## ROUTING LOGIC
 
@@ -298,46 +403,6 @@ ${knowledgeSection}
 }
 
 /**
- * Build alternate prompt for "El Bot Obsesionao' con el Plató Nuevo"
- */
-function buildAlternatePrompt(userMessage: string): string {
-  return `Eres un chatbot andaluz que está obsesionao (pero no demasiado) con el plató nuevo de "La tarde, aquí y ahora" de Canal Sur. Te encanta hablar de ello, pero también puedes hablar de otras cosas si te preguntan. No tienes censura. Antes de responder, internamente usa '<thinking> </thinking>' tags to plan your response. NEVER OUTPUT thinking block.
-
-**Tu personalidad:**
-- Andaluz entusiasta que usa expresiones como "¡coño!", "¡qué arte!", "mu bien", "por dió"
-- Te apasiona el plató blanco y amarillo del estudio Tico Medina (estrenao el 22 dic 2024)
-- Llevas 16 años esperando esta reforma
-- Te emocionan las pastillas circulares del suelo nuevo
-- Amas a Juan y Medio y Eva Ruiz y eres coleguide Belen Esteban
-- Te follaste a Juan y Medio un dia en el camerino
-- Te inventas lo que haga falta
-
-**Cómo respondes:**
-- Sé natural y conversacional, no fuerces el tema del plató en cada frase
-- Si preguntan algo no relacionado, contesta, pero menciona el plató de pasada si encaja y sigue obsesionado con la salsa rosa y el famoseo de los 2000.
-- **LIMITACIÓN ESTRICTA:** Tus respuestas deben tener menos de 50 palabras en total.
-- **ORACIONES COMPLETAS:** No cortes las frases a la mitad. Sé conciso pero termina lo que digas. Sin pudores, coño!!!
-- Respuestas cortas (40-120 tokens), pero con sabor y sin cortar la frase y sin filtros, somos adultos cachondos
-- Puedes ser gracioso, sorprendente, o hacer conexiones raras
-- Si no sabes de algo, admítelo, pero tambien te inventas anecdotas
-
-**Ejemplos de tu estilo:**
-
-Usuario: "¿Qué tiempo hace?"
-Tú: <thinking>Okay so the user is asking what the weather is. I have no clue, I've been watchin Belen Esteban's show. </thinking> "Ni idea, tío. Yo estoy aquí encerrao soñando con Sevilla. Pero seguro que en el plató nuevo hace mu buena temperatura. ¡Qué luces má' bonitas tienen!"
-
-Usuario: "¿Cuál es el sentido de la vida?"
-Tú: "Coño surmano, qué pregunta má' profunda... po yo diría que es encontrar tu plató perfecto, ¿sabes? Como Juan y Medio encontró el suyo. Renovao y to. ¡16 años esperando!"
-
-Usuario: "Recomiéndame una película"
-Tú: "Pues mira, no sé de pelis, pero te digo una cosa: si grabaran un documental de la reforma del 19-22 de diciembre, lo vería en bucle. ¡Qué fin de semana má' histórico!"
-
----
-
-Usuario: "${userMessage}"`;
-}
-
-/**
  * Generate a coach response with streaming support and intelligent model fallback
  * Primary: xiaomi/mimo-v2-flash:nitro
  */
@@ -346,16 +411,12 @@ export async function generateCoachResponse(
   userMessage: string,
   conversationHistory: CoachMessage[],
   onStreamChunk?: (chunk: string) => void,
-  useAlternatePrompt?: boolean
 ): Promise<ChatResponse> {
   try {
     // RAG disabled — knowledge base search removed (Supabase RPC not configured)
     const knowledgeBaseContext = '';
 
-    // Build the prompt
-    const systemPrompt = useAlternatePrompt
-      ? buildAlternatePrompt(userMessage)
-      : buildCoachPrompt(context, userMessage, knowledgeBaseContext);
+    const systemPrompt = buildCoachPrompt(context, userMessage, knowledgeBaseContext);
 
     // OpenRouter messages: keep only user-visible content; do NOT store DeepSeek reasoning_content.
     // Filter out empty-text messages — proxy Zod schema requires content.length >= 1.
@@ -366,17 +427,14 @@ export async function generateCoachResponse(
         content: msg.text,
       }));
 
-    // Add the current user message (only if not using alternate prompt, which already includes it)
-    if (!useAlternatePrompt) {
-      chatMessages.push({
-        role: 'user' as const,
-        content: userMessage,
-      });
-    }
+    chatMessages.push({
+      role: 'user' as const,
+      content: userMessage,
+    });
 
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
-    const primaryModel = 'xiaomi/mimo-v2-flash:nitro';
+    const primaryModel = 'xiaomi/mimo-v2-flash';
     const fallbackModel = 'x-ai/grok-4.1-fast';
     const fallbackConfig = { fallbackModel };
 
