@@ -4,7 +4,7 @@ import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { Practice } from '../../types.ts';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
-import { 
+import {
   ChronolithIcon,
   VectorGateIcon,
   EngramArchiveIcon,
@@ -38,8 +38,8 @@ const MindToolCard = ({ icon, title, description, onStart }: { icon: React.React
         <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 font-serif leading-tight">{title}</h2>
       </div>
       <p className="text-slate-400 mb-6 flex-grow text-sm sm:text-base leading-relaxed group-hover:text-slate-300 transition-colors">{description}</p>
-      <button 
-        onClick={onStart} 
+      <button
+        onClick={onStart}
         className="group/btn relative overflow-hidden bg-slate-800 hover:bg-teal-900/40 text-teal-100 px-5 py-2.5 rounded-lg font-medium transition-all duration-300 text-sm self-start border border-teal-500/20 hover:border-teal-400/40 flex items-center gap-2 shadow-sm"
       >
         <span className="relative z-10 flex items-center gap-2">
@@ -71,7 +71,8 @@ export default function MindToolsTab({
   setActiveWizard,
   practiceStack = [],
 }: MindToolsTabProps) {
-  const [showAdvancedTools, setShowAdvancedTools] = useState(false);
+  const [showStructuralArchive, setShowStructuralArchive] = useState(false);
+  const [showCognitiveArchive, setShowCognitiveArchive] = useState(false);
   const [showCrisisTools, setShowCrisisTools] = useState(false);
 
   return (
@@ -96,6 +97,7 @@ export default function MindToolsTab({
 
         <SectionDivider />
 
+        {/* Featured — Start Here */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <MindToolCard
             icon={<ChronolithIcon size={28} />}
@@ -116,52 +118,36 @@ export default function MindToolsTab({
             onStart={() => setActiveWizard('enneagram-compass')}
           />
           <MindToolCard
-            icon={<EngramArchiveIcon size={28} />}
-            title="Daily Integration Check-in"
-            description="Close the insight-to-action loop. What did you notice? What did you enact? Audit your daily application of developmental insights."
-            onStart={() => setActiveWizard('daily-checkin')}
-          />
-          <MindToolCard
-            icon={<FocusApertureIcon size={28} />}
-            title="Interpretation Lens (CBM-I)"
-            description="Condition your mind toward growth-oriented interpretations. Systematic training to favor developmental possibilities over habitual threat responses."
-            onStart={() => setActiveWizard('cbm-interpretation-lens')}
-          />
-          <MindToolCard
-            icon={<DefusionPrismIcon size={28} />}
-            title="Defusion Lab"
-            description="Change your relationship with sticky thoughts using ACT-based defusion experiments. Move from 'I am this thought' to 'I am having this thought'."
-            onStart={() => setActiveWizard('defusion-lab')}
-          />
-          <MindToolCard
-            icon={<DecisionForkIcon size={28} />}
-            title="Decision Wizard"
-            description="Navigate complex life decisions through structured, friction-reducing reflection. AI-guided analysis of values, trade-offs, and systemic impact."
-            onStart={() => setActiveWizard('decision-wizard')}
+            icon={<StackArchitectIcon size={28} />}
+            title="Practice Designer"
+            description="Architect a balanced, cross-quadrant evolutionary regimen. The capstone tool — once you know yourself, design the practice that develops you."
+            onStart={() => setActiveWizard('integral-practice-designer')}
           />
         </div>
 
-        {/* Rapid Tools & Extended Diagnostics */}
+        <SectionDivider />
+
+        {/* Structural Diagnostics */}
         <section className="space-y-6 pt-4">
-           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2 font-serif">
-              Rapid Cognitive Interventions
-            </h2>
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-slate-100 font-serif">Structural Diagnostics</h2>
+              <p className="text-xs text-slate-500 mt-1">OS-level tools that excavate identity, schema, and developmental structure.</p>
+            </div>
             <button
-              onClick={() => setShowAdvancedTools(!showAdvancedTools)}
+              onClick={() => setShowStructuralArchive(!showStructuralArchive)}
               className="text-xs font-mono text-teal-500 hover:text-teal-400 transition-colors uppercase tracking-widest flex items-center gap-2"
             >
-              {showAdvancedTools ? 'Hide Archive' : 'Open Archive (10)'}
-              {showAdvancedTools ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              {showStructuralArchive ? 'Hide Archive' : 'Open Archive (5)'}
+              {showStructuralArchive ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
-              { id: 'ps', title: 'Perspective Shifter', desc: 'Adopt 1st, 2nd, and 3rd person conceptual views.', icon: <AOSArrowIcon size={20} /> },
-              { id: 'pm', title: 'Polarity Mapper', desc: 'Map and manage complex both/and tensions.', icon: <PolarityScaleIcon size={20} /> },
-              { id: 'so', title: 'Subject-Object Move', desc: 'Hold unconscious patterns as objects of awareness.', icon: <ConsciousNodeIcon size={20} /> },
-              { id: 'biasfinder', title: 'Bias Finder', desc: 'Identify cognitive biases actively distorting your thought.', icon: <InquiryVortexIcon size={20} /> },
+              { id: 'so', title: 'Object of Awareness', desc: 'Hold unconscious patterns as objects — shift what runs you from subject to seen.', icon: <ConsciousNodeIcon size={20} /> },
+              { id: 'examining-core-belief', title: 'Core Belief Inquiry', desc: 'Deep dive into limiting beliefs using CBT. Surface and restructure the assumptions underneath behavior.', icon: <InquiryVortexIcon size={20} /> },
+              { id: 'moral-reasoning', title: 'Moral Reasoning', desc: 'Reveal the underlying moral reasoning structure driving your ethical choices.', icon: <DharmaLotusIcon size={20} /> },
             ].map(tool => (
               <button
                 key={tool.id}
@@ -180,26 +166,21 @@ export default function MindToolsTab({
             ))}
           </div>
 
-          {showAdvancedTools && (
+          {showStructuralArchive && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in pt-2">
               {[
                 { id: 'role-alignment', title: 'Role Alignment', desc: 'Audit functional roles against deeper values.' },
-                { id: 'eight-zones', title: '8 Zones of Knowing', desc: 'Integral methodological pluralism application.' },
                 { id: 'adaptive-cycle', title: 'Adaptive Cycle', desc: 'Map systemic phases of growth or release.' },
-                { id: 'moral-reasoning', title: 'Moral Reasoning', desc: 'Reveal underlying moral reasoning structure.' },
-                { id: 'reality-tunnel', title: 'Reality Tunnel', desc: 'Hold epistemic beliefs as models, not truths.' },
-                { id: 'bias', title: 'Bias Detective', desc: 'Diagnose bias in specific suboptimal decisions.' },
-                { id: 'examining-core-belief', title: 'Core Belief Inquiry', desc: 'Deep dive into limiting beliefs using CBT.' },
-                { id: '4-quadrant-catalyst', title: '4-Quadrant Catalyst', desc: 'Explore challenges across four dimensions.' },
-                { id: 'epistemic-crucible', title: 'Epistemic Crucible', desc: 'Stress-test a factual belief through evidence audit and steelman. Produces an insight ready for 4-Quadrant Catalyst.' },
-                { id: 'cobi4s', title: 'CoBi4s Database', desc: 'Interactive referential guide to biases.', url: 'https://burunndng.github.io/CoBi4s/' },
+                { id: 'eight-zones', title: '8 Zones of Knowing', desc: 'Integral methodological pluralism application.' },
+                { id: '4-quadrant-catalyst', title: '4-Quadrant Catalyst', desc: 'Explore challenges across all four AQAL dimensions.' },
+                { id: 'coherence-audit', title: 'Coherence Audit', desc: 'Stress-test espoused values against operative behaviors.' },
               ].map(tool => (
                 <button
                   key={tool.id}
-                  onClick={() => tool.url ? window.open(tool.url, '_blank') : setActiveWizard(tool.id)}
+                  onClick={() => setActiveWizard(tool.id)}
                   className="group p-4 bg-slate-900/20 border border-slate-800/60 rounded-xl text-left hover:border-teal-900/40 transition-all duration-300 hover:bg-slate-900/40"
                 >
-                   <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center justify-between mb-1">
                     <h4 className="font-medium text-slate-400 group-hover:text-teal-400/80 transition-colors">{tool.title}</h4>
                     <ArrowRight size={12} className="text-slate-700 group-hover:text-teal-900 transition-all" />
                   </div>
@@ -212,42 +193,85 @@ export default function MindToolsTab({
 
         <SectionDivider />
 
-        {/* Systemic Architecture */}
+        {/* Cognitive Tools */}
         <section className="space-y-6">
-          <h2 className="text-2xl font-bold text-slate-100 font-serif">Systemic Architecture</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div
-              className="p-6 rounded-xl border border-slate-800 bg-slate-900/40 hover:border-teal-500/30 group cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-teal-950/20"
-              onClick={() => setActiveWizard('integral-practice-designer')}
-            >
-              <div className="text-teal-500/60 group-hover:text-teal-400 transition-colors mb-4">
-                <StackArchitectIcon size={24} />
-              </div>
-              <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-400 transition-colors mb-2">Practice Designer</h4>
-              <p className="text-xs text-slate-500 leading-relaxed group-hover:text-slate-400 transition-colors">Architect a balanced, cross-quadrant evolutionary regimen.</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-slate-100 font-serif">Cognitive Tools</h2>
+              <p className="text-xs text-slate-500 mt-1">Faster, targeted interventions for perspective, bias, and interpretive flexibility.</p>
             </div>
+            <button
+              onClick={() => setShowCognitiveArchive(!showCognitiveArchive)}
+              className="text-xs font-mono text-teal-500 hover:text-teal-400 transition-colors uppercase tracking-widest flex items-center gap-2"
+            >
+              {showCognitiveArchive ? 'Hide Archive' : 'Open Archive (6)'}
+              {showCognitiveArchive ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+          </div>
 
-            <div
-              className="p-6 rounded-xl border border-slate-800 bg-slate-900/40 hover:border-teal-500/30 group cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-teal-950/20"
-              onClick={() => setActiveWizard('coherence-audit')}
-            >
-              <div className="text-teal-500/60 group-hover:text-teal-300 transition-colors mb-4">
-                <DharmaLotusIcon size={24} />
-              </div>
-              <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-300 transition-colors mb-2">Coherence Audit</h4>
-              <p className="text-xs text-slate-500 leading-relaxed group-hover:text-slate-400 transition-colors">Stress-test espoused values against operative behaviors.</p>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { id: 'ps', title: 'Perspective Shifter', desc: 'Adopt 1st, 2nd, and 3rd person conceptual views.', icon: <AOSArrowIcon size={20} /> },
+              { id: 'pm', title: 'Polarity Mapper', desc: 'Map and manage complex both/and tensions.', icon: <PolarityScaleIcon size={20} /> },
+              { id: 'biasfinder', title: 'Bias Finder', desc: 'Identify cognitive biases actively distorting your thought.', icon: <InquiryVortexIcon size={20} /> },
+              { id: 'defusion-lab', title: 'Defusion Lab', desc: "Change your relationship with sticky thoughts. Move from 'I am this thought' to 'I notice this thought'.", icon: <DefusionPrismIcon size={20} /> },
+            ].map(tool => (
+              <button
+                key={tool.id}
+                onClick={() => setActiveWizard(tool.id)}
+                className="group p-5 bg-slate-900/40 border border-slate-800 rounded-xl text-left hover:border-teal-500/30 transition-all duration-300 hover:bg-slate-900/60 flex flex-col h-full"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <div className="text-teal-500/70 group-hover:text-teal-400 transition-colors">
+                    {tool.icon}
+                  </div>
+                  <ArrowRight size={14} className="text-slate-600 group-hover:text-teal-500 group-hover:translate-x-1 transition-all" />
+                </div>
+                <h4 className="font-semibold text-slate-200 group-hover:text-teal-300 transition-colors mb-2">{tool.title}</h4>
+                <p className="text-xs text-slate-500 leading-relaxed group-hover:text-slate-400 transition-colors">{tool.desc}</p>
+              </button>
+            ))}
+          </div>
 
-            <div
-              className="p-6 rounded-xl border border-slate-800 bg-slate-900/40 hover:border-teal-500/30 group cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-teal-950/20"
-              onClick={() => setActiveWizard('life-arch')}
-            >
-              <div className="text-teal-500/60 group-hover:text-teal-200 transition-colors mb-4">
-                <PhaseWheelIcon size={24} />
-              </div>
-              <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-200 transition-colors mb-2">Life Architecture</h4>
-              <p className="text-xs text-slate-500 leading-relaxed group-hover:text-slate-400 transition-colors">Audit the environmental containers dictating your state.</p>
+          {showCognitiveArchive && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in pt-2">
+              {[
+                { id: 'decision-wizard', title: 'Decision Wizard', desc: 'Navigate complex life decisions through structured, friction-reducing reflection.' },
+                { id: 'cbm-interpretation-lens', title: 'Interpretation Lens (CBM-I)', desc: 'Condition your mind toward growth-oriented interpretations over habitual threat responses.' },
+                { id: 'reality-tunnel', title: 'Reality Tunnel', desc: 'Hold epistemic beliefs as models, not truths.' },
+                { id: 'bias', title: 'Bias Detective', desc: 'Diagnose bias in specific suboptimal decisions.' },
+                { id: 'epistemic-crucible', title: 'Epistemic Crucible', desc: 'Stress-test a factual belief through evidence audit and steelman.' },
+                { id: 'cobi4s', title: 'CoBi4s Database', desc: 'Interactive referential guide to biases.', url: 'https://burunndng.github.io/CoBi4s/' },
+              ].map(tool => (
+                <button
+                  key={tool.id}
+                  onClick={() => tool.url ? window.open(tool.url, '_blank') : setActiveWizard(tool.id)}
+                  className="group p-4 bg-slate-900/20 border border-slate-800/60 rounded-xl text-left hover:border-teal-900/40 transition-all duration-300 hover:bg-slate-900/40"
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <h4 className="font-medium text-slate-400 group-hover:text-teal-400/80 transition-colors">{tool.title}</h4>
+                    <ArrowRight size={12} className="text-slate-700 group-hover:text-teal-900 transition-all" />
+                  </div>
+                  <p className="text-[11px] text-slate-600 leading-relaxed group-hover:text-slate-500 transition-colors">{tool.desc}</p>
+                </button>
+              ))}
             </div>
+          )}
+        </section>
+
+        <SectionDivider />
+
+        {/* Life Architecture — standalone */}
+        <section className="space-y-4">
+          <div
+            className="p-6 rounded-xl border border-slate-800 bg-slate-900/40 hover:border-teal-500/30 group cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-teal-950/20 max-w-sm"
+            onClick={() => setActiveWizard('life-arch')}
+          >
+            <div className="text-teal-500/60 group-hover:text-teal-200 transition-colors mb-4">
+              <PhaseWheelIcon size={24} />
+            </div>
+            <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-200 transition-colors mb-2">Life Architecture</h4>
+            <p className="text-xs text-slate-500 leading-relaxed group-hover:text-slate-400 transition-colors">Audit the environmental containers dictating your state.</p>
           </div>
         </section>
 
