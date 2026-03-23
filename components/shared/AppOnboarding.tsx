@@ -16,7 +16,8 @@ import {
 
 const ONBOARDING_KEY = 'aura-has-onboarded';
 
-// Update this URL once the showcase video is hosted (YouTube, Vimeo, or direct MP4)
+// Video URL — rendered at /home/trip/Videos/auraos-video/out/auraos-showcase.mp4 (14.2 MB)
+// TODO: Host video on CDN/cloud storage and update URL
 const SHOWCASE_VIDEO_URL: string = '';
 const INTAKE_MCQ_KEY = 'aura-intake-mcq';
 
