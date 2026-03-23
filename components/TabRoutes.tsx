@@ -21,7 +21,6 @@ const PracticeHubTab = lazy(() => import('./tabs/PracticeHubTab.tsx'));
 const StackTab = lazy(() => import('./tabs/StackTab.tsx'));
 const BrowseTab = lazy(() => import('./tabs/BrowseTab.tsx'));
 const TrackerTab = lazy(() => import('./tabs/TrackerTab.tsx'));
-const StreaksTab = lazy(() => import('./tabs/StreaksTab.tsx'));
 const InsightsHubTab = lazy(() => import('./tabs/InsightsHubTab.tsx'));
 const RecommendationsTab = lazy(() => import('./tabs/RecommendationsTab.tsx'));
 const AqalTab = lazy(() => import('./tabs/AqalTab.tsx'));
@@ -249,13 +248,11 @@ export default function TabRoutes() {
     case 'practice-hub':
       return <PracticeHubTab setActiveTab={setActiveTab} />;
     case 'stack':
-      return <StackTab practiceStack={practiceStack} removeFromStack={removeFromStack} practiceNotes={practiceNotes} updatePracticeNote={updatePracticeNote} openCustomPracticeModal={openCustomPracticeModal} openGuidedPracticeGenerator={openGuidedPracticeGenerator} starterStacks={starterStacks} applyStarterStack={applyStarterStack} />;
+      return <StackTab practiceStack={practiceStack} removeFromStack={removeFromStack} practiceNotes={practiceNotes} updatePracticeNote={updatePracticeNote} openCustomPracticeModal={openCustomPracticeModal} openGuidedPracticeGenerator={openGuidedPracticeGenerator} starterStacks={starterStacks} applyStarterStack={applyStarterStack} completionHistory={completionHistory} findModuleKey={findModuleKey} />;
     case 'browse':
       return <BrowseTab practiceStack={practiceStack} addToStack={addToStack} onExplainClick={handleExplainPractice} onPersonalizeClick={setCustomizationModalPractice} highlightPracticeId={highlightPracticeId} linkedInsightId={linkedInsightIdForBrowse} markInsightAsAddressedByPractice={markInsightAsAddressedByPractice} attachmentAssessment={attachmentAssessmentHistory.length > 0 ? attachmentAssessmentHistory[attachmentAssessmentHistory.length - 1] : undefined} onLaunchWizard={setActiveWizardAndLink} />;
     case 'tracker':
       return <TrackerTab practiceStack={practiceStack} completedPractices={completedToday} togglePracticeCompletion={togglePracticeCompletion} dailyNotes={dailyNotes} updateDailyNote={updateDailyNote} findModuleKey={findModuleKey} />;
-    case 'streaks':
-      return <StreaksTab practiceStack={practiceStack} completionHistory={completionHistory} findModuleKey={findModuleKey} />;
     case 'insights-hub':
       return <InsightsHubTab setActiveTab={setActiveTab} />;
     case 'my-insights':

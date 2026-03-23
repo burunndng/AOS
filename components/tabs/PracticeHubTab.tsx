@@ -3,7 +3,6 @@ import { ActiveTab } from '../../types.ts';
 import {
     SquaredCircleIcon,
     TriquetraIcon,
-    SolarWheelIcon,
     CompassRoseIcon,
 } from '../shared/SacredNavIcons';
 
@@ -27,14 +26,6 @@ const practiceItems = [
         Icon: TriquetraIcon,
         color: 'from-emerald-950 to-teal-900',
         glowColor: 'rgba(20, 184, 166, 0.3)',
-    },
-    {
-        id: 'streaks',
-        label: 'Streaks',
-        description: 'View your consistency and momentum',
-        Icon: SolarWheelIcon,
-        color: 'from-amber-950 to-orange-900',
-        glowColor: 'rgba(245, 158, 11, 0.3)',
     },
     {
         id: 'browse',

@@ -94,7 +94,6 @@ export type ActiveTab =
   | 'stack'
   | 'browse'
   | 'tracker'
-  | 'streaks'
   | 'tools'
   | 'tool-guide'
   | 'insights-hub'

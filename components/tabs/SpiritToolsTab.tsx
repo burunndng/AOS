@@ -151,36 +151,42 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           <p className="text-sm sm:text-base text-slate-300 mt-2 pl-4 max-w-2xl leading-relaxed">Contemplative practices for deepening meditation, concentration, and spiritual insight.</p>
         </motion.header>
 
-        {/* ── GROUP 1: The Map ── */}
+        {/* ── FEATURED ── */}
+        <motion.section variants={cardVariants}>
+          <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-5" variants={staggerContainer}>
+            <SpiritToolCard
+              icon={<SenseMandalaIcon size={24} />}
+              title="Meditation Practice Finder"
+              description="Not sure which meditation practice is right for you? Take our comprehensive assessment to discover personalized recommendations from 12 major meditation traditions."
+              onStart={() => setActiveWizard('meditation')}
+              cta="Find Your Practice"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<AOSBrainIcon size={24} />}
+              title="Contemplative Inquiry"
+              description="Explore the deepest questions through sustained open inquiry and phenomenological reporting."
+              onStart={() => setActiveWizard('contemplative-inquiry')}
+              cta="Start Session"
+              reduceMotion={reduceMotion}
+            />
+          </motion.div>
+        </motion.section>
+
+        {/* ── THE PRACTICE ── */}
         <motion.section variants={cardVariants}>
           <div className="border-t border-amber-900/40 pt-8 mb-1">
-            <h2 className="font-light tracking-widest uppercase text-sm text-amber-400/70">The Map</h2>
+            <h2 className="font-light tracking-widest uppercase text-sm text-amber-400/70">The Practice</h2>
           </div>
-          <p className="text-xs text-slate-400 mb-6">Understand the territory of consciousness before you enter it</p>
+          <p className="text-xs text-slate-400 mb-6">Enter the territory through direct and sustained cultivation</p>
 
           <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-5" variants={staggerContainer}>
             <SpiritToolCard
-              icon={<WorldEngineIcon size={24} />}
-              title="Interactive Consciousness Graph"
-              description="Compare Timothy Leary's 8 Circuits of Consciousness with Ken Wilber's Integral Theory in an interactive, visual exploration. Understand the crucial distinction between states and stages."
-              onStart={() => setActiveWizard('consciousness-graph')}
-              cta="Explore the Graph"
-              reduceMotion={reduceMotion}
-            />
-            <SpiritToolCard
-              icon={<MerkabaIcon size={24} />}
-              title="Advaita Master Coach"
-              description="Engage directly with the teachings of Advaita Vedanta through an AI transmission. Explore the nature of the Self, the dissolution of the seeker, and recognition of what you already are."
-              onStart={() => setActiveWizard('advaita')}
-              cta="Begin Inquiry"
-              reduceMotion={reduceMotion}
-            />
-            <SpiritToolCard
-              icon={<TwinPillarsIcon size={24} />}
-              title="Tree of Life Coaching"
-              description="Engage with archetypal coaching through the 11 Sephirot of the Kabbalistic Tree of Life. Choose the Sephira that resonates with your current question and receive guided coaching rooted in its symbolic wisdom."
-              onStart={() => setActiveWizard('tree-of-life')}
-              cta="Begin Coaching"
+              icon={<AOSClockIcon size={24} />}
+              title="States Training"
+              description="Access and stabilize altered states of consciousness through structured practice sequences."
+              onStart={() => setActiveWizard('states-training')}
+              cta="Start Session"
               reduceMotion={reduceMotion}
             />
             <SpiritToolCard
@@ -192,6 +198,22 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               reduceMotion={reduceMotion}
             />
             <SpiritToolCard
+              icon={<TwinPillarsIcon size={24} />}
+              title="Tree of Life Coaching"
+              description="Engage with archetypal coaching through the 11 Sephirot of the Kabbalistic Tree of Life. Choose the Sephira that resonates with your current question and receive guided coaching rooted in its symbolic wisdom."
+              onStart={() => setActiveWizard('tree-of-life')}
+              cta="Begin Coaching"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<MerkabaIcon size={24} />}
+              title="Advaita Master Coach"
+              description="Engage directly with the teachings of Advaita Vedanta through an AI transmission. Explore the nature of the Self, the dissolution of the seeker, and recognition of what you already are."
+              onStart={() => setActiveWizard('advaita')}
+              cta="Begin Inquiry"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
               icon={<AOSConfirmIcon size={24} />}
               title="4-Quadrant Catalyst"
               description="Anchor an abstract insight into the four corners of reality with micro-actions and structural edits."
@@ -200,7 +222,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               reduceMotion={reduceMotion}
             />
 
-            {/* Big Mind history — spans full width inside the group 1 grid */}
+            {/* Big Mind history — spans full width */}
             <AnimatePresence>
               {historyBigMind && historyBigMind.length > 0 && (
                 <motion.div
@@ -249,20 +271,20 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </motion.div>
         </motion.section>
 
-        {/* ── GROUP 2: The Practice ── */}
+        {/* ── THE MAP ── */}
         <motion.section variants={cardVariants}>
-          <div className="border-t-2 border-amber-600/50 pt-8 mb-1">
-            <h2 className="text-2xl font-semibold tracking-wide text-amber-300 font-serif">The Practice</h2>
+          <div className="border-t border-amber-900/40 pt-8 mb-1">
+            <h2 className="font-light tracking-widest uppercase text-sm text-amber-400/70">The Map</h2>
           </div>
-          <p className="text-xs text-slate-400 mb-6">Enter the territory through direct and sustained cultivation</p>
+          <p className="text-xs text-slate-400 mb-6">Understand the territory of consciousness before you enter it</p>
 
           <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-5" variants={staggerContainer}>
             <SpiritToolCard
-              icon={<SenseMandalaIcon size={24} />}
-              title="Meditation Practice Finder"
-              description="Not sure which meditation practice is right for you? Take our comprehensive assessment to discover personalized recommendations from 12 major meditation traditions."
-              onStart={() => setActiveWizard('meditation')}
-              cta="Find Your Practice"
+              icon={<WorldEngineIcon size={24} />}
+              title="Interactive Consciousness Graph"
+              description="Compare Timothy Leary's 8 Circuits of Consciousness with Ken Wilber's Integral Theory in an interactive, visual exploration. Understand the crucial distinction between states and stages."
+              onStart={() => setActiveWizard('consciousness-graph')}
+              cta="Explore the Graph"
               reduceMotion={reduceMotion}
             />
             <SpiritToolCard
@@ -271,22 +293,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               description="An instructional guide to understanding and working with concentration states and jhana practice. Learn about the eight jhanas, the five factors of absorption, and how to stabilize these states."
               onStart={() => setActiveWizard('jhana')}
               cta="Open Jhana Guide"
-              reduceMotion={reduceMotion}
-            />
-            <SpiritToolCard
-              icon={<AOSClockIcon size={24} />}
-              title="States Training"
-              description="Access and stabilize altered states of consciousness through structured practice sequences."
-              onStart={() => setActiveWizard('states-training')}
-              cta="Start Session"
-              reduceMotion={reduceMotion}
-            />
-            <SpiritToolCard
-              icon={<AOSBrainIcon size={24} />}
-              title="Contemplative Inquiry"
-              description="Explore the deepest questions through sustained open inquiry and phenomenological reporting."
-              onStart={() => setActiveWizard('contemplative-inquiry')}
-              cta="Start Session"
               reduceMotion={reduceMotion}
             />
             <SpiritToolCard
@@ -300,14 +306,14 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </motion.div>
         </motion.section>
 
-        {/* ── GROUP 3: The Edge ── */}
+        {/* ── THE EDGE ── */}
         <motion.section variants={cardVariants}>
-          <div className="mt-16 mb-1">
-            <h2 className="font-light italic text-xl text-amber-200/80 font-serif">The Edge</h2>
+          <div className="border-t border-amber-900/40 pt-8 mb-1">
+            <h2 className="font-light tracking-widest uppercase text-sm text-amber-400/70">The Edge</h2>
           </div>
           <p className="text-xs text-slate-400 mb-6">Approach the limits of self and meaning</p>
 
-          <div className="max-w-xl mx-auto space-y-4">
+          <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-5" variants={staggerContainer}>
             <SpiritToolCard
               icon={<AOSArrowIcon size={24} className="rotate-[-90deg]" />}
               title="Ultimate Concern"
@@ -324,7 +330,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               cta="Begin"
               reduceMotion={reduceMotion}
             />
-          </div>
+          </motion.div>
         </motion.section>
 
       </motion.div>
