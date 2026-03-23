@@ -1,7 +1,9 @@
 
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 // FIX: Correct import React, { useState } from 'react';
 import { AllPractice, ModuleKey, Practice, StarterStack } from '../../types.ts';
+
+const PracticeFrequencyHeatmap = lazy(() => import('../visualizations/PracticeFrequencyHeatmap.tsx'));
 import { modules, practices as corePractices } from '../../constants.ts';
 import { X, GripVertical, Edit2, Save, Plus, CheckCircle2, Trash2, MessageSquare, CheckCircle } from 'lucide-react';
 import { AlgorithmIcon, VoidBloomIcon } from '../visualizations/SacredGeometryIcons';
@@ -106,6 +108,36 @@ const StackItem: React.FC<StackItemProps> = ({ practice, moduleKey, onRemove, no
 };
 
 
+// Copied from StreaksTab — calculates current and longest streaks from a list of date strings
+const calculateStreaks = (dates: string[]): { current: number; longest: number } => {
+  if (!dates || dates.length === 0) return { current: 0, longest: 0 };
+  const sortedDates = [...new Set(dates)].map(d => {
+    const date = new Date(d);
+    date.setHours(0, 0, 0, 0);
+    return date;
+  }).sort((a, b) => b.getTime() - a.getTime());
+  if (sortedDates.length === 0) return { current: 0, longest: 0 };
+  let longestStreak = 1;
+  let currentLongestRun = 1;
+  for (let i = 1; i < sortedDates.length; i++) {
+    const diff = (sortedDates[i - 1].getTime() - sortedDates[i].getTime()) / (1000 * 3600 * 24);
+    if (diff === 1) { currentLongestRun++; } else if (diff > 1) { currentLongestRun = 1; }
+    if (currentLongestRun > longestStreak) longestStreak = currentLongestRun;
+  }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const yesterday = new Date(); yesterday.setDate(today.getDate() - 1); yesterday.setHours(0, 0, 0, 0);
+  const mostRecent = sortedDates[0];
+  let currentStreak = 0;
+  if (mostRecent.getTime() === today.getTime() || mostRecent.getTime() === yesterday.getTime()) {
+    let expected = new Date(mostRecent); expected.setHours(0, 0, 0, 0);
+    for (const date of sortedDates) {
+      if (date.getTime() === expected.getTime()) { currentStreak++; expected.setDate(expected.getDate() - 1); } else break;
+    }
+    if (currentStreak === 1 && mostRecent.getTime() !== today.getTime()) currentStreak = 0;
+  }
+  return { current: currentStreak, longest: longestStreak };
+};
+
 interface StackTabProps {
   practiceStack: AllPractice[];
   removeFromStack: (practiceId: string) => void;
@@ -115,9 +147,12 @@ interface StackTabProps {
   openGuidedPracticeGenerator: () => void;
   starterStacks?: Record<string, StarterStack>;
   applyStarterStack?: (practiceIds: string[]) => void;
+  completionHistory?: Record<string, string[]>;
+  findModuleKey?: (practiceId: string) => ModuleKey;
 }
 
-export default function StackTab({ practiceStack, removeFromStack, practiceNotes, updatePracticeNote, openCustomPracticeModal, openGuidedPracticeGenerator, starterStacks = {}, applyStarterStack }: StackTabProps) {
+export default function StackTab({ practiceStack, removeFromStack, practiceNotes, updatePracticeNote, openCustomPracticeModal, openGuidedPracticeGenerator, starterStacks = {}, applyStarterStack, completionHistory = {}, findModuleKey: _findModuleKey }: StackTabProps) {
+  const [showHeatmap, setShowHeatmap] = useState(false);
 
   const findModuleKey = (practice: AllPractice): ModuleKey => {
     if ('isCustom' in practice && practice.isCustom) {
@@ -199,6 +234,45 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
             </button>
           </div>
         </div>
+      )}
+
+      {/* Consistency Section */}
+      {practiceStack.length > 0 && (
+        <section className="mt-8 pt-8 border-t border-slate-800">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-semibold uppercase tracking-widest text-slate-400">Consistency</h2>
+            <button
+              onClick={() => setShowHeatmap(true)}
+              className="text-xs text-slate-500 hover:text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-600 transition-colors"
+            >
+              View Heatmap
+            </button>
+          </div>
+          <div className="space-y-1">
+            {practiceStack.map(p => {
+              const dates = completionHistory[p.id] || [];
+              const { current, longest } = calculateStreaks(dates);
+              return (
+                <div key={p.id} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-slate-900/40 transition-colors">
+                  <span className="text-sm text-slate-300">{p.name}</span>
+                  <span className="text-xs text-slate-500 font-mono">{current} day · best: {longest}</span>
+                </div>
+              );
+            })}
+          </div>
+          {showHeatmap && (
+            <Suspense fallback={null}>
+              <PracticeFrequencyHeatmap
+                completionHistory={completionHistory}
+                findModuleKey={(id) => {
+                  const p = practiceStack.find(p => p.id === id);
+                  return p ? findModuleKey(p) : 'mind';
+                }}
+                onClose={() => setShowHeatmap(false)}
+              />
+            </Suspense>
+          )}
+        </section>
       )}
 
       {/* Starter Stacks Section */}
