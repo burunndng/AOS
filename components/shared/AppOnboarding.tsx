@@ -18,7 +18,7 @@ const ONBOARDING_KEY = 'aura-has-onboarded';
 
 // AuraOS Showcase Video — 60s @ 1920x1080, 30fps
 // Hosted on catbox.moe
-const SHOWCASE_VIDEO_URL: string = 'https://files.catbox.moe/bpeo13.mp4';
+const SHOWCASE_VIDEO_URL: string = 'https://files.catbox.moe/z9t72u.mp4';
 const INTAKE_MCQ_KEY = 'aura-intake-mcq';
 
 // Gateway wizards for the quadrant entry slide
