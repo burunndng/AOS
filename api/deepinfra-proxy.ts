@@ -13,6 +13,7 @@
  */
 
 import { VercelRequest, VercelResponse } from '@vercel/node';
+import { createClient } from '@supabase/supabase-js';
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const MAX_REQUESTS_PER_MINUTE = 30;
@@ -36,8 +37,11 @@ const ALLOWED_FORMATS = new Set(['mp3', 'wav', 'pcm', 'opus', 'flac']);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const origin = req.headers.origin || '';
-  const allowedOrigin = origin.endsWith('.vercel.app') || origin === 'https://auraos.space' ? origin : 'https://auraos.space';
-  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+  const ALLOWED_ORIGINS = new Set(['https://auraos.space']);
+  if (ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
@@ -46,6 +50,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const ip = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
   if (!checkRateLimit(ip)) return res.status(429).json({ error: 'Rate limit exceeded' });
+
+  // Require authenticated Supabase session
+  const authHeader = req.headers.authorization;
+  const userToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!userToken) return res.status(401).json({ error: 'Unauthorized' });
+  const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
+  if (supabaseUrl && anonKey) {
+    const { data: { user }, error: authErr } = await createClient(supabaseUrl, anonKey).auth.getUser(userToken);
+    if (authErr || !user) return res.status(401).json({ error: 'Unauthorized' });
+  }
 
   const apiKey = process.env.DEEPINFRA_API_KEY;
   if (!apiKey) return res.status(500).json({ error: 'Server configuration error: DEEPINFRA_API_KEY not set' });
@@ -116,7 +131,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError')
         return res.status(504).json({ error: 'Gateway Timeout' });
-      return res.status(500).json({ error: String(err) });
+      console.error('[deepinfra-proxy] TTS error:', err);
+      return res.status(500).json({ error: 'Internal Server Error' });
     } finally {
       clearTimeout(timeout);
     }
@@ -172,7 +188,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError')
         return res.status(504).json({ error: 'Gateway Timeout' });
-      return res.status(500).json({ error: String(err) });
+      console.error('[deepinfra-proxy] STT error:', err);
+      return res.status(500).json({ error: 'Internal Server Error' });
     } finally {
       clearTimeout(timeout);
     }

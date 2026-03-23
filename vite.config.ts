@@ -9,9 +9,9 @@ export default defineConfig(({ mode }) => {
   // Default to '/' for local dev and Vercel, use '/AOS/' for GitHub Pages
   const base = process.env.VITE_BASE_PATH || '/';
 
-  // Get API keys from environment variables (passed by GitHub Actions) or .env files
-  const geminiApiKey = process.env.GEMINI_API_KEY || env.GEMINI_API_KEY;
-  const openrouterApiKey = process.env.OPENROUTER_API_KEY || env.OPENROUTER_API_KEY;
+  // NOTE: API keys must NOT be loaded into the client bundle.
+  // GEMINI_API_KEY and OPENROUTER_API_KEY are server-side only (Vercel env vars).
+  // Do NOT assign them here or add them to the define block below.
 
   return {
     base,
@@ -139,10 +139,8 @@ export default defineConfig(({ mode }) => {
         }
       })
     ],
-    define: {
-      'process.env.API_KEY': JSON.stringify(geminiApiKey),
-      'process.env.GEMINI_API_KEY': JSON.stringify(geminiApiKey),
-    },
+    // SECURITY: No API keys injected into the client bundle.
+    // All AI calls go through server-side proxy functions in /api/.
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

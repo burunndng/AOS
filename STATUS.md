@@ -1,3 +1,18 @@
+## 2026-03-23 — Prompt Engineering Pilot: ExpertPrompting + SIF (IFS, ContemplativeInquiry, States Training, Golden Shadow)
+
+### Changed
+- **`services/ai/wizardPrompts.ts`** — Upgraded 3 persona strings: States Training (Brown/Wilber lineage, no motivational filler), Golden Shadow extraction (Hollis/Woodman, names defenses without interpretation), Golden Shadow analysis (clinical defense identification before reassurance).
+- **`components/wizards/ContemplativeInquiryWizard.tsx`** — Upgraded inline persona to Almaas/Gendlin/vipassana lineage with explicit style constraints. Added SIF strategy-anchoring block (PROBE/REFLECT/VALIDATE/REFRAME) before task instructions — CoT-in-scratchpad, stays out of JSON output.
+- **`components/wizards/IFSWizard.tsx`** — Upgraded `getDynamicSystemInstruction` persona to Schwartz IFS lineage, 8 C's named explicitly, three explicit prohibitions (no jargon, no breakthroughs, no model explanation unless asked).
+- **`services/aiService.original.ts`** — Added SIF per-turn strategy block to `getCoachResponse` suffix: FOLLOW/PROBE/REFLECT/VALIDATE/UNBLEND/CLOSE. REFLECT and CLOSE explicitly note no question needed; FOLLOW notes question may or may not be needed.
+
+---
+
+## 2026-03-23 — Fix coachChatService: remove broken persona, expand wizard registry
+
+### Changed
+- **`services/coachChatService.ts`** — Removed Spanish TV-studio alternate persona (`buildAlternatePrompt`). Added `WIZARD_IDS` const + `VALID_WIZARD_IDS`/`VALID_TAB_IDS` sets. Added `sanitizeCoachResponse()` export. Expanded prompt wizard routing from 18 → 34 wizards. Fixed primary model to `xiaomi/mimo-v2-flash`. Removed `useAlternatePrompt` param from `generateCoachResponse`.
+
 ## 2026-03-16 — UI Polish: Body/Spirit/Dashboard + AppOnboarding Fix
 
 ### Changed

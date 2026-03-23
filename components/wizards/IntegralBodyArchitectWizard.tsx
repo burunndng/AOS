@@ -17,8 +17,6 @@ import {
 } from '../../types.ts';
 import { generateIntegralWeeklyPlan } from '../../services/integralBodyArchitectService.ts';
 import { formatIntegralBodyPlanAsText, downloadAsFile } from '../../services/planExportUtils.ts';
-import { generateInsightFromSession } from '../../services/insightGenerator.ts';
-import { supabase } from '../../services/supabaseClient.ts';
 import { practices } from '../../constants.ts';
 
 interface PracticeHandoffPayload {
@@ -321,74 +319,7 @@ Generated Plan Summary:
       if (practices.shadow) availablePractices.push(...practices.shadow.map(p => ({ id: p.id, name: p.name })));
       if (practices.spirit) availablePractices.push(...practices.spirit.map(p => ({ id: p.id, name: p.name })));
 
-      console.log('[IBA] Available practices:', availablePractices.length, availablePractices.slice(0, 3));
-
-      // Fetch actual user session history for context
-      let totalSessions = 1; // default: this session
-      let sessionsInLastWeek = 1; // default: this session
-      let existingInsights = 0; // default: none yet
-
-      try {
-        // Get total IBA sessions for this user
-        // @ts-ignore -- Supabase type instantiation depth exceeded on chained select
-        const { data: allSessions, error: sessionsError } = await supabase
-          .from('wizard_sessions')
-          .select('created_at', { count: 'exact' })
-          .eq('user_id', user.id)
-          .eq('wizard_type', 'Integral Body Plan');
-
-        if (!sessionsError && allSessions) {
-          totalSessions = (allSessions.length || 0) + 1; // +1 for current session
-        }
-
-        // Get sessions from last 7 days
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-        const sevenDaysAgoISO = sevenDaysAgo.toISOString();
-
-        const { data: recentSessions, error: recentError } = await supabase
-          .from('wizard_sessions')
-          .select('created_at', { count: 'exact' })
-          .eq('user_id', user.id)
-          .eq('wizard_type', 'Integral Body Plan')
-          .gte('created_at', sevenDaysAgoISO);
-
-        if (!recentError && recentSessions) {
-          sessionsInLastWeek = (recentSessions.length || 0) + 1; // +1 for current session
-        }
-
-        // Get existing IBA insights
-        const { data: insights, error: insightError } = await supabase
-          .from('integrated_insights')
-          .select('id', { count: 'exact' })
-          .eq('user_id', user.id)
-          .eq('mind_tool_type', 'Integral Body Plan');
-
-        if (!insightError && insights) {
-          existingInsights = insights.length || 0;
-        }
-      } catch (err) {
-        // Gracefully degrade to defaults if query fails
-        console.warn('[IBA] Failed to fetch session context:', err);
-      }
-
-      // Generate insight
-      await generateInsightFromSession({
-        wizardType: 'Integral Body Plan',
-        sessionId: `iba-${user.id}-${Date.now()}`,
-        sessionName: `IBA Session: ${goalStatement}`,
-        sessionReport,
-        sessionSummary,
-        userId: user.id,
-        availablePractices,
-        dataContext: {
-          totalSessions,
-          sessionsInLastWeek,
-          existingInsights,
-        },
-      });
-
-      // Save plan after insight generation
+      // Insight generation is handled by handleSaveIntegralBodyPlan in useWizardHandlers
       onSave(generatedPlan);
       setStep('HANDOFF');
     } catch (e) {
