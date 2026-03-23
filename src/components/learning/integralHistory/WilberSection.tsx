@@ -45,7 +45,10 @@ export function WilberSection({ data }: WilberProps) {
         <div className="grid lg:grid-cols-2 gap-8">
           <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-950/80 p-8 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
-              {React.createElement(getIconComponent('InquiryVortex') || 'div', { size: 24, className: "text-yellow-300" })}
+              {(() => {
+                const Icon = getIconComponent('InquiryVortex');
+                return Icon ? React.createElement(Icon, { size: 24, className: "text-yellow-300" }) : null;
+              })()}
               <h3 className={typography.h4}>The Integral Approach</h3>
             </div>
             <p className={typography.body}>{data.approach}</p>
@@ -53,7 +56,10 @@ export function WilberSection({ data }: WilberProps) {
 
           <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-950/80 p-8 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
-              {React.createElement(getIconComponent('Chronolith') || 'div', { size: 24, className: "text-emerald-300" })}
+              {(() => {
+                const Icon = getIconComponent('Chronolith');
+                return Icon ? React.createElement(Icon, { size: 24, className: "text-emerald-300" }) : null;
+              })()}
               <h3 className={typography.h4}>Evolution of Thought</h3>
             </div>
             <p className={typography.body}>{data.evolution}</p>
@@ -71,6 +77,7 @@ export function WilberSection({ data }: WilberProps) {
                   type="button"
                   onClick={() => setSelectedPhase(phase)}
                   aria-pressed={isSelected}
+                  aria-label={`View ${phase.label}: ${phase.theme}`}
                   className={`relative rounded-xl p-2 md:p-3 lg:p-4 text-center transition-all duration-300 ${
                     isSelected
                       ? 'bg-gradient-to-br shadow-xl shadow-purple-500/30 border-2 border-white/30'
@@ -99,7 +106,10 @@ export function WilberSection({ data }: WilberProps) {
 
         <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-8 shadow-xl">
           <div className="flex items-center gap-3 mb-6">
-            {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 28, className: "text-teal-300" })}
+            {(() => {
+              const Icon = getIconComponent('EngramArchive');
+              return Icon ? React.createElement(Icon, { size: 28, className: "text-teal-300" }) : null;
+            })()}
             <h3 className={typography.h4}>Major Works</h3>
           </div>
           <div className="space-y-3">

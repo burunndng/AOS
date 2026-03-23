@@ -134,6 +134,14 @@ interface ThreadContext {
 
 export const forumAIService = {
   /**
+   * Reset the proactive scan cooldown (e.g. when user logs in)
+   * Allows scan to run immediately instead of waiting 30 minutes
+   */
+  resetScanCooldown(): void {
+    lastProactiveScanTime = 0;
+  },
+
+  /**
    * Detect @mentions of bot personas in a post's content.
    * Returns the list of persona names mentioned (e.g. ["Rin", "Mara"]).
    */
