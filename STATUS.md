@@ -1,3 +1,10 @@
+## 2026-03-23 — Fix Interpretation Lens wizard progress persistence
+
+### Fixed
+- **`components/wizards/InterpretationLensWizard.tsx`** — Added localStorage draft persistence using `useWizardDraft` hook. Wizard now saves progress (status, trials, reflection, scenario index) automatically and resumes from where user left off instead of resetting to intro. Draft cleared on successful completion. Root cause: state reducer always initialized to IDLE, discarding prior session.
+
+---
+
 ## 2026-03-23 — Prompt Engineering Pilot: ExpertPrompting + SIF (IFS, ContemplativeInquiry, States Training, Golden Shadow)
 
 ### Changed
