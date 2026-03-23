@@ -466,10 +466,9 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in z-50 flex items-center justify-center p-0 sm:p-4">
-      <div className="bg-neutral-900 border-x border-neutral-700 sm:border rounded-none sm:rounded-xl w-full sm:max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black text-slate-100 flex flex-col overflow-y-auto" style={{ height: '100dvh' }}>
         {/* Header */}
-        <div className="sticky top-0 bg-neutral-900 border-b border-neutral-700 p-4 sm:p-6 z-10">
+        <div className="sticky top-0 bg-black border-b border-neutral-800 p-4 sm:p-6 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 sm:gap-3">
               <AscensionFlameIcon size={24} className="text-accent sm:w-7 sm:h-7" />
@@ -482,10 +481,9 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-4xl w-full mx-auto">
           {mode === 'guide' ? renderGuideMode() : renderPracticeLog()}
         </div>
-      </div>
     </div>
   );
 }

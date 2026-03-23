@@ -9,22 +9,22 @@ import OuroborosKeyIcon from './SacredGeometryIcons/OuroborosKeyIcon';
 
 // ─── Color palette — OKLCH-calibrated jewel tones ─────────────────────────────
 const STAGE_COLORS: Record<number, { base: string; emissive: string }> = {
-  1:  { base: '#1a2a3a', emissive: '#3a6a9a' },
-  2:  { base: '#162436', emissive: '#2a5a88' },
-  3:  { base: '#121e30', emissive: '#224f7a' },
-  4:  { base: '#0e1828', emissive: '#1a4268' },
-  5:  { base: '#2e1e0e', emissive: '#8a5a2a' },
-  6:  { base: '#321e10', emissive: '#906030' },
-  7:  { base: '#2a0e0e', emissive: '#7a2222' },
-  8:  { base: '#240e0e', emissive: '#6a1a1a' },
-  9:  { base: '#241414', emissive: '#6a2a2a' },
-  10: { base: '#221818', emissive: '#5a3030' },
-  11: { base: '#0a2226', emissive: '#1a6070' },
-  12: { base: '#0a2630', emissive: '#1a7080' },
-  13: { base: '#0a2a36', emissive: '#1a7a90' },
-  14: { base: '#0a2a28', emissive: '#1a7868' },
-  15: { base: '#0a2820', emissive: '#1a7058' },
-  16: { base: '#1a2a08', emissive: '#3a7010' },
+  1:  { base: '#1a2a3a', emissive: '#5090d0' },
+  2:  { base: '#162436', emissive: '#4080c0' },
+  3:  { base: '#121e30', emissive: '#3070b0' },
+  4:  { base: '#0e1828', emissive: '#2860a0' },
+  5:  { base: '#2e1e0e', emissive: '#c07a30' },
+  6:  { base: '#321e10', emissive: '#d08840' },
+  7:  { base: '#2a0e0e', emissive: '#b03030' },
+  8:  { base: '#240e0e', emissive: '#a02020' },
+  9:  { base: '#241414', emissive: '#a03030' },
+  10: { base: '#221818', emissive: '#904040' },
+  11: { base: '#0a2226', emissive: '#20a0b8' },
+  12: { base: '#0a2630', emissive: '#20b0c8' },
+  13: { base: '#0a2a36', emissive: '#20c0d8' },
+  14: { base: '#0a2a28', emissive: '#20b8a8' },
+  15: { base: '#0a2820', emissive: '#20a890' },
+  16: { base: '#1a2a08', emissive: '#60b020' },
 };
 
 const PHASE_COLORS: Record<string, string> = {
@@ -282,7 +282,7 @@ function StageNode({ stage, index, total, path, isSelected, onSelect }: StageNod
       mat.emissiveIntensity = 1.2 + pulse * 0.3;
     } else {
       meshRef.current.scale.setScalar(1);
-      mat.emissiveIntensity = 0.3;
+      mat.emissiveIntensity = 0.8;
     }
     invalidate();
   });
@@ -297,7 +297,7 @@ function StageNode({ stage, index, total, path, isSelected, onSelect }: StageNod
         <meshStandardMaterial
           color={colors.base}
           emissive={colors.emissive}
-          emissiveIntensity={0.3}
+          emissiveIntensity={0.8}
           metalness={0.3}
           roughness={0.5}
         />
