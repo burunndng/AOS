@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ChevronDown } from 'lucide-react';
+import AOSArrow from '../visualizations/SacredGeometryIcons/AOSArrow.tsx';
 import { JhanaLevel } from '../../types.ts';
 
 const JHANA_COLORS: Record<JhanaLevel, string> = {
@@ -210,7 +210,7 @@ export default function JhanaSpiralVisualizer({ selectedJhana, onSelectJhana }: 
           </p>
 
           <div className="flex items-center text-sm text-slate-400">
-            <ChevronDown size={16} className="mr-2" />
+            <AOSArrow size={16} className="mr-2" />
             Scroll down to see more details in the Instructional Guide below
           </div>
         </div>
