@@ -18,7 +18,7 @@ interface TimelineProps {
 }
 
 const getEventIcon = (type: 'publication' | 'institution' | 'media' | 'event' | 'milestone' | 'essay' | 'movement') => {
-  const iconMap: Record<string, string> = {
+  const iconMap: Record<'publication' | 'institution' | 'media' | 'event' | 'milestone' | 'essay' | 'movement', string> = {
     publication: 'EngramArchive',
     institution: 'RosaCrucis',
     media: 'AscensionFlame',
@@ -27,7 +27,7 @@ const getEventIcon = (type: 'publication' | 'institution' | 'media' | 'event' | 
     essay: 'StructuralLattice',
     movement: 'TransformativeArc'
   };
-  return getIconComponent(iconMap[type] as any);
+  return getIconComponent(iconMap[type]);
 };
 
 const EVENT_COLORS = {
@@ -48,6 +48,16 @@ export function TimelineSection({ data }: TimelineProps) {
     const types = new Set(data.events.map(e => e.type));
     return ['all', ...Array.from(types)];
   }, [data.events]);
+
+  const eventCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    eventTypes.forEach(type => {
+      if (type !== 'all') {
+        counts[type] = data.events.filter(e => e.type === type).length;
+      }
+    });
+    return counts;
+  }, [data.events, eventTypes]);
 
   const filteredEvents = useMemo(() => {
     if (filterType === 'all') return data.events;
@@ -77,7 +87,7 @@ export function TimelineSection({ data }: TimelineProps) {
                 className={isActive ? `${getButtonClass('sm', 'primary')} rounded-full` : `${getButtonClass('sm', 'ghost')} rounded-full`}
               >
                 {type === 'all' ? 'All Events' : type.charAt(0).toUpperCase() + type.slice(1)}
-                {type !== 'all' && <span className="ml-2 opacity-70">({data.events.filter(e => e.type === type).length})</span>}
+                {type !== 'all' && <span className="ml-2 opacity-70">({eventCounts[type]})</span>}
               </button>
             );
           })}
@@ -104,6 +114,7 @@ export function TimelineSection({ data }: TimelineProps) {
                         type="button"
                         onClick={() => setSelectedEvent(isSelected ? null : event)}
                         aria-expanded={isSelected}
+                        aria-label={`${event.year}: ${event.label}`}
                         className={`rounded-2xl border p-5 transition-all duration-300 w-full ${
                           isSelected
                             ? 'border-white/40 bg-gradient-to-br shadow-2xl shadow-purple-500/30 scale-105'
@@ -111,7 +122,7 @@ export function TimelineSection({ data }: TimelineProps) {
                         } ${colorClass}`}
                       >
                         <div className={`flex items-center gap-3 mb-3 ${isLeft ? 'justify-end' : 'justify-start'}`}>
-                          {Icon && React.createElement(Icon, { size: 20, className: "text-white" })}
+                          {Icon ? React.createElement(Icon, { size: 20, className: "text-white" }) : null}
                           <span className="text-2xl font-bold text-white">{event.year}</span>
                         </div>
                         <p className={`${typography.h4} mb-2`}>{event.label}</p>
@@ -125,25 +136,11 @@ export function TimelineSection({ data }: TimelineProps) {
 
                     <div className="absolute left-1/2 -translate-x-1/2 z-10">
                       <div
-                        className={`rounded-full p-3 shadow-xl transition-all duration-300 ${
-                          isSelected ? 'scale-125 shadow-2xl' : 'scale-100'
+                        className={`rounded-full p-3 shadow-xl transition-all duration-300 bg-gradient-to-br ${colorClass} ${
+                          isSelected ? 'scale-125 shadow-2xl shadow-purple-500/80' : 'scale-100 shadow-purple-500/60'
                         }`}
-                        style={{
-                          background: `linear-gradient(135deg, ${
-                            event.type === 'publication' ? '#3b82f6, #06b6d4' :
-                            event.type === 'institution' ? '#10b981, #14b8a6' :
-                            event.type === 'media' ? '#8b5cf6, #7c3aed' :
-                            event.type === 'event' ? '#f59e0b, #eab308' :
-                            event.type === 'milestone' ? '#f43f5e, #ec4899' :
-                            event.type === 'essay' ? '#6366f1, #3b82f6' :
-                            '#d946ef, #a855f7'
-                          })`,
-                          boxShadow: isSelected 
-                            ? '0 0 30px rgba(168, 85, 247, 0.8), 0 0 60px rgba(168, 85, 247, 0.4)' 
-                            : '0 0 20px rgba(168, 85, 247, 0.6)'
-                        }}
                       >
-                        {Icon && React.createElement(Icon, { size: 24, className: "text-white" })}
+                        {Icon ? React.createElement(Icon, { size: 24, className: "text-white" }) : null}
                       </div>
                     </div>
                   </div>
