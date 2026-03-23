@@ -255,7 +255,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     }
   }, [currentSession, sessions, userId, authUserId, updateSessionStatus]);
 
-  const closedSessionCount = sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length;
+  const sessionCount = sessions.filter(s => !s.isOffAxis).length;
   const stepInfo = STEP_LABELS[currentStep];
   const StepIcon = stepInfo.icon;
 
@@ -293,7 +293,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         <div className="space-y-3 mb-4">
           <div className="px-3 py-2 bg-stone-900/40 rounded-lg border border-stone-700/30">
             <p className="text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1">Sessions</p>
-            <p className="text-sm font-mono font-bold text-amber-400">{closedSessionCount}</p>
+            <p className="text-sm font-mono font-bold text-amber-400">{sessionCount}</p>
           </div>
           {anchor && (
             <div className="px-3 py-2 bg-stone-900/40 rounded-lg border border-stone-700/30">

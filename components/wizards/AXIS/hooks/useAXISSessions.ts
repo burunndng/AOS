@@ -17,10 +17,20 @@ export function useAXISSessions() {
   const [sessions, setSessions] = useState<AXISSession[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Load from IndexedDB on mount
+  // Load from IndexedDB on mount; auto-close stale active sessions (orphaned from prior browser sessions)
   useEffect(() => {
     readSessions().then(data => {
-      setSessions(data);
+      const STALE_THRESHOLD_MS = 30 * 60 * 1000; // 30 minutes
+      const now = Date.now();
+      const recovered = data.map(s => {
+        if (s.status === 'active' && (now - new Date(s.createdAt).getTime()) > STALE_THRESHOLD_MS) {
+          return { ...s, status: 'closed' as const, closedAt: s.closedAt ?? new Date().toISOString() };
+        }
+        return s;
+      });
+      const hadStale = recovered.some((s, i) => s !== data[i]);
+      if (hadStale) writeSessions(recovered).catch(() => {});
+      setSessions(recovered);
       setLoading(false);
     }).catch(e => {
       console.error('[AXIS] Failed to load sessions:', e);
