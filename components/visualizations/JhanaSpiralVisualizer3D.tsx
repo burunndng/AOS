@@ -105,7 +105,7 @@ function JhanaPointMesh({ jhana, position, selectedJhana, onSelectJhana, animTim
       mat.emissiveIntensity = 0.8 + Math.sin(animTimeRef.current * 4) * 0.2;
     } else {
       meshRef.current.scale.setScalar(1);
-      mat.emissiveIntensity = 0.5;
+      mat.emissiveIntensity = isFormless ? 0.4 : 0.45;
     }
   });
 
