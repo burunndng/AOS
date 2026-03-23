@@ -291,13 +291,13 @@ function SpiralScene({ selectedJhana, onSelectJhana }: SpiralSceneProps) {
       <group ref={spiralGroupRef}>
         <mesh ref={spiralMeshRef} geometry={tubeGeometry} castShadow receiveShadow>
           <meshStandardMaterial
-            color={0x6a6880}
-            emissive={new THREE.Color(0x2a2840)}
-            emissiveIntensity={0.6}
-            metalness={0.6}
-            roughness={0.4}
+            color={0x7a5c28}
+            emissive={new THREE.Color(0x3c2c10)}
+            emissiveIntensity={0.65}
+            metalness={0.55}
+            roughness={0.45}
             transparent
-            opacity={0.75}
+            opacity={0.80}
           />
         </mesh>
 
