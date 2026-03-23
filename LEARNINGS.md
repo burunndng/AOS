@@ -1,5 +1,14 @@
 # LEARNINGS.md Index
 
+## Wizard State Management
+
+### [Multi-step wizards with progressive disclosure need draft persistence — 2026-03-23]
+What: Wizards with >1 discrete phase (onboarding → drilling → reflection → review) must persist intermediate state to localStorage, or users closing mid-session lose progress and restart at intro. `useWizardDraft` hook + draft interface pattern.
+Where: `components/wizards/InterpretationLensWizard.tsx`, `hooks/useWizardDraft.ts`
+Reuse when: Building multi-phase wizards (assessment → training → reflection pattern). Always add a draft interface and useWizardDraft hook at component start. Sync state changes to draft in useEffect. Clear draft on successful completion, not on mount.
+
+---
+
 ## Color & Design
 
 ### [OKLCH perceptual uniformity required for multi-module cohesion — 2026-03-10]
