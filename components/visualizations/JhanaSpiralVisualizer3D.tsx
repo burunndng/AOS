@@ -94,6 +94,7 @@ interface JhanaPointMeshProps {
 function JhanaPointMesh({ jhana, position, selectedJhana, onSelectJhana, animTimeRef }: JhanaPointMeshProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const isSelected = jhana === selectedJhana;
+  const isFormless = FORMLESS_JHANAS.has(jhana);
 
   useFrame(() => {
     if (!meshRef.current) return;
@@ -112,18 +113,36 @@ function JhanaPointMesh({ jhana, position, selectedJhana, onSelectJhana, animTim
     <group position={[position.x, position.y, position.z]}>
       <mesh ref={meshRef} onClick={(e) => { e.stopPropagation(); onSelectJhana(jhana); }}>
         <icosahedronGeometry args={[0.7, 5]} />
-        <meshStandardMaterial
-          color={JHANA_COLORS[jhana]}
-          emissive={new THREE.Color(JHANA_COLORS[jhana])}
-          emissiveIntensity={0.3}
-          metalness={0.9}
-          roughness={0.15}
-        />
+        {isFormless ? (
+          <meshPhysicalMaterial
+            color={JHANA_COLORS[jhana]}
+            emissive={new THREE.Color(JHANA_COLORS[jhana])}
+            emissiveIntensity={0.4}
+            metalness={0.1}
+            roughness={0.05}
+            transmission={1 - JHANA_SPHERE_OPACITY[jhana]}
+            transparent
+            opacity={JHANA_SPHERE_OPACITY[jhana]}
+            thickness={0.5}
+          />
+        ) : (
+          <meshStandardMaterial
+            color={JHANA_COLORS[jhana]}
+            emissive={new THREE.Color(JHANA_COLORS[jhana])}
+            emissiveIntensity={isSelected ? 0.9 : 0.45}
+            metalness={0.85}
+            roughness={0.15}
+          />
+        )}
       </mesh>
-      {/* Aura sphere */}
+      {/* Aura sphere — smaller for formless */}
       <mesh>
-        <icosahedronGeometry args={[1.0, 4]} />
-        <meshBasicMaterial color={JHANA_COLORS[jhana]} transparent opacity={0.15} />
+        <icosahedronGeometry args={[isFormless ? 0.85 : 1.0, 4]} />
+        <meshBasicMaterial
+          color={JHANA_COLORS[jhana]}
+          transparent
+          opacity={isFormless ? 0.08 : 0.18}
+        />
       </mesh>
     </group>
   );
@@ -271,11 +290,13 @@ function SpiralScene({ selectedJhana, onSelectJhana }: SpiralSceneProps) {
       <group ref={spiralGroupRef}>
         <mesh ref={spiralMeshRef} geometry={tubeGeometry} castShadow receiveShadow>
           <meshStandardMaterial
-            color={0x8b8b9f}
-            emissive={new THREE.Color(0x3a3a4a)}
-            metalness={0.8}
-            roughness={0.25}
-            envMapIntensity={1.2}
+            color={0x6a6880}
+            emissive={new THREE.Color(0x2a2840)}
+            emissiveIntensity={0.6}
+            metalness={0.6}
+            roughness={0.4}
+            transparent
+            opacity={0.75}
           />
         </mesh>
 
