@@ -264,7 +264,7 @@ function IntegralMandala() {
                   }}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${module} - ${quadrantData[q as keyof typeof quadrantData].name}`}
+                  aria-label={`${mod} - ${quadrantData[q as keyof typeof quadrantData].name}`}
                   style={{ cursor: 'pointer' }}
                 >
                   {isSelected && (
