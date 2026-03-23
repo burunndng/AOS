@@ -591,7 +591,6 @@ export default function AnimatedMerkabaCoach({
   const [animationState, setAnimationState] = useState<AnimationState>('idle');
   const [showSuggestionBadge, setShowSuggestionBadge] = useState(false);
   const [currentSuggestion, setCurrentSuggestion] = useState<{ text: string; module?: ModuleKey; type?: string } | null>(null);
-  const [useAlternatePrompt, setUseAlternatePrompt] = useState(false);
   const [hasEverOpened, setHasEverOpened] = useState(() => {
     return StorageManager.getUntyped('aura-coach-opened') === 'true';
   });
@@ -768,7 +767,6 @@ export default function AnimatedMerkabaCoach({
         message,
         coachResponses.slice(-MAX_COACH_MESSAGES),
         undefined,
-        useAlternatePrompt
       );
 
       if (!result.success) throw new Error(result.error || 'Failed');
@@ -797,7 +795,7 @@ export default function AnimatedMerkabaCoach({
     } finally {
       setIsLoading(false);
     }
-  }, [isLoading, practiceStack, completedCount, completionRate, modules, practiceNotes, dailyNotes, userProfile, coachResponses, useAlternatePrompt, userId, executeAction]);
+  }, [isLoading, practiceStack, completedCount, completionRate, modules, practiceNotes, dailyNotes, userProfile, coachResponses, userId, executeAction]);
 
   // --- Awareness Proactivity ---
   useEffect(() => {
@@ -1058,27 +1056,25 @@ export default function AnimatedMerkabaCoach({
             </div>
                         <div className="grid grid-cols-1 gap-2 w-full max-w-[280px] pt-4">
                           {[
-                            { icon: History, label: 'How is my consistency?', cmd: 'How is my practice consistency and streak history looking?' },
-                            { icon: Layout, label: 'What is missing from my stack?', cmd: 'What gaps or imbalances do you see in my current practice stack?' },
-                            { icon: Brain, label: 'Help me analyze a trigger', cmd: 'I have a recent emotional trigger I want to work through. Can you help me analyze it?' },
-                            { icon: ResonanceFieldIcon, label: 'Suggest a challenge', cmd: 'Give me one specific, high-leverage challenge for my practice today.' },
+                            { icon: History, label: 'Where am I in my practice?', cmd: 'Give me an honest read of where I am in my practice — consistency, balance, blind spots.' },
+                            { icon: Layout, label: 'What should I add to my stack?', cmd: 'What gaps or imbalances do you see in my current practice stack? What would you add?' },
+                            { icon: Brain, label: "I'm stuck — help me move", cmd: "I feel stuck in my development and not sure why. Help me identify what's blocking me." },
+                            { icon: ResonanceFieldIcon, label: 'Which wizard should I try?', cmd: 'Based on where I am, which guided practice would be most useful for me right now?' },
                           ].map((item, i) => (
-                                                            <motion.button
-                                                              key={i}
-                                                              onClick={() => handleSendMessage(item.cmd)}
-                                                              className="flex items-center gap-3 px-4 py-3 rounded-xl bg-stone-950/90 border border-stone-800/60 hover:border-amber-500/40 hover:bg-stone-900 transition-all group text-left shadow-lg"
-                                                              initial={prefersReducedMotion ? {} : { opacity: 0, y: 8 }}
-                                                              animate={{ opacity: 1, y: 0 }}
-                                                              transition={{ delay: 0.15 + i * 0.08, duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
-                                                              whileTap={prefersReducedMotion ? {} : { scale: 0.97 }}
-                                                            >                              <item.icon size={16} className="text-stone-300 group-hover:text-amber-500/80 transition-colors shrink-0" />
-                              <span className="text-xs text-stone-400 group-hover:text-stone-200 font-serif italic tracking-wide">{item.label}</span>
+                            <motion.button
+                              key={i}
+                              onClick={() => handleSendMessage(item.cmd)}
+                              className="flex items-center gap-3 px-4 py-3 rounded-xl bg-stone-900/80 border border-stone-700/50 hover:border-amber-500/50 hover:bg-stone-800/80 transition-all group text-left"
+                              initial={prefersReducedMotion ? {} : { opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.15 + i * 0.08, duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
+                              whileTap={prefersReducedMotion ? {} : { scale: 0.97 }}
+                            >
+                              <item.icon size={15} className="text-stone-400 group-hover:text-amber-400 transition-colors shrink-0" />
+                              <span className="text-xs text-stone-200 group-hover:text-white font-medium tracking-wide leading-snug">{item.label}</span>
                             </motion.button>
                           ))}
                         </div>
-            <button onClick={() => setUseAlternatePrompt(!useAlternatePrompt)} className="text-stone-600 hover:text-amber-500/60 text-[10px] flex items-center gap-1 mx-auto transition-colors uppercase tracking-widest mt-4 font-bold">
-              {useAlternatePrompt ? 'Normal Mode' : 'Alternate Tuning'}
-            </button>
           </div>
         )}
         <MessageList messages={coachResponses} isLoading={isLoading} />
