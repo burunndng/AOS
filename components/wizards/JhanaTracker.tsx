@@ -6,8 +6,6 @@ import ThirdEyeIcon from '../visualizations/SacredGeometryIcons/ThirdEyeIcon.tsx
 import AetherBreathIcon from '../visualizations/SacredGeometryIcons/AetherBreathIcon.tsx';
 import AOSConfirm from '../visualizations/SacredGeometryIcons/AOSConfirm.tsx';
 import AOSReject from '../visualizations/SacredGeometryIcons/AOSReject.tsx';
-import AOSArrow from '../visualizations/SacredGeometryIcons/AOSArrow.tsx';
-import EngramArchiveIcon from '../visualizations/SacredGeometryIcons/EngramArchiveIcon.tsx';
 import JhanaSpiralVisualizer3D from '../visualizations/JhanaSpiralVisualizer3D.tsx';
 
 interface JhanaTrackerProps {
