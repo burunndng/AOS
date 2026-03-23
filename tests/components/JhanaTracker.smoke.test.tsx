@@ -18,6 +18,16 @@ vi.mock('@/components/visualizations/JhanaSpiralVisualizer3D', () => ({
   default: () => <div data-testid="jhana-spiral-stub" />,
 }));
 
+// framer-motion AnimatePresence/motion.div uses matchMedia on first mount in jsdom
+vi.mock('framer-motion', () => ({
+  AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  motion: {
+    div: ({ children, className, style }: { children?: React.ReactNode; className?: string; style?: React.CSSProperties }) => (
+      <div className={className} style={style}>{children}</div>
+    ),
+  },
+}));
+
 // ---------------------------------------------------------------------------
 // Shared fixtures
 // ---------------------------------------------------------------------------
