@@ -337,56 +337,53 @@ interface JhanaSpiralVisualizer3DProps {
 
 export default function JhanaSpiralVisualizer3D({ selectedJhana, onSelectJhana }: JhanaSpiralVisualizer3DProps) {
   return (
-    <div className="w-full space-y-6">
-      <div className="text-center space-y-2">
-        <h3 className="text-3xl font-bold text-slate-100">The Jhana Spiral</h3>
-        <p className="text-sm text-slate-400">
-          Click on any point to explore that jhana state. The spiral continuously orbits for a mesmerizing view of all eight absorption states.
+    <div className="w-full space-y-4">
+      <div className="text-center space-y-1">
+        <h3 className="text-2xl font-bold text-slate-100">The Jhana Spiral</h3>
+        <p className="text-xs text-slate-500">
+          Click any point to explore that absorption state. Drag to orbit.
         </p>
       </div>
 
-      <div className="flex gap-4 h-72">
-        {/* 3D Canvas */}
-        <div className="w-2/3 rounded-lg overflow-hidden border border-slate-700">
-          <Canvas
-            camera={{ position: [0, 10, 35], fov: 60, near: 0.1, far: 1000 }}
-            gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.2, antialias: true }}
-            shadows="basic"
-            style={{ width: '100%', height: '100%' }}
-          >
-            <SpiralScene selectedJhana={selectedJhana} onSelectJhana={onSelectJhana} />
-            <EffectComposer>
-              <Bloom mipmapBlur luminanceThreshold={0.2} intensity={0.6} />
-              <ChromaticAberration blendFunction={BlendFunction.NORMAL} offset={[0.002, 0.002]} radialModulation={false} modulationOffset={0} />
-              <Vignette eskil={false} offset={0.3} darkness={0.6} />
-            </EffectComposer>
-          </Canvas>
-        </div>
-
-        {/* Info Panel */}
-        <div className="w-1/3">
-          {selectedJhana ? (
-            <div className="h-full bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-2 border-slate-700 rounded-2xl p-4 animate-fade-in overflow-y-auto">
-              <div className="space-y-3">
-                <div>
-                  <div
-                    className="inline-block w-3 h-3 rounded-full mb-2"
-                    style={{ backgroundColor: `#${JHANA_COLORS[selectedJhana].toString(16).padStart(6, '0')}` }}
-                  />
-                  <h4 className="text-lg font-bold text-slate-100">{selectedJhana}</h4>
-                  <p className="text-xs text-slate-400 mt-2 line-clamp-4">
-                    {JHANA_DESCRIPTIONS[selectedJhana]}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="h-full border-2 border-dashed border-slate-700 rounded-2xl p-4 flex items-center justify-center text-slate-500 text-center text-sm">
-              <p>Click a point</p>
-            </div>
-          )}
-        </div>
+      {/* Full-width 3D canvas */}
+      <div
+        className="w-full rounded-xl overflow-hidden border border-slate-700/50"
+        style={{ height: '52vh', minHeight: 320 }}
+      >
+        <Canvas
+          camera={{ position: [0, 10, 35], fov: 60, near: 0.1, far: 1000 }}
+          gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.2, antialias: true }}
+          shadows="basic"
+          style={{ width: '100%', height: '100%' }}
+        >
+          <SpiralScene selectedJhana={selectedJhana} onSelectJhana={onSelectJhana} />
+          <EffectComposer>
+            <Bloom mipmapBlur luminanceThreshold={0.15} intensity={0.8} />
+            <ChromaticAberration blendFunction={BlendFunction.NORMAL} offset={[0.001, 0.001]} radialModulation={false} modulationOffset={0} />
+            <Vignette eskil={false} offset={0.25} darkness={0.55} />
+          </EffectComposer>
+        </Canvas>
       </div>
+
+      {/* Info panel below canvas — plain div, Motion will be added in Task 4 */}
+      {selectedJhana ? (
+        <div className="bg-gradient-to-br from-slate-800/60 to-slate-900/60 border border-slate-700/50 rounded-xl p-5 backdrop-blur-sm">
+          <div className="flex items-center gap-3 mb-3">
+            <div
+              className="w-3 h-3 rounded-full flex-shrink-0 ring-2 ring-white/10"
+              style={{ backgroundColor: `#${JHANA_COLORS[selectedJhana].toString(16).padStart(6, '0')}` }}
+            />
+            <h4 className="text-base font-semibold text-slate-100">{selectedJhana}</h4>
+          </div>
+          <p className="text-sm text-slate-400 leading-relaxed">
+            {JHANA_DESCRIPTIONS[selectedJhana]}
+          </p>
+        </div>
+      ) : (
+        <div className="border border-dashed border-slate-700/50 rounded-xl p-4 text-center text-slate-600 text-xs">
+          Click a point on the spiral to explore that absorption state
+        </div>
+      )}
     </div>
   );
 }
