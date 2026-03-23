@@ -21,7 +21,6 @@ import {
     OctagramIcon,
     SquaredCircleIcon,
     TriquetraIcon,
-    SolarWheelIcon,
     CompassRoseIcon,
     IcosahedronIcon,
     TetrahedronIcon,
@@ -82,7 +81,6 @@ export const navItems = [
     // 3. Practice (Daily Actions)
     { id: 'stack', label: 'My Stack', icon: SquaredCircleIcon, group: 'Practice' },
     { id: 'tracker', label: 'Daily Tracker', icon: TriquetraIcon, group: 'Practice' },
-    { id: 'streaks', label: 'Streaks', icon: SolarWheelIcon, group: 'Practice' },
     { id: 'browse', label: 'Browse Practices', icon: CompassRoseIcon, group: 'Practice' },
 
     // 4. Toolkits (The 4 Modules)
@@ -158,7 +156,7 @@ const getModuleColors = (tabId: string) => {
     if (['mind-tools', 'quiz', 'sensemaking-lab', 'framework-encyclopedia', 'integral-theory', 'aqal-learning', 'integral-history', 'metamodern-bridge', 'practice-ecology', 'aqal'].includes(tabId)) {
         return moduleColorMap.amber;
     }
-    if (['body-tools', 'tracker', 'streaks', 'stack', 'browse'].includes(tabId)) {
+    if (['body-tools', 'tracker', 'stack', 'browse'].includes(tabId)) {
         return moduleColorMap.emerald;
     }
     if (['shadow-tools'].includes(tabId)) {
