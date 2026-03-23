@@ -65,6 +65,8 @@ interface InsightGenerationInput {
   | '4-Quadrant Catalyst'
   | 'Chronobiology Protocol'
   | 'Relational Blueprint'
+  | 'Mourning Field'
+  | 'Examining Core Belief'
   | 'Polyvagal Trainer'
   | 'Reality Tunnel'
   | 'cbm-interpretation-lens'

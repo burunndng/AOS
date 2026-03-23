@@ -30,6 +30,9 @@ import {
 } from '../../services/ai/wizardSchemas';
 import { callGrokThenAIJson } from '../../services/aiService';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
+import { useAuth } from '../../contexts/AuthContext';
+import { wizardSessionService } from '../../services/wizardSessionService';
+import { insightDatabaseService } from '../../services/insightDatabaseService';
 import SafetyBanner from '../shared/SafetyBanner';
 import { EvolutionaryUnfoldingIcon } from '../visualizations/SacredGeometryIcons';
 
@@ -321,6 +324,7 @@ interface GenerativityMapWizardProps {
 }
 
 export default function GenerativityMapWizard({ onClose }: GenerativityMapWizardProps) {
+  const { user } = useAuth();
   const { setIntegratedInsights } = useInsightsContext();
   const [draft, updateDraft, , clearDraft] = useWizardDraft<GenerativityMapDraft>(
     DRAFT_KEY,
@@ -460,6 +464,25 @@ ${sessionSummary}`;
       };
 
       setIntegratedInsights(prev => [...prev, insight]);
+
+      if (user?.id) {
+        try {
+          await wizardSessionService.saveSession({
+            user_id: user.id,
+            session_id: insight.mindToolSessionId,
+            type: WIZARD_NAME,
+            content: { draft },
+            created_at: new Date().toISOString(),
+          });
+        } catch (err) {
+          console.warn('[GenerativityMapWizard] Failed to save session:', err);
+        }
+        try {
+          await insightDatabaseService.saveInsight(user.id, insight);
+        } catch (err) {
+          console.warn('[GenerativityMapWizard] Failed to save insight:', err);
+        }
+      }
     } catch (err) {
       console.error('[GenerativityMapWizard] insight generation failed:', err);
       // Non-blocking — session still saved

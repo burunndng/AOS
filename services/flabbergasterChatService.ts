@@ -322,15 +322,6 @@ export async function generateFlabbergasterResponse(
   mode: OracleMode = 'flabbergaster'
 ): Promise<ChatResponse> {
   try {
-    // Check if OpenRouter API key is available
-    if (!process.env.OPENROUTER_API_KEY) {
-      return {
-        success: false,
-        text: '',
-        error: 'The cosmic pathways are currently obscured. The Oracle rests.'
-      };
-    }
-
     // Convert to OpenRouter message format
     const chatMessages = messages.map(msg => ({
       role: msg.role === 'oracle' ? 'assistant' as const : 'user' as const,
