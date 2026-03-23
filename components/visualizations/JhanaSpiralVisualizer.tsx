@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
-import { X, ChevronDown } from 'lucide-react';
+import AOSArrow from '../visualizations/SacredGeometryIcons/AOSArrow.tsx';
 import { JhanaLevel } from '../../types.ts';
 
 const JHANA_COLORS: Record<JhanaLevel, string> = {
-  'Access Concentration': '#a78bfa',
-  'Momentary Concentration': '#c4b5fd',
-  '1st Jhana': '#f87171',
-  '2nd Jhana': '#fb923c',
-  '3rd Jhana': '#fbbf24',
-  '4th Jhana': '#10b981',
-  '5th Jhana': '#14b8a6',
-  '6th Jhana': '#06b6d4',
-  '7th Jhana': '#3b82f6',
-  '8th Jhana': '#8b5cf6',
+  'Access Concentration': '#7a6fa8',
+  'Momentary Concentration': '#9d90c0',
+  '1st Jhana': '#d4726a',
+  '2nd Jhana': '#d4a055',
+  '3rd Jhana': '#d4c46a',
+  '4th Jhana': '#8abda0',
+  '5th Jhana': '#88bdd4',
+  '6th Jhana': '#96c4cc',
+  '7th Jhana': '#a8b8d0',
+  '8th Jhana': '#d4cce4',
 };
 
 const JHANA_DESCRIPTIONS: Record<JhanaLevel, string> = {
@@ -210,7 +210,7 @@ export default function JhanaSpiralVisualizer({ selectedJhana, onSelectJhana }: 
           </p>
 
           <div className="flex items-center text-sm text-slate-400">
-            <ChevronDown size={16} className="mr-2" />
+            <AOSArrow size={16} className="mr-2" />
             Scroll down to see more details in the Instructional Guide below
           </div>
         </div>
