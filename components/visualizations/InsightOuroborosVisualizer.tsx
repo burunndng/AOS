@@ -124,7 +124,7 @@ function SerpentHead({ path }: { path: THREE.CatmullRomCurve3 }) {
     invalidate();
   });
 
-  const darkMat = <meshStandardMaterial color="#061014" emissive="#1a5060" emissiveIntensity={0.15} metalness={0.8} roughness={0.3} />;
+  const darkMat = <meshStandardMaterial color="#0a2030" emissive="#2a9aaa" emissiveIntensity={0.7} metalness={0.8} roughness={0.3} />;
 
   return (
     <group position={pos} rotation={rot}>
@@ -175,12 +175,12 @@ function SerpentTail({ path }: { path: THREE.CatmullRomCurve3 }) {
       {/* Primary taper */}
       <mesh>
         <coneGeometry args={[0.5, 1.8, 8]} />
-        <meshStandardMaterial color="#061014" emissive="#1a5060" emissiveIntensity={0.12} metalness={0.8} roughness={0.3} />
+        <meshStandardMaterial color="#0a2030" emissive="#2a9aaa" emissiveIntensity={0.6} metalness={0.8} roughness={0.3} />
       </mesh>
       {/* Secondary narrower tip */}
       <mesh position={[0, -1.2, 0]}>
         <coneGeometry args={[0.25, 1.0, 6]} />
-        <meshStandardMaterial color="#061014" emissive="#1a5060" emissiveIntensity={0.08} metalness={0.8} roughness={0.3} />
+        <meshStandardMaterial color="#0a2030" emissive="#2a9aaa" emissiveIntensity={0.5} metalness={0.8} roughness={0.3} />
       </mesh>
     </group>
   );

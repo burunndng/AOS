@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { JhanaSession, JhanaLevel, JhanaFactor, NimittaType, IntegratedInsight } from '../../types.ts';
-import { X, ArrowRight, Info, Sparkles, Book, Target, Lightbulb, CheckCircle } from 'lucide-react';
+import AscensionFlameIcon from '../visualizations/SacredGeometryIcons/AscensionFlameIcon.tsx';
+import FocusApertureIcon from '../visualizations/SacredGeometryIcons/FocusApertureIcon.tsx';
+import ThirdEyeIcon from '../visualizations/SacredGeometryIcons/ThirdEyeIcon.tsx';
+import AetherBreathIcon from '../visualizations/SacredGeometryIcons/AetherBreathIcon.tsx';
+import AOSConfirm from '../visualizations/SacredGeometryIcons/AOSConfirm.tsx';
+import AOSReject from '../visualizations/SacredGeometryIcons/AOSReject.tsx';
 import JhanaSpiralVisualizer3D from '../visualizations/JhanaSpiralVisualizer3D.tsx';
 
 interface JhanaTrackerProps {
@@ -275,91 +281,107 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
         </div>
 
         {/* Content */}
-        {view === 'overview' && (
-          <div className="space-y-4 sm:space-y-6 animate-fade-in">
-            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 sm:p-6">
-              <h3 className="text-lg sm:text-xl font-bold text-slate-100 mb-2 sm:mb-3">{selectedJhana}</h3>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">{jhana.description}</p>
-            </div>
-
-            <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-4 sm:p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Target className="text-teal-400" size={18} />
-                <h4 className="font-bold text-slate-100 text-sm sm:text-base">How to Recognize This State</h4>
+        <AnimatePresence mode="wait">
+          {view === 'overview' && (
+            <motion.div
+              key="overview"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-4 sm:space-y-6"
+            >
+              <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 sm:p-6">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-100 mb-2 sm:mb-3">{selectedJhana}</h3>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">{jhana.description}</p>
               </div>
-              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">{jhana.howToRecognize}</p>
-            </div>
 
-            <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 sm:p-5">
-              <h4 className="font-bold text-slate-100 mb-3 text-sm sm:text-base">Key Markers:</h4>
-              <ul className="space-y-2">
-                {jhana.markers.map((marker, i) => (
-                  <li key={i} className="flex items-start gap-2 text-slate-300 text-xs sm:text-sm">
-                    <CheckCircle size={14} className="text-green-400 mt-0.5 flex-shrink-0 sm:w-4 sm:h-4" />
-                    <span>{marker}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-orange-900/20 border border-orange-700/50 rounded-lg p-4 sm:p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Info className="text-orange-400" size={18} />
-                <h4 className="font-bold text-slate-100 text-sm sm:text-base">Common Mistakes</h4>
-              </div>
-              <ul className="space-y-2">
-                {jhana.commonMistakes.map((mistake, i) => (
-                  <li key={i} className="text-slate-300 text-xs sm:text-sm">• {mistake}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-green-900/20 border border-green-700/50 rounded-lg p-4 sm:p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Lightbulb className="text-green-400" size={18} />
-                <h4 className="font-bold text-slate-100 text-sm sm:text-base">Development Tips</h4>
-              </div>
-              <ul className="space-y-2">
-                {jhana.developmentTips.map((tip, i) => (
-                  <li key={i} className="text-slate-300 text-xs sm:text-sm">• {tip}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {view === 'factors' && isFormJhana && (
-          <div className="space-y-5 animate-fade-in">
-            {(Object.keys(FACTOR_EXPLANATIONS) as Array<keyof typeof FACTOR_EXPLANATIONS>).map(key => {
-              const factor = FACTOR_EXPLANATIONS[key];
-              return (
-                <div key={key} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-5">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
-                      <Sparkles size={20} className="text-accent" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-slate-100">{factor.pali}</h4>
-                      <p className="text-xs text-slate-400">{factor.definition}</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 ml-13">
-                    <div>
-                      <h5 className="text-sm font-semibold text-slate-200 mb-1">How to Work With It:</h5>
-                      <p className="text-sm text-slate-300">{factor.howToWork}</p>
-                    </div>
-
-                    <div>
-                      <h5 className="text-sm font-semibold text-slate-200 mb-1">Signs It's Present:</h5>
-                      <p className="text-sm text-slate-300">{factor.signs}</p>
-                    </div>
-                  </div>
+              <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-4 sm:p-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <FocusApertureIcon className="text-teal-400" size={18} />
+                  <h4 className="font-bold text-slate-100 text-sm sm:text-base">How to Recognize This State</h4>
                 </div>
-              );
-            })}
-          </div>
-        )}
+                <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">{jhana.howToRecognize}</p>
+              </div>
+
+              <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-4 sm:p-5">
+                <h4 className="font-bold text-slate-100 mb-3 text-sm sm:text-base">Key Markers:</h4>
+                <ul className="space-y-2">
+                  {jhana.markers.map((marker, i) => (
+                    <li key={i} className="flex items-start gap-2 text-slate-300 text-xs sm:text-sm">
+                      <AOSConfirm size={14} className="text-green-400 mt-0.5 flex-shrink-0 sm:w-4 sm:h-4" />
+                      <span>{marker}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="bg-orange-900/20 border border-orange-700/50 rounded-lg p-4 sm:p-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <ThirdEyeIcon className="text-orange-400" size={18} />
+                  <h4 className="font-bold text-slate-100 text-sm sm:text-base">Common Mistakes</h4>
+                </div>
+                <ul className="space-y-2">
+                  {jhana.commonMistakes.map((mistake, i) => (
+                    <li key={i} className="text-slate-300 text-xs sm:text-sm">• {mistake}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="bg-green-900/20 border border-green-700/50 rounded-lg p-4 sm:p-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <AetherBreathIcon className="text-green-400" size={18} />
+                  <h4 className="font-bold text-slate-100 text-sm sm:text-base">Development Tips</h4>
+                </div>
+                <ul className="space-y-2">
+                  {jhana.developmentTips.map((tip, i) => (
+                    <li key={i} className="text-slate-300 text-xs sm:text-sm">• {tip}</li>
+                  ))}
+                </ul>
+              </div>
+            </motion.div>
+          )}
+
+          {view === 'factors' && isFormJhana && (
+            <motion.div
+              key="factors"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-5"
+            >
+              {(Object.keys(FACTOR_EXPLANATIONS) as Array<keyof typeof FACTOR_EXPLANATIONS>).map(key => {
+                const factor = FACTOR_EXPLANATIONS[key];
+                return (
+                  <div key={key} className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-5">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
+                        <AscensionFlameIcon size={20} className="text-accent" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-100">{factor.pali}</h4>
+                        <p className="text-xs text-slate-400">{factor.definition}</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 ml-13">
+                      <div>
+                        <h5 className="text-sm font-semibold text-slate-200 mb-1">How to Work With It:</h5>
+                        <p className="text-sm text-slate-300">{factor.howToWork}</p>
+                      </div>
+
+                      <div>
+                        <h5 className="text-sm font-semibold text-slate-200 mb-1">Signs It's Present:</h5>
+                        <p className="text-sm text-slate-300">{factor.signs}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   };
@@ -371,7 +393,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
 
         <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-4">
           <p className="text-slate-300 text-sm">
-            <Info size={16} className="inline mr-2 text-teal-400" />
+            <ThirdEyeIcon size={16} className="inline mr-2 text-teal-400" />
             Quick log for tracking your meditation sessions. For detailed guidance on jhana states, switch to Instructional Guide mode.
           </p>
         </div>
@@ -436,7 +458,7 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
           }}
           className="w-full flex items-center justify-center gap-2 px-6 py-3 btn-luminous rounded-lg font-semibold transition"
         >
-          <Sparkles size={20} />
+          <AscensionFlameIcon size={20} />
           Save Session Log
         </button>
       </div>
@@ -450,11 +472,11 @@ export default function JhanaTracker({ onClose, onSave, insightContext, markInsi
         <div className="sticky top-0 bg-neutral-900 border-b border-neutral-700 p-4 sm:p-6 z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 sm:gap-3">
-              <Sparkles size={24} className="text-accent sm:w-7 sm:h-7" />
+              <AscensionFlameIcon size={24} className="text-accent sm:w-7 sm:h-7" />
               <h1 className="text-lg sm:text-2xl font-bold text-slate-100">Jhana/Samadhi Guide</h1>
             </div>
             <button onClick={onClose} className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-neutral-800 rounded-lg transition">
-              <X size={24} className="text-slate-400" />
+              <AOSReject size={24} className="text-slate-400" />
             </button>
           </div>
         </div>
