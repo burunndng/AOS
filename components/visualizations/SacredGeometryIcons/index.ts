@@ -145,3 +145,13 @@ export { default as SeptagramIcon } from './SeptagramIcon';
 export { default as TetractysIcon } from './TetractysIcon';
 export { default as LemniscateNodeIcon } from './LemniscateNodeIcon';
 export { default as IcosahedronIcon } from './IcosahedronIcon';
+
+// SET 20: The Alchemical Trinity (Reception, Unity, Will)
+export { default as DescentChaliceIcon } from './DescentChaliceIcon';
+export { default as SingularityOrbIcon } from './SingularityOrbIcon';
+export { default as SovereignTriskelionIcon } from './SovereignTriskelionIcon';
+
+// SET 21: The Dark Force Trinity (Dissolution, Inversion, Wrath)
+export { default as KalachakraMawIcon } from './KalachakraMawIcon';
+export { default as QliphothicPillarIcon } from './QliphothicPillarIcon';
+export { default as MahakalaSealIcon } from './MahakalaSealIcon';
