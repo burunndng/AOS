@@ -190,13 +190,15 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
   useEffect(() => {
     const runBotScan = async () => {
       if (!isAuthenticated) return;
+      // Reset cooldown when user authenticates so admin sign-in triggers scan immediately
+      forumAIService.resetScanCooldown();
       const result = await getThreads(undefined, { limit: 50, offset: 0 });
       if (!result) return;
       await forumAIService.proactiveScan(result.threads);
     };
     const timer = setTimeout(runBotScan, 3000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [isAuthenticated]);
 
   // Notification polling
   useEffect(() => {
