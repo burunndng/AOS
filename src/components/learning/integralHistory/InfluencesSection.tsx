@@ -47,7 +47,10 @@ export function InfluencesSection({ data }: InfluencesProps) {
 
         <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/60 to-slate-950/60 p-6 md:p-10 shadow-xl">
           <div className="flex items-center gap-3 mb-8 justify-center">
-            {React.createElement(getIconComponent('SynapseNetwork') || 'div', { size: 28, className: "text-teal-300" })}
+            {(() => {
+              const Icon = getIconComponent('SynapseNetwork');
+              return Icon ? React.createElement(Icon, { size: 28, className: "text-teal-300" }) : null;
+            })()}
             <h3 className={typography.h3}>Lineages of Influence</h3>
           </div>
 
@@ -62,6 +65,7 @@ export function InfluencesSection({ data }: InfluencesProps) {
                   type="button"
                   onClick={() => setSelectedStream(isSelected ? null : stream)}
                   aria-pressed={isSelected}
+                  aria-label={`Explore ${stream.category} lineage`}
                   className={`rounded-2xl border p-5 text-left transition-all duration-300 ${
                     isSelected
                       ? 'border-white/40 shadow-xl shadow-white/10 scale-105'
@@ -69,7 +73,10 @@ export function InfluencesSection({ data }: InfluencesProps) {
                   }`}
                 >
                   <div className={`inline-block rounded-xl bg-gradient-to-br ${colorClass} px-4 py-2 mb-3 shadow-lg`}>
-                    {React.createElement(getIconComponent('ConsciousNode') || 'div', { size: 20, className: "text-white" })}
+                    {(() => {
+                      const Icon = getIconComponent('ConsciousNode');
+                      return Icon ? React.createElement(Icon, { size: 20, className: "text-white" }) : null;
+                    })()}
                   </div>
                   <p className={`${typography.h4} text-white mb-1`}>{stream.category}</p>
                   <p className={`${typography.bodySmall} text-slate-400`}>{stream.figures.length} key {stream.figures.length === 1 ? 'figure' : 'figures'}</p>
@@ -81,7 +88,10 @@ export function InfluencesSection({ data }: InfluencesProps) {
           {selectedStream && (
             <div className="rounded-2xl border-2 border-white/20 bg-gradient-to-br from-slate-800/50 to-slate-900/50 p-6 md:p-8 transition duration-300">
               <div className="flex items-center gap-3 mb-6">
-                {React.createElement(getIconComponent('EngramArchive') || 'div', { size: 24, className: "text-teal-300" })}
+                {(() => {
+                  const Icon = getIconComponent('EngramArchive');
+                  return Icon ? React.createElement(Icon, { size: 24, className: "text-teal-300" }) : null;
+                })()}
                 <h4 className={typography.h3}>{selectedStream.category}</h4>
               </div>
               <div className="grid gap-4">
@@ -122,7 +132,7 @@ export function InfluencesSection({ data }: InfluencesProps) {
           {!selectedStream && (
             <div className="text-center py-12">
               <p className="text-slate-400 text-lg">
-                👆 Select a lineage above to explore its key figures
+                Select a lineage above to explore its key figures
               </p>
             </div>
           )}
@@ -131,7 +141,10 @@ export function InfluencesSection({ data }: InfluencesProps) {
         <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-6 text-amber-100 flex items-start gap-4">
           <div className="flex-shrink-0">
             <div className="rounded-full bg-amber-500/30 p-3">
-              {React.createElement(getIconComponent('PatternMandala') || 'div', { size: 24, className: "text-amber-200" })}
+              {(() => {
+                const Icon = getIconComponent('PatternMandala');
+                return Icon ? React.createElement(Icon, { size: 24, className: "text-amber-200" }) : null;
+              })()}
             </div>
           </div>
           <div>

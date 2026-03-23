@@ -97,7 +97,7 @@ export function WizardFrame({
         <div className="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md sticky top-0 z-20">
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
             <h2 className="text-sm sm:text-xl font-bold font-serif text-slate-100 truncate">{title}</h2>
-            <span className="text-[10px] sm:text-xs font-mono text-slate-400 bg-slate-800 px-1 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0">
+            <span className="text-[10px] sm:text-xs font-mono text-slate-300 bg-slate-800 px-1 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0">
               {currentStep}/{totalSteps}
             </span>
           </div>
@@ -135,7 +135,7 @@ export function WizardFrame({
         )}
 
         {/* Main Content - Improved scrolling for iOS */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar relative" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar relative" style={{ WebkitOverflowScrolling: 'touch' }}>
           <div className={premiumGated && !gateDismissed ? 'blur-sm pointer-events-none select-none' : undefined}>
             {children}
           </div>
@@ -170,7 +170,7 @@ export function WizardFrame({
               </div>
             </div>
           )}
-        </div>
+        </main>
 
         {/* Footer */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-t border-slate-700 bg-slate-800/50">

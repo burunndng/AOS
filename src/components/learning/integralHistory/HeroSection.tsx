@@ -66,7 +66,10 @@ export function HeroSection({ data }: HeroProps) {
         <div className="relative z-10 grid gap-12 lg:grid-cols-2 p-8 lg:p-12">
           <div className="space-y-6">
             <div className={`inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1 ${typography.label} uppercase tracking-[0.3em] text-slate-200`}>
-              {React.createElement(getIconComponent('AscensionFlame') || 'div', { size: 16, className: "text-amber-300" })}
+              {(() => {
+                const Icon = getIconComponent('AscensionFlame');
+                return Icon ? React.createElement(Icon, { size: 16, className: "text-amber-300" }) : null;
+              })()}
               Living Lineage
             </div>
             <div>
@@ -96,7 +99,10 @@ export function HeroSection({ data }: HeroProps) {
 
           <div className="space-y-5">
             <div className={`flex items-center gap-3 ${typography.body} uppercase tracking-[0.4em] text-slate-300`}>
-              {React.createElement(getIconComponent('SenseMandala') || 'div', { size: 18, className: "text-purple-300" })}
+              {(() => {
+                const Icon = getIconComponent('SenseMandala');
+                return Icon ? React.createElement(Icon, { size: 18, className: "text-purple-300" }) : null;
+              })()}
               Evolutionary Eras
             </div>
             <div className="grid gap-3">
@@ -108,6 +114,7 @@ export function HeroSection({ data }: HeroProps) {
                     type="button"
                     onClick={() => setActiveEra(era)}
                     aria-pressed={isActive}
+                    aria-label={`Select era: ${era.label}`}
                     className={`group rounded-2xl border transition-all duration-300 text-left p-4 md:p-5 ${
                       isActive
                         ? 'border-purple-400/60 bg-purple-500/10 shadow-[0_0_25px_rgba(192,132,252,0.35)]'
