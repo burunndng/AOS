@@ -66,9 +66,22 @@ const quadrantAngles = { UL: 225, UR: 315, LL: 135, LR: 45 };
 function IntegralMandala() {
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const [time, setTime] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
 
   useEffect(() => {
+    // Track window resize for responsive layout
+    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    // Respect prefers-reduced-motion
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
     let frame: number;
     const animate = () => {
       setTime(t => t + 0.012);
@@ -109,7 +122,7 @@ function IntegralMandala() {
       position: 'relative',
       display: 'flex',
       flexDirection: 'row',
-      minHeight: '70vh',
+      minHeight: '70dvh',
       flexWrap: 'wrap'
     }}>
       {/* Left: Mandala */}
@@ -124,7 +137,14 @@ function IntegralMandala() {
       }}>
 
         {/* The Mandala */}
-        <svg width="640" height="640" viewBox="0 0 640 640" style={{ maxWidth: '100%', height: 'auto' }}>
+        <svg
+          width="640"
+          height="640"
+          viewBox="0 0 640 640"
+          style={{ maxWidth: '100%', height: 'auto' }}
+          role="img"
+          aria-label="Interactive AQAL Mandala showing 16 intersections of Body, Mind, Shadow, and Spirit modules across four quadrants. Select any node to explore its practices."
+        >
           <defs>
             {MODULES.map(mod => (
               <filter key={`glow-${mod}`} id={`glow-${mod}`} x="-100%" y="-100%" width="300%" height="300%">
@@ -222,6 +242,7 @@ function IntegralMandala() {
               const key = `${q}-${mod}`;
               const isSelected = selected === key;
               const isHovered = hovered === key;
+              const isFocused = focused === key;
               const data = moduleData[mod as keyof typeof moduleData];
               const baseR = 14;
               const r = isSelected ? baseR + 5 : isHovered ? baseR + 2 : baseR;
@@ -232,6 +253,18 @@ function IntegralMandala() {
                   onClick={() => setSelected(isSelected ? null : key)}
                   onMouseEnter={() => setHovered(key)}
                   onMouseLeave={() => setHovered(null)}
+                  onFocus={() => setFocused(key)}
+                  onBlur={() => setFocused(null)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelected(isSelected ? null : key);
+                    }
+                    if (e.key === 'Escape') setSelected(null);
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${module} - ${quadrantData[q as keyof typeof quadrantData].name}`}
                   style={{ cursor: 'pointer' }}
                 >
                   {isSelected && (
@@ -249,6 +282,18 @@ function IntegralMandala() {
                   {isHovered && !isSelected && (
                     <circle cx={pos.x} cy={pos.y} r={r + 15} fill={data.colorGlow} opacity="0.3" filter="url(#softGlow)" />
                   )}
+                  {isFocused && !isSelected && (
+                    <circle cx={pos.x} cy={pos.y} r={r + 20} fill="none" stroke={data.color} strokeWidth="2" opacity="0.6" />
+                  )}
+                  {/* Larger touch target (invisible) */}
+                  <circle
+                    cx={pos.x}
+                    cy={pos.y}
+                    r={22}
+                    fill="transparent"
+                    style={{ pointerEvents: 'all' }}
+                  />
+                  {/* Visible node */}
                   <circle
                     cx={pos.x}
                     cy={pos.y}
@@ -257,7 +302,7 @@ function IntegralMandala() {
                     stroke={data.color}
                     strokeWidth={isSelected ? 2 : 1}
                     filter={isSelected ? `url(#glow-${mod})` : undefined}
-                    style={{ transition: 'all 0.3s ease' }}
+                    style={{ transition: 'all 0.3s ease', pointerEvents: 'none' }}
                   />
                   <text
                     x={pos.x}
@@ -298,23 +343,25 @@ function IntegralMandala() {
                 backgroundColor: moduleData[mod as keyof typeof moduleData].color,
                 boxShadow: `0 0 10px ${moduleData[mod as keyof typeof moduleData].colorGlow}`
               }} />
-              <span style={{ fontSize: '12px', color: '#666' }}>{mod}</span>
+              <span style={{ fontSize: '12px', color: '#aaa' }}>{mod}</span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Right: Panel */}
+      {/* Right: Panel - Stack on mobile/tablet, side-by-side on desktop */}
       <aside style={{
-        flex: '0 0 320px',
-        width: '100%',
-        maxWidth: '380px',
+        flex: isDesktop ? '0 0 320px' : '1 1 100%',
+        width: isDesktop ? '320px' : '100%',
+        maxWidth: isDesktop ? '380px' : '100%',
         minWidth: '280px',
-        borderLeft: '1px solid rgba(255,255,255,0.05)',
+        borderLeft: isDesktop ? '1px solid rgba(255,255,255,0.05)' : 'none',
+        borderTop: !isDesktop ? '1px solid rgba(255,255,255,0.05)' : 'none',
         backgroundColor: 'rgba(8,8,10,0.9)',
         backdropFilter: 'blur(20px)',
         overflowX: 'hidden',
-        overflowY: 'auto'
+        overflowY: 'auto',
+        maxHeight: !isDesktop ? '50dvh' : undefined
       }}>
         {selected ? (
           <DetailPanel nodeKey={selected} onClose={() => setSelected(null)} />
@@ -332,20 +379,44 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
   const quad = quadrantData[quadrant as keyof typeof quadrantData];
   const practice = mod.practices[quadrant as keyof typeof mod.practices];
 
+  // Handle escape key to close panel
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: '20px', overflow: 'hidden' }}>
+    <div
+      role="dialog"
+      aria-label={`${module} - ${quad.name}`}
+      style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: '20px', overflow: 'hidden' }}
+    >
       <button
         onClick={onClose}
+        aria-label="Close panel"
+        title="Close (Esc)"
         style={{
           alignSelf: 'flex-end',
           marginBottom: '24px',
           padding: '8px',
           background: 'none',
           border: 'none',
-          color: '#555',
+          color: '#999',
           cursor: 'pointer',
-          flexShrink: 0
+          flexShrink: 0,
+          minHeight: '44px',
+          minWidth: '44px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: '4px',
+          transition: 'background-color 0.2s'
         }}
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.05)')}
+        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M18 6L6 18M6 6l12 12" />
@@ -355,14 +426,14 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
       <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '24px', fontWeight: 200, color: mod.color, wordBreak: 'break-word' }}>{module}</span>
-          <span style={{ fontSize: '18px', color: '#333' }}>/</span>
-          <span style={{ fontSize: '20px', fontWeight: 200, color: '#888' }}>{quad.label}</span>
+          <span style={{ fontSize: '18px', color: '#666' }}>/</span>
+          <span style={{ fontSize: '20px', fontWeight: 200, color: '#aaa' }}>{quad.label}</span>
         </div>
 
         <h2 style={{ fontSize: '18px', fontWeight: 300, color: mod.color, marginBottom: '8px', wordBreak: 'break-word' }}>
           {practice.title}
         </h2>
-        <p style={{ fontSize: '13px', color: '#555', marginBottom: '24px', wordBreak: 'break-word' }}>
+        <p style={{ fontSize: '13px', color: '#999', marginBottom: '24px', wordBreak: 'break-word' }}>
           {mod.description} through {quad.desc.toLowerCase()} perspective
         </p>
 
@@ -375,7 +446,7 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
             minWidth: 0,
             overflow: 'hidden'
           }}>
-            <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' }}>Module</div>
+            <div style={{ fontSize: '10px', color: '#888', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' }}>Module</div>
             <div style={{ fontSize: '14px', color: mod.color, wordBreak: 'break-word' }}>{module}</div>
           </div>
           <div style={{
@@ -386,13 +457,13 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
             minWidth: 0,
             overflow: 'hidden'
           }}>
-            <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' }}>Quadrant</div>
-            <div style={{ fontSize: '13px', color: '#aaa', wordBreak: 'break-word' }}>{quad.name}</div>
+            <div style={{ fontSize: '10px', color: '#888', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' }}>Quadrant</div>
+            <div style={{ fontSize: '13px', color: '#ccc', wordBreak: 'break-word' }}>{quad.name}</div>
           </div>
         </div>
 
         <div>
-          <div style={{ fontSize: '10px', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '12px' }}>
+          <div style={{ fontSize: '10px', color: '#888', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '12px' }}>
             Practices
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -413,7 +484,7 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
                   marginTop: '6px',
                   flexShrink: 0
                 }} />
-                <span style={{ fontSize: '13px', color: '#999', wordBreak: 'break-word', minWidth: 0 }}>{ex}</span>
+                <span style={{ fontSize: '13px', color: '#bbb', wordBreak: 'break-word', minWidth: 0 }}>{ex}</span>
               </div>
             ))}
           </div>
@@ -422,7 +493,7 @@ function DetailPanel({ nodeKey, onClose }: { nodeKey: string; onClose: () => voi
 
       <p style={{
         fontSize: '11px',
-        color: '#444',
+        color: '#777',
         paddingTop: '20px',
         marginTop: 'auto',
         borderTop: '1px solid rgba(255,255,255,0.05)',
@@ -464,13 +535,13 @@ function EmptyPanel() {
         <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.15)' }} />
       </div>
 
-      <p style={{ fontSize: '13px', color: '#555', marginBottom: '32px', maxWidth: '260px', lineHeight: 1.6, wordBreak: 'break-word' }}>
+      <p style={{ fontSize: '13px', color: '#999', marginBottom: '32px', maxWidth: '260px', lineHeight: 1.6, wordBreak: 'break-word' }}>
         Each glowing node marks where a module meets a quadrant —
         a unique territory of practice. Select any to explore.
       </p>
 
       <div style={{ width: '100%', textAlign: 'left', fontSize: '12px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        <div style={{ fontSize: '10px', color: '#444', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '12px' }}>
+        <div style={{ fontSize: '10px', color: '#888', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '12px' }}>
           The Geometry
         </div>
         {[
@@ -480,8 +551,8 @@ function EmptyPanel() {
           ['Nodes', 'Sixteen intersections'],
         ].map(([label, desc]) => (
           <div key={label} style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-            <span style={{ color: '#555', width: '48px', flexShrink: 0, fontSize: '11px' }}>{label}</span>
-            <span style={{ color: '#666', fontSize: '11px', flex: 1, minWidth: 0, wordBreak: 'break-word' }}>{desc}</span>
+            <span style={{ color: '#888', width: '48px', flexShrink: 0, fontSize: '11px' }}>{label}</span>
+            <span style={{ color: '#999', fontSize: '11px', flex: 1, minWidth: 0, wordBreak: 'break-word' }}>{desc}</span>
           </div>
         ))}
       </div>
@@ -503,9 +574,12 @@ export default function AQALLearningTab() {
             <span className="text-xs font-bold text-stone-500 uppercase tracking-[0.2em]">Framework Explorer</span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-serif font-light text-transparent bg-clip-text bg-gradient-to-br from-stone-100 via-stone-300 to-stone-400 mb-4">
-            The AQAL Mandala
-          </h1>
+          <div className="relative mb-4 inline-block">
+            <h1 className="text-4xl md:text-5xl font-serif font-light text-stone-100">
+              The AQAL Mandala
+            </h1>
+            <div className="absolute inset-0 bg-gradient-to-br from-stone-100 via-stone-300 to-stone-400 opacity-0 pointer-events-none" aria-hidden="true" />
+          </div>
 
           <p className="text-stone-500 text-lg max-w-2xl mx-auto leading-relaxed">
             Four modules. Four quadrants. Sixteen intersections of integral practice.<br />
