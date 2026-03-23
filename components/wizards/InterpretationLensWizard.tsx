@@ -2,6 +2,7 @@ import React, { useReducer, useEffect, useState } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../shared/ToastContext';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import {
   CbmProfile,
   CbmSession,
@@ -39,12 +40,24 @@ import {
   ConsciousNodeIcon
 } from '../visualizations/SacredGeometryIcons';
 
+const DRAFT_KEY = 'aura-draft-interpretation-lens';
+
 const QUADRANT_LABELS: Record<Quadrant, string> = {
   UL: 'Interior · Self',
   UR: 'Exterior · Action',
   LL: 'Interior · Relational',
   LR: 'Exterior · Systems'
 };
+
+interface InterpretationLensDraft {
+  status: StateStatus;
+  profile: CbmProfile | null;
+  currentScenarioIndex: number;
+  trials: TrialMetrics[];
+  reflectionText: string;
+  weeklyReviewData: WeeklyReviewData | null;
+  aiReview: CbmWeeklyReviewAI | null;
+}
 
 const CBM_WEEKLY_REVIEW_FALLBACK: CbmWeeklyReviewAI = {
   trendSummary: "You completed your training sessions this week. Keep going.",
@@ -131,17 +144,29 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
   const { user } = useAuth();
   const { addToast } = useToast();
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [state, dispatch] = useReducer(reducer, {
+
+  // Load draft if exists
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<InterpretationLensDraft>(DRAFT_KEY, {
     status: 'IDLE',
     profile: null,
-    recentSessions: [],
-    scenarios: [],
     currentScenarioIndex: 0,
     trials: [],
     reflectionText: '',
     weeklyReviewData: null,
-    aiReview: null,
-    isLoading: true,
+    aiReview: null
+  });
+
+  const [state, dispatch] = useReducer(reducer, {
+    status: draft.status,
+    profile: draft.profile,
+    recentSessions: [],
+    scenarios: [],
+    currentScenarioIndex: draft.currentScenarioIndex,
+    trials: draft.trials,
+    reflectionText: draft.reflectionText,
+    weeklyReviewData: draft.weeklyReviewData,
+    aiReview: draft.aiReview,
+    isLoading: draft.status === 'IDLE' ? true : false,
     feedbackMsg: null,
     startTime: 0
   });
@@ -287,6 +312,19 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
     setSelectedAnswer(null);
   }, [state.currentScenarioIndex]);
 
+  // Persist state to draft whenever it changes
+  useEffect(() => {
+    updateDraft({
+      status: state.status,
+      profile: state.profile,
+      currentScenarioIndex: state.currentScenarioIndex,
+      trials: state.trials,
+      reflectionText: state.reflectionText,
+      weeklyReviewData: state.weeklyReviewData,
+      aiReview: state.aiReview
+    });
+  }, [state.status, state.profile, state.currentScenarioIndex, state.trials, state.reflectionText, state.weeklyReviewData, state.aiReview, updateDraft]);
+
   useEffect(() => {
     if (state.feedbackMsg) {
       const timer = setTimeout(() => {
@@ -385,6 +423,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
         const sessionCount = reviewSessions.length;
 
         if (sessionCount === 0) {
+          clearDraft();
           onClose();
           return;
         }
@@ -432,11 +471,13 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
         dispatch({ type: 'SHOW_WEEKLY_REVIEW', data: reviewData, aiReview });
       } catch (err) {
         console.error(err);
+        clearDraft();
         onClose();
       } finally {
         dispatch({ type: 'SET_LOADING', isLoading: false });
       }
     } else {
+      clearDraft();
       onClose();
     }
   };
@@ -814,7 +855,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             </div>
 
             <div className="flex justify-center pb-8">
-              <button onClick={onClose} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-stone-800 text-stone-200 hover:bg-stone-700 transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25">
+              <button onClick={() => { clearDraft(); onClose(); }} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-stone-800 text-stone-200 hover:bg-stone-700 transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/25 focus:border-amber-500/25">
                 <span>Close Review</span>
                 <Check className="size-4" />
               </button>
