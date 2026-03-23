@@ -67,6 +67,7 @@ const ALLOWED_MODELS = new Set([
   // AXIS + fallback models
   'moonshotai/kimi-k2.5',
   'xiaomi/mimo-v2-flash:nitro',
+  'xiaomi/mimo-v2-flash',
 ]);
 
 // Multimodal content part schema
