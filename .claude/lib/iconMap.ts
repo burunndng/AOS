@@ -119,6 +119,16 @@ export const iconComponentMap: Record<IconName, any> = {
   RelationalWeb: SacredIcons.RelationalWebIcon,
   NonDualEye: SacredIcons.NonDualEyeIcon,
 
+  // === ALCHEMICAL TRINITY (SET 20) ===
+  DescentChalice: SacredIcons.DescentChaliceIcon,
+  SingularityOrb: SacredIcons.SingularityOrbIcon,
+  SovereignTriskelion: SacredIcons.SovereignTriskelionIcon,
+
+  // === DARK FORCE TRINITY (SET 21) ===
+  KalachakraMaw: SacredIcons.KalachakraMawIcon,
+  QliphothicPillar: SacredIcons.QliphothicPillarIcon,
+  MahakalaSeal: SacredIcons.MahakalaSealIcon,
+
   // === LEGACY MAPPINGS ===
   // These act as "Redirects" so the app doesn't break while you 
   // transition from old Lucide names to the new Sacred names.

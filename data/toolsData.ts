@@ -109,6 +109,14 @@ export type IconName =
   | 'CircadianWave'
   | 'FlowerOfLife'
   | 'TriangleInversion'
+  // Alchemical Trinity (SET 20)
+  | 'DescentChalice'
+  | 'SingularityOrb'
+  | 'SovereignTriskelion'
+  // Dark Force Trinity (SET 21)
+  | 'KalachakraMaw'
+  | 'QliphothicPillar'
+  | 'MahakalaSeal'
   // Legacy Fallbacks (kept for compatibility)
   | 'Heart'
   | 'TrendingUp'
