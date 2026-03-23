@@ -20,13 +20,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let event: Stripe.Event;
 
   try {
-    const rawBody = JSON.stringify(req.body);
-    if (webhookSecret && sig) {
-      event = stripe.webhooks.constructEvent(rawBody, sig, webhookSecret);
-    } else {
-      // Allow unsigned in dev if no secret configured
-      event = req.body as Stripe.Event;
+    if (!webhookSecret) {
+      console.error('[stripe-webhook] STRIPE_WEBHOOK_SECRET is not configured');
+      return res.status(500).json({ error: 'Server configuration error' });
     }
+    if (!sig) {
+      return res.status(400).json({ error: 'Missing stripe-signature header' });
+    }
+    const rawBody = JSON.stringify(req.body);
+    event = stripe.webhooks.constructEvent(rawBody, sig, webhookSecret);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     console.error('[stripe-webhook] Signature error:', message);

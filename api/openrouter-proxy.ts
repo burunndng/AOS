@@ -111,12 +111,14 @@ const OpenRouterRequestSchema = z.object({
 
 type OpenRouterRequest = z.infer<typeof OpenRouterRequestSchema>;
 
-// CORS helper
-function setCorsHeaders(res: VercelResponse, origin?: string): void {
-  const allowedOrigin = 'https://auraos.space';
-  const corsOrigin = origin === allowedOrigin ? allowedOrigin : allowedOrigin;
+// CORS helper — only sets Allow-Origin when the request origin is explicitly allowed
+const ALLOWED_ORIGINS = new Set(['https://auraos.space']);
 
-  res.setHeader('Access-Control-Allow-Origin', corsOrigin);
+function setCorsHeaders(res: VercelResponse, origin?: string): void {
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }
@@ -241,9 +243,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(504).json({ error: 'Gateway Timeout', details: 'Upstream AI service took too long' });
     }
     console.error('[openrouter-proxy] Unexpected error:', err);
-    return res.status(500).json({
-      error: 'Internal Server Error',
-      details: String(err),
-    });
+    return res.status(500).json({ error: 'Internal Server Error' });
   }
 }

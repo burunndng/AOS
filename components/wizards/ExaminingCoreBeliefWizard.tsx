@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { X, ChevronRight, ChevronLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { IntegratedInsight, ExaminingCoreBeliefSession } from '../../types.ts';
+import { wizardSessionService } from '../../services/wizardSessionService';
+import { insightDatabaseService } from '../../services/insightDatabaseService';
 
 // ============================================================
 // TYPES
@@ -98,7 +100,57 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
     setIsLoading(true);
     try {
       const completedSession = { ...session, status: 'complete' as const };
-      onSave(completedSession);
+
+      // Minimal insight — no AI, built directly from session data
+      const insight: IntegratedInsight = {
+        id: `ecb-insight-${Date.now()}`,
+        mindToolType: 'Examining Core Belief',
+        mindToolSessionId: session.id,
+        mindToolName: 'Examining Core Belief',
+        mindToolReport: [
+          `Trigger: "${session.triggerEmotion}" (intensity ${session.emotionIntensity}/10)`,
+          `Old belief: "${session.beliefStatement}"`,
+          session.originStory ? `Origin: "${session.originStory}"` : null,
+          session.isInheritedBelief ? 'Belief identified as inherited.' : null,
+          `New belief: "${session.newBelief}"`,
+          `Test plan: "${session.testPlan}" over ${session.testDuration}`,
+        ].filter(Boolean).join('\n'),
+        mindToolShortSummary: `Belief examined: "${session.beliefStatement.slice(0, 60)}" → "${session.newBelief.slice(0, 60)}"`,
+        dateCreated: new Date().toISOString(),
+        status: 'pending',
+        detectedPattern: session.isInheritedBelief ? 'Inherited belief pattern' : 'Core belief pattern',
+        suggestedShadowWork: [{
+          practiceId: 'ecb-belief-test',
+          practiceName: 'Belief Test Practice',
+          rationale: `Live test: "${session.newBelief}" over ${session.testDuration} and notice what shifts.`,
+        }],
+        suggestedNextSteps: [{
+          practiceId: 'ecb-test-plan',
+          practiceName: 'Test Plan',
+          rationale: session.testPlan || `Act as if: "${session.newBelief}"`,
+        }],
+      };
+
+      if (userId) {
+        try {
+          await wizardSessionService.saveSession({
+            user_id: userId,
+            session_id: session.id,
+            type: 'Examining Core Belief',
+            content: completedSession,
+            created_at: new Date().toISOString(),
+          });
+        } catch (err) {
+          console.warn('[ExaminingCoreBelief] Failed to save session:', err);
+        }
+        try {
+          await insightDatabaseService.saveInsight(userId, insight);
+        } catch (err) {
+          console.warn('[ExaminingCoreBelief] Failed to save insight:', err);
+        }
+      }
+
+      onSave(completedSession, insight);
     } catch (err) {
       setSession(prev => ({
         ...prev,

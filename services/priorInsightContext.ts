@@ -102,6 +102,8 @@ function isMindModality(mindToolType: string | undefined | null): boolean {
     'Defusion',
     'Daily Integration',
     'Epistemic Crucible',
+    'Enneagram',
+    'Generativity',
   ];
   return mindKeywords.some(keyword => mindToolType.includes(keyword));
 }

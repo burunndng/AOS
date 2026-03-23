@@ -48,6 +48,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (authError || !user) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
+    // Only admins may trigger bot actions
+    const { data: profile } = await anonClient.from('user_profiles').select('is_admin').eq('id', user.id).single();
+    if (!profile?.is_admin) {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
   } catch (authErr) {
     console.error('[forum-bot] Auth verification error:', authErr);
     return res.status(401).json({ error: 'Unauthorized' });

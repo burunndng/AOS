@@ -23,6 +23,8 @@ import { InquiryVortexIcon } from '../visualizations/SacredGeometryIcons';
 import { generateInsightFromSession as generateSharedInsight } from '../../services/insightGenerator';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { practices } from '../../constants';
+import { supabase } from '../../services/supabaseClient';
+import { wizardSessionService } from '../../services/wizardSessionService';
 
 // ---------------------------------------------------------------------------
 // localStorage keys
@@ -151,7 +153,7 @@ async function generateInquiryReflection(
     )
     .join('\n\n');
 
-  const prompt = `You are a skilled contemplative inquiry guide trained in phenomenological methods (Diamond Heart, Focusing, Inquiry).
+  const prompt = `You are a contemplative inquiry guide whose method draws from A.H. Almaas's Diamond Heart phenomenological inquiry, Gendlin's Focusing, and classical vipassana discrimination training. You have spent decades guiding practitioners through the layered territory between defense and essential nature. Your precision is your primary tool — you distinguish sensation from emotion from thought with surgical care, and you never allow a practitioner to mistake a concept for a direct experience. You do not offer warmth as a substitute for depth. When a practitioner touches something real, you stay with it; when they defend, you name the defense without drama and invite contact again. You ask one question at a time, and your questions are never rhetorical.
 
 The practitioner is exploring this presenting concern:
 "${concern}"
@@ -163,6 +165,14 @@ ${previousRounds.length > 0 ? `Prior inquiry rounds:\n${roundContext}\n\n` : ''}
 - Imagery: ${currentReport.imagery}
 - Thought: ${currentReport.thought}
 - Hard to sense: ${currentReport.hardToSense}
+
+Before writing your response, choose ONE strategy for this round (internal reasoning — do NOT include this reasoning in your JSON output):
+- PROBE: The practitioner is at surface level or has described something vaguely; go deeper into sensation or emotion not yet touched
+- REFLECT: The practitioner has made genuine contact with something real; mirror it back precisely without adding interpretation
+- VALIDATE: The practitioner is encountering a very raw layer or acute distress; stabilize and ground before going deeper
+- REFRAME: The practitioner is intellectualizing, looping, or has wrapped things up prematurely; introduce a new angle or phenomenological distinction
+
+Your chosen strategy must directly shape the tone and depth of your reflection and nextPrompt.
 
 Your task:
 1. Write a reflection (2-4 sentences) that mirrors the essence of this report back to the practitioner — not interpreting, but amplifying what is present.
@@ -507,6 +517,58 @@ function ContemplativeInquiryWizardInner({
         Array.isArray(category) ? category.map((p) => ({ id: p.id, name: p.name })) : [],
       );
 
+      // Save session to Supabase for history tracking
+      if (userId) {
+        try {
+          await wizardSessionService.saveSession({
+            user_id: userId,
+            session_id: sessionId,
+            type: 'contemplative_inquiry',
+            content: { rounds, concern: draft.concern || concern, integrationReflection: draft.integrationReflection },
+            created_at: new Date().toISOString(),
+          });
+        } catch (err) {
+          console.warn('[ContemplativeInquiry] Failed to save session:', err);
+        }
+      }
+
+      // Fetch real session counts for accurate insight calibration
+      let totalSessions = 1;
+      let sessionsInLastWeek = 1;
+      let existingInsights = 0;
+      if (userId) {
+        try {
+          // @ts-ignore -- Supabase type instantiation depth exceeded on chained select
+          const { data: allSessions } = await supabase
+            .from('wizard_sessions')
+            .select('created_at', { count: 'exact' })
+            .eq('user_id', userId)
+            .eq('wizard_type', 'Contemplative Inquiry');
+          if (allSessions) totalSessions = allSessions.length + 1;
+
+          const sevenDaysAgo = new Date();
+          sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+          // @ts-ignore -- Supabase type instantiation depth exceeded on chained select
+          const { data: recentSessions } = await supabase
+            .from('wizard_sessions')
+            .select('created_at', { count: 'exact' })
+            .eq('user_id', userId)
+            .eq('wizard_type', 'Contemplative Inquiry')
+            .gte('created_at', sevenDaysAgo.toISOString());
+          if (recentSessions) sessionsInLastWeek = recentSessions.length + 1;
+
+          // @ts-ignore -- Supabase type instantiation depth exceeded on chained select
+          const { data: insights } = await supabase
+            .from('integrated_insights')
+            .select('id', { count: 'exact' })
+            .eq('user_id', userId)
+            .eq('mind_tool_type', 'Contemplative Inquiry');
+          if (insights) existingInsights = insights.length;
+        } catch (err) {
+          console.warn('[ContemplativeInquiry] Failed to fetch session context:', err);
+        }
+      }
+
       // Use shared pipeline — handles Supabase + localStorage + Intelligence Hub
       const integratedInsight = await generateSharedInsight({
         wizardType: 'Contemplative Inquiry',
@@ -519,9 +581,9 @@ function ContemplativeInquiryWizardInner({
         userId,
         availablePractices,
         dataContext: {
-          totalSessions: 1,
-          sessionsInLastWeek: 1,
-          existingInsights: 0,
+          totalSessions,
+          sessionsInLastWeek,
+          existingInsights,
         },
       });
 
