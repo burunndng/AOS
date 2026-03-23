@@ -455,12 +455,6 @@ export async function askGrokAboutInsight(
   userMessage: string,
   chatHistory: InsightChatMessage[]
 ): Promise<string> {
-  const apiKey = process.env.GROK_API_KEY;
-
-  if (!apiKey) {
-    throw new Error('GROK_API_KEY not found. Please add it to your .env file.');
-  }
-
   // Build message array from chat history
   const messages: GrokMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT }

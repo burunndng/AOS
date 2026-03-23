@@ -460,12 +460,8 @@ export function createBigMindIntegratedInsight(
 export function getAvailableProviders(): { provider: BigMindProvider; available: boolean; error?: string }[] {
   const providers: { provider: BigMindProvider; available: boolean; error?: string }[] = [];
 
-  // Check Google provider
-  if (process.env.API_KEY) {
-    providers.push({ provider: 'google', available: true });
-  } else {
-    providers.push({ provider: 'google', available: false, error: 'API_KEY environment variable not set' });
-  }
+  // Google/Gemini provider — calls routed through server-side proxy
+  providers.push({ provider: 'google', available: true });
 
   return providers;
 }

@@ -513,6 +513,7 @@ The JSON structure must include these exact fields (output as pure JSON without 
 
 ## CRITICAL REQUIREMENTS
 
+✓ Before you respond, take a moment to verify your reasoning. Are you confident? Walk through it once more to be sure.
 ✓ Output ONLY the JSON object shown above - do NOT wrap it in markdown code fences (no \`\`\`json)
 ✓ Use "you" language exclusively in all text fields. Never "they" or third-person
 ✓ ALWAYS cite evidence by wizard type and timeframe (e.g., "your recent IFS session" or "from your Body Scan practice") - NOT raw IDs

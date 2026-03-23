@@ -82,14 +82,6 @@ export async function generateBioenergeneticsChatbotResponse(
   allPractices?: BioenergeneticsPractice[]
 ): Promise<ChatResponse> {
   try {
-    if (!process.env.OPENROUTER_API_KEY) {
-      return {
-        success: false,
-        text: '',
-        error: 'OpenRouter API key is not configured.',
-      };
-    }
-
     const systemPrompt = buildBioenergeneticsChatbotPrompt(practice, userQuestion, allPractices);
 
     // Convert conversation history to OpenRouter format

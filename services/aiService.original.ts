@@ -591,7 +591,16 @@ export async function getCoachResponse(
 
 ## CURRENT PHASE: ${currentPhase}
 
-As an IFS facilitator, respond to the user's latest message with compassion, curiosity, and skill. Follow all gates and protocols in your system instructions. Keep your response conversational and natural.`
+Before writing your response, silently choose ONE strategy that fits this moment (internal reasoning only — do NOT include it in your reply):
+
+FOLLOW — User is actively in their experience; stay close. Reflect, echo, or simply be present. A question may or may not be needed — do not force one.
+PROBE — User is describing from a distance or staying surface-level; bring attention to the body or the felt sense not yet touched.
+REFLECT — User has made genuine contact with something real; mirror it back with precision and let it land. No question needed — silence after a good reflection is often right.
+VALIDATE — User is flooded, in acute distress, or a very raw layer has surfaced; slow down, orient, stabilize. Do not go deeper until the window reopens.
+UNBLEND — User is blended (speaking as the part, not toward it); help them find even a small degree of separation before continuing.
+CLOSE — A natural resting point or phase completion has arrived; land simply without adding new content.
+
+Your chosen strategy shapes tone, depth, whether you ask a question, whether you stay with a reflection, whether you slow down or follow. Not every turn needs a question. Some of the best turns are one plain sentence with no question at all.`
         },
         ...conversationHistory.map(msg => ({
           role: msg.role as 'user' | 'assistant',

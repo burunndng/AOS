@@ -1,7 +1,20 @@
 import { supabase } from './supabaseClient';
 import type { AdminUserRow } from '../types';
 
+async function assertAdmin(): Promise<boolean> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return false;
+  const { data: profile } = await (supabase as any).from('user_profiles').select('is_admin').eq('id', user.id).single();
+  if (!profile?.is_admin) {
+    console.warn('[adminService] blocked: caller is not admin');
+    return false;
+  }
+  return true;
+}
+
 export async function fetchAllUsers(): Promise<AdminUserRow[]> {
+  if (!(await assertAdmin())) return [];
+
   const { data, error } = await supabase
     .from('user_profiles')
     .select('id, email, display_name, preferences, is_admin, created_at')
@@ -19,6 +32,7 @@ export async function updateUserSubscription(
   userId: string,
   tier: 'free' | 'pro' | 'founding'
 ): Promise<boolean> {
+  if (!(await assertAdmin())) return false;
   const { data: existing } = await supabase
     .from('user_profiles')
     .select('preferences')
@@ -46,6 +60,8 @@ export async function fetchAppStats(): Promise<{
   totalSessions: number;
   totalInsights: number;
 }> {
+  if (!(await assertAdmin())) return { totalUsers: 0, newUsersLast7d: 0, newUsersLast30d: 0, totalSessions: 0, totalInsights: 0 };
+
   const now = new Date();
   const minus7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const minus30d = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
