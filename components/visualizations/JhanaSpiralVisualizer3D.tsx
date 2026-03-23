@@ -10,18 +10,39 @@ import { JhanaLevel } from '../../types.ts';
 // Constants
 // ============================================================================
 
+// Derived from OKLCH narrative palette — warm form jhanas → pale formless jhanas
+// Chroma drops from 0.17 (1st) to 0.01 (8th) encoding dissolution
 const JHANA_COLORS: Record<JhanaLevel, number> = {
-  'Access Concentration': 0x9d8fc7,
-  'Momentary Concentration': 0xb5a8d9,
-  '1st Jhana': 0xd4a5a5,
-  '2nd Jhana': 0xe0b8a0,
-  '3rd Jhana': 0xe8d4a0,
-  '4th Jhana': 0xa8d4b8,
-  '5th Jhana': 0xa0d4d0,
-  '6th Jhana': 0xa8c8e1,
-  '7th Jhana': 0xb8c8e1,
-  '8th Jhana': 0xb8a8d9,
+  'Access Concentration': 0x7a6fa8,
+  'Momentary Concentration': 0x9d90c0,
+  '1st Jhana': 0xd4726a,
+  '2nd Jhana': 0xd4a055,
+  '3rd Jhana': 0xd4c46a,
+  '4th Jhana': 0x8abda0,
+  '5th Jhana': 0x88bdd4,
+  '6th Jhana': 0x96c4cc,
+  '7th Jhana': 0xa8b8d0,
+  '8th Jhana': 0xd4cce4,
 };
+
+// Form jhanas: solid (opacity 1.0). Formless: increasingly translucent.
+const JHANA_SPHERE_OPACITY: Record<JhanaLevel, number> = {
+  'Access Concentration': 0.85,
+  'Momentary Concentration': 0.85,
+  '1st Jhana': 1.0,
+  '2nd Jhana': 1.0,
+  '3rd Jhana': 0.95,
+  '4th Jhana': 0.90,
+  '5th Jhana': 0.70,
+  '6th Jhana': 0.55,
+  '7th Jhana': 0.40,
+  '8th Jhana': 0.25,
+};
+
+// Is this a formless jhana? Used for material differentiation in later tasks.
+const FORMLESS_JHANAS: Set<JhanaLevel> = new Set([
+  '5th Jhana', '6th Jhana', '7th Jhana', '8th Jhana'
+]);
 
 const JHANA_DESCRIPTIONS: Record<JhanaLevel, string> = {
   'Access Concentration': 'The threshold state before jhana. Mind is collected and stable.',
