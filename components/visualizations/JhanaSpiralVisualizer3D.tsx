@@ -4,6 +4,7 @@ import { OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette, ChromaticAberration } from '@react-three/postprocessing';
 import { BlendFunction } from 'postprocessing';
 import * as THREE from 'three';
+import { AnimatePresence, motion } from 'framer-motion';
 import { JhanaLevel } from '../../types.ts';
 
 // ============================================================================
@@ -365,25 +366,41 @@ export default function JhanaSpiralVisualizer3D({ selectedJhana, onSelectJhana }
         </Canvas>
       </div>
 
-      {/* Info panel below canvas — plain div, Motion will be added in Task 4 */}
-      {selectedJhana ? (
-        <div className="bg-gradient-to-br from-slate-800/60 to-slate-900/60 border border-slate-700/50 rounded-xl p-5 backdrop-blur-sm">
-          <div className="flex items-center gap-3 mb-3">
-            <div
-              className="w-3 h-3 rounded-full flex-shrink-0 ring-2 ring-white/10"
-              style={{ backgroundColor: `#${JHANA_COLORS[selectedJhana].toString(16).padStart(6, '0')}` }}
-            />
-            <h4 className="text-base font-semibold text-slate-100">{selectedJhana}</h4>
-          </div>
-          <p className="text-sm text-slate-400 leading-relaxed">
-            {JHANA_DESCRIPTIONS[selectedJhana]}
-          </p>
-        </div>
-      ) : (
-        <div className="border border-dashed border-slate-700/50 rounded-xl p-4 text-center text-slate-600 text-xs">
-          Click a point on the spiral to explore that absorption state
-        </div>
-      )}
+      {/* Info panel below canvas — AnimatePresence with key-based transitions */}
+      <AnimatePresence mode="wait">
+        {selectedJhana ? (
+          <motion.div
+            key={selectedJhana}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="bg-gradient-to-br from-slate-800/60 to-slate-900/60 border border-slate-700/50 rounded-xl p-5 backdrop-blur-sm"
+          >
+            <div className="flex items-center gap-3 mb-3">
+              <div
+                className="w-3 h-3 rounded-full flex-shrink-0 ring-2 ring-white/10"
+                style={{ backgroundColor: `#${JHANA_COLORS[selectedJhana].toString(16).padStart(6, '0')}` }}
+              />
+              <h4 className="text-base font-semibold text-slate-100">{selectedJhana}</h4>
+            </div>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              {JHANA_DESCRIPTIONS[selectedJhana]}
+            </p>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="empty"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="border border-dashed border-slate-700/50 rounded-xl p-4 text-center text-slate-600 text-xs"
+          >
+            Click a point on the spiral to explore that absorption state
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
