@@ -10,9 +10,18 @@ Never use Lucide icons. This project uses custom sacred geometry icons. Check ex
 
 ## Git Workflow
 
+**Build after every edit:** After EVERY file edit, immediately run `npm run build`. If the build fails, fix the error before touching any other file.
+
 Before git push, always run `git status` and only stage files related to the current task. Never stage unrelated files.
 
-After implementing changes, always run the build (`npm run build` or equivalent) and fix any errors before pushing to GitHub.
+**Pre-push checklist — all must pass before pushing:**
+1. No Lucide icon imports anywhere in changed files (use project sacred geometry icon system only)
+2. All new files are git-added
+3. Run `npm run build` one final time — must be clean
+4. Run `git diff --staged` and verify no unrelated files are included
+5. Verify any AI model references match the proxy whitelist in `.env.local`
+
+If any check fails, fix and re-verify before pushing.
 
 ## Design & Styling
 
