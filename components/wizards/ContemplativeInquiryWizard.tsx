@@ -373,7 +373,7 @@ function ContemplativeInquiryWizardInner({
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
 
   const [activePrompt, setActivePrompt] = useState<string>(
-    'Notice what is present in your body and mind right now. What do you sense?',
+    'Before we begin — take three slow breaths. Place one hand on your chest or belly. Notice what is already present in your body before you name anything.',
   );
   const [pendingReflection, setPendingReflection] = useState<InquiryReflection | null>(null);
   const [showingReflection, setShowingReflection] = useState(false);
@@ -699,6 +699,10 @@ function ContemplativeInquiryWizardInner({
         </p>
       </div>
 
+      <div className="bg-slate-800/50 border border-slate-600/60 rounded-lg p-3 sm:p-4 text-xs sm:text-sm text-slate-400 leading-relaxed">
+        This practice can surface strong emotions, including grief, shame, or rage. If you are currently in acute crisis, experiencing dissociation, or have active trauma without professional support, consider pausing and reaching out to a therapist first.
+      </div>
+
       {insightContext && (
         <div className="bg-teal-900/20 border border-teal-700/40 rounded-lg p-3 text-xs sm:text-sm text-teal-300 space-y-1">
           <span className="font-semibold block">Context from prior insight:</span>
@@ -867,6 +871,12 @@ function ContemplativeInquiryWizardInner({
 
         <LayerMap rounds={rounds} />
 
+        {rounds.length >= MIN_ROUNDS && rounds.every(r => r.reflection.layerType === 'defense') && (
+          <div className="bg-slate-800/50 border border-amber-700/40 rounded-lg p-3 sm:p-4 text-xs sm:text-sm text-amber-300 leading-relaxed">
+            This session stayed at the defense layer throughout. That's meaningful data — sometimes the psyche isn't ready to go deeper alone. You might consider working with a therapist or somatic practitioner to explore what's held here.
+          </div>
+        )}
+
         {si ? (
           <div className="space-y-4">
             {essentialQuality && (
@@ -914,6 +924,10 @@ function ContemplativeInquiryWizardInner({
               </div>
             )}
 
+            <div className="bg-slate-800/40 border border-slate-700/60 rounded-lg p-3 sm:p-4 text-xs sm:text-sm text-slate-400 leading-relaxed">
+              You might also consider: does what you touched here show up in any of your relationships? Is there someone this inquiry connects to?
+            </div>
+
             <button
               onClick={handleFinish}
               className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors min-h-[44px]"
@@ -926,6 +940,10 @@ function ContemplativeInquiryWizardInner({
             <p className="text-xs sm:text-sm text-slate-400">
               Ready to generate an integrated insight from your session?
             </p>
+
+            <div className="bg-slate-800/50 border border-slate-600/60 rounded-lg p-3 sm:p-4 text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Before writing, take a moment. Where do you feel this session in your body right now? What has settled, and what remains alive?
+            </div>
 
             <div className="space-y-2">
               <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
