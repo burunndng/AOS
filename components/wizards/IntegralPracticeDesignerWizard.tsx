@@ -21,14 +21,17 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
-import { callGPTOssNitroJson } from '../../services/aiService';
+import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { STORAGE_KEYS } from '../../.claude/lib/storageSchemas';
 import { ModuleBalance, PracticeDesign } from '../../services/ai/wizardSchemas';
 import { moduleBalanceSchema, practiceDesignSchema } from '../../services/ai/wizardSchemas';
 import type { IntegratedInsight } from '../../types';
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { SingularityOrbIcon, PsychopompLanternIcon } from '../visualizations/SacredGeometryIcons';
+import { detectCrisisLevel } from '../../utils/crisisDetection';
+import type { CrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
 import { practices } from '../../constants';
 import { WorldEngineIcon } from '../visualizations/SacredGeometryIcons';
 
@@ -64,6 +67,7 @@ export interface PracticeDesignerSession {
     pullingForAttention: string;
     activelyAvoiding: string;
     weekComplete: string;
+    relationalDimension?: string;
   };
 
   // Step 4: Plan Generation
@@ -169,7 +173,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 }
 Note: omit avoidancePattern if no clear pattern is present.`;
 
-  return callGPTOssNitroJson<ModuleBalance>('ModuleBalance', prompt, moduleBalanceSchema);
+  return callGrokThenAIJson<ModuleBalance>('ModuleBalance', prompt, undefined, moduleBalanceSchema);
 }
 
 async function generatePracticeDesign(
@@ -191,7 +195,7 @@ async function generatePracticeDesign(
     ? `\nUser Depth Inquiry:
 - Pulling for attention: "${depthInquiry.pullingForAttention}"
 - Actively avoiding: "${depthInquiry.activelyAvoiding}"
-- Would make week complete: "${depthInquiry.weekComplete}"`
+- Would make week complete: "${depthInquiry.weekComplete}"${depthInquiry.relationalDimension ? `\n- Relational dimension: "${depthInquiry.relationalDimension}"` : ''}`
     : '';
 
   const prompt = `You are an integral practice designer. Create a 7-day practice plan that balances Body, Mind, Shadow, and Spirit.
@@ -237,7 +241,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 }
 Note: omit challengeToUser if the user is not avoiding difficult work.`;
 
-  return callGPTOssNitroJson<PracticeDesign>('PracticeDesign', prompt, practiceDesignSchema);
+  return callGrokThenAIJson<PracticeDesign>('PracticeDesign', prompt, undefined, practiceDesignSchema);
 }
 
 async function generateInsightFromDesign(
@@ -381,7 +385,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
       commitmentNotes: '',
       conditionsOfSatisfaction: ['', '', ''],
       practicesToggled: {},
-      depthInquiry: { pullingForAttention: '', activelyAvoiding: '', weekComplete: '' },
+      depthInquiry: { pullingForAttention: '', activelyAvoiding: '', weekComplete: '', relationalDimension: '' },
     }
   );
 
@@ -390,6 +394,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   const [error, setError] = useState<string | null>(null);
   const [isComplete, setIsComplete] = useState(false);
   const [adherenceReview, setAdherenceReview] = useState<AdherenceReview | null>(null);
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
 
   useEffect(() => {
     setAdherenceReview(loadAdherenceReview());
@@ -472,6 +477,16 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
         return;
       }
       const inquiry = skip ? undefined : draft.depthInquiry;
+      if (inquiry) {
+        const textToScan = [
+          inquiry.pullingForAttention,
+          inquiry.activelyAvoiding,
+          inquiry.weekComplete,
+          inquiry.relationalDimension ?? '',
+        ].join(' ');
+        const detected = detectCrisisLevel(textToScan);
+        setCrisisLevel(detected);
+      }
       const plan = await generatePracticeDesign(
         draft.moduleBalance,
         draft.weeklyMinutes,
@@ -589,6 +604,13 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
           </div>
           <p className="text-xs text-stone-400 leading-relaxed mt-1">{modeDesc}</p>
         </div>
+
+        {/* Contraindications */}
+        <div className="rounded-xl border border-stone-800/40 bg-stone-950/30 p-4">
+          <p className="text-xs text-stone-600 leading-relaxed">
+            This tool works best when you're in a stable enough place to reflect. If you're currently in acute mental health crisis or working with unprocessed trauma, consider completing this alongside a therapist rather than independently.
+          </p>
+        </div>
       </div>
     );
   };
@@ -691,7 +713,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   // Step 3: Depth Inquiry
   // ============================================================================
   const renderDepthInquiry = () => {
-    const di = draft.depthInquiry || { pullingForAttention: '', activelyAvoiding: '', weekComplete: '' };
+    const di = draft.depthInquiry || { pullingForAttention: '', activelyAvoiding: '', weekComplete: '', relationalDimension: '' };
 
     const fields: { key: keyof typeof di; prompt: string; placeholder: string }[] = [
       {
@@ -709,13 +731,27 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
         prompt: 'What would make this week feel complete?',
         placeholder: 'Name it concretely — not the ideal week, but the real one...',
       },
+      {
+        key: 'relationalDimension',
+        prompt: 'Is there a person or relationship pattern in the background?',
+        placeholder: 'You don\'t need to name them — but is something relational pulling at you?',
+      },
     ];
 
     return (
       <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
         <div className="rounded-xl border border-stone-700/30 bg-stone-900/30 p-4">
           <p className="text-xs font-light text-stone-400 leading-relaxed italic">
             These three questions feed directly into your plan. The AI will use your own words — not translate them.
+          </p>
+        </div>
+
+        {/* Somatic grounding prompt */}
+        <div className="rounded-xl border border-stone-700/30 bg-stone-900/20 p-4">
+          <p className="text-xs text-stone-500 tracking-widest uppercase mb-2">Before You Write</p>
+          <p className="text-sm font-light text-stone-300 leading-relaxed italic">
+            Take a breath. Notice your body — where do you feel something right now? Tension, heaviness, warmth, or openness. Let that physical sense be your starting point, even if you don't have words for it yet.
           </p>
         </div>
 
@@ -748,6 +784,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
 
     return (
       <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
         {balance && (
           <div className="flex flex-col items-center gap-2">
             <BalanceRadar
@@ -943,7 +980,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
           <div className="absolute inset-0 bg-teal-500/3 pointer-events-none rounded-2xl" />
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-teal-500/8 blur-3xl pointer-events-none" />
 
-          <CheckCircle className="w-14 h-14 text-teal-400 relative" />
+          <SingularityOrbIcon size={56} className="text-teal-400 relative" />
           <div className="relative">
             <h3 className="text-2xl font-serif font-light text-stone-100 mb-2">Plan Activated</h3>
             <p className="text-stone-400 text-sm leading-relaxed">
@@ -997,7 +1034,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
     >
       {error && (
         <div className="bg-rose-900/30 border border-rose-700/40 rounded-xl p-3 mb-4 flex gap-2">
-          <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+          <PsychopompLanternIcon size={20} className="text-rose-400 shrink-0 mt-0.5" />
           <p className="text-sm text-rose-200">{error}</p>
         </div>
       )}
