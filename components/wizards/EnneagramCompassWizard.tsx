@@ -410,6 +410,7 @@ export default function EnneagramCompassWizard({ isOpen, onClose, userId }: Prop
   const [isGeneratingRec, setIsGeneratingRec] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const completionFiredRef = useRef(false);
 
   // All hooks before early return
@@ -674,6 +675,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     completionFiredRef.current = true;
     setIsSaving(true);
     setSaveError('');
+    setSaveSuccess(false);
     try {
       const type = draft.provisionalType || draft.primaryCandidate;
       const passion = passionDescriptions[type];
@@ -710,33 +712,42 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       const insightId = uuidv4();
       const insight = {
         id: insightId,
-        mindToolType: 'enneagram_compass' as const,
+        mindToolType: 'enneagram_compass' as string,
         mindToolSessionId: sessionId,
         mindToolName: 'Enneagram Compass',
+        mindToolReport: `Enneagram Compass session. Type ${type} (${draft.triadSelection} center). Triad confidence: ${draft.triadConfidence}. Typing confidence: ${draft.typingConfidence}. ${draft.portrait}`,
+        mindToolShortSummary: `Type ${type} pattern identified — ${draft.typingConfidence} confidence.`,
         detectedPattern: `Motivational pattern most consistent with Type ${type} (${draft.triadSelection} center, triad confidence: ${draft.triadConfidence}, typing confidence: ${draft.typingConfidence}). Signal summary: ${draft.signalSummary}. ${draft.portrait}`,
-        suggestedShadowWork: passion ? [`Work with the ${passion.name} pattern: ${passion.description}`] : [],
-        suggestedNextSteps: prescription ? [prescription.primary.wizardId, prescription.secondary.wizardId] : [],
+        suggestedShadowWork: passion
+          ? [{ practiceId: 'ifs', practiceName: 'IFS Session', rationale: `Work with the ${passion.name} pattern: ${passion.description}` }]
+          : [],
+        suggestedNextSteps: prescription
+          ? [
+              { practiceId: prescription.primary.wizardId, practiceName: prescription.primary.label, rationale: prescription.primary.reason },
+              { practiceId: prescription.secondary.wizardId, practiceName: prescription.secondary.label, rationale: prescription.secondary.reason },
+            ]
+          : [],
         confidenceScore,
         lineageId: 'EnneagramCompass v1.1',
         dateCreated: new Date().toISOString(),
         status: 'pending' as const,
         shadowWorkSessionsAddressed: [],
         relatedPracticeSessions: [],
-        practiceOutcome: null,
+        practiceOutcome: [],
       };
       if (userId && userId !== 'anonymous') {
-        await insightDatabaseService.saveInsight(userId, insight as any);
+        await insightDatabaseService.saveInsight(userId, insight);
       }
 
       // Write 2: User preferences
       if (userId && userId !== 'anonymous') {
         await updatePreferences({
           enneagramType: type,
-          enneagramTriad: draft.triadSelection,
+          enneagramTriad: draft.triadSelection as 'Gut' | 'Heart' | 'Head',
           enneagramPassion: passion?.name,
           enneagramTypingConfidence: draft.typingConfidence,
           enneagramLastUpdated: new Date().toISOString(),
-        } as any);
+        });
       }
 
       // Write session
@@ -751,6 +762,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       }
 
       clearDraft();
+      setSaveSuccess(true);
     } catch (err) {
       console.error('[EnneagramCompass] Save error:', err);
       setSaveError('There was an error saving your session. Your session data is stored locally.');
@@ -780,6 +792,9 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         <p className="text-stone-400 text-sm">
           You can stop at any point. Choosing not to use the Enneagram will not affect your access to any other AOS practice.
         </p>
+      </div>
+      <div className="bg-amber-950/30 border border-amber-800/30 rounded-lg p-4 text-stone-300 text-sm">
+        If you are currently in acute crisis, experiencing dissociation, or in the early stages of trauma processing, this session may surface difficult material without adequate support. Consider returning when you have more stability, or use this alongside a therapist.
       </div>
       <div className="pt-4">
         <button
@@ -869,7 +884,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-4" role="group" aria-label="Select your center">
         {[
           {
             triad: 'Gut' as Triad,
@@ -1083,11 +1098,12 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           <p className="text-stone-300 leading-relaxed text-sm">
             When you are under prolonged, genuine pressure — not a momentary frustration, but sustained stress — which of these do you tend to fall into?
           </p>
-          <div className="space-y-3">
+          <div className="space-y-3" role="group" aria-label="Stress response options">
             {stressOpts.map((opt) => (
               <motion.button
                 key={opt.type}
                 onClick={() => setStressSelection(opt.type)}
+                aria-pressed={stressSelection === opt.type}
                 whileHover={{ scale: 1.01, transition: { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] } }}
                 whileTap={{ scale: 0.99 }}
                 className={`w-full text-left p-4 min-h-[44px] rounded-xl border transition-colors duration-200 ${
@@ -1107,11 +1123,12 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           <p className="text-stone-300 leading-relaxed text-sm">
             In your closest relationships — partners, deep friendships, family — what role do you most often fall into, even when you don't want to?
           </p>
-          <div className="space-y-3">
+          <div className="space-y-3" role="group" aria-label="Relational role options">
             {relationalOpts.map((opt) => (
               <motion.button
                 key={opt.type}
                 onClick={() => setRelationalSelection(opt.type)}
+                aria-pressed={relationalSelection === opt.type}
                 whileHover={{ scale: 1.01, transition: { duration: 0.18, ease: [0.25, 0.1, 0.25, 1.0] } }}
                 whileTap={{ scale: 0.99 }}
                 className={`w-full text-left p-4 min-h-[44px] rounded-xl border transition-colors duration-200 ${
@@ -1131,6 +1148,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           <label className="block text-sm text-stone-400">
             Briefly describe a pattern that keeps repeating in your life or relationships — what you tend to do, how others typically respond, and what it costs you.
           </label>
+          <p className="text-stone-400 text-sm italic mb-3">Before writing, take a breath and notice where in your body you feel most activated right now. Let that sensation be present as you describe the pattern.</p>
           <textarea
             value={patternNarrativeLocal}
             onChange={e => setPatternNarrativeLocal(e.target.value)}
@@ -1164,7 +1182,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       </div>
 
       {isGeneratingDisambig ? (
-        <div className="text-center py-12">
+        <div className="text-center py-12" aria-live="polite">
           <div className="w-8 h-8 border-2 border-amber-500/40 border-t-amber-400 rounded-full animate-spin mx-auto mb-4" />
           <p className="text-stone-500 text-sm">Generating question...</p>
         </div>
@@ -1178,6 +1196,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
             <label className="block text-sm text-stone-400 mb-2">
               Your response <span className="text-stone-600">(minimum 30 characters)</span>
             </label>
+            <p className="text-stone-400 text-sm italic mb-3">Pause for a moment. Feel into your body before responding — notice any tightening, opening, or neutrality as you consider this question.</p>
             <textarea
               value={draft.disambiguationResponse}
               onChange={e => updateDraft({ disambiguationResponse: e.target.value })}
@@ -1217,7 +1236,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         </div>
 
         {isGeneratingPortrait ? (
-          <div className="text-center py-12">
+          <div className="text-center py-12" aria-live="polite">
             <div className="w-8 h-8 border-2 border-amber-500/40 border-t-amber-400 rounded-full animate-spin mx-auto mb-4" />
             <p className="text-stone-500 text-sm">Generating your portrait...</p>
           </div>
@@ -1245,6 +1264,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
                 What does this portrait miss or get wrong?{' '}
                 <span className="text-stone-600">(minimum 20 characters)</span>
               </label>
+              <p className="text-stone-400 text-sm italic mb-3">Read your portrait once more. Notice your felt response — agreement, resistance, or ambivalence — before writing.</p>
               <textarea
                 value={draft.disconfirmationResponse}
                 onChange={e => updateDraft({ disconfirmationResponse: e.target.value })}
@@ -1280,6 +1300,9 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 
     return (
       <div className="space-y-6 max-w-2xl mx-auto">
+        <div className="bg-stone-900/40 border border-amber-900/30 rounded-lg p-4 mb-6 text-stone-300 text-sm italic">
+          A pattern has just been named. Before moving to growth, take a moment: What do you notice in your body? What feeling or memory does this portrait bring up? You don't need to write this — just allow it.
+        </div>
         <div className="text-center mb-6">
           <MerkabaIcon className="w-12 h-12 text-amber-400/75 mx-auto mb-4" />
           <h2 className="text-2xl font-serif text-amber-100 mb-2">Your Growth Edge</h2>
@@ -1340,6 +1363,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
             <p className="text-stone-400 text-sm text-center">Saving your session...</p>
           ) : saveError ? (
             <p className="text-rose-400 text-sm text-center">{saveError}</p>
+          ) : saveSuccess ? (
+            <div className="text-emerald-400 text-sm text-center mt-2">Session saved.</div>
           ) : null}
 
           <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-5">
@@ -1370,6 +1395,17 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
               ))}
             </div>
           )}
+
+          <div className="space-y-2">
+            <label className="block text-stone-300 text-sm font-medium">How might this pattern show up in your closest relationship?</label>
+            <textarea
+              className="w-full bg-stone-900 border border-stone-700 rounded-lg p-3 text-stone-200 text-sm resize-none focus:outline-none focus:border-amber-700"
+              rows={3}
+              placeholder="Optional — notice how this pattern shapes how you show up with others"
+              value={draft.relationalReflection || ''}
+              onChange={(e) => updateDraft({ relationalReflection: e.target.value })}
+            />
+          </div>
 
           <button
             onClick={onClose}

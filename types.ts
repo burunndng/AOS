@@ -3311,6 +3311,7 @@ export interface EnneagramCompassDraft {
   typingConfidence: 'high' | 'medium' | 'low';
   disconfirmationResponse: string;
   practiceRecommendation: string;
+  relationalReflection?: string;
 }
 
 // ============================================================================
@@ -3432,6 +3433,12 @@ export interface UserPreferences {
   subscription_status?: 'active' | 'canceled' | 'trialing';
   subscription_expires_at?: string; // ISO date
   wizard_session_count?: number; // daily quota tracking
+  // Enneagram Compass fields
+  enneagramType?: number;
+  enneagramTriad?: 'Gut' | 'Heart' | 'Head';
+  enneagramPassion?: string;
+  enneagramTypingConfidence?: 'high' | 'medium' | 'low';
+  enneagramLastUpdated?: string;
   firstSessionIntake?: {
     whatBringsYouHere: string; // Q1 MCQ answer
     whereYouFeelIt: string;    // Q2 MCQ answer
