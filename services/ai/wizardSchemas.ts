@@ -716,3 +716,21 @@ export const generativityPortraitSchema = z.object({
 });
 export type GenerativityPortrait = z.infer<typeof generativityPortraitSchema>;
 
+
+// ============================================================================
+// Examining Core Belief Wizard Schemas
+// ============================================================================
+
+export const examiningCoreBeliefSchema = z.object({
+  detectedPattern: z.string().min(30).max(200),
+  beliefOriginInsight: z.string().min(50).max(300),
+  shadowDimension: z.string().min(50).max(300),
+  somaticAwareness: z.string().min(30).max(200),
+  updatedBeliefStrength: z.number().min(0).max(1),
+  integrationCommitment: z.string().min(30).max(200),
+  recommendedPractice: z.object({
+    practiceName: z.string(),
+    rationale: z.string().min(30).max(200),
+  }),
+});
+export type ExaminingCoreBeliefAnalysis = z.infer<typeof examiningCoreBeliefSchema>;
