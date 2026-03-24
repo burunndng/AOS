@@ -1,7 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { PerspectiveShifterSession, Perspective, IntegratedInsight } from '../../types.ts';
-import { X, ArrowLeft, ArrowRight, Download, Check } from 'lucide-react';
+import { WizardFrame } from '../shared/WizardFrame.tsx';
+import { useWizardDraft } from '../../hooks/useWizardDraft.ts';
 import {
   generatePerspectiveReflection,
   synthesizeAllPerspectives,
@@ -31,7 +32,7 @@ const STEP_LABELS: Record<SimplifiedStep, string> = {
   COMPLETE: 'Complete'
 };
 
-const STEPS: SimplifiedStep[] = ['SITUATION', 'FIRST_PERSON', 'SECOND_PERSON', 'THIRD_PERSON', 'WITNESS', 'MAP', 'ACTION'];
+const STEPS: SimplifiedStep[] = ['SITUATION', 'FIRST_PERSON', 'SECOND_PERSON', 'THIRD_PERSON', 'WITNESS', 'MAP', 'ACTION', 'COMPLETE'];
 
 // Guiding questions for each perspective
 const GUIDANCE: Record<string, string[]> = {
@@ -54,59 +55,21 @@ const GUIDANCE: Record<string, string[]> = {
     'What is each side not seeing?'
   ],
   WITNESS: [
-    'What is shared humanity here?',
-    'What is the deeper need beneath the conflict?',
-    'How could both be right?',
-    'What wisdom is available from this wider view?'
+    'What remains when you stop defending any position?',
+    'What is simply here, without needing to be resolved?',
+    'Where is there shared longing beneath the conflict?',
+    'What would compassion — not agreement — look like right now?'
   ]
 };
 
-// FIX: Defined an interface for PerspectiveCard props for clearer typing.
-interface PerspectiveCardProps { 
-  type: Perspective['type']; 
-  description: string;
-  reflection?: string;
-  isActive: boolean;
-}
-
-// FIX: Explicitly typed PerspectiveCard as a React.FC with PerspectiveCardProps.
-const PerspectiveCard: React.FC<PerspectiveCardProps> = ({ 
-  type, 
-  description, 
-  reflection,
-  isActive 
-}) => {
-  const colors: Record<Perspective['type'], { bg: string; border: string; text: string }> = {
-    'First Person (You)': { bg: 'bg-neutral-900/40', border: 'border-neutral-600', text: 'text-neutral-300' },
-    'Second Person (Them)': { bg: 'bg-neutral-900/40', border: 'border-neutral-600', text: 'text-neutral-300' },
-    'Third Person (Observer)': { bg: 'bg-amber-900/40', border: 'border-amber-600', text: 'text-amber-300' },
-    'Witness (Pure Awareness)': { bg: 'bg-neutral-900/40', border: 'border-neutral-600', text: 'text-neutral-300' }
-  };
-  
-  const color = colors[type];
-  
-  return (
-    <div className={`${color.bg} border-2 ${color.border} rounded-lg p-4 ${isActive ? 'ring-2 ring-offset-2 ring-offset-slate-800' : ''}`}>
-      <h4 className={`font-bold text-sm mb-2 ${color.text}`}>{type}</h4>
-      <p className="text-slate-300 text-sm mb-3 leading-relaxed">{description || '[Empty]'}</p>
-      {reflection && (
-        <div className="bg-neutral-900/50 p-2 rounded border border-neutral-700">
-          <p className="text-xs text-slate-400 italic">Aura: {reflection}</p>
-        </div>
-      )}
-    </div>
-  );
-};
-
-type ModeType = 'free' | 'guided';
-
+// Observer lenses — belong on the THIRD_PERSON (Observer) step
 interface PerspectiveTemplate {
   name: string;
   description: string;
   prompt: string;
 }
 
-const PERSPECTIVE_TEMPLATES: PerspectiveTemplate[] = [
+const OBSERVER_LENSES: PerspectiveTemplate[] = [
   {
     name: "Devil's Advocate",
     description: "Challenge assumptions with opposing viewpoints",
@@ -129,87 +92,135 @@ const PERSPECTIVE_TEMPLATES: PerspectiveTemplate[] = [
   }
 ];
 
+interface PerspectiveCardProps {
+  type: Perspective['type'];
+  description: string;
+  reflection?: string;
+  isActive: boolean;
+}
+
+const PerspectiveCard: React.FC<PerspectiveCardProps> = ({ type, description, reflection, isActive }) => {
+  const colors: Record<Perspective['type'], { bg: string; border: string; text: string }> = {
+    'First Person (You)': { bg: 'bg-neutral-900/40', border: 'border-neutral-600', text: 'text-neutral-300' },
+    'Second Person (Them)': { bg: 'bg-neutral-900/40', border: 'border-neutral-600', text: 'text-neutral-300' },
+    'Third Person (Observer)': { bg: 'bg-amber-900/40', border: 'border-amber-600', text: 'text-amber-300' },
+    'Witness (Pure Awareness)': { bg: 'bg-neutral-900/40', border: 'border-neutral-600', text: 'text-neutral-300' }
+  };
+  const color = colors[type];
+  return (
+    <div className={`${color.bg} border-2 ${color.border} rounded-lg p-4 ${isActive ? 'ring-2 ring-offset-2 ring-offset-slate-800' : ''}`}>
+      <h4 className={`font-bold text-sm mb-2 ${color.text}`}>{type}</h4>
+      <p className="text-slate-300 text-sm mb-3 leading-relaxed">{description || '[Empty]'}</p>
+      {reflection && (
+        <div className="bg-neutral-900/50 p-2 rounded border border-neutral-700">
+          <p className="text-xs text-slate-400 italic">Aura: {reflection}</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+type ModeType = 'free' | 'guided';
+
+const initialSession: PerspectiveShifterSession = {
+  id: '',
+  date: '',
+  currentStep: 'SITUATION',
+  stuckSituation: '',
+  perspectives: [],
+  synthesis: '',
+  realityCheckRefinement: '',
+  dailyTracking: {}
+};
+
 export default function PerspectiveShifterWizard({
   onClose,
   onSave,
-  session: draft,
-  setDraft,
+  session: externalDraft,
+  setDraft: setExternalDraft,
   userId,
   insightContext,
   markInsightAsAddressed
 }: PerspectiveShifterWizardProps) {
-  const [step, setStep] = useState<SimplifiedStep>('SITUATION');
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<PerspectiveShifterSession>(
+    'aura-draft-perspective-shifter',
+    externalDraft ?? initialSession
+  );
+
+  const [step, setStep] = useState<SimplifiedStep>((externalDraft?.currentStep as SimplifiedStep) || 'SITUATION');
   const [mode, setMode] = useState<ModeType>('guided');
-  // FIX: Added 'situation' state to manage the stuck situation description.
-  const [situation, setSituation] = useState(draft?.stuckSituation || '');
-  // FIX: Explicitly typed the keys of the perspectives state to `Perspective['type']` for better type inference.
-  const [perspectives, setPerspectives] = useState<Record<Perspective['type'], { description: string; reflection?: string }>>({
-    'First Person (You)': { description: '' },
-    'Second Person (Them)': { description: '' },
-    'Third Person (Observer)': { description: '' },
-    'Witness (Pure Awareness)': { description: '' }
+  const [situation, setSituation] = useState(externalDraft?.stuckSituation || draft.stuckSituation || '');
+  const [perspectives, setPerspectives] = useState<Record<Perspective['type'], { description: string; reflection?: string }>>(() => {
+    const base: Record<Perspective['type'], { description: string; reflection?: string }> = {
+      'First Person (You)': { description: '' },
+      'Second Person (Them)': { description: '' },
+      'Third Person (Observer)': { description: '' },
+      'Witness (Pure Awareness)': { description: '' }
+    };
+    const source = externalDraft ?? draft;
+    if (source.perspectives?.length > 0) {
+      source.perspectives.forEach(p => {
+        base[p.type] = { description: p.description, reflection: p.reflection };
+      });
+    }
+    return base;
   });
-  const [synthesis, setSynthesis] = useState('');
-  const [actionPlan, setActionPlan] = useState('');
+  const [synthesis, setSynthesis] = useState(externalDraft?.synthesis || draft.synthesis || '');
+  const [actionPlan, setActionPlan] = useState(externalDraft?.realityCheckRefinement || draft.realityCheckRefinement || '');
+  const [integrationNote, setIntegrationNote] = useState(externalDraft?.integrationNote || draft.integrationNote || '');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
+  const [linkedInsightId] = useState<string | undefined>(externalDraft?.linkedInsightId || insightContext?.id);
 
+  // Keep external draft prop in sync
   useEffect(() => {
-    if (draft) {
-      // FIX: Set 'situation' state from draft.stuckSituation.
-      setSituation(draft.stuckSituation);
-      if (draft.perspectives.length > 0) {
-        const perspectiveMap: Record<Perspective['type'], { description: string; reflection?: string }> = {
-            'First Person (You)': { description: '' }, // Ensure all keys are present
-            'Second Person (Them)': { description: '' },
-            'Third Person (Observer)': { description: '' },
-            'Witness (Pure Awareness)': { description: '' }
+    if (externalDraft) {
+      setSituation(externalDraft.stuckSituation);
+      if (externalDraft.perspectives.length > 0) {
+        const map: Record<Perspective['type'], { description: string; reflection?: string }> = {
+          'First Person (You)': { description: '' },
+          'Second Person (Them)': { description: '' },
+          'Third Person (Observer)': { description: '' },
+          'Witness (Pure Awareness)': { description: '' }
         };
-        draft.perspectives.forEach(p => {
-          // FIX: Access 'reflection' property, which is now consistent in the Perspective interface.
-          perspectiveMap[p.type] = { description: p.description, reflection: p.reflection };
+        externalDraft.perspectives.forEach(p => {
+          map[p.type] = { description: p.description, reflection: p.reflection };
         });
-        setPerspectives(perspectiveMap);
+        setPerspectives(map);
       }
-      if (draft.synthesis) setSynthesis(draft.synthesis);
-      if (draft.realityCheckRefinement) setActionPlan(draft.realityCheckRefinement);
+      if (externalDraft.synthesis) setSynthesis(externalDraft.synthesis);
+      if (externalDraft.realityCheckRefinement) setActionPlan(externalDraft.realityCheckRefinement);
+      if (externalDraft.integrationNote) setIntegrationNote(externalDraft.integrationNote);
     }
-  }, [draft]);
+  }, [externalDraft]);
 
-  // Sync linkedInsightId with insightContext changes
-  useEffect(() => {
-    if (insightContext && linkedInsightId !== insightContext.id) {
-      setLinkedInsightId(insightContext.id);
-    }
-  }, [insightContext]);
-
-  const handleSaveDraft = () => {
-    const perspectivesList: Perspective[] = Object.entries(perspectives).map(([type, data]) => {
-      const typedData = data as { description: string; reflection?: string };
-      return {
-        type: type as Perspective['type'],
-        description: typedData.description,
-        // FIX: Use 'reflection' property, consistent with the Perspective interface.
-        reflection: typedData.reflection
-      };
-    });
-
-    const session: PerspectiveShifterSession = {
-      id: draft?.id || `ps-${Date.now()}`,
-      date: draft?.date || new Date().toISOString(),
-      currentStep: step, // Save current step for draft
+  const buildSession = (overrides: Partial<PerspectiveShifterSession> = {}): PerspectiveShifterSession => {
+    const perspectivesList: Perspective[] = Object.entries(perspectives).map(([type, data]) => ({
+      type: type as Perspective['type'],
+      description: data.description,
+      reflection: data.reflection
+    }));
+    return {
+      id: externalDraft?.id || draft.id || `ps-${Date.now()}`,
+      date: externalDraft?.date || draft.date || new Date().toISOString(),
+      currentStep: step,
       stuckSituation: situation,
       perspectives: perspectivesList,
       synthesis,
       realityCheckRefinement: actionPlan,
       dailyTracking: {},
-      linkedInsightId
+      linkedInsightId,
+      integrationNote,
+      ...overrides
     };
-    setDraft(session);
-    onClose();
   };
 
+  const handleSaveDraft = () => {
+    const s = buildSession();
+    updateDraft(s);
+    setExternalDraft(s);
+    onClose();
+  };
 
   const currentPerspectiveType = (): Perspective['type'] | null => {
     const map: Record<SimplifiedStep, Perspective['type'] | null> = {
@@ -227,49 +238,40 @@ export default function PerspectiveShifterWizard({
 
   const handleNext = async () => {
     setError('');
-    
+
     if (step === 'SITUATION' && !situation.trim()) {
       setError('Please describe your stuck situation.');
       return;
     }
 
     if (['FIRST_PERSON', 'SECOND_PERSON', 'THIRD_PERSON', 'WITNESS'].includes(step)) {
-      const perspectiveType: Perspective['type'] = currentPerspectiveType()!; // Explicitly assert type here
+      const perspectiveType = currentPerspectiveType()!;
       if (!perspectives[perspectiveType]?.description.trim()) {
         setError(`Please describe the ${perspectiveType} perspective.`);
         return;
       }
     }
 
-
     setIsLoading(true);
     try {
       if (['FIRST_PERSON', 'SECOND_PERSON', 'THIRD_PERSON', 'WITNESS'].includes(step)) {
-        const perspectiveType: Perspective['type'] = currentPerspectiveType()!; // Explicitly assert type here
-        // Generate AI reflection on their perspective
+        const perspectiveType = currentPerspectiveType()!;
         const reflection = await generatePerspectiveReflection(
           situation,
           perspectiveType,
           perspectives[perspectiveType].description
         );
-        
         setPerspectives(prev => ({
           ...prev,
           [perspectiveType]: { ...prev[perspectiveType], reflection }
         }));
 
-        // Move to next step
         if (step === 'WITNESS') {
-          // Generate synthesis of all perspectives
-          const perspectivesList = Object.entries(perspectives).map(([type, data]) => {
-            const typedData = data as { description: string; reflection?: string };
-            return {
-              type: type as Perspective['type'],
-              description: typedData.description,
-              // FIX: Use 'reflection' property, consistent with the Perspective interface.
-              reflection: typedData.reflection
-            };
-          });
+          const perspectivesList = Object.entries(perspectives).map(([type, data]) => ({
+            type: type as Perspective['type'],
+            description: data.description,
+            reflection: data.reflection
+          }));
           const synth = await synthesizeAllPerspectives(situation, perspectivesList);
           setSynthesis(synth);
           setStep('MAP');
@@ -279,41 +281,39 @@ export default function PerspectiveShifterWizard({
           setStep(stepOrder[nextIdx]);
         }
       } else if (step === 'MAP') {
-        // Generate action plan based on synthesis
         const plan = await generateActionPlanFromPerspectives(situation, synthesis);
         setActionPlan(plan);
         setStep('ACTION');
       } else if (step === 'ACTION') {
-        // Save and complete
-        const perspectivesList: Perspective[] = Object.entries(perspectives).map(([type, data]) => {
-          const typedData = data as { description: string; reflection?: string };
-          return {
-            type: type as Perspective['type'],
-            description: typedData.description,
-            // FIX: Use 'reflection' property, consistent with the Perspective interface.
-            reflection: typedData.reflection
-          };
-        });
-        
+        const perspectivesList: Perspective[] = Object.entries(perspectives).map(([type, data]) => ({
+          type: type as Perspective['type'],
+          description: data.description,
+          reflection: data.reflection
+        }));
         const session: PerspectiveShifterSession = {
-          id: draft?.id || `ps-${Date.now()}`,
+          id: externalDraft?.id || draft.id || `ps-${Date.now()}`,
           date: new Date().toISOString(),
           currentStep: 'COMPLETE',
           stuckSituation: situation,
           perspectives: perspectivesList,
           synthesis,
           realityCheckRefinement: actionPlan,
-          dailyTracking: {}
+          dailyTracking: {},
+          linkedInsightId,
+          integrationNote
         };
         onSave(session);
-        if (session.linkedInsightId) {
-          markInsightAsAddressed(session.linkedInsightId, 'Perspective Shifter', session.id);
+        if (linkedInsightId) {
+          markInsightAsAddressed(linkedInsightId, 'Perspective Shifter', session.id);
         }
+        clearDraft();
         setStep('COMPLETE');
+      } else if (step === 'SITUATION') {
+        setStep('FIRST_PERSON');
       } else {
         const currentIndex = STEPS.indexOf(step);
         if (currentIndex < STEPS.length - 1) {
-            setStep(STEPS[currentIndex + 1]);
+          setStep(STEPS[currentIndex + 1]);
         }
       }
     } catch (e) {
@@ -379,9 +379,13 @@ ${actionPlan}
 
 ---
 
+## Integration Note
+${integrationNote || '(none)'}
+
+---
+
 Generated by Aura ILP
 `;
-
     const blob = new Blob([content], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -392,289 +396,307 @@ Generated by Aura ILP
   };
 
   const stepIndex = STEPS.indexOf(step);
-  const canProceed = 
+  const canProceed =
     (step === 'SITUATION' && !!situation.trim()) ||
     (step === 'FIRST_PERSON' && !!perspectives['First Person (You)'].description.trim()) ||
     (step === 'SECOND_PERSON' && !!perspectives['Second Person (Them)'].description.trim()) ||
     (step === 'THIRD_PERSON' && !!perspectives['Third Person (Observer)'].description.trim()) ||
     (step === 'WITNESS' && !!perspectives['Witness (Pure Awareness)'].description.trim()) ||
     step === 'MAP' ||
-    (step === 'ACTION' && !!actionPlan.trim());
+    (step === 'ACTION' && !!actionPlan.trim()) ||
+    step === 'COMPLETE';
+
+  const isCompleteStep = step === 'COMPLETE';
+  const nextButtonText =
+    isCompleteStep ? 'Done' :
+    step === 'ACTION' ? 'Complete & Save' :
+    isLoading ? 'Processing...' : 'Next';
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-2 sm:p-4">
-      <div className="bg-neutral-800 border border-neutral-700 rounded-none sm:rounded-lg shadow-2xl w-full max-w-3xl flex flex-col max-h-[95vh] sm:max-h-[90vh]">
-        <header className="p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-center">
-          <div>
-            <h2 className="text-lg sm:text-2xl font-bold font-mono text-orange-300">Perspective Shifter</h2>
-            <p className="text-[10px] sm:text-xs text-slate-400 mt-1">
-              Step {stepIndex + 1} of {STEPS.length}: {STEP_LABELS[step]}
-            </p>
-          </div>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-300 transition">
-            <X className="w-5 h-5 sm:w-6 sm:h-6" />
-          </button>
-        </header>
-        {insightContext && (
-          <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-3 sm:p-4 mx-3 sm:mx-4 mt-3 sm:mt-4">
-            <p className="text-xs sm:text-sm text-teal-200 break-words">
+    <WizardFrame
+      title="Perspective Shifter"
+      currentStep={stepIndex + 1}
+      totalSteps={STEPS.length}
+      isLoading={isLoading}
+      showBackButton={step !== 'SITUATION' && step !== 'COMPLETE'}
+      nextButtonText={nextButtonText}
+      onClose={isCompleteStep ? onClose : handleSaveDraft}
+      onBack={handleBack}
+      onNext={isCompleteStep ? onClose : handleNext}
+      accentColor="amber"
+      nextButtonDisabled={!canProceed || isLoading}
+      errorMessage={error || null}
+      headerSlot={
+        insightContext ? (
+          <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-3">
+            <p className="text-xs text-teal-200 break-words">
               <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
             </p>
           </div>
-        )}
+        ) : undefined
+      }
+      leftFooterSlot={
+        !isCompleteStep ? (
+          <button onClick={handleSaveDraft} className="text-xs text-slate-400 hover:text-white transition">
+            Save & Exit
+          </button>
+        ) : undefined
+      }
+    >
+      {/* SITUATION */}
+      {step === 'SITUATION' && (
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-base sm:text-lg font-semibold text-slate-100 mb-1">Describe Your Stuck Situation</h3>
+            <p className="text-slate-400 text-xs sm:text-sm">A situation where you feel stuck or misunderstood. Who is involved? What's the conflict or confusion?</p>
+          </div>
 
-        <main className="p-3 sm:p-6 flex-grow overflow-y-auto space-y-3 sm:space-y-4">
-          {error && (
-            <div className="bg-red-900/30 border border-red-700 rounded-md p-3">
-              <p className="text-red-400 text-sm">{error}</p>
+          {/* Mode Toggle */}
+          <div className="flex gap-2 sm:gap-3">
+            <button
+              onClick={() => setMode('guided')}
+              className={`flex-1 px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-xs sm:text-sm font-medium transition ${
+                mode === 'guided' ? 'bg-amber-600 text-white' : 'bg-neutral-700/50 text-slate-400 hover:bg-neutral-700'
+              }`}
+            >
+              Guided Mode
+            </button>
+            <button
+              onClick={() => setMode('free')}
+              className={`flex-1 px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-xs sm:text-sm font-medium transition ${
+                mode === 'free' ? 'bg-amber-600 text-white' : 'bg-neutral-700/50 text-slate-400 hover:bg-neutral-700'
+              }`}
+            >
+              Free Form
+            </button>
+          </div>
+
+          {/* Contraindication framing */}
+          <p className="text-xs text-stone-400 italic bg-stone-900/30 border border-stone-700/40 rounded p-2">
+            Perspective-taking works best with some emotional distance. If you're in acute conflict or tend to prioritize others' needs over your own, spend extra time on the First Person step — your own experience matters most here.
+          </p>
+
+          <textarea
+            value={situation}
+            onChange={e => setSituation(e.target.value)}
+            rows={5}
+            placeholder="E.g., 'I want to set boundaries with my partner about work stress, but they think I'm being cold...'"
+            className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2.5 sm:p-3 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-100 text-xs sm:text-sm"
+          />
+
+          <p className="text-xs text-stone-500 italic">
+            This practice draws on integral perspectivalism — inhabiting 1st, 2nd, 3rd, and Witness views to find new movement in stuck situations.
+          </p>
+        </div>
+      )}
+
+      {/* PERSPECTIVE STEPS */}
+      {['FIRST_PERSON', 'SECOND_PERSON', 'THIRD_PERSON', 'WITNESS'].includes(step) && (
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-base sm:text-lg font-semibold text-slate-100 mb-1">
+              {STEP_LABELS[step]}
+            </h3>
+            <p className="text-slate-400 text-xs sm:text-sm">
+              {step === 'FIRST_PERSON' && 'From your own eyes, what is true? What do you need?'}
+              {step === 'SECOND_PERSON' && 'Genuinely imagine you are them. What is their experience?'}
+              {step === 'THIRD_PERSON' && 'Step back as a caring observer. What is the pattern?'}
+              {step === 'WITNESS' && "The Witness isn't another opinion — it's the awareness that holds all views simultaneously. Not what you think from above, but what is simply present when you stop needing to be right."}
+            </p>
+          </div>
+
+          {/* Somatic settling — Witness step only */}
+          {step === 'WITNESS' && (
+            <div className="bg-stone-900/40 border border-stone-700/50 rounded-lg p-3 text-xs text-stone-300 italic mb-1">
+              Before writing, pause. Feel the weight of your body in your seat. Notice your breath without changing it. From this settled place — aware of the situation but not caught in it — what do you notice?
             </div>
           )}
 
-          {step === 'SITUATION' && (
-            <>
-              <h3 className="text-base sm:text-lg font-semibold text-slate-100">Describe Your Stuck Situation</h3>
-              <p className="text-slate-400 text-xs sm:text-sm">A situation where you feel stuck or misunderstood. Who is involved? What's the conflict or confusion?</p>
+          {/* Observer Lenses — THIRD_PERSON + guided mode only */}
+          {mode === 'guided' && step === 'THIRD_PERSON' && (
+            <div className="mb-2">
+              <p className="text-xs sm:text-sm text-slate-400 font-semibold mb-2">Observer Lenses (optional):</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {OBSERVER_LENSES.map((lens, i) => (
+                  <button
+                    key={i}
+                    onClick={() => {
+                      const perspectiveType = currentPerspectiveType()!;
+                      setPerspectives(prev => ({
+                        ...prev,
+                        [perspectiveType]: { ...prev[perspectiveType], description: lens.prompt }
+                      }));
+                    }}
+                    className="bg-stone-900/50 hover:bg-stone-800 border border-stone-700 hover:border-amber-600 rounded-lg p-2 sm:p-3 text-left transition group"
+                  >
+                    <p className="text-xs sm:text-sm font-semibold text-amber-300 group-hover:text-amber-200 mb-1">{lens.name}</p>
+                    <p className="text-xs text-slate-400">{lens.description}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
-              {/* Mode Toggle */}
-              <div className="flex gap-2 sm:gap-3 mb-4 mt-3">
-                <button
-                  onClick={() => setMode('guided')}
-                  className={`flex-1 px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-xs sm:text-sm font-medium transition ${
-                    mode === 'guided'
-                      ? 'bg-amber-600 text-white'
-                      : 'bg-neutral-700/50 text-slate-400 hover:bg-neutral-700'
-                  }`}
-                >
-                  Guided Mode
-                </button>
-                <button
-                  onClick={() => setMode('free')}
-                  className={`flex-1 px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-xs sm:text-sm font-medium transition ${
-                    mode === 'free'
-                      ? 'bg-amber-600 text-white'
-                      : 'bg-neutral-700/50 text-slate-400 hover:bg-neutral-700'
-                  }`}
-                >
-                  Free Form
-                </button>
+          {/* Guiding Questions — guided mode */}
+          {mode === 'guided' && (
+            <div className="bg-neutral-900/30 border border-neutral-700 rounded-lg p-3 sm:p-4">
+              <p className="text-xs sm:text-sm text-slate-400 font-semibold mb-2">Guiding questions:</p>
+              <div className="grid grid-cols-1 gap-2">
+                {GUIDANCE[step]?.map((q, i) => {
+                  const perspectiveType = currentPerspectiveType()!;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => {
+                        const current = perspectives[perspectiveType]?.description || '';
+                        const addition = current ? `\n\n${q}\n` : `${q}\n`;
+                        setPerspectives(prev => ({
+                          ...prev,
+                          [perspectiveType]: { ...prev[perspectiveType], description: current + addition }
+                        }));
+                      }}
+                      className="bg-stone-900/40 hover:bg-stone-800/60 border border-stone-700/50 hover:border-rose-600/50 rounded-md p-2 text-left transition group"
+                    >
+                      <p className="text-xs sm:text-sm text-rose-200 group-hover:text-rose-100">{q}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {(() => {
+            const perspectiveType = currentPerspectiveType()!;
+            return (
+              <textarea
+                value={perspectives[perspectiveType]?.description || ''}
+                onChange={e => {
+                  setPerspectives(prev => ({
+                    ...prev,
+                    [perspectiveType]: { ...prev[perspectiveType], description: e.target.value }
+                  }));
+                }}
+                rows={5}
+                placeholder="Write from this perspective..."
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2.5 sm:p-3 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-100 text-xs sm:text-sm"
+              />
+            );
+          })()}
+
+          {(() => {
+            const perspectiveType = currentPerspectiveType()!;
+            return perspectives[perspectiveType]?.reflection && !isLoading && (
+              <div className="bg-orange-900/30 border border-orange-700 rounded-lg p-4 animate-fade-in">
+                <p className="text-xs text-orange-300 font-semibold mb-1">Aura's Reflection</p>
+                <p className="text-sm text-slate-300">{perspectives[perspectiveType].reflection}</p>
+              </div>
+            );
+          })()}
+
+          {isLoading && <p className="text-slate-400 text-sm animate-pulse">Aura is reflecting...</p>}
+        </div>
+      )}
+
+      {/* MAP */}
+      {step === 'MAP' && (
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-base sm:text-lg font-semibold text-slate-100 mb-1">Your Perspective Map</h3>
+            <p className="text-slate-400 text-xs sm:text-sm">All four perspectives, showing how they fit together:</p>
+          </div>
+
+          {isLoading ? (
+            <div className="text-center py-8">
+              <p className="text-slate-400 animate-pulse text-xs sm:text-sm">Synthesizing perspectives...</p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <PerspectiveCard type="First Person (You)" description={perspectives['First Person (You)'].description} reflection={perspectives['First Person (You)'].reflection} isActive={false} />
+                <PerspectiveCard type="Second Person (Them)" description={perspectives['Second Person (Them)'].description} reflection={perspectives['Second Person (Them)'].reflection} isActive={false} />
+                <PerspectiveCard type="Third Person (Observer)" description={perspectives['Third Person (Observer)'].description} reflection={perspectives['Third Person (Observer)'].reflection} isActive={false} />
+                <PerspectiveCard type="Witness (Pure Awareness)" description={perspectives['Witness (Pure Awareness)'].description} reflection={perspectives['Witness (Pure Awareness)'].reflection} isActive={false} />
               </div>
 
+              <div className="bg-neutral-700/50 border border-neutral-600 rounded-lg p-3 sm:p-4">
+                <h4 className="font-semibold text-slate-200 mb-2 text-xs sm:text-sm">Integration Synthesis</h4>
+                <p className="text-slate-300 text-xs sm:text-sm leading-relaxed break-words">{synthesis}</p>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ACTION */}
+      {step === 'ACTION' && (
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-base sm:text-lg font-semibold text-slate-100 mb-1">Your Action Plan</h3>
+            <p className="text-slate-400 text-xs sm:text-sm">
+              Now that you can hold all perspectives, here's a concrete approach:
+            </p>
+          </div>
+
+          {isLoading ? (
+            <div className="text-center py-8">
+              <p className="text-slate-400 animate-pulse text-xs sm:text-sm">Generating action plan...</p>
+            </div>
+          ) : (
+            <>
+              {actionPlan && (
+                <div className="bg-neutral-700/50 border border-neutral-600 rounded-lg p-3 sm:p-4">
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-wrap break-words">{actionPlan}</p>
+                </div>
+              )}
+              <label className="block text-xs sm:text-sm font-medium text-slate-300 mb-2">Refine it or write your own:</label>
               <textarea
-                value={situation}
-                onChange={e => setSituation(e.target.value)}
+                value={actionPlan}
+                onChange={e => setActionPlan(e.target.value)}
                 rows={5}
-                placeholder="E.g., 'I want to set boundaries with my partner about work stress, but they think I'm being cold...'"
-                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2.5 sm:p-3 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-100 text-xs sm:text-sm"
+                placeholder="E.g., 'I will tell them: I value our connection. When work gets stressful, I need some quiet time to recharge...'"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2.5 sm:p-3 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-100 text-xs sm:text-sm"
               />
             </>
           )}
+        </div>
+      )}
 
-          {['FIRST_PERSON', 'SECOND_PERSON', 'THIRD_PERSON', 'WITNESS'].includes(step) && (
-            <>
-              <h3 className="text-base sm:text-lg font-semibold text-slate-100">
-                {step === 'FIRST_PERSON' && 'Your Perspective'}
-                {step === 'SECOND_PERSON' && 'Their Perspective'}
-                {step === 'THIRD_PERSON' && 'Observer View'}
-                {step === 'WITNESS' && 'Witness View'}
-              </h3>
-              <p className="text-slate-400 text-xs sm:text-sm">
-                {step === 'FIRST_PERSON' && 'From your own eyes, what is true? What do you need?'}
-                {step === 'SECOND_PERSON' && 'Genuinely imagine you are them. What is their experience?'}
-                {step === 'THIRD_PERSON' && 'Step back as a caring observer. What is the pattern?'}
-                {step === 'WITNESS' && 'From pure awareness and compassion, what is visible?'}
-              </p>
-
-              {/* Perspective Templates - Guided Mode Only */}
-              {mode === 'guided' && step === 'FIRST_PERSON' && (
-                <div className="mb-4">
-                  <p className="text-xs sm:text-sm text-slate-400 font-semibold mb-2">Quick Start Templates:</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {PERSPECTIVE_TEMPLATES.map((template, i) => (
-                      <button
-                        key={i}
-                        onClick={() => {
-                          const perspectiveType = currentPerspectiveType()!;
-                          setPerspectives(prev => ({
-                            ...prev,
-                            [perspectiveType]: {
-                              ...prev[perspectiveType],
-                              description: template.prompt
-                            }
-                          }));
-                        }}
-                        className="bg-stone-900/50 hover:bg-stone-800 border border-stone-700 hover:border-amber-600 rounded-lg p-2 sm:p-3 text-left transition group"
-                      >
-                        <p className="text-xs sm:text-sm font-semibold text-amber-300 group-hover:text-amber-200 mb-1">
-                          {template.name}
-                        </p>
-                        <p className="text-xs text-slate-400">{template.description}</p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Guiding Questions - Guided Mode Only */}
-              {mode === 'guided' && (
-                <div className="bg-neutral-900/30 border border-neutral-700 rounded-lg p-3 sm:p-4 mb-4">
-                  <p className="text-xs sm:text-sm text-slate-400 font-semibold mb-2">Guiding questions:</p>
-                  <div className="grid grid-cols-1 gap-2">
-                    {GUIDANCE[step]?.map((q, i) => {
-                      const perspectiveType = currentPerspectiveType()!;
-                      return (
-                        <button
-                          key={i}
-                          onClick={() => {
-                            const current = perspectives[perspectiveType]?.description || '';
-                            const addition = current ? `\n\n${q}\n` : `${q}\n`;
-                            setPerspectives(prev => ({
-                              ...prev,
-                              [perspectiveType]: {
-                                ...prev[perspectiveType],
-                                description: current + addition
-                              }
-                            }));
-                          }}
-                          className="bg-stone-900/40 hover:bg-stone-800/60 border border-stone-700/50 hover:border-rose-600/50 rounded-md p-2 text-left transition group"
-                        >
-                          <p className="text-xs sm:text-sm text-rose-200 group-hover:text-rose-100">{q}</p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-              
-              {(() => {
-                const perspectiveType: Perspective['type'] = currentPerspectiveType()!;
-                return (
-                  <textarea
-                    value={perspectives[perspectiveType]?.description || ''}
-                    onChange={e => {
-                      setPerspectives(prev => ({
-                        ...prev,
-                        [perspectiveType]: { ...prev[perspectiveType], description: e.target.value }
-                      }));
-                    }}
-                    rows={5}
-                    placeholder="Write from this perspective..."
-                    className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2.5 sm:p-3 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-100 text-xs sm:text-sm"
-                  />
-                );
-              })()}
-
-
-              {(() => {
-                const perspectiveType: Perspective['type'] = currentPerspectiveType()!;
-                return perspectives[perspectiveType]?.reflection && !isLoading && (
-                  <div className="bg-orange-900/30 border border-orange-700 rounded-lg p-4 animate-fade-in">
-                    <p className="text-xs text-orange-300 font-semibold mb-1">Aura's Reflection</p>
-                    <p className="text-sm text-slate-300">{perspectives[perspectiveType].reflection}</p>
-                  </div>
-                );
-              })()}
-               {isLoading && <p className="text-slate-400 text-sm animate-pulse">Aura is reflecting...</p>}
-            </>
-          )}
-
-          {step === 'MAP' && (
-            <>
-              <h3 className="text-base sm:text-lg font-semibold text-slate-100">Your Perspective Map</h3>
-              <p className="text-slate-400 text-xs sm:text-sm mb-3 sm:mb-4">All four perspectives, showing how they fit together:</p>
-
-              {isLoading ? (
-                <div className="text-center py-8">
-                  <p className="text-slate-400 animate-pulse text-xs sm:text-sm">Synthesizing perspectives...</p>
-                </div>
-              ) : (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
-                    {/* FIX: Ensure description and reflection are correctly typed strings. */}
-                    <PerspectiveCard type="First Person (You)" description={perspectives['First Person (You)'].description} reflection={perspectives['First Person (You)'].reflection} isActive={false} />
-                    <PerspectiveCard type="Second Person (Them)" description={perspectives['Second Person (Them)'].description} reflection={perspectives['Second Person (Them)'].reflection} isActive={false} />
-                    <PerspectiveCard type="Third Person (Observer)" description={perspectives['Third Person (Observer)'].description} reflection={perspectives['Third Person (Observer)'].reflection} isActive={false} />
-                    <PerspectiveCard type="Witness (Pure Awareness)" description={perspectives['Witness (Pure Awareness)'].description} reflection={perspectives['Witness (Pure Awareness)'].reflection} isActive={false} />
-                  </div>
-
-                  <div className="bg-neutral-700/50 border border-neutral-600 rounded-lg p-3 sm:p-4">
-                    <h4 className="font-semibold text-slate-200 mb-2 text-xs sm:text-sm">Integration Synthesis</h4>
-                    <p className="text-slate-300 text-xs sm:text-sm leading-relaxed break-words">{synthesis}</p>
-                  </div>
-                </>
-              )}
-            </>
-          )}
-
-          {step === 'ACTION' && (
-            <>
-              <h3 className="text-base sm:text-lg font-semibold text-slate-100">Your Action Plan</h3>
-              <p className="text-slate-400 text-xs sm:text-sm mb-3">
-                Now that you can hold all perspectives, here's a concrete approach:
-              </p>
-
-              {isLoading ? (
-                <div className="text-center py-8">
-                  <p className="text-slate-400 animate-pulse text-xs sm:text-sm">Generating action plan...</p>
-                </div>
-              ) : (
-                <>
-                  {actionPlan && (
-                    <div className="bg-neutral-700/50 border border-neutral-600 rounded-lg p-3 sm:p-4 mb-3 sm:mb-4">
-                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-wrap break-words">{actionPlan}</p>
-                    </div>
-                  )}
-
-                  <label className="block text-xs sm:text-sm font-medium text-slate-300 mb-2">Refine it or write your own:</label>
-                  <textarea
-                    value={actionPlan}
-                    onChange={e => setActionPlan(e.target.value)}
-                    rows={5}
-                    placeholder="E.g., 'I will tell them: I value our connection. When work gets stressful, I need some quiet time to recharge—not because I don't care about you, but because it helps me be present for us. Can we...'"
-                    className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2.5 sm:p-3 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-100 text-xs sm:text-sm"
-                  />
-                </>
-              )}
-            </>
-          )}
-
-          {step === 'COMPLETE' && (
-            <div className="text-center py-8 sm:py-12 space-y-3 sm:space-y-4">
-              <Check className="w-10 h-10 sm:w-12 sm:h-12 mx-auto text-green-400" />
-              <h3 className="text-lg sm:text-2xl font-bold text-slate-100">Session Complete</h3>
-              <p className="text-slate-400 max-w-md mx-auto text-xs sm:text-sm px-4">
-                You've mapped all perspectives and created an action plan. Download it to remember this shift.
-              </p>
-              <button
-                onClick={handleDownload}
-                className="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium transition text-xs sm:text-sm"
-              >
-                <Download className="w-4 h-4 sm:w-5 sm:h-5" /> Download Session
-              </button>
+      {/* COMPLETE */}
+      {step === 'COMPLETE' && (
+        <div className="space-y-6 py-4 sm:py-8">
+          <div className="text-center space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-full bg-green-900/30 border border-green-600/40 flex items-center justify-center">
+              <span className="text-green-400 text-2xl">✓</span>
             </div>
-          )}
-        </main>
-
-        <footer className="p-3 sm:p-4 border-t border-neutral-700 flex justify-between items-center">
-          <button onClick={handleSaveDraft} className="text-xs sm:text-sm text-slate-400 hover:text-white transition"> Save & Exit </button>
-          <div className="flex gap-2 sm:gap-3">
-            {step !== 'SITUATION' && step !== 'COMPLETE' && (
-              <button onClick={handleBack} disabled={isLoading} className="bg-neutral-600 hover:bg-neutral-700 text-white px-3 sm:px-4 py-2 sm:py-3 rounded-md font-medium text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition touch-target"> <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4" /> Back </button>
-            )}
-            {step !== 'COMPLETE' && (
-              <button onClick={handleNext} disabled={isLoading || !canProceed}
-                className={`px-3 sm:px-4 py-2 sm:py-3 rounded-md font-medium text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition touch-target ${ isLoading || !canProceed ? 'bg-neutral-600 text-slate-400 cursor-not-allowed' : 'bg-orange-600 hover:bg-orange-700 text-white' }`}
-              >
-                <span className="hidden sm:inline">{isLoading ? 'Processing...' : step === 'ACTION' ? 'Complete & Save' : 'Next'}</span>
-                <span className="sm:hidden">{isLoading ? 'Wait...' : step === 'ACTION' ? 'Save' : 'Next'}</span>
-                <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
-              </button>
-            )}
-            {step === 'COMPLETE' && (
-              <button onClick={onClose} className="bg-orange-600 hover:bg-orange-700 text-white px-3 sm:px-4 py-2 sm:py-3 rounded-md font-medium text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2 transition touch-target"> <Check className="w-3 h-3 sm:w-4 sm:h-4" /> Done </button>
-            )}
+            <h3 className="text-lg sm:text-2xl font-bold text-slate-100">Session Complete</h3>
+            <p className="text-slate-400 max-w-md mx-auto text-xs sm:text-sm px-4">
+              You've mapped all perspectives and created an action plan.
+            </p>
           </div>
-        </footer>
-      </div>
-    </div>
+
+          <div className="space-y-2">
+            <label className="block text-xs sm:text-sm font-medium text-slate-300">
+              Before you close — what will you carry from this session?
+            </label>
+            <textarea
+              value={integrationNote}
+              onChange={e => setIntegrationNote(e.target.value)}
+              rows={3}
+              placeholder="One thing I noticed, or want to try, is..."
+              className="w-full bg-neutral-900/50 border border-neutral-700 rounded-md p-2.5 sm:p-3 focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-100 text-xs sm:text-sm"
+            />
+          </div>
+
+          <div className="text-center">
+            <button
+              onClick={handleDownload}
+              className="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium transition text-xs sm:text-sm"
+            >
+              Download session
+            </button>
+          </div>
+        </div>
+      )}
+    </WizardFrame>
   );
 }

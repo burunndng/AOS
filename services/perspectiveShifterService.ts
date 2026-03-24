@@ -1,50 +1,16 @@
 
-import { executeWithFallback } from '../utils/modelFallback';
 import { Perspective } from '../types.ts';
+import { callOpenRouterGrokPrimary, callOpenRouterMimoFallback, callOpenRouterQwenFallback } from './ai/aiCore.ts';
 
-const PROXY_URL = '/api/openrouter-proxy';
-
-async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
+async function callWithThreeTierFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   try {
-    const response = await fetch(PROXY_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'x-ai/grok-4.1-fast',
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        max_tokens: maxTokens
-      })
-    });
-    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
-    const data = await response.json();
-    return data.choices[0]?.message?.content || '';
-  } catch (error) {
-    throw new Error(`Grok 4.1 primary failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-
-async function callQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
-  try {
-    const response = await fetch(PROXY_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'qwen/qwen3-30b-a3b-instruct-2507',
-        messages: [{ role: 'user', content: prompt }],
-        temperature: 0.7,
-        max_tokens: maxTokens
-      })
-    });
-    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
-    const data = await response.json();
-    return data.choices[0]?.message?.content || '';
-  } catch (error) {
-    throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    return await callOpenRouterGrokPrimary(prompt, maxTokens);
+  } catch (e1) {
+    try {
+      return await callOpenRouterMimoFallback(prompt, maxTokens);
+    } catch (e2) {
+      return await callOpenRouterQwenFallback(prompt, maxTokens);
+    }
   }
 }
 
@@ -69,16 +35,7 @@ Generate a brief, empathetic reflection (1-2 sentences) that:
 
 Be warm and non-judgmental. Help them go deeper. Return only the reflection as a string.`;
 
-  return await executeWithFallback(
-    'PerspectiveReflection',
-    'x-ai/grok-4.1-fast',
-    async (primaryModel) => {
-      return await callGrokPrimary(prompt);
-    },
-    async (fallbackModel) => {
-      return await callQwenFallback(prompt);
-    }
-  );
+  return await callWithThreeTierFallback(prompt);
 }
 
 /**
@@ -107,16 +64,7 @@ Generate a brief integration (3-4 sentences) that shows:
 
 This is the core insight moment. Make it simple, wise, and practical. Return only the synthesis as a string.`;
 
-  return await executeWithFallback(
-    'SynthesizePerspectives',
-    'x-ai/grok-4.1-fast',
-    async (primaryModel) => {
-      return await callGrokPrimary(prompt);
-    },
-    async (fallbackModel) => {
-      return await callQwenFallback(prompt);
-    }
-  );
+  return await callWithThreeTierFallback(prompt);
 }
 
 
@@ -144,14 +92,5 @@ Format as a direct statement the user could make or action they could take. Make
 
 Write 3-4 sentences that they could actually say or do. Return only the action plan as a string.`;
 
-  return await executeWithFallback(
-    'ActionPlanFromPerspectives',
-    'x-ai/grok-4.1-fast',
-    async (primaryModel) => {
-      return await callGrokPrimary(prompt);
-    },
-    async (fallbackModel) => {
-      return await callQwenFallback(prompt);
-    }
-  );
+  return await callWithThreeTierFallback(prompt);
 }
