@@ -1,4 +1,27 @@
 <!-- dgc-policy-v11 -->
+
+## Workflow Rules
+
+When asked to implement a plan or make changes, execute immediately. Do not enter plan mode or ask for confirmation unless explicitly asked to plan first.
+
+## Project Conventions
+
+Never use Lucide icons. This project uses custom sacred geometry icons. Check existing icon patterns before adding any new icons.
+
+## Git Workflow
+
+Before git push, always run `git status` and only stage files related to the current task. Never stage unrelated files.
+
+After implementing changes, always run the build (`npm run build` or equivalent) and fix any errors before pushing to GitHub.
+
+## Design & Styling
+
+This project uses a dark 'Alchemical Void' aesthetic with OKLCH colors. Always reference existing component styles and the project's design skills before implementing visual changes. Never default to bright/generic designs.
+
+## Project Architecture
+
+Spirit tab wizards should not include therapy-style wizards. Shadow tools are separate from Spirit tools. Mind tools are separate from both. Do not reorganize tools across these category boundaries without explicit user approval.
+
 # Dual-Graph Context Policy
 
 This project uses a local dual-graph MCP server for context retrieval. Use it as a hint, not a constraint.
