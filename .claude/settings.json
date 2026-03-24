@@ -5,5 +5,18 @@
     "gemini-cli@claude-code-dev-workflows": false,
     "context7@claude-plugins-official": true,
     "code-review@claude-plugins-official": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"$CLAUDE_TOOL_INPUT\" | grep -q 'git push' && npm run build || true"
+          }
+        ]
+      }
+    ]
   }
 }
