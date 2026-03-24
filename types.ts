@@ -538,6 +538,7 @@ export interface PerspectiveShifterSession {
   realityCheckRefinement: string;
   dailyTracking: Record<string, { rating: number; note: string }>;
   linkedInsightId?: string; // Intelligence Hub integration
+  integrationNote?: string;
 }
 
 // ---------------------------------------------------------------------------

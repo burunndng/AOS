@@ -115,17 +115,17 @@ export function TimelineSection({ data }: TimelineProps) {
                         onClick={() => setSelectedEvent(isSelected ? null : event)}
                         aria-expanded={isSelected}
                         aria-label={`${event.year}: ${event.label}`}
-                        className={`rounded-2xl border p-5 transition-all duration-300 w-full ${
+                        className={`rounded-2xl border p-5 transition-all duration-300 w-full overflow-hidden ${
                           isSelected
                             ? 'border-white/40 bg-gradient-to-br shadow-2xl shadow-purple-500/30 scale-105'
-                            : 'border-white/10 bg-white/5 hover:bg-white/10 hover:scale-102'
+                            : 'border-white/10 bg-white/5 hover:bg-white/10'
                         } ${colorClass}`}
                       >
                         <div className={`flex items-center gap-3 mb-3 ${isLeft ? 'justify-end' : 'justify-start'}`}>
                           {Icon ? React.createElement(Icon, { size: 20, className: "text-white" }) : null}
                           <span className="text-2xl font-bold text-white">{event.year}</span>
                         </div>
-                        <p className={`${typography.h4} mb-2`}>{event.label}</p>
+                        <p className={`${typography.h4} mb-2 break-words`}>{event.label}</p>
                         {isSelected && (
                           <div className="mt-3 pt-3 border-t border-white/20 transition-opacity duration-300">
                             <p className={`${typography.body} text-white/90`}>{event.description}</p>

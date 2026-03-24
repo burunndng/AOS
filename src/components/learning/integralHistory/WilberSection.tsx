@@ -37,7 +37,7 @@ export function WilberSection({ data }: WilberProps) {
         <div className="text-center">
           <p className="text-xs uppercase tracking-[0.4em] text-slate-400 mb-3">{data.subtitle}</p>
           <h2 className={typography.h2}>{data.title}</h2>
-          <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-4xl mt-4">
             <p className={typography.body}>{data.biography}</p>
           </div>
         </div>
@@ -130,11 +130,11 @@ export function WilberSection({ data }: WilberProps) {
                   <div className="p-5">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
-                        <div className="flex items-baseline gap-3 mb-2">
-                          <span className="inline-block rounded-lg bg-teal-500/30 px-3 py-1 text-sm font-semibold text-white">
+                        <div className="flex items-start gap-3 mb-2">
+                          <span className="flex-shrink-0 rounded-lg bg-teal-500/30 px-3 py-1 text-sm font-semibold text-white">
                             {work.year}
                           </span>
-                          <p className={`${typography.h4}`}>{work.title}</p>
+                          <p className={`${typography.h4} min-w-0`}>{work.title}</p>
                         </div>
                         {isExpanded && (
                           <div className="mt-3 pt-3 border-t border-white/10 transition-opacity duration-300">
