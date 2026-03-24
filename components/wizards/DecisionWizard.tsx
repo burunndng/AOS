@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { z } from 'zod';
 import { IntegratedInsight } from '../../types.ts';
 import { callGrokThenAIJson } from '../../services/ai/aiCore.ts';
 import { practices } from '../../constants.ts';
@@ -250,6 +251,25 @@ GUIDELINES:
 `;
 
 // ============================================================
+// ZOD SCHEMAS (ensures requireJson: true in AI calls)
+// ============================================================
+
+const decisionOptionsSchema = z.object({
+  motivations: z.array(z.string()),
+  challenges: z.array(z.string()),
+  advantages: z.array(z.string()),
+  losses: z.array(z.string()),
+});
+
+const decisionAnalysisSchema = z.object({
+  synthesis: z.string(),
+  integralFraming: z.string(),
+  contemplations: z.array(z.string()),
+  closing: z.string(),
+  nextStep: z.string().optional(),
+});
+
+// ============================================================
 // MAIN COMPONENT
 // ============================================================
 
@@ -320,7 +340,7 @@ export default function DecisionWizard({
         challenges: string[];
         advantages: string[];
         losses: string[];
-      }>('DecisionWizard', prompt);
+      }>('DecisionWizard', prompt, undefined, decisionOptionsSchema);
 
       setSession(prev => ({
         ...prev,
@@ -367,7 +387,7 @@ export default function DecisionWizard({
 
       const prompt = generateAnalysisPrompt(safeTopic, safeMotivations, safeChallenges, safeAdvantages, safeLosses);
 
-      const analysis = await callGrokThenAIJson<DecisionAnalysis>('DecisionWizard', prompt);
+      const analysis = await callGrokThenAIJson<DecisionAnalysis>('DecisionWizard', prompt, undefined, decisionAnalysisSchema);
 
       const completedSession: DecisionSession = {
         ...session,
