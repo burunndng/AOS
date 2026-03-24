@@ -5,9 +5,10 @@ import type { MetamodernFramework } from './bridgeData';
 
 interface FrameworkCardsProps {
   frameworks: MetamodernFramework[];
+  onDeepDive?: () => void;
 }
 
-export const FrameworkCards: React.FC<FrameworkCardsProps> = ({ frameworks }) => {
+export const FrameworkCards: React.FC<FrameworkCardsProps> = ({ frameworks, onDeepDive }) => {
   return (
     <div className="space-y-4">
       {frameworks.map(framework => (
@@ -63,6 +64,22 @@ export const FrameworkCards: React.FC<FrameworkCardsProps> = ({ frameworks }) =>
           </div>
         </div>
       ))}
+
+      {onDeepDive && (
+        <button
+          onClick={onDeepDive}
+          className="w-full text-left px-5 py-4 rounded-xl border border-fuchsia-500/30 bg-fuchsia-950/20 hover:bg-fuchsia-950/40 hover:border-fuchsia-500/50 transition-colors group"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-fuchsia-500/70 mb-1">Full Academic Survey</p>
+              <p className="text-slate-300 text-sm group-hover:text-slate-100 transition-colors font-medium">
+                Metamodern Frameworks: Deep Dive →
+              </p>
+            </div>
+          </div>
+        </button>
+      )}
     </div>
   );
 };

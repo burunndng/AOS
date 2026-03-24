@@ -105,6 +105,7 @@ export type ActiveTab =
   | 'integral-theory'
   | 'integral-history'
   | 'metamodern-bridge'
+  | 'metamodern-frameworks-deep-dive'
   | 'practice-ecology'
   | 'framework-encyclopedia'
   | 'mind-tools'
@@ -3032,9 +3033,27 @@ export interface ExaminingCoreBeliefSession {
   newBelief: string;
   newBeliefReasoning: string;
 
+  // Step 3 addition: relational inquiry
+  relationalContext?: string;
+
+  // Step 4 (new): Honor the Old Belief
+  oldBeliefProtection?: string;
+
   // Step 6: Test Plan
   testPlan: string;
   testDuration: string;
+  specificSituation?: string;
+
+  // AI analysis result
+  aiAnalysis?: {
+    detectedPattern: string;
+    beliefOriginInsight: string;
+    shadowDimension: string;
+    somaticAwareness: string;
+    updatedBeliefStrength: number;
+    integrationCommitment: string;
+    recommendedPractice: { practiceName: string; rationale: string };
+  };
 
   // Status
   status: 'input' | 'examining' | 'analyzing' | 'complete' | 'error';
