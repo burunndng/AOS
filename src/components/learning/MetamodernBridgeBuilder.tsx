@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
+import { useNavigationContext } from '../../../contexts/NavigationContext';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { typography } from '../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
@@ -122,6 +123,7 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
 };
 
 export default function MetamodernBridgeBuilder() {
+  const { setActiveTab } = useNavigationContext();
   const [openPanels, setOpenPanels] = useState<Set<string>>(new Set(['orientation']));
   const [selectedAnchor, setSelectedAnchor] = useState<string | null>(null);
   const [selectedFramework, setSelectedFramework] = useState<string | null>(null);
@@ -368,7 +370,7 @@ export default function MetamodernBridgeBuilder() {
       icon: React.createElement(getIconComponent('DescentChalice') || 'div', { size: 20, className: 'text-fuchsia-400' }),
       color: 'border-fuchsia-500',
       component: (
-        <FrameworkCards frameworks={metamodernFrameworks} />
+        <FrameworkCards frameworks={metamodernFrameworks} onDeepDive={() => setActiveTab('metamodern-frameworks-deep-dive')} />
       )
     },
     {
@@ -453,6 +455,23 @@ export default function MetamodernBridgeBuilder() {
             {section.component}
           </CollapsiblePanel>
         ))}
+      </div>
+
+      <div className="mt-12 pt-6 border-t border-white/5">
+        <button
+          onClick={() => setActiveTab('metamodern-frameworks-deep-dive')}
+          className="w-full text-left px-5 py-4 rounded-lg bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.05] hover:border-white/[0.15] transition-colors group"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-slate-500 mb-1">Advanced Reference</p>
+              <p className="text-slate-300 text-sm group-hover:text-slate-100 transition-colors">
+                Metamodern Frameworks: Full Academic Survey
+              </p>
+            </div>
+            <span className="text-slate-600 group-hover:text-slate-400 text-xs">→</span>
+          </div>
+        </button>
       </div>
     </TabShell>
   );

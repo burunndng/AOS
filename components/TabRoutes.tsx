@@ -28,6 +28,7 @@ const AQALLearningTab = lazy(() => import('./tabs/AQALLearningTab.tsx'));
 const IntegralTheoryTab = lazy(() => import('../src/components/learning/IntegralTheory.tsx'));
 const IntegralHistoryTab = lazy(() => import('../src/components/learning/IntegralHistory.tsx'));
 const MetamodernBridgeBuilder = lazy(() => import('../src/components/learning/MetamodernBridgeBuilder.tsx'));
+const MetamodernFrameworksDeepDive = lazy(() => import('../src/components/learning/MetamodernFrameworksDeepDive.tsx'));
 const PracticeEcologyMap = lazy(() => import('../src/components/learning/PracticeEcologyMap.tsx'));
 const SensemakingLab = lazy(() => import('../src/components/learning/SensemakingLab.tsx'));
 const FrameworkEncyclopedia = lazy(() => import('../src/components/learning/FrameworkEncyclopedia.tsx'));
@@ -271,6 +272,8 @@ export default function TabRoutes() {
       return <IntegralHistoryTab />;
     case 'metamodern-bridge':
       return <MetamodernBridgeBuilder />;
+    case 'metamodern-frameworks-deep-dive':
+      return <MetamodernFrameworksDeepDive />;
     case 'practice-ecology':
       return <PracticeEcologyMap />;
     case 'framework-encyclopedia':
