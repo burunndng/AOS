@@ -2,6 +2,12 @@
 
 ## Available Skills
 
+### wizard-upgrade
+**Status**: Published
+**File**: `.claude/skills/wizard-upgrade/SKILL.md`
+**Purpose**: Full autonomous audit → plan → implement → build → push pipeline for any wizard
+**When to Use**: `/wizard-upgrade [WizardName]` to uplevel a wizard end-to-end without manual handoffs
+
 ### sacred-geometry-icon-generator
 **Status**: Published
 **File**: `.claude/skills/sacred-geometry-icon-generator.md`
