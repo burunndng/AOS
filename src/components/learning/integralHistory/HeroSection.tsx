@@ -88,9 +88,9 @@ export function HeroSection({ data }: HeroProps) {
 
             <div className="grid gap-4 sm:grid-cols-3">
               {heroStats.map(stat => (
-                <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-inner shadow-black/40">
+                <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-inner shadow-black/40 overflow-hidden">
                   <p className={`text-3xl font-semibold text-white`}>{stat.value}</p>
-                  <p className={`${typography.label} uppercase tracking-[0.3em] text-slate-400`}>{stat.label}</p>
+                  <p className={`${typography.label} uppercase tracking-widest text-slate-400 break-words`}>{stat.label}</p>
                   <p className={`mt-1 ${typography.body} text-slate-400`}>{stat.detail}</p>
                 </div>
               ))}
@@ -115,7 +115,7 @@ export function HeroSection({ data }: HeroProps) {
                     onClick={() => setActiveEra(era)}
                     aria-pressed={isActive}
                     aria-label={`Select era: ${era.label}`}
-                    className={`group rounded-2xl border transition-all duration-300 text-left p-4 md:p-5 ${
+                    className={`group rounded-2xl border transition-all duration-300 text-left p-4 md:p-5 w-full ${
                       isActive
                         ? 'border-purple-400/60 bg-purple-500/10 shadow-[0_0_25px_rgba(192,132,252,0.35)]'
                         : 'border-white/10 bg-white/5 hover:border-purple-300/40 hover:bg-white/10'

@@ -68,8 +68,8 @@ export function InfluencesSection({ data }: InfluencesProps) {
                   aria-label={`Explore ${stream.category} lineage`}
                   className={`rounded-2xl border p-5 text-left transition-all duration-300 ${
                     isSelected
-                      ? 'border-white/40 shadow-xl shadow-white/10 scale-105'
-                      : 'border-white/10 bg-white/5 hover:bg-white/10 hover:scale-102'
+                      ? 'border-white/40 bg-white/10 shadow-xl shadow-white/10'
+                      : 'border-white/10 bg-white/5 hover:bg-white/10'
                   }`}
                 >
                   <div className={`inline-block rounded-xl bg-gradient-to-br ${colorClass} px-4 py-2 mb-3 shadow-lg`}>
