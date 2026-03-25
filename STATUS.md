@@ -797,3 +797,4 @@ When user completes a wizard (e.g., IFS) and views recommendations: if a recomme
 
 **Bugs fixed:** PsychedelicJourney system prompt ignored, ThreeTwoOne validation crash, TreeOfLife draft persistence, spirit wizards missing crisis detection, Kegan draft restoration + data mapping.
 
+- 2026-03-24: Replaced IntegralCivicPracticeWizard with a unified Chat UI. Added services/civicPracticeCoachingService.ts. Updated forum bot limits and added Jules.
