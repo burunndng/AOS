@@ -3,12 +3,12 @@
  * Intention & Reflection Practice for Any Experience
  */
 
-import type { IntegratedInsight, AXISSession, AXISActivityType, AXISReflection, AXISConversationMessage, AXISSynthesisBrief, AXISAnchor, AXISMetaSynthesis } from '../types';
+import type { IntegratedInsight, AXISSession, AXISActivityType, AXISReflection, AXISConversationMessage, AXISSynthesisBrief, AXISAnchor, AXISMetaSynthesis, MemoryItem } from '../types';
 import { callGrokThenAIJson } from './ai/aiCore';
 import { axisSynthesisSchema, axisInsightSchema } from './ai/wizardSchemas';
 import { wizardSessionService } from './wizardSessionService';
 import { z } from 'zod';
-import { readLatestSynthesis, writeLatestSynthesis } from './AXISStorage';
+import { readLatestSynthesis, writeLatestSynthesis, readMemoryItems, writeMemoryItem } from './AXISStorage';
 
 export const AXIS_LATEST_SYNTHESIS_KEY = 'aura-axis-synthesis-latest';
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -213,10 +213,23 @@ export async function generateSynthesisBrief(
     ? `Prior brief exists. Trajectory note: ${previousBrief.cumulativeContext || 'No prior cumulative context.'}`
     : 'First session — no prior context.';
 
-  // Load prior persistentCoreTruths to carry forward (LLM must include all prior truths + optionally add new ones, never remove)
-  const priorCoreTruths = previousBrief?.persistentCoreTruths?.length
-    ? `Prior Persistent Observations (MUST carry all forward — only add, never remove):\nNote: these are patterns in the user's self-reported experience — they reflect what they've named, not verified psychological facts.\n${previousBrief.persistentCoreTruths.map((t, i) => `${i + 1}. ${t}`).join('\n')}`
+  // Load active memory items to inject into synthesis prompt
+  const storedItems = await readMemoryItems();
+  const activeItems = storedItems.filter(item =>
+    item.status === 'active' &&
+    (item.scope === 'global' || item.scope === `anchor:${anchor.id ?? 'default'}`)
+  );
+  const userMemoryItems = activeItems.filter(i => i.source === 'user');
+  const axisMemoryItems = activeItems.filter(i => i.source === 'axis');
+
+  const userMemoryBlock = userMemoryItems.length
+    ? `User-authored map:\n${userMemoryItems.map(i => `[${i.kind}] ${i.text}`).join('\n')}`
+    : 'No user-authored items yet.';
+  const axisMemoryBlock = axisMemoryItems.length
+    ? `Prior AXIS observations:\n${axisMemoryItems.map((t, i) => `${i + 1}. ${t.text}`).join('\n')}`
     : 'No prior observations yet (first session or none established).';
+
+  const priorCoreTruths = `ESTABLISHED MEMORY (read-only — do not reproduce these in output):\n${userMemoryBlock}\n${axisMemoryBlock}`;
 
   // Load prior enactment map to show how previous insights moved into lived change
   const priorEnactment = previousBrief?.enactmentMap
@@ -270,11 +283,13 @@ Generate the following JSON. Write descriptive, nuanced paragraphs for each fiel
     "hypothesisToTest": "What is the next layer of the psychological or spiritual hypothesis to investigate?"
   },
   "cumulativeContext": "Synthesize the entire trajectory of their work so far, combining the Prior Context with today's breakthroughs into a cohesive narrative.",
-  "persistentCoreTruths": ["Avoidance of vulnerability consistently triggers intellectualization", "Holding both ambition and self-doubt simultaneously is possible"],
+  "proposedNewTruths": ["New observation not already in prior AXIS observations — max 5, only what's genuinely new"],
+  "proposedUserSaves": [{"text": "A specific insight or commitment the user articulated worth naming", "kind": "insight"}],
   "behavioralCommitment": "Practice 10 seconds of silence before responding in next conflict with partner"
 }
 
-Note: persistentCoreTruths — include ALL truths from prior sessions plus any new ones established this session. Never remove a prior truth. Maximum 8 total.
+Note: proposedNewTruths — output ONLY observations that are genuinely new (not already in the established memory above). Maximum 5.
+Note: proposedUserSaves — surface 0–3 insights, patterns, or commitments the user themselves named or articulated this session that are worth preserving. Include your suggested kind (insight/pattern/commitment/belief/definition). The user will decide what to keep.
 
 CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
@@ -287,17 +302,39 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     4000  // 8000 caused 400s on MiMo/Qwen — 4000 is within all model limits
   );
 
-  // Validate persistentCoreTruths accumulation — never remove prior truths
-  if (previousBrief?.persistentCoreTruths && previousBrief.persistentCoreTruths.length > 0) {
-    const priorTruthsSet = new Set(previousBrief.persistentCoreTruths.map(t => t.toLowerCase()));
-    const newTruthsSet = new Set(result.persistentCoreTruths.map(t => t.toLowerCase()));
+  const now = new Date().toISOString();
 
-    const missingTruths = previousBrief.persistentCoreTruths.filter(t => !newTruthsSet.has(t.toLowerCase()));
-    if (missingTruths.length > 0) {
-      console.warn('[AXIS] persistentCoreTruths lost in synthesis:', missingTruths);
-      // Restore missing truths
-      result.persistentCoreTruths = [...new Set([...result.persistentCoreTruths, ...missingTruths])];
+  // Migration: if no items in store yet and prior brief has legacy persistentCoreTruths, migrate them as global items
+  if (activeItems.length === 0 && previousBrief?.persistentCoreTruths?.length) {
+    console.info('[AXIS] Migrating legacy persistentCoreTruths to memory store');
+    for (const truth of previousBrief.persistentCoreTruths) {
+      await writeMemoryItem({
+        id: crypto.randomUUID(),
+        text: truth,
+        kind: 'insight',
+        scope: 'global',  // migration defaults to global — truths were accumulated across all sessions
+        status: 'active',
+        source: 'axis',
+        userApproved: false,
+        createdAt: now,
+        updatedAt: now,
+      });
     }
+  }
+
+  // Write new AI-observed truths to the memory store
+  for (const truth of (result.proposedNewTruths ?? [])) {
+    await writeMemoryItem({
+      id: crypto.randomUUID(),
+      text: truth,
+      kind: 'insight',
+      scope: `anchor:${anchor.id ?? 'default'}`,
+      status: 'active',
+      source: 'axis',
+      userApproved: false,
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 
   return {
@@ -307,9 +344,10 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     openThreads: result.openThreads,
     nextSession: result.nextSession,
     cumulativeContext: result.cumulativeContext,
-    persistentCoreTruths: result.persistentCoreTruths ?? [],
+    proposedNewTruths: result.proposedNewTruths,
+    proposedUserSaves: result.proposedUserSaves,
     behavioralCommitment: result.behavioralCommitment,
-    generatedAt: new Date().toISOString(),
+    generatedAt: now,
   };
 }
 

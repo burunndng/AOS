@@ -23,6 +23,7 @@ interface AXISDashboardProps {
   onStartNative?: () => void;
   onStartOffAxis?: () => void;
   onViewHistory: () => void;
+  onViewMemoryMap?: () => void;
   onCreateAnchor: (content: string, mode?: AXISAnchorMode) => void;
   onEditAnchor: (content: string, mode?: AXISAnchorMode) => void;
   onDataImported?: () => void;
@@ -38,6 +39,7 @@ export default function AXISDashboard({
   onStartNative,
   onStartOffAxis,
   onViewHistory,
+  onViewMemoryMap,
   onCreateAnchor,
   onEditAnchor,
   onDataImported,
@@ -204,13 +206,23 @@ export default function AXISDashboard({
                 <span className="font-mono font-bold text-amber-400">{sessionCount}</span> total {openSessionCount > 0 && <>· <span className="text-amber-500/80">{openSessionCount} open</span></>}
               </p>
             </div>
-            <button
-              onClick={onViewHistory}
-              className="flex items-center gap-2 px-4 py-2.5 text-sm bg-stone-900/60 hover:bg-stone-800/60 text-stone-300 rounded-xl border border-stone-700/30 hover:border-stone-600 transition-all"
-            >
-              <HistoryIcon size={14} />
-              View History
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={onViewHistory}
+                className="flex items-center gap-2 px-4 py-2.5 text-sm bg-stone-900/60 hover:bg-stone-800/60 text-stone-300 rounded-xl border border-stone-700/30 hover:border-stone-600 transition-all"
+              >
+                <HistoryIcon size={14} />
+                View History
+              </button>
+              {onViewMemoryMap && (
+                <button
+                  onClick={onViewMemoryMap}
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm bg-stone-900/60 hover:bg-stone-800/60 text-violet-300/80 rounded-xl border border-violet-700/20 hover:border-violet-600/30 transition-all"
+                >
+                  Memory Map
+                </button>
+              )}
+            </div>
           </div>
         </>
       )}
