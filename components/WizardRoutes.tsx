@@ -63,6 +63,7 @@ const DailyCheckinWizard = lazy(() => import('./wizards/DailyCheckinWizard.tsx')
 const DefusionLabWizard = lazy(() => import('./wizards/DefusionLabWizard.tsx'));
 const EnneagramCompassWizard = lazy(() => import('./wizards/EnneagramCompassWizard.tsx'));
 const EpistemicCrucibleWizard = lazy(() => import('./wizards/EpistemicCrucibleWizard.tsx'));
+const TonglenWizard = lazy(() => import('./wizards/TonglenWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -508,6 +509,15 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <ContemplativeInquiryWizard
                   onClose={() => navigateBack()}
                   userId={userId}
+                />
+              );
+            case 'tonglen':
+              return (
+                <TonglenWizard
+                  onClose={() => navigateBack()}
+                  userId={userId}
+                  insightContext={insightContext}
+                  markInsightAsAddressed={markInsightAsAddressed}
                 />
               );
             case 'ultimate-concern':
