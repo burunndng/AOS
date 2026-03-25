@@ -68,3 +68,41 @@ When the user signals done, update `CONTEXT.md` in the project root:
 - **Next Steps**: max 3 bullets
 
 Keep under 20 lines.
+
+---
+
+## Design Context
+
+### Users
+AuraOS serves two audiences equally: serious ILP practitioners doing daily shadow work and meditation, and curious newcomers drawn to consciousness exploration. The interface must reward depth without gatekeeping newcomers. Every screen should feel meaningful at both first glance and hundredth use.
+
+### Brand Personality
+**Sacred. Precise. Alive.**
+The voice is that of a knowledgeable guide — unhurried, intelligent, never clinical. The tone respects the weight of inner work. Text is direct and substantive; never cheerful, never sterile, never startup-casual.
+
+### Aesthetic Direction
+**Alchemical Void** — deep near-black OKLCH backgrounds (not flat black, not dark gray) that feel like a space you're inside, not a canvas painted dark. The void is context-sensitive:
+- **Ambient** on content-heavy wizard screens — darkness that holds, never distracts
+- **Reactive/alive** to module context — colors shift with Shadow/Mind/Body/Spirit via `data-module` and CSS custom properties
+- **Cosmic/3D** (WebGL/Three.js) when the interface calls for felt vastness — hub views, transitions, landing
+
+Module accent system (always OKLCH, always `--module-accent` / `--module-glow`):
+- Shadow: purple `oklch(0.58 0.18 290deg)` — depth, transformation
+- Mind: amber/gold `oklch(0.72 0.16 75deg)` — clarity, discernment
+- Body: emerald `oklch(0.72 0.17 160deg)` — vitality, groundedness
+- Spirit: teal `oklch(0.70 0.14 185deg)` — luminosity, transcendence
+
+Typography: **Geist Mono** (headings, monospace precision) + **Geist Sans / Inter** (body). Accent colors appear sparingly — 1–3 times per screen, never scattered.
+
+**Anti-references (never resemble):**
+- Generic SaaS dashboards (Linear, Notion — clean but soulless)
+- Wellness app clichés (Headspace/Calm — soft pastels, rounded blobs, cheerful)
+- Crypto/Web3 (neon on black, aggressive gradients)
+- Therapy clinic UX (sterile, form-like, clinical)
+
+### Design Principles
+1. **Darkness is intentional mystery, not absence.** The void invites inward exploration — never use near-black as a default or fallback; use it as a designed space.
+2. **Each module is a different room in the same temple.** Mind/Shadow/Body/Spirit must be tonally and visually distinct via the module color system while sharing the same underlying design language.
+3. **Wizards are rituals, not forms.** Every step should feel ceremonial — breathing room, intentional motion, contemplative pacing. Never rush the user through inner work.
+4. **Motion serves the journey.** Animations reference breath cycles, fog lifting, ascending light. Hover states glow softly. Nothing snaps, bounces, or startles.
+5. **Depth over decoration.** Sacred geometry icons, glass morphism, layered shadows — every visual element earns its place by reinforcing psychological depth or spatial hierarchy.
