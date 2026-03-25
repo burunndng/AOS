@@ -4419,3 +4419,52 @@ export interface MourningFieldSession {
   meaningThemes: string[];
 }
 
+// ── TONGLEN ────────────────────────────────────────────────────────────────
+
+export type TonglenFocus =
+  | 'self'
+  | 'loved-one'
+  | 'neutral'
+  | 'difficult'
+  | 'collective';
+
+export type TonglenReadiness = 'ready' | 'gentle' | 'defer';
+
+export type TonglenDevelopmentalFrame = 'conventional' | 'self-authoring' | 'post-conventional';
+
+export interface TonglenInsight {
+  bodyObservation: string;
+  insightNote: string;
+  forwardEdge: string;
+  nextSessionSuggestion: string;
+}
+
+export interface TonglenSession {
+  id: string;
+  date: string;
+  linkedInsightId?: string;
+
+  // Step 1 — Check-In
+  checkInResponse: string;
+  readinessLevel: TonglenReadiness;
+  developmentalFrame: TonglenDevelopmentalFrame;
+
+  // Step 2 — Intention
+  focusType: TonglenFocus;
+  focusTarget?: string;
+  shadow321Completed: boolean;
+  shadow321Notes?: string;
+
+  // Step 4 — Practice
+  circlesReached: number;
+  practiceNotes?: string;
+
+  // Step 5 — Integration
+  integrationReflection?: string;
+  microCommitment?: string;
+
+  // Step 6 — Summary
+  sessionInsight?: TonglenInsight;
+  forwardEdge?: string;
+}
+

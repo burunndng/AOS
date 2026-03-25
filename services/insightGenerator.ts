@@ -75,7 +75,8 @@ interface InsightGenerationInput {
   | 'AXIS'
   | 'Enneagram Compass'
   | 'Epistemic Crucible'
-  | 'Generativity Map';
+  | 'Generativity Map'
+  | 'Tonglen';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

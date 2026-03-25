@@ -145,6 +145,12 @@ export { default as SeptagramIcon } from './SeptagramIcon';
 export { default as TetractysIcon } from './TetractysIcon';
 export { default as LemniscateNodeIcon } from './LemniscateNodeIcon';
 export { default as IcosahedronIcon } from './IcosahedronIcon';
+export { default as TonglenGatewayIcon } from './TonglenGatewayIcon';
+export { default as BodhicittaBloomIcon } from './BodhicittaBloomIcon';
+export { default as MettaFountainIcon } from './MettaFountainIcon';
+export { default as KarunaLensIcon } from './KarunaLensIcon';
+export { default as MuditaResonanceIcon } from './MuditaResonanceIcon';
+export { default as UpekkhaBalanceIcon } from './UpekkhaBalanceIcon';
 
 // SET 20: The Alchemical Trinity (Reception, Unity, Will)
 export { default as DescentChaliceIcon } from './DescentChaliceIcon';
