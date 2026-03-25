@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { AXISSession, AXISAnchor, AXISConversationMessage, AXISSynthesisBrief } from '../../../../types';
+import { AXISSession, AXISAnchor, AXISConversationMessage, AXISSynthesisBrief, MemoryItem, MemoryItemKind } from '../../../../types';
 import { generateSynthesisBrief, saveSessionToSupabase, UUID_RE } from '../../../../services/AXISService';
-import { writeLatestSynthesis } from '../../../../services/AXISStorage';
-import { Loader2, Download, Eye } from 'lucide-react';
+import { writeLatestSynthesis, writeMemoryItem } from '../../../../services/AXISStorage';
+import ChronolithIcon from '../../../../components/visualizations/SacredGeometryIcons/ChronolithIcon';
+import NonDualEyeIcon from '../../../../components/visualizations/SacredGeometryIcons/NonDualEyeIcon';
 
 /**
  * AXIS Synthesis — Weighted session artifact
@@ -16,7 +17,6 @@ const EMPTY_BRIEF: AXISSynthesisBrief = {
   openThreads: [],
   nextSession: { entryPoint: '', hypothesisToTest: '' },
   cumulativeContext: '',
-  persistentCoreTruths: [],
   generatedAt: new Date().toISOString(),
 };
 
@@ -44,6 +44,27 @@ export default function AXISSynthesis({
   const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'failed' | null>(null);
   const [userAnnotation, setUserAnnotation] = useState('');
   const [enactment, setEnactment] = useState({ ul: '', ur: '', ll: '', lr: '' });
+  // Save candidates: tracks which proposedUserSaves have been dismissed or saved
+  const [dismissedCandidates, setDismissedCandidates] = useState<Set<number>>(new Set());
+  const [savedCandidates, setSavedCandidates] = useState<Set<number>>(new Set());
+  // Per-candidate kind overrides (defaults from AI suggestion)
+  const [candidateKinds, setCandidateKinds] = useState<Record<number, MemoryItemKind>>({});
+
+  const handleSaveCandidate = async (idx: number, text: string, kind: MemoryItemKind) => {
+    const item: MemoryItem = {
+      id: crypto.randomUUID(),
+      text,
+      kind,
+      scope: 'global',
+      status: 'active',
+      source: 'user',
+      userApproved: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    await writeMemoryItem(item);
+    setSavedCandidates(prev => new Set([...prev, idx]));
+  };
 
   const handleRetry = () => {
     setError(false);
@@ -102,7 +123,7 @@ export default function AXISSynthesis({
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <Loader2 size={28} className="text-amber-500 animate-spin" />
+        <ChronolithIcon size={28} className="text-amber-500 animate-spin" />
         <p className="text-sm text-stone-400 italic">Synthesising your session brief…</p>
       </div>
     );
@@ -202,7 +223,7 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
     <div className="space-y-5">
       {/* Chapter heading */}
       <div className="text-center mb-2">
-        <div className="inline-block text-violet-400/60 mb-3"><Eye size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><NonDualEyeIcon size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Session Brief</h2>
         <p className="text-xs text-stone-500">{session.title}</p>
       </div>
@@ -280,15 +301,16 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
         </div>
       )}
 
-      {/* Persistent Core Truths */}
-      {brief.persistentCoreTruths?.length > 0 && (
+      {/* New observations — surfaced by synthesis, written to memory store */}
+      {brief.proposedNewTruths && brief.proposedNewTruths.length > 0 && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-1.5">Patterns You've Named</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-1.5">New Observations</p>
           <ul className="space-y-1">
-            {brief.persistentCoreTruths.map((t, i) => (
+            {brief.proposedNewTruths.map((t, i) => (
               <li key={i} className="text-sm text-violet-300/80 pl-3 border-l-2 border-violet-500/20">{t}</li>
             ))}
           </ul>
+          <p className="text-xs text-stone-600 mt-1">Added to your memory map automatically.</p>
         </div>
       )}
 
@@ -339,6 +361,52 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
         <p className="text-xs text-stone-600 italic">"The drive to structure every insight is itself a pattern worth noticing."</p>
       </div>
 
+      {/* Save Candidates — user-authored items the AI surfaced */}
+      {brief.proposedUserSaves && brief.proposedUserSaves.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-1.5">Worth naming from this session</p>
+          {brief.proposedUserSaves.map((candidate, idx) => {
+            if (dismissedCandidates.has(idx)) return null;
+            const isSaved = savedCandidates.has(idx);
+            const resolvedKind: MemoryItemKind = candidateKinds[idx] ?? candidate.kind ?? 'insight';
+            const kindOptions: MemoryItemKind[] = ['insight', 'pattern', 'commitment', 'belief', 'definition', 'other'];
+            return (
+              <div key={idx} className="bg-stone-900/50 border border-violet-500/15 rounded-xl p-3 space-y-2">
+                <p className="text-sm text-stone-200 leading-relaxed">{candidate.text}</p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <select
+                    value={resolvedKind}
+                    onChange={e => setCandidateKinds(prev => ({ ...prev, [idx]: e.target.value as MemoryItemKind }))}
+                    disabled={isSaved}
+                    className="text-xs bg-stone-800/80 border border-stone-700/40 rounded-lg px-2 py-1 text-stone-300 focus:outline-none focus:ring-1 focus:ring-violet-500/40 disabled:opacity-50"
+                  >
+                    {kindOptions.map(k => <option key={k} value={k}>{k}</option>)}
+                  </select>
+                  {isSaved ? (
+                    <span className="text-xs text-emerald-400">Saved to map</span>
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => handleSaveCandidate(idx, candidate.text, resolvedKind)}
+                        className="text-xs px-3 py-1 rounded-lg bg-violet-900/40 hover:bg-violet-800/50 text-violet-200 border border-violet-500/20 transition-all"
+                      >
+                        Save to my map
+                      </button>
+                      <button
+                        onClick={() => setDismissedCandidates(prev => new Set([...prev, idx]))}
+                        className="text-xs px-3 py-1 rounded-lg text-stone-500 hover:text-stone-400 transition-all"
+                      >
+                        Dismiss
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* User Annotation */}
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-1.5">Your Note (optional)</p>
@@ -363,7 +431,6 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
             onClick={downloadBriefAsMarkdown}
             className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-violet-500/25 hover:bg-violet-950/30 text-violet-200 text-sm font-medium transition-all"
           >
-            <Download size={14} />
             Download .md
           </button>
           <button

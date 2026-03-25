@@ -5,7 +5,7 @@
  */
 
 import localforage from 'localforage';
-import type { AXISSession, AXISAnchor, AXISSynthesisBrief } from '../types';
+import type { AXISSession, AXISAnchor, AXISSynthesisBrief, MemoryItem } from '../types';
 
 // Dedicated store instance (isolates AXIS data from other app stores)
 const axisStore = localforage.createInstance({
@@ -19,6 +19,7 @@ const KEYS = {
   ANCHOR: 'axis-anchor',
   RPL_COOLDOWNS: 'axis-rpl-cooldowns',
   LATEST_SYNTHESIS: 'axis-synthesis-latest',
+  MEMORY_ITEMS: 'axis-memory-items',
 } as const;
 
 // ─── Sessions ────────────────────────────────────────────────────────────────
@@ -76,6 +77,48 @@ export async function writeLatestSynthesis(brief: AXISSynthesisBrief): Promise<v
     await axisStore.setItem(KEYS.LATEST_SYNTHESIS, brief);
   } catch (e) {
     console.error('[AXISStorage] writeLatestSynthesis failed:', e);
+  }
+}
+
+// ─── Memory Items ─────────────────────────────────────────────────────────────
+// Phase 1: IndexedDB only (anon-first pattern).
+// TODO (Phase 3): Add Supabase sync for authenticated users so memory persists across devices.
+
+export async function readMemoryItems(): Promise<MemoryItem[]> {
+  try {
+    const data = await axisStore.getItem<MemoryItem[]>(KEYS.MEMORY_ITEMS);
+    return data ?? [];
+  } catch (e) {
+    console.error('[AXISStorage] readMemoryItems failed:', e);
+    return [];
+  }
+}
+
+export async function writeMemoryItem(item: MemoryItem): Promise<void> {
+  try {
+    const existing = await readMemoryItems();
+    const idx = existing.findIndex(i => i.id === item.id);
+    if (idx >= 0) {
+      existing[idx] = item;
+    } else {
+      existing.push(item);
+    }
+    await axisStore.setItem(KEYS.MEMORY_ITEMS, existing);
+  } catch (e) {
+    console.error('[AXISStorage] writeMemoryItem failed:', e);
+  }
+}
+
+export async function updateMemoryItem(id: string, updates: Partial<MemoryItem>): Promise<void> {
+  try {
+    const existing = await readMemoryItems();
+    const idx = existing.findIndex(i => i.id === id);
+    if (idx >= 0) {
+      existing[idx] = { ...existing[idx], ...updates, updatedAt: new Date().toISOString() };
+      await axisStore.setItem(KEYS.MEMORY_ITEMS, existing);
+    }
+  } catch (e) {
+    console.error('[AXISStorage] updateMemoryItem failed:', e);
   }
 }
 

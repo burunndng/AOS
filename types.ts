@@ -152,6 +152,27 @@ export interface AXISEnactmentMap {
   lr: string;  // Its — one structure/environment to change or protect
 }
 
+// ─── AXIS Memory Store ───────────────────────────────────────────────────────
+
+export type MemoryItemKind = 'insight' | 'pattern' | 'commitment' | 'belief' | 'definition' | 'other'
+export type MemoryItemStatus = 'active' | 'archived' | 'pending'
+export type MemoryItemSource = 'user' | 'axis'
+
+export interface MemoryItem {
+  id: string                   // crypto.randomUUID()
+  text: string
+  kind: MemoryItemKind
+  scope: 'global' | string     // 'global' or `anchor:${anchorId}`
+  status: MemoryItemStatus
+  source: MemoryItemSource
+  userApproved: boolean        // false for axis-auto-written items until user reviews them
+  createdAt: string
+  updatedAt: string
+  sessionId?: string
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 export interface AXISSynthesisBrief {
   userPatterns: {
     coreDynamic: string;
@@ -175,7 +196,9 @@ export interface AXISSynthesisBrief {
     hypothesisToTest: string;
   };
   cumulativeContext: string;
-  persistentCoreTruths: string[];  // Append-only across sessions, always loaded into bridge context
+  persistentCoreTruths?: string[];  // Legacy: kept for backward compat with stored briefs
+  proposedNewTruths?: string[]      // AI-observed new items only (not cumulative)
+  proposedUserSaves?: Array<{ text: string; kind?: MemoryItemKind }>  // Candidates surfaced by AI for user to name
   userAnnotation?: string;          // Free-text correction/addition by user
   behavioralCommitment?: string;    // One behavioral commitment from this session (UR quadrant)
   enactmentMap?: AXISEnactmentMap;  // User-authored AQAL 4-box (carries into next session)
