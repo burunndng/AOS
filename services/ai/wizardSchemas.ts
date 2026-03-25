@@ -347,7 +347,13 @@ export const axisSynthesisSchema = z.object({
     hypothesisToTest: z.string().max(2500),
   }),
   cumulativeContext: z.string().max(5000),
-  persistentCoreTruths: z.array(z.string().max(1500)).max(12),
+  // Legacy field kept for migration fallback parsing — new sessions use proposedNewTruths
+  persistentCoreTruths: z.array(z.string()).optional(),
+  proposedNewTruths: z.array(z.string().max(300)).max(5).optional(),
+  proposedUserSaves: z.array(z.object({
+    text: z.string().max(300),
+    kind: z.enum(['insight', 'pattern', 'commitment', 'belief', 'definition', 'other']).optional(),
+  })).max(5).optional(),
   behavioralCommitment: z.string().max(1500).optional(),
 });
 export type AXISSynthesisAI = z.infer<typeof axisSynthesisSchema>;
