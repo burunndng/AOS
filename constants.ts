@@ -69,6 +69,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Epistemic Crucible',
     'Generativity Map',
     'Tonglen',
+    'Integral Civic Practice',
   ] as const,
 
   /**

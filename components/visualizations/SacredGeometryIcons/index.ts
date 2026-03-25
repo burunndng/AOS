@@ -161,3 +161,6 @@ export { default as SovereignTriskelionIcon } from './SovereignTriskelionIcon';
 export { default as KalachakraMawIcon } from './KalachakraMawIcon';
 export { default as QliphothicPillarIcon } from './QliphothicPillarIcon';
 export { default as MahakalaSealIcon } from './MahakalaSealIcon';
+
+// SET 22: Civic & Social Action Icons
+export { default as CivicCompassIcon } from './CivicCompassIcon';
