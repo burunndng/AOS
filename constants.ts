@@ -68,6 +68,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Enneagram Compass',
     'Epistemic Crucible',
     'Generativity Map',
+    'Tonglen',
   ] as const,
 
   /**
