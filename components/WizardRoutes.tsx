@@ -64,6 +64,7 @@ const DefusionLabWizard = lazy(() => import('./wizards/DefusionLabWizard.tsx'));
 const EnneagramCompassWizard = lazy(() => import('./wizards/EnneagramCompassWizard.tsx'));
 const EpistemicCrucibleWizard = lazy(() => import('./wizards/EpistemicCrucibleWizard.tsx'));
 const TonglenWizard = lazy(() => import('./wizards/TonglenWizard.tsx'));
+const IntegralCivicPracticeWizard = lazy(() => import('./wizards/IntegralCivicPracticeWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -514,6 +515,15 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
             case 'tonglen':
               return (
                 <TonglenWizard
+                  onClose={() => navigateBack()}
+                  userId={userId}
+                  insightContext={insightContext}
+                  markInsightAsAddressed={markInsightAsAddressed}
+                />
+              );
+            case 'integral-civic-practice':
+              return (
+                <IntegralCivicPracticeWizard
                   onClose={() => navigateBack()}
                   userId={userId}
                   insightContext={insightContext}

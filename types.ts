@@ -4468,3 +4468,81 @@ export interface TonglenSession {
   forwardEdge?: string;
 }
 
+// ── INTEGRAL CIVIC PRACTICE ────────────────────────────────────────────
+
+export type CivicPracticeMode =
+  | 'issue-inquiry'
+  | 'enemy-image'
+  | 'sphere-of-influence'
+  | 'grief-renewal';
+
+export type CivicReadiness = 'ready' | 'gentle' | 'defer';
+
+export type CivicDevelopmentalFrame = 'conventional' | 'self-authoring' | 'self-transforming';
+
+export type CivicCommitmentScale =
+  | 'self' | 'household' | 'community'
+  | 'institutional' | 'municipal' | 'national';
+
+export interface CivicInsight {
+  bodyObservation: string;
+  insightNote: string;
+  shadowDiscovery: string;
+  forwardEdge: string;
+  nextSessionSuggestion: string;
+}
+
+export interface CivicPracticeSession {
+  id: string;
+  date: string;
+  linkedInsightId?: string;
+
+  // Step 1 — Check-In
+  checkInResponse: string;
+  readinessLevel: CivicReadiness;
+  developmentalFrame: CivicDevelopmentalFrame;
+  somaticArrival: string;
+
+  // Step 2 — What's Alive
+  issueDescription: string;
+  practiceMode: CivicPracticeMode;
+
+  // Enemy Image mode
+  enemyTarget?: string;
+  enemy3rdPerson?: string;
+  enemy2ndPerson?: string;
+  enemy1stPerson?: string;
+  enemyShadowSeed?: string;
+
+  // Sphere of Influence mode
+  sphereScale?: CivicCommitmentScale;
+  sphereAction?: string;
+
+  // Grief & Renewal mode
+  griefGratitude?: string;
+  griefPain?: string;
+  griefNewEyes?: string;
+  griefGift?: string;
+
+  // Issue Inquiry mode — Systems
+  steelmanAttempt?: string;
+  icebergEvents?: string;
+  icebergPatterns?: string;
+  icebergStructures?: string;
+  icebergMentalModels?: string;
+
+  // Integration & Commitment (all modes)
+  commitmentAction: string;
+  commitmentTimeframe: string;
+  commitmentScale: CivicCommitmentScale;
+  commitmentObstacle: string;
+  commitmentSupport: string;
+  commitmentDedication: string;
+
+  // Somatic bookend
+  somaticClosing: string;
+
+  // AI outputs
+  sessionInsight?: CivicInsight;
+}
+

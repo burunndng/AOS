@@ -76,7 +76,8 @@ interface InsightGenerationInput {
   | 'Enneagram Compass'
   | 'Epistemic Crucible'
   | 'Generativity Map'
-  | 'Tonglen';
+  | 'Tonglen'
+  | 'Integral Civic Practice';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
