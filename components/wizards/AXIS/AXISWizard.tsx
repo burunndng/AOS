@@ -25,9 +25,10 @@ import AXISModePicker from './views/AXISModePicker';
 import AXISLiveSession from './views/AXISLiveSession';
 import AXISSynthesis from './views/AXISSynthesis';
 import AXISMetaSynthesisView from './views/AXISMetaSynthesis';
+import AXISMemoryMap from './views/AXISMemoryMap';
 
 // Logic steps for the wizard state machine
-type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis';
+type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis' | 'memory-map';
 
 const STEP_LABELS: Record<Step, { label: string; icon: React.ComponentType<{ size?: number; className?: string }> }> = {
   'dashboard': { label: 'Dashboard', icon: Compass },
@@ -42,6 +43,7 @@ const STEP_LABELS: Record<Step, { label: string; icon: React.ComponentType<{ siz
   'closure': { label: 'Closure', icon: CheckCircle },
   'history': { label: 'History', icon: LabyrinthPathIcon as unknown as React.ComponentType<{ size?: number; className?: string }> },
   'meta-synthesis': { label: 'Trajectory', icon: Eye },
+  'memory-map': { label: 'Memory Map', icon: LabyrinthPathIcon as unknown as React.ComponentType<{ size?: number; className?: string }> },
 };
 
 interface AXISWizardProps {
@@ -377,6 +379,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
                 onStartNative={handleStartNative}
                 onStartOffAxis={handleStartOffAxis}
                 onViewHistory={() => setCurrentStep('history')}
+                onViewMemoryMap={() => setCurrentStep('memory-map')}
                 onCreateAnchor={createAnchor}
                 onEditAnchor={saveAnchor}
               />
@@ -480,6 +483,13 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
                 sessions={sessions || []}
                 anchor={anchor}
                 onComplete={() => setCurrentStep('dashboard')}
+              />
+            )}
+
+            {currentStep === 'memory-map' && (
+              <AXISMemoryMap
+                anchorId={anchor?.id}
+                onBack={() => setCurrentStep('dashboard')}
               />
             )}
           </div>
