@@ -11,7 +11,8 @@ import {
   AOSClockIcon,
   AOSBrainIcon,
   AOSConfirmIcon,
-  AOSArrowIcon
+  AOSArrowIcon,
+  TonglenGatewayIcon
 } from '../visualizations/SacredGeometryIcons';
 
 interface SpiritToolsTabProps {
@@ -211,6 +212,14 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               description="Engage directly with the teachings of Advaita Vedanta through an AI transmission. Explore the nature of the Self, the dissolution of the seeker, and recognition of what you already are."
               onStart={() => setActiveWizard('advaita')}
               cta="Begin Inquiry"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<TonglenGatewayIcon size={24} />}
+              title="Tonglen"
+              description="Breathe in suffering, breathe out relief. A Tibetan compassion practice that integrates shadow work and expanding circles of care."
+              onStart={() => setActiveWizard('tonglen')}
+              cta="Begin Practice"
               reduceMotion={reduceMotion}
             />
             <SpiritToolCard
