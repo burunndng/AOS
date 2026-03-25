@@ -13,7 +13,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"$CLAUDE_TOOL_INPUT\" | grep -q 'git push' && npm run build || true"
+            "command": "! echo \"$CLAUDE_TOOL_INPUT\" | grep -q 'git push' || npm run build"
           }
         ]
       }
