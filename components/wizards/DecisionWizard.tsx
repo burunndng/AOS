@@ -387,7 +387,7 @@ export default function DecisionWizard({
 
       const prompt = generateAnalysisPrompt(safeTopic, safeMotivations, safeChallenges, safeAdvantages, safeLosses);
 
-      const analysis = await callGrokThenAIJson<DecisionAnalysis>('DecisionWizard', prompt, undefined, decisionAnalysisSchema);
+      const analysis = await callGrokThenAIJson('DecisionWizard', prompt, undefined, decisionAnalysisSchema);
 
       const completedSession: DecisionSession = {
         ...session,
