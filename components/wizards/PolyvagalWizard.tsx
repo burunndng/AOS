@@ -14,6 +14,7 @@ import { WizardFrame } from '../shared/WizardFrame';
 import SafetyBanner from '../shared/SafetyBanner.tsx';
 import { AutonomicLadder } from '../visualizations/AutonomicLadder';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
+import AetherBreathIcon from '../visualizations/SacredGeometryIcons/AetherBreathIcon';
 
 // ── Step machine ──────────────────────────────────────────────────────────────
 type Step =
@@ -76,6 +77,7 @@ export default function PolyvagalWizard({ isOpen, onClose, userId, handoffWizard
   const [isLoading, setIsLoading] = useState(false);
   const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
   const [traversalLevel, setTraversalLevel] = useState<'dorsal' | 'sympathetic' | 'ventral'>('ventral');
+  const [proceededAnyway, setProceededAnyway] = useState(false);
 
   const derivedState: NervousSystemState = (draft.state === 'unknown' ? 'ventral' : draft.state);
   const colors = getColors(draft.state);
@@ -138,8 +140,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     goNext();
   }, [updateDraft, goNext]);
 
-  const onRegulationCheck = useCallback((nowVentral: boolean) => {
-    if (nowVentral) {
+  const onRegulationCheck = useCallback((isMoreSettled: boolean) => {
+    if (isMoreSettled) {
       if (traversalLevel === 'dorsal') {
         setTraversalLevel('sympathetic');
         setStep('INTERVENTION_SELECT');
@@ -196,7 +198,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       onClose={onClose}
       onBack={() => setStep(prev => { const idx = STEP_ORDER.indexOf(prev); return STEP_ORDER[Math.max(0, idx - 1)] ?? prev; })}
       onNext={goNext}
-      accentColor="violet"
+      accentColor="emerald"
     >
       {/* Ambient glow — state reactive */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden>
@@ -239,9 +241,11 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           </div>
 
           <div className={`${glassCard} p-5`}>
-            <label className="block text-sm font-medium text-stone-400 mb-3">In your own words (optional):</label>
+            <label htmlFor="self-report" className="block text-sm font-medium text-stone-400 mb-3">In your own words (optional):</label>
             <textarea
-              className="w-full bg-stone-950/50 border border-stone-700/30 text-stone-200 placeholder:text-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 resize-none transition-all duration-300"
+              id="self-report"
+              aria-label="Describe what you notice in your body right now"
+              className="w-full bg-stone-950/50 border border-stone-700/30 text-stone-200 placeholder:text-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 resize-none transition-all duration-300"
               rows={3}
               value={draft.selfReport}
               onChange={e => updateDraft({ selfReport: e.target.value })}
@@ -298,7 +302,14 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       {step === 'INTERVENTION_SELECT' && (
         <div className="space-y-4 px-1">
           <div className={`${glassCard} p-5`}>
-            <h2 className="font-serif text-base text-stone-100 font-semibold mb-4">Choose a regulation practice:</h2>
+            <div className="flex items-center gap-2 mb-1">
+              <h2 className="font-serif text-base text-stone-100 font-semibold">Choose a regulation practice:</h2>
+            </div>
+            <p className="text-xs text-stone-600 mb-4">
+              {traversalLevel === 'dorsal' && 'Step 1 of 2 — mobilizing from shutdown'}
+              {traversalLevel === 'sympathetic' && 'Step 2 of 2 — discharging activation'}
+              {traversalLevel === 'ventral' && 'Deepening ventral connection'}
+            </p>
             <div className="space-y-3">
               {availableInterventions.map(iv => {
                 const isSelected = draft.interventionId === iv.id;
@@ -391,7 +402,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
             <button onClick={onSaveAndPause} className="flex-1 text-xs sm:text-sm text-stone-500 hover:text-stone-300 border border-stone-800/40 hover:bg-stone-800/30 rounded-xl p-3 transition-all duration-300">
               Save &amp; pause for today
             </button>
-            <button onClick={goNext} className="flex-1 text-xs sm:text-sm text-stone-500 hover:text-stone-300 border border-stone-800/40 hover:bg-stone-800/30 rounded-xl p-3 transition-all duration-300">
+            <button onClick={() => { setProceededAnyway(true); goNext(); }} className="flex-1 text-xs sm:text-sm text-stone-500 hover:text-stone-300 border border-stone-800/40 hover:bg-stone-800/30 rounded-xl p-3 transition-all duration-300">
               Proceed anyway
             </button>
           </div>
@@ -401,13 +412,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       {/* ── VENTRAL ANCHOR ─────────────────────────────────────────────────── */}
       {step === 'VENTRAL_ANCHOR' && (
         <div className="space-y-6 px-1">
-          {/* Breathing pulse animation */}
-          <div className="flex justify-center py-2">
-            <div className="relative w-16 h-16 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full bg-cyan-500/10 animate-ping" style={{ animationDuration: '3s' }} />
-              <div className="absolute inset-2 rounded-full bg-cyan-500/15 animate-ping" style={{ animationDuration: '3s', animationDelay: '0.5s' }} />
-              <div className="w-5 h-5 rounded-full bg-cyan-400/40" />
-            </div>
+              <div className="flex justify-center py-2">
+            <AetherBreathIcon size={52} color="oklch(0.70 0.14 185deg)" className="opacity-70" />
           </div>
           <div className={`${glassCard} p-6`}>
             <h2 className="font-serif text-lg text-stone-100 mb-2">Establish a Ventral Anchor</h2>
@@ -416,6 +422,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
               a place you can return to anytime.
             </p>
             <textarea
+              id="ventral-anchor"
+              aria-label="Describe the felt sense of safety in your body"
               className="w-full bg-stone-950/50 border border-stone-700/30 text-stone-200 placeholder:text-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/30 resize-none transition-all duration-300"
               rows={3}
               value={draft.ventralAnchor}
@@ -435,22 +443,41 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 
       {/* ── COMPLETE ───────────────────────────────────────────────────────── */}
       {step === 'COMPLETE' && (
-        <div className="space-y-6 px-1 text-center">
-          <div className={`${glassCard} p-8 border-cyan-400/20 shadow-xl shadow-cyan-900/20`}>
-            <div className="flex justify-center mb-4">
-              <div className="relative w-12 h-12">
-                <div className="absolute inset-0 rounded-full bg-cyan-400/20 animate-ping" style={{ animationDuration: '2.5s' }} />
-                <div className="w-12 h-12 rounded-full bg-cyan-500/20 flex items-center justify-center">
-                  <div className="w-5 h-5 rounded-full bg-cyan-400/60" />
-                </div>
-              </div>
+        <div className="space-y-6 px-1">
+          <div className={`${glassCard} p-8 border-cyan-400/20 shadow-xl shadow-cyan-900/20 text-center`}>
+            <div className="flex justify-center mb-5">
+              <AetherBreathIcon size={56} color="oklch(0.70 0.14 185deg)" className="opacity-80" />
             </div>
-            <p className="font-serif text-2xl text-cyan-300 mb-1 font-medium">Ventral Vagal</p>
-            <p className="text-base text-stone-300 font-semibold">Safe &amp; Connected</p>
-            <p className="text-sm text-stone-500 mt-5 leading-relaxed">
-              Your nervous system is now more available for inner work.
-              {handoffWizard && ' Ready to continue your practice.'}
-            </p>
+            {proceededAnyway ? (
+              <>
+                <p className="font-serif text-xl text-stone-200 mb-1 font-medium">Practice Complete</p>
+                <p className="text-sm text-stone-400 mt-3 leading-relaxed">
+                  You showed up for your body. Regulation takes time — returning to this practice is what matters.
+                  {handoffWizard && ' You can continue when you feel ready.'}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-serif text-2xl text-cyan-300 mb-1 font-medium">Ventral Vagal</p>
+                <p className="text-base text-stone-300 font-semibold">Safe &amp; Connected</p>
+                <p className="text-sm text-stone-500 mt-4 leading-relaxed">
+                  Your nervous system is now more available for inner work.
+                  {handoffWizard && ' Ready to continue your practice.'}
+                </p>
+              </>
+            )}
+          </div>
+          <div className={`${glassCard} p-5`}>
+            <label htmlFor="session-notes" className="block text-sm font-medium text-stone-400 mb-3">Session notes (optional):</label>
+            <textarea
+              id="session-notes"
+              aria-label="Any reflections or observations from this session"
+              className="w-full bg-stone-950/50 border border-stone-700/30 text-stone-200 placeholder:text-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 resize-none transition-all duration-300"
+              rows={3}
+              value={draft.sessionNotes}
+              onChange={e => updateDraft({ sessionNotes: e.target.value })}
+              placeholder="What did you notice? What shifted?"
+            />
           </div>
           <button onClick={onSaveAndPause} className={primaryBtn}>
             {handoffWizard ? 'Continue to Practice' : 'Complete Session'}
