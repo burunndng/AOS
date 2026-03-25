@@ -12,7 +12,8 @@ import {
   AOSBrainIcon,
   AOSConfirmIcon,
   AOSArrowIcon,
-  TonglenGatewayIcon
+  TonglenGatewayIcon,
+  CivicCompassIcon
 } from '../visualizations/SacredGeometryIcons';
 
 interface SpiritToolsTabProps {
@@ -337,6 +338,14 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               description="You've done the inner work. Now find what only you can give."
               onStart={() => setActiveWizard('generativity-map')}
               cta="Begin"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<CivicCompassIcon size={24} />}
+              title="Integral Civic Practice"
+              description="Engage with social and political challenges through shadow work, systems analysis, somatic awareness, and concrete commitments."
+              onStart={() => setActiveWizard('integral-civic-practice')}
+              cta="Begin Practice"
               reduceMotion={reduceMotion}
             />
           </motion.div>
