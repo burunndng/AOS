@@ -524,7 +524,7 @@ Generate:
             .from('wizard_sessions')
             .select('created_at', { count: 'exact' })
             .eq('user_id', userId)
-            .eq('wizard_type', 'Tonglen');
+            .eq('type', 'Tonglen');
           if (allSessions) totalSessions = allSessions.length + 1;
 
           const sevenDaysAgo = new Date();
