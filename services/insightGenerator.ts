@@ -78,7 +78,8 @@ interface InsightGenerationInput {
   | 'Generativity Map'
   | 'Tonglen'
   | 'Integral Civic Practice'
-  | 'Phenomenon Mapper';
+  | 'Phenomenon Mapper'
+  | 'Structure of Feeling';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

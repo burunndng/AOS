@@ -27,6 +27,7 @@ export function useWizardState() {
   const [draftCoherenceAudit, setDraftCoherenceAudit] = useLocalStorage<coreTypes.CoherenceAuditSession | null>('draftCoherenceAudit', null);
   const [draftLifeArch, setDraftLifeArch] = useLocalStorage<coreTypes.LifeArchSession | null>('draftLifeArch', null);
   const [draftRealityTunnel, setDraftRealityTunnel] = useLocalStorage<coreTypes.RealityTunnelDraft | null>('aura-draft-reality-tunnel', null);
+  const [draftStructureOfFeeling, setDraftStructureOfFeeling] = useLocalStorage<coreTypes.StructureOfFeelingDraft | null>('aura-draft-structure-of-feeling', null);
 
   // --- Session History ---
   const [history321, setHistory321] = useLocalStorage<coreTypes.ThreeTwoOneSession[]>('history321', []);
@@ -61,6 +62,7 @@ export function useWizardState() {
   const [psychedelicJourneyHistory, setPsychedelicJourneyHistory] = useLocalStorage<coreTypes.PsychedelicJourneySession[]>('psychedelicJourneyHistory', []);
   const [lifeArchHistory, setLifeArchHistory] = useLocalStorage<coreTypes.LifeArchSession[]>('lifeArchHistory', []);
   const [realityTunnelHistory, setRealityTunnelHistory] = useLocalStorage<coreTypes.RealityTunnelSession[]>('aura-reality-tunnel-history', []);
+  const [structureOfFeelingHistory, setStructureOfFeelingHistory] = useLocalStorage<coreTypes.StructureOfFeelingSession[]>('aura-history-structure-of-feeling', []);
   const [dailyCheckinHistory, setDailyCheckinHistory] = useLocalStorage<coreTypes.DailyCheckinSession[]>('aura-history-daily-checkin', []);
 
 
@@ -77,6 +79,7 @@ export function useWizardState() {
       draftPsychedelicJourney, setDraftPsychedelicJourney, draftCoherenceAudit, setDraftCoherenceAudit,
       draftLifeArch, setDraftLifeArch,
       draftRealityTunnel, setDraftRealityTunnel,
+      draftStructureOfFeeling, setDraftStructureOfFeeling,
     },
     history: {
       history321, historyIFS, historyBias, historyBiasFinder, historySO, historyPS,
@@ -89,6 +92,7 @@ export function useWizardState() {
       lifeArchHistory,
       realityTunnelHistory,
       dailyCheckinHistory,
+      structureOfFeelingHistory,
     },
     setters: {
       setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -104,6 +108,8 @@ export function useWizardState() {
       setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftLifeArch,
       setDraftRealityTunnel, setRealityTunnelHistory,
       setDailyCheckinHistory,
+      setStructureOfFeelingHistory,
+      setDraftStructureOfFeeling,
     }
   };
 }
