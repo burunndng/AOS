@@ -406,7 +406,7 @@ Also provide a precise name for their tension (10-100 chars), e.g., "the analyti
     saveDraft();
     if (currentStep === 'CLOSE') {
       const session: QuantifiedSelfSession = {
-        id: `quantified-self-${Date.now()}`,
+        id: `quantified-self-${crypto.randomUUID()}`,
         createdAt: Date.now(),
         userId,
         draft: {
