@@ -160,7 +160,7 @@ export default function BodyToolsTab({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
-              { slot: 'Entry',     time: '~10 min', title: 'Meditation',         wizardId: 'meditation',       icon: <SenseMandalaIcon size={24} /> },
+              { slot: 'Entry',     time: '~25 min', title: 'Integral Body Architect', wizardId: 'integral-body-architect', icon: <VesselFrameIcon size={24} /> },
               { slot: 'Practice', time: '~20 min', title: 'Polyvagal Trainer',   wizardId: 'polyvagal-trainer', icon: <ResonanceFieldIcon size={24} /> },
               { slot: 'Deep Work',time: '~45 min', title: 'Bioenergetics',       wizardId: 'bioenergetics',    icon: <AetherBreathIcon size={24} /> },
             ].map(item => (
