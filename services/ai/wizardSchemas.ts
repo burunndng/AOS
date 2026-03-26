@@ -740,3 +740,30 @@ export const examiningCoreBeliefSchema = z.object({
   }),
 });
 export type ExaminingCoreBeliefAnalysis = z.infer<typeof examiningCoreBeliefSchema>;
+
+// ─── Phenomenon Mapper schemas ───────────────────────────────────
+
+export const phenomenonCardsSchema = z.object({
+  cards: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    source: z.literal('ai'),
+  })).min(3).max(6),
+});
+
+export const mapChallengesSchema = z.object({
+  challenges: z.array(z.object({
+    cardId: z.string(),
+    counterQuadrant: z.enum(['UL', 'UR', 'LL', 'LR']),
+    challenge: z.string(),
+  })).min(1).max(3),
+});
+
+export const socraticProbeSchema = z.object({
+  probe: z.string().min(10),
+});
+
+export const tetrarArisingSynthesisSchema = z.object({
+  synthesis: z.string().min(50),
+  keyInsight: z.string().min(10),
+});
