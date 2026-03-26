@@ -65,6 +65,7 @@ const EnneagramCompassWizard = lazy(() => import('./wizards/EnneagramCompassWiza
 const EpistemicCrucibleWizard = lazy(() => import('./wizards/EpistemicCrucibleWizard.tsx'));
 const TonglenWizard = lazy(() => import('./wizards/TonglenWizard.tsx'));
 const IntegralCivicPracticeWizard = lazy(() => import('./wizards/IntegralCivicPracticeWizard.tsx'));
+const PhenomenonMapperWizard = lazy(() => import('./wizards/PhenomenonMapperWizard'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -695,6 +696,13 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   isOpen={true}
                   onClose={() => navigateBack()}
                   insightContext={insightContext}
+                  userId={userId}
+                />
+              );
+            case 'phenomenon-mapper':
+              return (
+                <PhenomenonMapperWizard
+                  onClose={() => navigateBack()}
                   userId={userId}
                 />
               );
