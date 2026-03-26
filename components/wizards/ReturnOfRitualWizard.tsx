@@ -300,7 +300,7 @@ Also name one key insight (10-150 chars), e.g., "the ceremony is the medicine" o
     if (currentStep === 'AI_REFLECTION' && !aiReflection && !isLoading) {
       handleAIReflection();
     }
-  }, [currentStep]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentStep, aiReflection, isLoading, handleAIReflection]);
 
   const handleNext = useCallback(() => {
     saveDraft();
