@@ -192,12 +192,15 @@ Their context: ${userContext || 'not specified'}
 Recognition responses (me/sometimes/not_me): ${JSON.stringify(recognitionResponses)}
 Example from their work: "${userExample}"
 
-Generate a reflection (50-400 words) that:
-1. Identifies the specific oscillation pattern evident in their example
-2. Names how their example instantiates (or departs from) metamodern sensibility
-3. Does NOT simply validate — find the productive tension or ambiguity in their case
+Generate a JSON response with TWO fields:
+1. "reflection": A reflection (50-400 chars) that:
+   - Identifies the specific oscillation pattern evident in their example
+   - Names how their example instantiates (or departs from) metamodern sensibility
+   - Does NOT simply validate — find the productive tension or ambiguity in their case
 
-Then generate one follow-up question (10-200 chars) that opens the example further without closing it.`;
+2. "question": One follow-up question (10-200 chars) that opens the example further without closing it
+
+Return ONLY valid JSON, no markdown, no explanation.`;
 
       const result = await callGrokThenAIJson('Structure of Feeling', prompt, undefined, reflectionSchema);
       setAiReflection(result.reflection);
@@ -214,12 +217,15 @@ Then generate one follow-up question (10-200 chars) that opens the example furth
   const handleAIPractice = useCallback(async (signal?: string) => {
     setIsLoading(true);
     try {
-      const prompt = `Generate a concrete practice (30-300 words) for a practitioner working in ${domainChoice || 'their domain'} with a ${frameworkChoice || 'unnamed'} framework background, using metamodern oscillation as a lens.
+      const prompt = `Generate a JSON response with ONE field:
+"practice": A concrete practice (30-300 chars) for a practitioner working in ${domainChoice || 'their domain'} with a ${frameworkChoice || 'unnamed'} framework background, using metamodern oscillation as a lens.
 
 Their example: "${userExample}"
 ${signal ? `They found a previous suggestion too abstract or wrong domain. Refine accordingly: ${signal}` : ''}
 
-The practice should be specific, actionable within 1 week, and require holding the irony/sincerity tension — not resolve it.`;
+The practice should be specific, actionable within 1 week, and require holding the irony/sincerity tension — not resolve it.
+
+Return ONLY valid JSON, no markdown, no explanation.`;
 
       const result = await callGrokThenAIJson('Structure of Feeling Practice', prompt, undefined, practiceSchema);
       setAiPractice(result.practice);

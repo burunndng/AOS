@@ -369,12 +369,15 @@ Context:
 - Their specific example: "${userExample}"
 - Lowest stance: ${lowest}
 
-Generate a 3-4 sentence reflection that:
-1. Names their specific tension (e.g., "the tracking-critique impasse")
-2. Works with their example
-3. Avoids judgment — this is their navigation, not a problem
+Generate a JSON response with TWO fields:
+1. "reflection": A 3-4 sentence reflection (50-400 chars) that:
+   - Names their specific tension (e.g., "the tracking-critique impasse")
+   - Works with their example
+   - Avoids judgment — this is their navigation, not a problem
 
-Also provide a precise name for their tension (10-100 chars), e.g., "the analytics-aliveness gap"`;
+2. "tensionName": A precise name for their tension (10-100 chars), e.g., "the analytics-aliveness gap"
+
+Return ONLY valid JSON, no markdown, no explanation.`;
 
       const result = await callGrokThenAIJson(
         'QuantifiedSelf-AIReflection',
