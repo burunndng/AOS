@@ -589,3 +589,59 @@ export type TranslationConfig = {
   /** Enable detailed logging for debugging */
   verbose: boolean;
 };
+
+/**
+ * Return of Ritual Wizard Draft
+ * Spirit wizard exploring sacred space after deconstruction
+ */
+export type ReturnOfRitualDraft = {
+  hasRituals: string;
+  routineChecklist: string[];
+  postDeconstructionFeeling: string;
+  ritualRelationship: string;
+  userRoutine: string;
+  routineFunction: string;
+  aiReflection: string;
+  aiReaction: 'resonates' | 'curious' | 'pushback' | '';
+  principlesPresent: string[];
+  gapResponse: string;
+  integralReaction: 'resonates' | 'curious' | 'pushback' | '';
+  shiftNote: string;
+  openQuestion: string;
+};
+
+export type ReturnOfRitualSession = {
+  id: string;
+  createdAt: number;
+  userId?: string;
+  draft: ReturnOfRitualDraft;
+};
+
+/**
+ * Quantified Self and Its Limits Draft
+ * Body wizard exploring cultural stances toward the body
+ */
+export type QuantifiedSelfDraft = {
+  bodyChecking: string;
+  bodyBeing: string;
+  stanceVessel: number;
+  stanceMachine: number;
+  stanceConstruct: number;
+  stanceHome: number;
+  profileReaction: 'resonates' | 'curious' | 'pushback' | '';
+  lowestStanceResponse: string;
+  absentBodyReaction: 'resonates' | 'curious' | 'pushback' | '';
+  userExample: string;
+  aiReflection: string;
+  aiReaction: 'resonates' | 'curious' | 'pushback' | '';
+  bodyLayersAccess: string[];
+  shiftNote: string;
+  openQuestion: string;
+};
+
+export type QuantifiedSelfSession = {
+  id: string;
+  createdAt: number;
+  userId?: string;
+  draft: QuantifiedSelfDraft;
+};

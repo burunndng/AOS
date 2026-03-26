@@ -67,6 +67,8 @@ const TonglenWizard = lazy(() => import('./wizards/TonglenWizard.tsx'));
 const IntegralCivicPracticeWizard = lazy(() => import('./wizards/IntegralCivicPracticeWizard.tsx'));
 const StructureOfFeelingWizard = lazy(() => import('./wizards/StructureOfFeelingWizard.tsx'));
 const PhenomenonMapperWizard = lazy(() => import('./wizards/PhenomenonMapperWizard'));
+const ReturnOfRitualWizard = lazy(() => import('./wizards/ReturnOfRitualWizard.tsx'));
+const QuantifiedSelfWizard = lazy(() => import('./wizards/QuantifiedSelfWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -714,6 +716,26 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   onSave={handlers.handleSaveStructureOfFeeling}
                   draft={drafts.draftStructureOfFeeling}
                   setDraft={drafts.setDraftStructureOfFeeling}
+                  userId={userId}
+                />
+              );
+            case 'return-of-ritual':
+              return (
+                <ReturnOfRitualWizard
+                  onClose={() => navigateBack()}
+                  onSave={handlers.handleSaveReturnOfRitual}
+                  draft={drafts.draftReturnOfRitual}
+                  setDraft={drafts.setDraftReturnOfRitual}
+                  userId={userId}
+                />
+              );
+            case 'quantified-self':
+              return (
+                <QuantifiedSelfWizard
+                  onClose={() => navigateBack()}
+                  onSave={handlers.handleSaveQuantifiedSelf}
+                  draft={drafts.draftQuantifiedSelf}
+                  setDraft={drafts.setDraftQuantifiedSelf}
                   userId={userId}
                 />
               );
