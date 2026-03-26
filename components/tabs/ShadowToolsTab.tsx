@@ -23,8 +23,12 @@ import {
   StructuralLatticeIcon,
   AOSBrainIcon,
   PsychopompLanternIcon,
+  AOSArrowIcon,
 } from '../visualizations/SacredGeometryIcons/index.ts';
 import { useToast } from '../shared/ToastContext.tsx';
+import { useNavigationContext } from '../../contexts/NavigationContext.tsx';
+import { WIZARD_PROGRESSION_MAP } from '../../data/wizardProgressionMap.ts';
+import WhatNextCard from '../shared/WhatNextCard.tsx';
 
 interface ShadowToolsTabProps {
   onStart321: () => void;
@@ -123,9 +127,13 @@ export default function ShadowToolsTab({
   userId = '',
 }: ShadowToolsTabProps) {
   const { addToast } = useToast();
+  const { lastClosedWizard, setLastClosedWizard } = useNavigationContext();
   const [showAdvancedTools, setShowAdvancedTools] = useState(false);
   const [showAttachmentWizard, setShowAttachmentWizard] = useState(false);
   const [selectedAttachmentStyle, setSelectedAttachmentStyle] = useState<AttachmentStyle>(attachmentAssessment?.style || 'secure');
+
+  const shadowProgression = lastClosedWizard ? WIZARD_PROGRESSION_MAP[lastClosedWizard] : null;
+  const showWhatNext = !!(shadowProgression && shadowProgression.moduleKey === 'shadow');
 
   return (
     <div className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
@@ -153,6 +161,52 @@ export default function ShadowToolsTab({
             Precision protocols to uncover, analyze, and metabolize the unconscious psychological material dictating your reality.
           </p>
         </header>
+
+        {/* What's Next card — shown after completing a shadow wizard */}
+        {showWhatNext && lastClosedWizard && (
+          <WhatNextCard
+            fromWizardId={lastClosedWizard}
+            moduleKey="shadow"
+            onDismiss={() => setLastClosedWizard(null)}
+            onBegin={(wizardId) => { setActiveWizard(wizardId); setLastClosedWizard(null); }}
+          />
+        )}
+
+        {/* ═══════════════════════════════════════════════════════
+            BEGIN HERE
+        ═══════════════════════════════════════════════════════ */}
+        <section>
+          <div className="flex items-center gap-6 mb-6">
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-neutral-500">Begin Here</h2>
+            <div className="flex-grow h-px bg-neutral-900" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              { slot: 'Entry',     time: '~15 min', title: 'Shadow Journaling', wizardId: 'shadow-journaling', icon: <EngramArchiveIcon size={24} /> },
+              { slot: 'Practice', time: '~20 min', title: '3-2-1 Shadow',       wizardId: 'three-two-one',     icon: <UmbraFragmentIcon size={24} /> },
+              { slot: 'Deep Work',time: '~45 min', title: 'IFS',                wizardId: 'ifs',               icon: <WorldEngineIcon size={24} /> },
+            ].map(item => (
+              <button
+                key={item.wizardId}
+                onClick={() => setActiveWizard(item.wizardId)}
+                className="group min-h-[80px] bg-neutral-950/80 border border-purple-500/20 rounded-xl p-4 text-left hover:border-purple-500/40 hover:bg-neutral-900/60 transition-all duration-300 flex flex-col gap-2.5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="text-purple-400/80 group-hover:text-purple-400 transition-colors">
+                    {item.icon}
+                  </div>
+                  <span className="text-xs font-mono uppercase tracking-[0.15em] text-purple-400/60">
+                    {item.slot} · {item.time}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-base font-serif text-neutral-100">{item.title}</span>
+                  <AOSArrowIcon size={14} className="text-purple-500/50 group-hover:text-purple-400 transition-colors" />
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
 
         {/* ═══════════════════════════════════════════════════════
             CORE PROTOCOLS

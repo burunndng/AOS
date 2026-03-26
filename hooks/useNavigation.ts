@@ -4,10 +4,19 @@ import { ActiveTab, NavigationEntry } from '../types';
 
 export function useNavigation() {
   const [activeTab, setActiveTab] = useLocalStorage<ActiveTab>('activeTab', 'dashboard');
-  const [activeWizard, setActiveWizard] = useLocalStorage<string | null>('activeWizard', null);
+  const [activeWizard, _setActiveWizard] = useLocalStorage<string | null>('activeWizard', null);
   const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>([]);
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(undefined);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [lastClosedWizard, setLastClosedWizard] = useState<string | null>(null);
+
+  // Capture the last closed wizard when setting activeWizard to null
+  const setActiveWizard = useCallback((wizardId: string | null) => {
+    if (wizardId === null && activeWizard !== null) {
+      setLastClosedWizard(activeWizard);
+    }
+    _setActiveWizard(wizardId);
+  }, [activeWizard, _setActiveWizard]);
 
   const navigateTo = useCallback((
     newTab: ActiveTab,
@@ -77,5 +86,7 @@ export function useNavigation() {
     navigateBack,
     setActiveWizardAndLink,
     handleTabChange,
+    lastClosedWizard,
+    setLastClosedWizard,
   };
 }
