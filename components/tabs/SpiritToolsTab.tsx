@@ -15,6 +15,9 @@ import {
   TonglenGatewayIcon,
   CivicCompassIcon
 } from '../visualizations/SacredGeometryIcons';
+import { useNavigationContext } from '../../contexts/NavigationContext.tsx';
+import { WIZARD_PROGRESSION_MAP } from '../../data/wizardProgressionMap.ts';
+import WhatNextCard from '../shared/WhatNextCard.tsx';
 
 interface SpiritToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -119,9 +122,13 @@ const SacredGeometryBackground = () => (
 );
 
 export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: SpiritToolsTabProps) {
+  const { lastClosedWizard, setLastClosedWizard } = useNavigationContext();
   const reduceMotion = useReducedMotion() ?? false;
   const hoverScale = reduceMotion ? {} : { scale: 1.008, transition: EASE_QUICK };
   const hoverTransition = reduceMotion ? NO_MOTION : SPRING_STANDARD;
+
+  const spiritProgression = lastClosedWizard ? WIZARD_PROGRESSION_MAP[lastClosedWizard] : null;
+  const showWhatNext = !!(spiritProgression && spiritProgression.moduleKey === 'spirit');
   return (
     <div className="relative min-h-[100dvh]">
       {/* Background — sacred geometry threshold */}
@@ -136,6 +143,16 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
         animate="visible"
         variants={staggerContainer}
       >
+        {/* What's Next card — shown after completing a spirit wizard */}
+        {showWhatNext && lastClosedWizard && (
+          <WhatNextCard
+            fromWizardId={lastClosedWizard}
+            moduleKey="spirit"
+            onDismiss={() => setLastClosedWizard(null)}
+            onBegin={(wizardId) => { setActiveWizard(wizardId); setLastClosedWizard(null); }}
+          />
+        )}
+
         {/* Header */}
         <motion.header
           className="relative pt-4"
@@ -155,6 +172,10 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
 
         {/* ── FEATURED ── */}
         <motion.section variants={cardVariants}>
+          <div className="flex items-center gap-6 mb-4">
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-amber-400/60">Begin Here</h2>
+            <div className="flex-grow h-px bg-neutral-900/60" />
+          </div>
           <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-5" variants={staggerContainer}>
             <SpiritToolCard
               icon={<SenseMandalaIcon size={24} />}
