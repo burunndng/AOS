@@ -77,7 +77,8 @@ interface InsightGenerationInput {
   | 'Epistemic Crucible'
   | 'Generativity Map'
   | 'Tonglen'
-  | 'Integral Civic Practice';
+  | 'Integral Civic Practice'
+  | 'Phenomenon Mapper';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

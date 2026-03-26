@@ -70,6 +70,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Generativity Map',
     'Tonglen',
     'Integral Civic Practice',
+    'Phenomenon Mapper',
   ] as const,
 
   /**

@@ -21,7 +21,8 @@ import {
   StackArchitectIcon,
   DharmaLotusIcon,
   PhaseWheelIcon,
-  AstralCompassIcon
+  AstralCompassIcon,
+  TesseractIcon
 } from '../visualizations/SacredGeometryIcons';
 
 interface MindToolsTabProps {
@@ -152,6 +153,12 @@ export default function MindToolsTab({
             />
             <span className="absolute top-3 right-3 text-xs font-mono text-teal-500/60 pointer-events-none">~25 min</span>
           </div>
+          <MindToolCard
+            icon={<TesseractIcon size={24} />}
+            title="Integral Map"
+            description="Place phenomena across AQAL's four quadrants — then receive AI challenges and Socratic probing to reveal how everything co-arises."
+            onStart={() => setActiveWizard('phenomenon-mapper')}
+          />
         </div>
 
         <SectionDivider />
