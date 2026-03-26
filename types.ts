@@ -4621,3 +4621,33 @@ export interface PhenomenonMapperSession {
   completedAt: string;
 }
 
+// ─── Structure of Feeling ────────────────────────────────────────
+export interface StructureOfFeelingDraft {
+  mode: 'core' | 'deep';
+  openingAnswer: string;
+  recognitionResponses: Record<string, string>;
+  barnumChoice: string;
+  userExample: string;
+  userContext: string;
+  domainChoice: string;
+  frameworkChoice: string;
+  practiceReflection: string;
+  updatedAt: number;
+}
+
+export interface StructureOfFeelingSession {
+  id: string;
+  date: string;
+  mode: 'core' | 'deep';
+  openingAnswer: string;
+  recognitionCount: number;
+  barnumChoice: string;
+  userExample: string;
+  aiReflection: string;
+  aiQuestion: string;
+  aiPractice?: string;
+  domainChoice?: string;
+  frameworkChoice?: string;
+  practiceReflection?: string;
+}
+

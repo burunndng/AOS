@@ -22,7 +22,8 @@ import {
   DharmaLotusIcon,
   PhaseWheelIcon,
   AstralCompassIcon,
-  TesseractIcon
+  TesseractIcon,
+  ParadoxGateIcon
 } from '../visualizations/SacredGeometryIcons';
 
 interface MindToolsTabProps {
@@ -293,6 +294,25 @@ export default function MindToolsTab({
               ))}
             </div>
           )}
+        </section>
+
+        <SectionDivider />
+
+        {/* Metamodernism */}
+        <section className="space-y-4">
+          <div className="mb-2">
+            <h3 className="text-xs font-mono uppercase tracking-widest text-teal-500/50">Metamodernism</h3>
+          </div>
+          <div
+            className="p-6 rounded-xl border border-slate-800 bg-slate-900/40 hover:border-teal-500/30 group cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-teal-950/20 max-w-sm"
+            onClick={() => setActiveWizard('structure-of-feeling')}
+          >
+            <div className="text-teal-500/60 group-hover:text-teal-200 transition-colors mb-4">
+              <ParadoxGateIcon size={24} />
+            </div>
+            <h4 className="text-lg font-serif italic text-slate-200 group-hover:text-teal-200 transition-colors mb-2">Structure of Feeling</h4>
+            <p className="text-xs text-slate-500 leading-relaxed group-hover:text-slate-400 transition-colors">Navigate the oscillation between irony and sincere commitment — the defining sensibility of metamodernism.</p>
+          </div>
         </section>
 
         <SectionDivider />

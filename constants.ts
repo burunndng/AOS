@@ -71,6 +71,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Tonglen',
     'Integral Civic Practice',
     'Phenomenon Mapper',
+    'Structure of Feeling',
   ] as const,
 
   /**
