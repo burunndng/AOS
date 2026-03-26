@@ -4569,3 +4569,55 @@ export interface CivicPracticeSession {
   sessionInsight?: CivicInsight;
 }
 
+// ─── Phenomenon Mapper ───────────────────────────────────────────
+export type PhenomenonQuadrant = 'UL' | 'UR' | 'LL' | 'LR';
+export type PhenomenonSource = 'library' | 'ai' | 'manual';
+export type MapperMode = 'learning' | 'practice';
+
+export interface PhenomenonCard {
+  id: string;
+  name: string;
+  source: PhenomenonSource;
+}
+
+export interface PhenomenonPlacement {
+  cardId: string;
+  quadrant: PhenomenonQuadrant;
+  reasoning: string;
+}
+
+export interface AIChallengeItem {
+  cardId: string;
+  counterQuadrant: PhenomenonQuadrant;
+  challenge: string;
+}
+
+export interface SocraticMessage {
+  role: 'user' | 'ai';
+  content: string;
+}
+
+export interface PhenomenonMapperDraft {
+  mode: MapperMode | '';
+  sourcingMethod: 'library' | 'ai' | 'manual' | '';
+  selectedLibraryTopic: string;
+  seedDescription: string;
+  cards: PhenomenonCard[];
+  placements: PhenomenonPlacement[];
+  currentCardIndex: number;
+  aiChallenges: AIChallengeItem[];
+  socraticHistory: SocraticMessage[];
+  synthesis: string;
+}
+
+export interface PhenomenonMapperSession {
+  mode: MapperMode;
+  topic: string;
+  cards: PhenomenonCard[];
+  placements: PhenomenonPlacement[];
+  aiChallenges: AIChallengeItem[];
+  socraticHistory: SocraticMessage[];
+  synthesis: string;
+  completedAt: string;
+}
+
