@@ -72,6 +72,8 @@ export const WIZARD_INSIGHT_POLICY = {
     'Integral Civic Practice',
     'Phenomenon Mapper',
     'Structure of Feeling',
+    'Return of Ritual',
+    'Quantified Self',
   ] as const,
 
   /**
