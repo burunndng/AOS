@@ -9,11 +9,12 @@ import {
   AOSRejectIcon,
 } from '../visualizations/SacredGeometryIcons';
 
+// Matches actual tab implementations: MindToolsTab=teal, SpiritToolsTab=amber
 const MODULE_ACCENT: Record<ModuleKey, string> = {
-  shadow: 'oklch(0.58 0.18 290deg)',
-  mind:   'oklch(0.72 0.16 75deg)',
-  body:   'oklch(0.72 0.17 160deg)',
-  spirit: 'oklch(0.70 0.14 185deg)',
+  shadow: 'oklch(0.58 0.18 290deg)',   // purple
+  mind:   'oklch(0.72 0.14 185deg)',   // teal  (matches MindToolsTab)
+  body:   'oklch(0.72 0.17 160deg)',   // emerald
+  spirit: 'oklch(0.78 0.17 76deg)',    // amber  (matches SpiritToolsTab)
 };
 
 const MODULE_ICON: Record<ModuleKey, React.ReactNode> = {
@@ -46,7 +47,10 @@ export default function WhatNextCard({ fromWizardId, moduleKey, onDismiss, onBeg
       </div>
 
       <div className="flex-1 min-w-0">
-        <div className="text-xs font-mono uppercase tracking-[0.15em] mb-0.5 text-neutral-500">
+        <div
+          className="text-xs font-mono uppercase tracking-[0.15em] mb-0.5"
+          style={{ color: `color-mix(in oklch, ${accent} 65%, transparent)` }}
+        >
           Continue your practice
         </div>
         <div className="text-base font-serif text-neutral-100 leading-tight">

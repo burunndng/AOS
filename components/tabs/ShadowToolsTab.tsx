@@ -177,8 +177,8 @@ export default function ShadowToolsTab({
         ═══════════════════════════════════════════════════════ */}
         <section>
           <div className="flex items-center gap-6 mb-6">
-            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-neutral-500">Begin Here</h2>
-            <div className="flex-grow h-px bg-neutral-900" />
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-purple-400/70">Begin Here</h2>
+            <div className="flex-grow h-px bg-purple-900/20" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
