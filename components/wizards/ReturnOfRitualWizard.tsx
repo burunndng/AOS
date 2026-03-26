@@ -306,7 +306,7 @@ Also name one key insight (10-150 chars), e.g., "the ceremony is the medicine" o
     saveDraft();
     if (currentStep === 'CLOSE') {
       const session: ReturnOfRitualSession = {
-        id: `return-of-ritual-${Date.now()}`,
+        id: `return-of-ritual-${crypto.randomUUID()}`,
         createdAt: Date.now(),
         userId,
         draft: {
