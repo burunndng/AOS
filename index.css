@@ -125,6 +125,52 @@ html {
 .sof-stagger-3 { animation-delay: 0.15s; }
 .sof-stagger-4 { animation-delay: 0.2s; }
 
+/* Return of Ritual wizard — sacred threshold motif */
+@keyframes ror-flicker {
+  0%, 100% { opacity: 0.6; }
+  30% { opacity: 0.9; }
+  50% { opacity: 1; }
+  70% { opacity: 0.85; }
+}
+@keyframes ror-fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ror-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(245, 158, 11, 0.08); }
+  50% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.15); }
+}
+.animate-ror-flicker { animation: ror-flicker 3s ease-in-out infinite; }
+.animate-ror-fadeInUp { animation: ror-fadeInUp 0.5s ease-out both; }
+.animate-ror-glow { animation: ror-glow 4s ease-in-out infinite; }
+.ror-stagger-1 { animation-delay: 0.05s; }
+.ror-stagger-2 { animation-delay: 0.1s; }
+.ror-stagger-3 { animation-delay: 0.15s; }
+.ror-stagger-4 { animation-delay: 0.2s; }
+.ror-stagger-5 { animation-delay: 0.25s; }
+
+/* Quantified Self wizard — data-meets-flesh motif */
+@keyframes qs-scanLine {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10% { opacity: 0.4; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+@keyframes qs-fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes qs-barFill {
+  from { width: 0%; }
+  to { width: var(--bar-width, 50%); }
+}
+.animate-qs-fadeInUp { animation: qs-fadeInUp 0.5s ease-out both; }
+.animate-qs-barFill { animation: qs-barFill 0.8s ease-out both; }
+.qs-stagger-1 { animation-delay: 0.05s; }
+.qs-stagger-2 { animation-delay: 0.1s; }
+.qs-stagger-3 { animation-delay: 0.15s; }
+.qs-stagger-4 { animation-delay: 0.2s; }
+
 @keyframes bounce {
   0%, 100% {
     transform: translateY(0);
