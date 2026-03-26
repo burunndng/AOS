@@ -269,12 +269,15 @@ Relationship to ritual: ${ritualRelationship}
 Feeling after deconstruction: ${postDeconstructionFeeling}
 Principles they notice: ${principlesPresent.join(', ') || 'none identified yet'}
 
-Generate a 3-4 sentence reflection that:
-1. Names specifically what their routine is doing (e.g., "your morning tea is holding a threshold")
-2. Acknowledges it is constructed AND works
-3. Works with their actual practice
+Generate a JSON response with TWO fields:
+1. "reflection": A 3-4 sentence reflection (50-400 chars) that:
+   - Names specifically what their routine is doing (e.g., "your morning tea is holding a threshold")
+   - Acknowledges it is constructed AND works
+   - Works with their actual practice
 
-Also name one key insight (10-150 chars), e.g., "the ceremony is the medicine" or "form is freedom now"`;
+2. "keyInsight": A precise name for one key insight (10-150 chars), e.g., "the ceremony is the medicine" or "form is freedom now"
+
+Return ONLY valid JSON, no markdown, no explanation.`;
 
       const result = await callGrokThenAIJson(
         'ReturnOfRitual-AIReflection',
