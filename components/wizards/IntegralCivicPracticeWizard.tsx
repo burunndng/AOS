@@ -370,7 +370,7 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
                        }`}>
                          <p className="text-sm leading-relaxed whitespace-pre-wrap">
                            {!isUser && renderBodyCheckIcon(cleanedText)}
-                           {cleanedText}
+                           <span>{cleanedText}</span>
                          </p>
                          
                          {commitmentMatch && (
@@ -388,7 +388,7 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
                       {streamingText ? (
                         <p className="text-sm leading-relaxed whitespace-pre-wrap">
                           {renderBodyCheckIcon(streamingText)}
-                          {streamingText.replace(/<analysis>[\s\S]*?(<\/analysis>|$)/i, '').replace(/<commitment>/i, '')}
+                          <span>{streamingText.replace(/<analysis>[\s\S]*?(<\/analysis>|$)/i, '').replace(/<commitment>/i, '')}</span>
                           <span className="inline-block w-1.5 h-3.5 ml-1 bg-amber-500/70 animate-pulse" />
                         </p>
                       ) : (
