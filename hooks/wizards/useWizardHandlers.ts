@@ -54,6 +54,7 @@ export function useWizardHandlers(
     decisionWizardHistory = [],
     realityTunnelHistory = [],
     dailyCheckinHistory = [],
+    structureOfFeelingHistory = [],
   } = history;
 
   const {
@@ -71,6 +72,8 @@ export function useWizardHandlers(
     setLifeArchHistory, setDraftLifeArch,
     setRealityTunnelHistory, setDraftRealityTunnel,
     setDailyCheckinHistory,
+    setStructureOfFeelingHistory,
+    setDraftStructureOfFeeling,
   } = setters;
 
   // --- Session Handlers ---
@@ -1788,6 +1791,63 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     }
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setDailyCheckinHistory, setIntegratedInsights, dailyCheckinHistory, integratedInsights]);
 
+  const handleSaveStructureOfFeeling = useCallback(async (session: coreTypes.StructureOfFeelingSession) => {
+    setStructureOfFeelingHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftStructureOfFeeling(null);
+    navigateBack();
+
+    if (userId) {
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'structure_of_feeling',
+          content: session,
+          created_at: session.date
+        });
+      } catch (error) {
+        console.error('[Structure of Feeling] Failed to save session:', error);
+      }
+    }
+
+    const report = [
+      `# Structure of Feeling Session (${session.mode} mode)`,
+      `- Opening answer: ${session.openingAnswer}`,
+      `- Recognition count: ${session.recognitionCount}/4`,
+      `- Barnum assessment: ${session.barnumChoice}`,
+      `- Example: ${session.userExample}`,
+      `- AI reflection: ${session.aiReflection}`,
+      ...(session.domainChoice ? [`- Domain: ${session.domainChoice}`] : []),
+      ...(session.frameworkChoice ? [`- Framework: ${session.frameworkChoice}`] : []),
+      ...(session.aiPractice ? [`- Practice: ${session.aiPractice}`] : []),
+    ].join('\n');
+
+    const summary = `Explored metamodern structure of feeling (${session.mode} mode). Recognition: ${session.recognitionCount}/4. ${session.aiReflection.slice(0, 120)}`;
+
+    try {
+      const insight = await generateInsightAndRefreshGuidance({
+        wizardType: 'Structure of Feeling',
+        sessionId: session.id,
+        sessionName: 'Structure of Feeling',
+        sessionReport: report,
+        sessionSummary: summary,
+        userId,
+        availablePractices: Object.values(corePractices).flat(),
+        userProfile,
+        dataContext: {
+          totalSessions: structureOfFeelingHistory.length,
+          sessionsInLastWeek: structureOfFeelingHistory.filter(s =>
+            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+          ).length,
+          existingInsights: integratedInsights.length,
+        },
+      });
+      setIntegratedInsights(prev => [...prev, insight]);
+    } catch (err) {
+      console.error('[Structure of Feeling] Failed to generate insight:', err);
+    }
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setStructureOfFeelingHistory, setDraftStructureOfFeeling, setIntegratedInsights, structureOfFeelingHistory, integratedInsights]);
+
   return {
     handleSaveBiasSession, handleSaveBiasFinderSession, handleSaveSOSession, handleSavePSSession,
     handleSavePMSession, handleSaveKeganSession, handleSaveAttachmentAssessment,
@@ -1800,5 +1860,6 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     handleSaveStatesTrainingSession, handleLaunchYangPractice, handleLaunchYinPractice,
     handleSaveRealityTunnelSession,
     handleSaveDailyCheckin,
+    handleSaveStructureOfFeeling,
   };
 }
