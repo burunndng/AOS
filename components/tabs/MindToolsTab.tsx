@@ -4,6 +4,9 @@ import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { Practice } from '../../types.ts';
 import SpecialistAgentSwitchboard from '../shared/SpecialistAgentSwitchboard.tsx';
 import { useToast } from '../shared/ToastContext.tsx';
+import { useNavigationContext } from '../../contexts/NavigationContext.tsx';
+import { WIZARD_PROGRESSION_MAP } from '../../data/wizardProgressionMap.ts';
+import WhatNextCard from '../shared/WhatNextCard.tsx';
 import {
   ChronolithIcon,
   VectorGateIcon,
@@ -71,9 +74,13 @@ export default function MindToolsTab({
   setActiveWizard,
   practiceStack = [],
 }: MindToolsTabProps) {
+  const { lastClosedWizard, setLastClosedWizard } = useNavigationContext();
   const [showStructuralArchive, setShowStructuralArchive] = useState(false);
   const [showCognitiveArchive, setShowCognitiveArchive] = useState(false);
   const [showCrisisTools, setShowCrisisTools] = useState(false);
+
+  const mindProgression = lastClosedWizard ? WIZARD_PROGRESSION_MAP[lastClosedWizard] : null;
+  const showWhatNext = !!(mindProgression && mindProgression.moduleKey === 'mind');
 
   return (
     <div className="relative min-h-[100dvh]">
@@ -97,32 +104,54 @@ export default function MindToolsTab({
 
         <SectionDivider />
 
+        {/* What's Next card — shown after completing a mind wizard */}
+        {showWhatNext && lastClosedWizard && (
+          <WhatNextCard
+            fromWizardId={lastClosedWizard}
+            moduleKey="mind"
+            onDismiss={() => setLastClosedWizard(null)}
+            onBegin={(wizardId) => { setActiveWizard(wizardId); setLastClosedWizard(null); }}
+          />
+        )}
+
         {/* Featured — Start Here */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <MindToolCard
-            icon={<ChronolithIcon size={28} />}
-            title="Kegan Stage Assessment"
-            description="Determine your center of gravity across Kegan's stages of adult development (Socialized, Self-Authoring, Self-Transforming). A robust map of how your meaning-making structure operates."
-            onStart={() => setActiveWizard('kegan')}
-          />
-          <MindToolCard
-            icon={<VectorGateIcon size={28} />}
-            title="Immunity to Change"
-            description="Uncover the hidden competing commitments that sabotage your articulated goals. Reveal the unconscious 'immune system' protecting you from the very change you seek."
-            onStart={() => setActiveWizard('immunity-to-change')}
-          />
-          <MindToolCard
-            icon={<AstralCompassIcon size={28} />}
-            title="Enneagram Compass"
-            description="Map your core motivational pattern through a structured, hypothesis-driven process. Leaves you with a provisional portrait and a targeted growth edge — not a label."
-            onStart={() => setActiveWizard('enneagram-compass')}
-          />
-          <MindToolCard
-            icon={<StackArchitectIcon size={28} />}
-            title="Practice Designer"
-            description="Architect a balanced, cross-quadrant evolutionary regimen. The capstone tool — once you know yourself, design the practice that develops you."
-            onStart={() => setActiveWizard('integral-practice-designer')}
-          />
+          <div className="relative">
+            <MindToolCard
+              icon={<ChronolithIcon size={28} />}
+              title="Kegan Stage Assessment"
+              description="Determine your center of gravity across Kegan's stages of adult development (Socialized, Self-Authoring, Self-Transforming). A robust map of how your meaning-making structure operates."
+              onStart={() => setActiveWizard('kegan')}
+            />
+            <span className="absolute top-3 right-3 text-xs font-mono text-teal-500/60 pointer-events-none">~45 min</span>
+          </div>
+          <div className="relative">
+            <MindToolCard
+              icon={<VectorGateIcon size={28} />}
+              title="Immunity to Change"
+              description="Uncover the hidden competing commitments that sabotage your articulated goals. Reveal the unconscious 'immune system' protecting you from the very change you seek."
+              onStart={() => setActiveWizard('immunity-to-change')}
+            />
+            <span className="absolute top-3 right-3 text-xs font-mono text-teal-500/60 pointer-events-none">~30 min</span>
+          </div>
+          <div className="relative">
+            <MindToolCard
+              icon={<AstralCompassIcon size={28} />}
+              title="Enneagram Compass"
+              description="Map your core motivational pattern through a structured, hypothesis-driven process. Leaves you with a provisional portrait and a targeted growth edge — not a label."
+              onStart={() => setActiveWizard('enneagram-compass')}
+            />
+            <span className="absolute top-3 right-3 text-xs font-mono text-teal-500/60 pointer-events-none">~20 min</span>
+          </div>
+          <div className="relative">
+            <MindToolCard
+              icon={<StackArchitectIcon size={28} />}
+              title="Practice Designer"
+              description="Architect a balanced, cross-quadrant evolutionary regimen. The capstone tool — once you know yourself, design the practice that develops you."
+              onStart={() => setActiveWizard('integral-practice-designer')}
+            />
+            <span className="absolute top-3 right-3 text-xs font-mono text-teal-500/60 pointer-events-none">~25 min</span>
+          </div>
         </div>
 
         <SectionDivider />

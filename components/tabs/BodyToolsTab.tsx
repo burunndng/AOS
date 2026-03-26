@@ -15,7 +15,11 @@ import {
   VectorGateIcon,
   ChronolithIcon,
   ResonanceFieldIcon,
+  AOSArrowIcon,
 } from '../visualizations/SacredGeometryIcons';
+import { useNavigationContext } from '../../contexts/NavigationContext.tsx';
+import { WIZARD_PROGRESSION_MAP } from '../../data/wizardProgressionMap.ts';
+import WhatNextCard from '../shared/WhatNextCard.tsx';
 
 interface BodyToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -102,8 +106,12 @@ export default function BodyToolsTab({
   integralBodyPlans = [],
   workoutPrograms = []
 }: BodyToolsTabProps) {
+  const { lastClosedWizard, setLastClosedWizard } = useNavigationContext();
   const [expandedPlan, setExpandedPlan] = useState<string | null>(null);
   const [expandedWorkout, setExpandedWorkout] = useState<string | null>(null);
+
+  const bodyProgression = lastClosedWizard ? WIZARD_PROGRESSION_MAP[lastClosedWizard] : null;
+  const showWhatNext = !!(bodyProgression && bodyProgression.moduleKey === 'body');
 
   return (
     <div className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
@@ -131,6 +139,52 @@ export default function BodyToolsTab({
             Wizards and guided experiences for physical and energetic cultivation.
           </p>
         </header>
+
+        {/* What's Next card — shown after completing a body wizard */}
+        {showWhatNext && lastClosedWizard && (
+          <WhatNextCard
+            fromWizardId={lastClosedWizard}
+            moduleKey="body"
+            onDismiss={() => setLastClosedWizard(null)}
+            onBegin={(wizardId) => { setActiveWizard(wizardId); setLastClosedWizard(null); }}
+          />
+        )}
+
+        {/* ═══════════════════════════════════════════════════════
+            BEGIN HERE
+        ═══════════════════════════════════════════════════════ */}
+        <section>
+          <div className="flex items-center gap-6 mb-6">
+            <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-neutral-500">Begin Here</h2>
+            <div className="flex-grow h-px bg-neutral-900" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              { slot: 'Entry',     time: '~10 min', title: 'Meditation',         wizardId: 'meditation',       icon: <SenseMandalaIcon size={24} /> },
+              { slot: 'Practice', time: '~20 min', title: 'Polyvagal Trainer',   wizardId: 'polyvagal-trainer', icon: <ResonanceFieldIcon size={24} /> },
+              { slot: 'Deep Work',time: '~45 min', title: 'Bioenergetics',       wizardId: 'bioenergetics',    icon: <AetherBreathIcon size={24} /> },
+            ].map(item => (
+              <button
+                key={item.wizardId}
+                onClick={() => setActiveWizard(item.wizardId)}
+                className="group min-h-[80px] bg-neutral-950/80 border border-emerald-500/20 rounded-xl p-4 text-left hover:border-emerald-500/40 hover:bg-neutral-900/60 transition-all duration-300 flex flex-col gap-2.5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="text-emerald-400/80 group-hover:text-emerald-400 transition-colors">
+                    {item.icon}
+                  </div>
+                  <span className="text-xs font-mono uppercase tracking-[0.15em] text-emerald-400/60">
+                    {item.slot} · {item.time}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-base font-serif text-neutral-100">{item.title}</span>
+                  <AOSArrowIcon size={14} className="text-emerald-500/50 group-hover:text-emerald-400 transition-colors" />
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
 
         <section>
           <div className="flex items-center gap-6 mb-10">
