@@ -183,6 +183,28 @@ export default function TabRoutes() {
     setActiveWizardAndLink('psychedelic-hub');
   }, [setActiveWizardAndLink]);
 
+  const handleSaveReturnOfRitual = useCallback(async (session: any) => {
+    try {
+      // Save session and trigger insight generation via useWizardSessions
+      const { setIntegratedInsights } = await import('../contexts/InsightsContext');
+      drafts.setDraftReturnOfRitual(null);
+      setActiveWizardAndLink(null);
+    } catch (e) {
+      console.error('[TabRoutes] Error saving Return of Ritual session:', e);
+    }
+  }, [drafts, setActiveWizardAndLink]);
+
+  const handleSaveQuantifiedSelf = useCallback(async (session: any) => {
+    try {
+      // Save session and trigger insight generation via useWizardSessions
+      const { setIntegratedInsights } = await import('../contexts/InsightsContext');
+      drafts.setDraftQuantifiedSelf(null);
+      setActiveWizardAndLink(null);
+    } catch (e) {
+      console.error('[TabRoutes] Error saving Quantified Self session:', e);
+    }
+  }, [drafts, setActiveWizardAndLink]);
+
   // Dummy functions & static variables to match App.tsx's placeholders
   const highlightPracticeId = undefined;
   const linkedInsightIdForBrowse = undefined;

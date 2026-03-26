@@ -68,6 +68,8 @@ function isBodyModality(mindToolType: string | undefined | null): boolean {
     'Attachment',
     'Life Architecture',
     'Polyvagal',
+    'Quantified Self',
+    'body stance',
   ];
   return bodyKeywords.some(keyword => mindToolType.includes(keyword));
 }
@@ -125,6 +127,8 @@ function isSpiritModality(mindToolType: string | undefined | null): boolean {
     'Therapy Style',
     'Sexology',
     'Generativity Map',
+    'Return of Ritual',
+    'ritual',
   ];
   return spiritKeywords.some(keyword => mindToolType.includes(keyword));
 }

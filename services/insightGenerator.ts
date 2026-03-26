@@ -79,7 +79,9 @@ interface InsightGenerationInput {
   | 'Tonglen'
   | 'Integral Civic Practice'
   | 'Phenomenon Mapper'
-  | 'Structure of Feeling';
+  | 'Structure of Feeling'
+  | 'Return of Ritual'
+  | 'Quantified Self';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

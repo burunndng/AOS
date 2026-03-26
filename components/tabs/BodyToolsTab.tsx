@@ -240,6 +240,12 @@ export default function BodyToolsTab({
               description="Map your biological rhythms over 3–5 days, identify peak energy windows, and redesign your weekly schedule for optimal alignment."
               onStart={() => setActiveWizard('chronobiology')}
             />
+            <BodyToolCard
+              icon={<SenseMandalaIcon size={28} />}
+              title="The Quantified Self and Its Limits"
+              description="Map your cultural stances toward your body — machine, construct, vessel, home."
+              onStart={() => setActiveWizard('quantified-self')}
+            />
           </div>
         </section>
 
