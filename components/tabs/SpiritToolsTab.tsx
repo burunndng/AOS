@@ -252,6 +252,14 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               cta="Open Catalyst"
               reduceMotion={reduceMotion}
             />
+            <SpiritToolCard
+              icon={<HermeticVesselIcon size={24} />}
+              title="The Return of Ritual"
+              description="Design sacred space after deconstruction — knowing it's constructed, letting it work anyway."
+              onStart={() => setActiveWizard('return-of-ritual')}
+              cta="Begin"
+              reduceMotion={reduceMotion}
+            />
 
             {/* Big Mind history — spans full width */}
             <AnimatePresence>
