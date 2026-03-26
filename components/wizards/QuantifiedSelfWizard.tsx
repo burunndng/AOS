@@ -400,7 +400,7 @@ Also provide a precise name for their tension (10-100 chars), e.g., "the analyti
     if (currentStep === 'AI_REFLECTION' && !aiReflection && !isLoading) {
       handleAIReflection();
     }
-  }, [currentStep]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentStep, aiReflection, isLoading, handleAIReflection]);
 
   const handleNext = useCallback(() => {
     saveDraft();
