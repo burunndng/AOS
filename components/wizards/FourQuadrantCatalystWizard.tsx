@@ -35,7 +35,8 @@ type WizardStep =
   | 'LL_RELATIONAL'
   | 'LR_STRUCTURAL'
   | 'RESISTANCE'
-  | 'ACTION_SHEET';
+  | 'ACTION_SHEET'
+  | 'COMPLETE';
 
 const STAGE_ORDER: WizardStep[] = [
   'SELECT_THREAD',
@@ -232,7 +233,7 @@ Reflection: ${draft.finalReflection}
       }
 
       clearDraft();
-      onClose();
+      setStep('COMPLETE');
     } catch (err) {
       console.error('Failed to complete 4-Quadrant Catalyst:', err);
     } finally {
@@ -605,6 +606,21 @@ Reflection: ${draft.finalReflection}
           </div>
         );
 
+      case 'COMPLETE':
+        return (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500 text-center py-8">
+            <MerkabaIcon className="w-16 h-16 text-teal-400 mx-auto opacity-80" />
+            <h2 className="text-2xl font-serif text-teal-100">Session Complete</h2>
+            <p className="text-stone-400 max-w-md mx-auto leading-relaxed">
+              Your insight has been anchored across all four quadrants and saved to your Insights Hub. Return when the pattern surfaces — each repetition is data.
+            </p>
+            <div className="bg-stone-900/50 border border-teal-900/40 rounded-xl p-4 text-left">
+              <div className="text-xs uppercase tracking-wider text-stone-500 mb-1">The Pattern</div>
+              <div className="text-teal-200 text-sm">{draft.insightStatement}</div>
+            </div>
+          </div>
+        );
+
       case 'ACTION_SHEET':
         return (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -664,16 +680,18 @@ Reflection: ${draft.finalReflection}
     }
   };
 
+  const isCompleteStep = step === 'COMPLETE';
+
   return (
     <WizardFrame
       onClose={onClose}
       title="4-Quadrant Catalyst"
-      currentStep={currentStepIndex}
+      currentStep={isCompleteStep ? STAGE_ORDER.length : currentStepIndex}
       totalSteps={STAGE_ORDER.length}
-      onNext={handleNext}
-      onBack={currentStepIndex > 0 ? handleBack : undefined}
-      nextButtonDisabled={!canAdvance() || isGenerating}
-      nextButtonText={isGenerating ? 'Generating...' : currentStepIndex === STAGE_ORDER.length - 1 ? 'Save to Insights' : 'Continue'}
+      onNext={isCompleteStep ? onClose : handleNext}
+      onBack={currentStepIndex > 0 && !isCompleteStep ? handleBack : undefined}
+      nextButtonDisabled={(!canAdvance() || isGenerating) && !isCompleteStep}
+      nextButtonText={isCompleteStep ? 'Finish' : isGenerating ? 'Generating...' : currentStepIndex === STAGE_ORDER.length - 1 ? 'Save to Insights' : 'Continue'}
     >
       <div className="max-w-2xl mx-auto py-4">
         {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}
