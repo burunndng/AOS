@@ -13,7 +13,8 @@ import {
   AOSConfirmIcon,
   AOSArrowIcon,
   TonglenGatewayIcon,
-  CivicCompassIcon
+  CivicCompassIcon,
+  HermeticVesselIcon
 } from '../visualizations/SacredGeometryIcons';
 import { useNavigationContext } from '../../contexts/NavigationContext.tsx';
 import { WIZARD_PROGRESSION_MAP } from '../../data/wizardProgressionMap.ts';
