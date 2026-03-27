@@ -666,8 +666,9 @@ ${sessionSummary}`;
       nextButtonText={
         step === 0 ? 'Begin' :
           step === 4 ? 'Complete & Save' :
-            isLoading ? 'Please wait...' :
-              'Continue'
+            step === 5 ? 'Close' :
+              isLoading ? 'Please wait...' :
+                'Continue'
       }
       isLoading={isLoading && step > 0}
       accentColor="teal"
