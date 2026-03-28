@@ -1,8 +1,9 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { z } from 'zod';
 import { WizardFrame } from '../shared/WizardFrame';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import type { StructureOfFeelingSession, StructureOfFeelingDraft } from '../../types';
+import ParadoxGateIcon from '../visualizations/SacredGeometryIcons/ParadoxGateIcon';
 
 // ─── Types ────────────────────────────────────────────────────────
 type WizardStep =
@@ -182,7 +183,7 @@ export default function StructureOfFeelingWizard({ onClose, onSave, draft, setDr
   const recognitionCount = Object.values(recognitionResponses).filter(v => v === 'me').length;
 
   const handleAIReflection = useCallback(async () => {
-    if (aiReflection) return; // already loaded
+    if (aiReflection) return;
     setIsLoading(true);
     try {
       const prompt = `You are engaging with a practitioner exploring metamodernism's "structure of feeling" (Vermeulen & van den Akker).
@@ -255,13 +256,13 @@ Return ONLY valid JSON, no markdown, no explanation.`;
   };
 
   // Trigger AI calls when entering the relevant steps
-  React.useEffect(() => {
+  useEffect(() => {
     if (currentStep === 'AI_REFLECTION' && !aiReflection && !isLoading) {
       handleAIReflection();
     }
   }, [currentStep]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (currentStep === 'PRACTICE_GENERATION' && !aiPractice && !isLoading) {
       handleAIPractice();
     }
@@ -383,19 +384,52 @@ Return ONLY valid JSON, no markdown, no explanation.`;
   );
 }
 
+// ─── Shared decorative elements ───────────────────────────────────
+
+function TealDivider() {
+  return (
+    <div className="flex items-center justify-center py-2">
+      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-teal-700/40 to-transparent" />
+    </div>
+  );
+}
+
+function OscillationDots({ count, total }: { count: number; total: number }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      {Array.from({ length: total }).map((_, i) => (
+        <div
+          key={i}
+          className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${
+            i < count ? 'bg-teal-400 shadow-[0_0_6px_rgba(45,212,191,0.4)]' : 'bg-slate-700'
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
 // ─── Sub-screens ──────────────────────────────────────────────────
 
 function ModeSelect({ mode, setMode }: { mode: 'core' | 'deep'; setMode: (m: 'core' | 'deep') => void }) {
   return (
-    <div className="space-y-5">
-      <div>
-        <p className="text-xs font-mono uppercase tracking-widest text-teal-500/60 mb-1">Metamodernism · Vermeulen & van den Akker</p>
-        <h2 className="text-2xl font-serif text-slate-100">Structure of Feeling</h2>
-        <p className="text-sm text-slate-400 mt-2 leading-relaxed">
+    <div className="space-y-6 animate-sof-fadeInUp">
+      {/* Hero */}
+      <div className="flex flex-col items-center text-center pt-2">
+        <div className="animate-sof-oscillate mb-5">
+          <ParadoxGateIcon size={48} className="text-teal-400/80" />
+        </div>
+        <p className="text-xs font-mono uppercase tracking-[0.2em] text-teal-500/50 mb-2">Metamodernism</p>
+        <h2 className="text-3xl font-display text-slate-100 tracking-wide">Structure of Feeling</h2>
+        <p className="text-sm text-slate-400 mt-3 max-w-md leading-relaxed">
           An inquiry into the oscillating sensibility that holds irony and sincerity simultaneously — the defining structure of the metamodern moment.
         </p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+
+      <TealDivider />
+
+      {/* Mode cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {([
           { id: 'core' as const, label: 'Core', time: '~5 min', desc: 'Recognition, concept introduction, and a single AI reflection on your example.' },
           { id: 'deep' as const, label: 'Deep', time: '~12 min', desc: 'Full core sequence plus domain mapping, framework comparison, and a practice generation.' },
@@ -403,15 +437,15 @@ function ModeSelect({ mode, setMode }: { mode: 'core' | 'deep'; setMode: (m: 'co
           <button
             key={opt.id}
             onClick={() => setMode(opt.id)}
-            className={`p-5 rounded-xl border text-left transition-all duration-200 ${
+            className={`p-5 rounded-xl border text-left transition-all duration-300 ${
               mode === opt.id
-                ? 'border-teal-500/60 bg-teal-950/30 shadow-lg shadow-teal-950/20'
-                : 'border-slate-700/60 bg-slate-900/30 hover:border-teal-700/40'
+                ? 'border-teal-500/50 bg-gradient-to-br from-teal-950/30 to-slate-900/60 shadow-lg shadow-teal-950/20'
+                : 'border-slate-700/50 bg-slate-900/20 hover:border-teal-800/40 hover:bg-slate-900/40'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
               <span className="font-semibold text-slate-100">{opt.label}</span>
-              <span className="text-xs font-mono text-teal-500/60">{opt.time}</span>
+              <span className="text-xs font-mono text-teal-500/50">{opt.time}</span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">{opt.desc}</p>
           </button>
@@ -423,25 +457,28 @@ function ModeSelect({ mode, setMode }: { mode: 'core' | 'deep'; setMode: (m: 'co
 
 function TransparentOpening({ mode }: { mode: 'core' | 'deep' }) {
   return (
-    <div className="space-y-5">
-      <h3 className="text-lg font-serif text-slate-100">A note on method</h3>
+    <div className="space-y-5 animate-sof-fadeInUp">
+      <h3 className="text-lg font-display text-slate-100">A note on method</h3>
       <div className="space-y-3 text-sm text-slate-300 leading-relaxed">
         <p>
-          This wizard uses a recognition sequence — statements that may resonate with your experience. Before we begin, it's worth naming that recognition-based tools carry a known artifact: the <span className="text-teal-300">Barnum effect</span> (or Forer effect). Statements phrased at moderate generality tend to feel personally accurate to most people.
+          This wizard uses a recognition sequence — statements that may resonate with your experience. Before we begin, it's worth naming that recognition-based tools carry a known artifact: the <span className="text-teal-300/90">Barnum effect</span> (or Forer effect). Statements phrased at moderate generality tend to feel personally accurate to most people.
         </p>
         <p>
-          We'll work with this openly. The goal isn't to convince you that you fit a category, but to use the metamodern framework as a <span className="text-teal-300">lens for examining your actual practice</span>.
+          We'll work with this openly. The goal isn't to convince you that you fit a category, but to use the metamodern framework as a <span className="text-teal-300/90">lens for examining your actual practice</span>.
         </p>
         {mode === 'deep' && (
           <p>
             In Deep mode, we'll also compare metamodernism with your existing theoretical frameworks — looking for resonances and productive tensions rather than substitutions.
           </p>
         )}
-        <div className="pt-2 border-t border-slate-800">
-          <p className="text-slate-400 text-xs italic">
+
+        <TealDivider />
+
+        <div className="pl-4 border-l-2 border-teal-800/40">
+          <p className="text-slate-400 text-sm italic leading-relaxed font-serif">
             "Metamodernism may be conceived of as a kind of informed naivety, a pragmatic idealism, a moderate fanaticism, oscillating between a modern enthusiasm and a postmodern irony."
-            <br />— Vermeulen & van den Akker, 2010
           </p>
+          <p className="text-xs text-slate-500 mt-2 font-mono">Vermeulen & van den Akker, 2010</p>
         </div>
       </div>
     </div>
@@ -455,22 +492,22 @@ function OpeningQuestion({ value, onChange }: { value: string; onChange: (v: str
     { id: 'no', label: 'Not really', desc: 'This doesn\'t map my experience well, or I resolve the tension rather than inhabit it.' },
   ];
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-sof-fadeInUp">
       <div>
-        <h3 className="text-lg font-serif text-slate-100 mb-2">Opening check</h3>
+        <h3 className="text-lg font-display text-slate-100 mb-2">Opening check</h3>
         <p className="text-sm text-slate-300 leading-relaxed">
-          Do you regularly hold <span className="text-teal-300">ironic awareness and genuine commitment simultaneously</span> — knowing that your frameworks are constructs while still working from within them?
+          Do you regularly hold <span className="text-teal-300/90">ironic awareness and genuine commitment simultaneously</span> — knowing that your frameworks are constructs while still working from within them?
         </p>
       </div>
       <div className="space-y-3">
-        {options.map(opt => (
+        {options.map((opt, i) => (
           <button
             key={opt.id}
             onClick={() => onChange(opt.id)}
-            className={`w-full p-4 rounded-xl border text-left transition-all duration-200 ${
+            className={`w-full p-4 rounded-xl border text-left transition-all duration-300 animate-sof-fadeInUp sof-stagger-${i + 1} ${
               value === opt.id
-                ? 'border-teal-500/60 bg-teal-950/30'
-                : 'border-slate-700/50 bg-slate-900/20 hover:border-slate-600'
+                ? 'border-teal-500/50 bg-gradient-to-r from-teal-950/30 to-slate-900/40 shadow-[0_0_12px_rgba(45,212,191,0.08)]'
+                : 'border-slate-700/40 bg-slate-900/20 hover:border-slate-600/60'
             }`}
           >
             <div className="font-medium text-sm text-slate-200 mb-0.5">{opt.label}</div>
@@ -486,34 +523,61 @@ function RecognitionSequence({ responses, onChange }: {
   responses: Record<string, string>;
   onChange: (id: string, val: string) => void;
 }) {
+  const meCount = Object.values(responses).filter(v => v === 'me').length;
+  const answeredCount = Object.keys(responses).length;
+
   return (
-    <div className="space-y-5">
-      <div>
-        <h3 className="text-lg font-serif text-slate-100 mb-1">Recognition sequence</h3>
-        <p className="text-xs text-slate-500">For each statement, mark how accurately it describes your experience.</p>
+    <div className="space-y-5 animate-sof-fadeInUp">
+      <div className="flex items-start justify-between">
+        <div>
+          <h3 className="text-lg font-display text-slate-100 mb-1">Recognition sequence</h3>
+          <p className="text-xs text-slate-500">For each statement, mark how accurately it describes your experience.</p>
+        </div>
+        <OscillationDots count={answeredCount} total={RECOGNITION_STATEMENTS.length} />
       </div>
       <div className="space-y-4">
-        {RECOGNITION_STATEMENTS.map(stmt => (
-          <div key={stmt.id} className="p-4 rounded-xl border border-slate-800 bg-slate-900/30 space-y-3">
-            <p className="text-sm text-slate-300 leading-relaxed italic">"{stmt.text}"</p>
-            <div className="flex gap-2 flex-wrap">
-              {(['me', 'sometimes', 'not_me'] as const).map(opt => (
-                <button
-                  key={opt}
-                  onClick={() => onChange(stmt.id, opt)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
-                    responses[stmt.id] === opt
-                      ? 'bg-teal-600/30 border border-teal-500/50 text-teal-300'
-                      : 'bg-slate-800/60 border border-slate-700 text-slate-400 hover:border-slate-500'
-                  }`}
-                >
-                  {opt === 'not_me' ? 'not me' : opt}
-                </button>
-              ))}
+        {RECOGNITION_STATEMENTS.map((stmt, idx) => {
+          const selected = responses[stmt.id];
+          const isMe = selected === 'me';
+          return (
+            <div
+              key={stmt.id}
+              className={`p-4 rounded-xl border transition-all duration-500 animate-sof-fadeInUp sof-stagger-${idx + 1} ${
+                isMe
+                  ? 'border-teal-600/40 bg-gradient-to-r from-teal-950/20 to-slate-900/30 shadow-[0_0_16px_rgba(45,212,191,0.06)]'
+                  : selected
+                    ? 'border-slate-700/50 bg-slate-900/30'
+                    : 'border-slate-800/60 bg-slate-900/20'
+              } space-y-3`}
+            >
+              <p className="text-sm text-slate-300 leading-relaxed italic">"{stmt.text}"</p>
+              <div className="flex gap-2 flex-wrap">
+                {(['me', 'sometimes', 'not_me'] as const).map(opt => (
+                  <button
+                    key={opt}
+                    onClick={() => onChange(stmt.id, opt)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all duration-200 ${
+                      responses[stmt.id] === opt
+                        ? opt === 'me'
+                          ? 'bg-teal-600/30 border border-teal-500/50 text-teal-300 shadow-[0_0_8px_rgba(45,212,191,0.15)]'
+                          : 'bg-teal-600/20 border border-teal-500/40 text-teal-300'
+                        : 'bg-slate-800/60 border border-slate-700 text-slate-400 hover:border-slate-500'
+                    }`}
+                  >
+                    {opt === 'not_me' ? 'not me' : opt}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
+      {/* Cumulative resonance indicator */}
+      {answeredCount > 0 && (
+        <div className="flex items-center justify-center gap-2 pt-1">
+          <span className="text-xs text-slate-500 font-mono">{meCount} of {RECOGNITION_STATEMENTS.length} recognized</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -524,22 +588,36 @@ function BarnumTransparency({ count, choice, onChange }: {
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-sof-fadeInUp">
       <div>
-        <h3 className="text-lg font-serif text-slate-100 mb-1">Barnum check</h3>
+        <h3 className="text-lg font-display text-slate-100 mb-2">Barnum check</h3>
+        {/* Large numeral treatment */}
+        <div className="flex items-baseline gap-1 mb-3">
+          <span className="text-4xl font-display text-teal-400">{count}</span>
+          <span className="text-lg font-display text-slate-600">/4</span>
+          <span className="text-sm text-slate-400 ml-2">statements resonated as "me."</span>
+        </div>
         <p className="text-sm text-slate-300 leading-relaxed">
-          {count} of 4 statements resonated as "me." Before we continue — what's your read on why?
+          Before we continue — what's your read on why?
         </p>
       </div>
+
+      {/* Epistemic checkpoint divider */}
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1 bg-slate-700/50" />
+        <div className="w-1.5 h-1.5 rounded-full bg-teal-500/40" />
+        <div className="h-px flex-1 bg-slate-700/50" />
+      </div>
+
       <div className="space-y-3">
-        {BARNUM_CHOICES.map(opt => (
+        {BARNUM_CHOICES.map((opt, i) => (
           <button
             key={opt.id}
             onClick={() => onChange(opt.id)}
-            className={`w-full p-4 rounded-xl border text-left transition-all duration-200 ${
+            className={`w-full p-4 rounded-xl border text-left transition-all duration-300 animate-sof-fadeInUp sof-stagger-${i + 1} ${
               choice === opt.id
-                ? 'border-teal-500/60 bg-teal-950/30'
-                : 'border-slate-700/50 bg-slate-900/20 hover:border-slate-600'
+                ? 'border-teal-500/50 bg-gradient-to-r from-teal-950/30 to-slate-900/40'
+                : 'border-slate-700/40 bg-slate-900/20 hover:border-slate-600/60'
             }`}
           >
             <div className="font-medium text-sm text-slate-200 mb-0.5">{opt.label}</div>
@@ -547,9 +625,13 @@ function BarnumTransparency({ count, choice, onChange }: {
           </button>
         ))}
       </div>
-      <p className="text-xs text-slate-500 italic pt-1">
-        This isn't a trick — your meta-awareness about the tool is itself part of the inquiry.
-      </p>
+
+      {/* Footnote with accent border */}
+      <div className="pl-3 border-l-2 border-teal-800/30">
+        <p className="text-xs text-slate-500 italic">
+          This isn't a trick — your meta-awareness about the tool is itself part of the inquiry.
+        </p>
+      </div>
     </div>
   );
 }
@@ -557,21 +639,41 @@ function BarnumTransparency({ count, choice, onChange }: {
 function ConceptReveal({ index, onNext }: { index: number; onNext: () => void }) {
   const concept = CONCEPTS[index];
   const isLast = index === CONCEPTS.length - 1;
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-sof-fadeInUp">
+      {/* Progress dots */}
       <div className="flex items-center justify-between">
-        <p className="text-xs font-mono text-teal-500/60 uppercase tracking-widest">Concept {index + 1} of {CONCEPTS.length}</p>
+        <p className="text-xs font-mono text-teal-500/50 uppercase tracking-[0.15em]">Concepts</p>
+        <OscillationDots count={index + 1} total={CONCEPTS.length} />
       </div>
-      <div className="p-5 rounded-xl border border-teal-800/30 bg-teal-950/10 space-y-3">
-        <h3 className="text-xl font-serif text-teal-200">{concept.title}</h3>
+
+      {/* Previously viewed concepts — compact references */}
+      {index > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {CONCEPTS.slice(0, index).map(c => (
+            <span key={c.id} className="text-xs font-mono text-slate-500 bg-slate-800/40 px-2.5 py-1 rounded-full border border-slate-700/30">
+              {c.title}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Active concept card */}
+      <div
+        key={concept.id}
+        className="p-6 rounded-xl border-l-4 border-l-teal-500/60 border border-teal-800/20 bg-gradient-to-br from-teal-950/15 to-slate-900/40 space-y-3 animate-sof-fadeInUp"
+      >
+        <h3 className="text-2xl font-display text-teal-100 tracking-wide">{concept.title}</h3>
         <p className="text-sm text-slate-300 leading-relaxed">{concept.body}</p>
       </div>
+
       {!isLast && (
         <button
           onClick={onNext}
-          className="text-xs text-teal-400/70 hover:text-teal-300 font-mono underline underline-offset-4 transition-colors"
+          className="text-xs text-teal-400/60 hover:text-teal-300 font-mono transition-colors"
         >
-          Next concept →
+          Next concept &rarr;
         </button>
       )}
       {isLast && (
@@ -588,10 +690,12 @@ function BringExample({ example, context, onExampleChange, onContextChange }: {
   onContextChange: (v: string) => void;
 }) {
   const wordCount = example.trim().split(/\s+/).filter(Boolean).length;
+  const isReady = wordCount >= 30;
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-sof-fadeInUp">
       <div>
-        <h3 className="text-lg font-serif text-slate-100 mb-1">Your example</h3>
+        <h3 className="text-lg font-display text-slate-100 mb-1">Your example</h3>
         <p className="text-sm text-slate-400 leading-relaxed">
           Describe a specific situation from your work or practice where you held the irony/sincerity tension — not resolved it. What were you doing, and what did the tension feel like to navigate?
         </p>
@@ -602,7 +706,7 @@ function BringExample({ example, context, onExampleChange, onContextChange }: {
           value={context}
           onChange={e => onContextChange(e.target.value)}
           placeholder="e.g., PhD research, teaching, creative practice..."
-          className="w-full bg-slate-900/60 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-600/50"
+          className="w-full bg-slate-900/60 border border-slate-700/60 rounded-lg px-4 py-2.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-600/50 transition-colors"
         />
       </div>
       <div>
@@ -612,11 +716,18 @@ function BringExample({ example, context, onExampleChange, onContextChange }: {
           onChange={e => onExampleChange(e.target.value)}
           placeholder="Describe the situation in concrete detail..."
           rows={6}
-          className="w-full bg-slate-900/60 border border-slate-700 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-600/50 resize-none leading-relaxed"
+          className="w-full bg-slate-900/60 border border-slate-700/60 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-600/50 resize-none leading-relaxed transition-colors"
         />
-        <p className={`text-xs mt-1 ${wordCount >= 30 ? 'text-teal-500/60' : 'text-slate-600'}`}>
-          {wordCount} / 30 words minimum
-        </p>
+        <div className="flex items-center justify-between mt-1.5">
+          <p className={`text-xs transition-all duration-500 ${
+            isReady ? 'text-teal-400' : wordCount > 15 ? 'text-slate-500' : 'text-slate-600'
+          }`}>
+            {wordCount} / 30 words minimum
+          </p>
+          {isReady && (
+            <span className="text-xs text-teal-500/60 font-mono animate-sof-fadeInUp">Ready</span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -631,33 +742,55 @@ function AIReflectionStep({ isLoading, reflection, question, showPushback, pushb
   onShowPushback: () => void;
   onSelectPushback: (k: string) => void;
 }) {
+  const [loadingPhase, setLoadingPhase] = useState(0);
+
+  useEffect(() => {
+    if (!isLoading) { setLoadingPhase(0); return; }
+    const timer = setTimeout(() => setLoadingPhase(1), 2500);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
+
+  const loadingMessages = [
+    'Analyzing your example...',
+    'Finding the oscillation pattern...',
+  ];
+
   return (
-    <div className="space-y-5">
-      <h3 className="text-lg font-serif text-slate-100">AI reflection</h3>
+    <div className="space-y-5 animate-sof-fadeInUp">
+      <h3 className="text-lg font-display text-slate-100">AI reflection</h3>
       {isLoading && (
-        <div className="flex items-center gap-3 py-6">
-          <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
-          <p className="text-sm text-slate-400 font-mono">Analyzing your example...</p>
+        <div className="flex items-center gap-3 py-8">
+          <div className="flex gap-1">
+            <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" style={{ animationDelay: '0ms' }} />
+            <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" style={{ animationDelay: '150ms' }} />
+            <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" style={{ animationDelay: '300ms' }} />
+          </div>
+          <p className="text-sm text-slate-400 font-mono transition-all duration-300">
+            {loadingMessages[loadingPhase]}
+          </p>
         </div>
       )}
       {!isLoading && reflection && (
         <div className="space-y-4">
-          <div className="p-5 rounded-xl border border-slate-700/50 bg-slate-900/40 text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
+          <div className="p-5 rounded-xl border border-slate-700/40 bg-slate-900/40 text-sm text-slate-300 leading-relaxed whitespace-pre-wrap animate-sof-fadeInUp">
             {reflection}
           </div>
           {question && (
-            <div className="p-4 rounded-xl border border-teal-800/30 bg-teal-950/10">
-              <p className="text-xs font-mono text-teal-500/60 uppercase tracking-wider mb-1">Open question</p>
-              <p className="text-sm text-teal-200 italic">{question}</p>
+            <div className="p-4 rounded-xl border-l-4 border-l-teal-500/50 border border-teal-800/20 bg-gradient-to-r from-teal-950/15 to-transparent animate-sof-fadeInUp sof-stagger-1">
+              <p className="text-xs font-mono text-teal-500/50 uppercase tracking-wider mb-1.5">Open question</p>
+              <p className="text-base text-teal-200/90 italic font-serif leading-relaxed">{question}</p>
             </div>
           )}
+
+          <TealDivider />
+
           {!showPushback && (
-            <button onClick={onShowPushback} className="text-xs text-slate-500 hover:text-slate-300 underline underline-offset-4 transition-colors">
+            <button onClick={onShowPushback} className="text-xs text-slate-500 hover:text-slate-300 transition-colors">
               I push back on this
             </button>
           )}
           {showPushback && !pushbackKey && (
-            <div className="space-y-2">
+            <div className="space-y-2 animate-sof-fadeInUp">
               <p className="text-xs text-slate-500 mb-2">Select your objection:</p>
               {[
                 { key: 'too_generic', label: 'Too generic — this could apply to anyone' },
@@ -667,7 +800,7 @@ function AIReflectionStep({ isLoading, reflection, question, showPushback, pushb
                 <button
                   key={opt.key}
                   onClick={() => onSelectPushback(opt.key)}
-                  className="w-full p-3 rounded-lg border border-slate-700 bg-slate-900/30 text-left text-xs text-slate-400 hover:border-slate-500 hover:text-slate-300 transition-all"
+                  className="w-full p-3 rounded-lg border border-slate-700/50 bg-slate-900/30 text-left text-xs text-slate-400 hover:border-slate-500 hover:text-slate-300 transition-all"
                 >
                   {opt.label}
                 </button>
@@ -675,8 +808,8 @@ function AIReflectionStep({ isLoading, reflection, question, showPushback, pushb
             </div>
           )}
           {pushbackKey && CRITIQUE_RESPONSES[pushbackKey] && (
-            <div className="p-4 rounded-xl border border-amber-800/30 bg-amber-950/10">
-              <p className="text-xs font-mono text-amber-500/60 uppercase tracking-wider mb-2">Critique acknowledged</p>
+            <div className="p-4 rounded-xl border-l-4 border-l-amber-600/40 border border-amber-800/20 bg-gradient-to-r from-amber-950/15 to-transparent animate-sof-fadeInUp">
+              <p className="text-xs font-mono text-amber-500/50 uppercase tracking-wider mb-2">Critique acknowledged</p>
               <p className="text-sm text-slate-300 leading-relaxed">{CRITIQUE_RESPONSES[pushbackKey]}</p>
             </div>
           )}
@@ -688,9 +821,9 @@ function AIReflectionStep({ isLoading, reflection, question, showPushback, pushb
 
 function DomainSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-sof-fadeInUp">
       <div>
-        <h3 className="text-lg font-serif text-slate-100 mb-1">Your primary domain</h3>
+        <h3 className="text-lg font-display text-slate-100 mb-1">Your primary domain</h3>
         <p className="text-sm text-slate-400">Where does this structure of feeling show up most visibly in your work?</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -698,10 +831,10 @@ function DomainSelect({ value, onChange }: { value: string; onChange: (v: string
           <button
             key={d.id}
             onClick={() => onChange(d.id)}
-            className={`p-3 rounded-xl border text-sm text-left transition-all ${
+            className={`p-3.5 rounded-xl border text-sm text-left transition-all duration-300 ${
               value === d.id
-                ? 'border-teal-500/60 bg-teal-950/30 text-teal-200'
-                : 'border-slate-700/50 bg-slate-900/20 text-slate-400 hover:border-slate-600'
+                ? 'border-teal-500/50 bg-gradient-to-r from-teal-950/30 to-slate-900/40 text-teal-200 shadow-[0_0_12px_rgba(45,212,191,0.06)]'
+                : 'border-slate-700/40 bg-slate-900/20 text-slate-400 hover:border-slate-600/60'
             }`}
           >
             {d.label}
@@ -714,9 +847,9 @@ function DomainSelect({ value, onChange }: { value: string; onChange: (v: string
 
 function FrameworkCompare({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 animate-sof-fadeInUp">
       <div>
-        <h3 className="text-lg font-serif text-slate-100 mb-1">Framework comparison</h3>
+        <h3 className="text-lg font-display text-slate-100 mb-1">Framework comparison</h3>
         <p className="text-sm text-slate-400 leading-relaxed">
           Select your primary existing framework. We'll examine how metamodernism sits alongside it.
         </p>
@@ -726,10 +859,10 @@ function FrameworkCompare({ value, onChange }: { value: string; onChange: (v: st
           <button
             key={f.id}
             onClick={() => onChange(f.id)}
-            className={`p-3 rounded-xl border text-sm text-left transition-all ${
+            className={`p-3.5 rounded-xl border text-sm text-left transition-all duration-300 ${
               value === f.id
-                ? 'border-teal-500/60 bg-teal-950/30 text-teal-200'
-                : 'border-slate-700/50 bg-slate-900/20 text-slate-400 hover:border-slate-600'
+                ? 'border-teal-500/50 bg-gradient-to-r from-teal-950/30 to-slate-900/40 text-teal-200'
+                : 'border-slate-700/40 bg-slate-900/20 text-slate-400 hover:border-slate-600/60'
             }`}
           >
             {f.label}
@@ -737,49 +870,49 @@ function FrameworkCompare({ value, onChange }: { value: string; onChange: (v: st
         ))}
       </div>
       {value && value !== 'none' && (
-        <div className="mt-4 rounded-xl border border-slate-700/50 bg-slate-900/30 overflow-hidden">
-          <div className="grid grid-cols-2 divide-x divide-slate-700/50">
+        <div className="mt-4 rounded-xl border border-slate-700/40 bg-slate-900/30 overflow-hidden animate-sof-fadeInUp">
+          <div className="grid grid-cols-2 divide-x divide-slate-700/40">
             <div className="p-4 space-y-2">
               <p className="text-xs font-mono text-teal-500/60 uppercase tracking-wider">Metamodernism</p>
-              <ul className="text-xs text-slate-400 space-y-1 leading-relaxed">
-                <li>· Oscillation as structural feature</li>
-                <li>· Irony + sincerity held simultaneously</li>
-                <li>· Informed naivety as posture</li>
-                <li>· Cultural/aesthetic frame primarily</li>
+              <ul className="text-xs text-slate-400 space-y-1.5 leading-relaxed">
+                <li className="flex items-start gap-1.5"><span className="text-teal-600 mt-0.5">&#183;</span> Oscillation as structural feature</li>
+                <li className="flex items-start gap-1.5"><span className="text-teal-600 mt-0.5">&#183;</span> Irony + sincerity held simultaneously</li>
+                <li className="flex items-start gap-1.5"><span className="text-teal-600 mt-0.5">&#183;</span> Informed naivety as posture</li>
+                <li className="flex items-start gap-1.5"><span className="text-teal-600 mt-0.5">&#183;</span> Cultural/aesthetic frame primarily</li>
               </ul>
             </div>
             <div className="p-4 space-y-2">
               <p className="text-xs font-mono text-slate-400/60 uppercase tracking-wider">{FRAMEWORKS.find(f => f.id === value)?.label}</p>
               {value === 'integral' && (
-                <ul className="text-xs text-slate-400 space-y-1 leading-relaxed">
-                  <li>· Developmental altitude model</li>
-                  <li>· All quadrants, all levels</li>
-                  <li>· Transcend and include</li>
-                  <li>· Comprehensive map aspiration</li>
+                <ul className="text-xs text-slate-400 space-y-1.5 leading-relaxed">
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Developmental altitude model</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> All quadrants, all levels</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Transcend and include</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Comprehensive map aspiration</li>
                 </ul>
               )}
               {value === 'dialectical' && (
-                <ul className="text-xs text-slate-400 space-y-1 leading-relaxed">
-                  <li>· Thesis → antithesis → synthesis</li>
-                  <li>· Contradiction drives progress</li>
-                  <li>· Historical materialism</li>
-                  <li>· Resolution as telos</li>
+                <ul className="text-xs text-slate-400 space-y-1.5 leading-relaxed">
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Thesis &rarr; antithesis &rarr; synthesis</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Contradiction drives progress</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Historical materialism</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Resolution as telos</li>
                 </ul>
               )}
               {value === 'phenomenology' && (
-                <ul className="text-xs text-slate-400 space-y-1 leading-relaxed">
-                  <li>· Lived experience as ground</li>
-                  <li>· Intentionality and perception</li>
-                  <li>· Suspension of natural attitude</li>
-                  <li>· Embodied knowing</li>
+                <ul className="text-xs text-slate-400 space-y-1.5 leading-relaxed">
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Lived experience as ground</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Intentionality and perception</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Suspension of natural attitude</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Embodied knowing</li>
                 </ul>
               )}
               {value === 'complexity' && (
-                <ul className="text-xs text-slate-400 space-y-1 leading-relaxed">
-                  <li>· Emergence from simple rules</li>
-                  <li>· Non-linear causality</li>
-                  <li>· Edge of chaos dynamics</li>
-                  <li>· Attractor states</li>
+                <ul className="text-xs text-slate-400 space-y-1.5 leading-relaxed">
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Emergence from simple rules</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Non-linear causality</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Edge of chaos dynamics</li>
+                  <li className="flex items-start gap-1.5"><span className="text-slate-600 mt-0.5">&#183;</span> Attractor states</li>
                 </ul>
               )}
               {value === 'none' && (
@@ -803,21 +936,25 @@ function PracticeGeneration({ isLoading, practice, onRegenerate, practiceReflect
   onReflectionChange: (v: string) => void;
 }) {
   return (
-    <div className="space-y-5">
-      <h3 className="text-lg font-serif text-slate-100">Practice generation</h3>
+    <div className="space-y-5 animate-sof-fadeInUp">
+      <h3 className="text-lg font-display text-slate-100">Practice generation</h3>
       {isLoading && (
-        <div className="flex items-center gap-3 py-6">
-          <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
+        <div className="flex items-center gap-3 py-8">
+          <div className="flex gap-1">
+            <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" style={{ animationDelay: '0ms' }} />
+            <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" style={{ animationDelay: '150ms' }} />
+            <div className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" style={{ animationDelay: '300ms' }} />
+          </div>
           <p className="text-sm text-slate-400 font-mono">Generating practice...</p>
         </div>
       )}
       {!isLoading && practice && (
         <div className="space-y-4">
-          <div className="p-5 rounded-xl border border-teal-800/30 bg-teal-950/10 text-sm text-slate-300 leading-relaxed">
+          <div className="p-5 rounded-xl border-l-4 border-l-teal-500/50 border border-teal-800/20 bg-gradient-to-r from-teal-950/15 to-slate-900/40 text-sm text-slate-300 leading-relaxed animate-sof-fadeInUp">
             {practice}
           </div>
-          <button onClick={onRegenerate} className="text-xs text-slate-500 hover:text-slate-300 underline underline-offset-4 transition-colors">
-            Too abstract / wrong domain — regenerate
+          <button onClick={onRegenerate} className="text-xs text-slate-500 hover:text-slate-300 transition-colors">
+            Too abstract / wrong domain &mdash; regenerate
           </button>
           <div>
             <label className="text-xs font-mono text-slate-500 uppercase tracking-wider mb-2 block">Your response to this practice (optional)</label>
@@ -826,7 +963,7 @@ function PracticeGeneration({ isLoading, practice, onRegenerate, practiceReflect
               onChange={e => onReflectionChange(e.target.value)}
               placeholder="How does this sit? What would you adjust?"
               rows={3}
-              className="w-full bg-slate-900/60 border border-slate-700 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-600/50 resize-none"
+              className="w-full bg-slate-900/60 border border-slate-700/60 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-600/50 resize-none transition-colors"
             />
           </div>
         </div>
@@ -850,12 +987,21 @@ function Closing({ mode, aiQuestion, practiceReflection, onReflectionChange }: {
     : [aiQuestion || 'Where does inhabiting the tension open possibilities that resolution would foreclose?'];
 
   return (
-    <div className="space-y-5">
-      <h3 className="text-lg font-serif text-slate-100">Closing</h3>
-      <div className="space-y-3">
+    <div className="space-y-6 animate-sof-fadeInUp">
+      <div className="flex items-center gap-3">
+        <ParadoxGateIcon size={20} className="text-teal-500/40" />
+        <h3 className="text-lg font-display text-slate-100">Closing</h3>
+      </div>
+
+      {/* Expanding center line */}
+      <div className="flex justify-center">
+        <div className="h-px w-full max-w-[200px] bg-gradient-to-r from-transparent via-teal-500/40 to-transparent animate-sof-expandCenter" />
+      </div>
+
+      <div className="space-y-4">
         {prompts.map((p, i) => (
-          <div key={i} className="p-4 rounded-xl border border-slate-700/50 bg-slate-900/30">
-            <p className="text-sm text-slate-300 italic leading-relaxed">{p}</p>
+          <div key={i} className={`p-5 rounded-xl border border-slate-700/40 bg-slate-900/30 animate-sof-fadeInUp sof-stagger-${i + 1}`}>
+            <p className="text-base text-slate-200 italic leading-relaxed font-serif">{p}</p>
           </div>
         ))}
       </div>
@@ -868,7 +1014,7 @@ function Closing({ mode, aiQuestion, practiceReflection, onReflectionChange }: {
           onChange={e => onReflectionChange(e.target.value)}
           placeholder="What emerges as you sit with these questions..."
           rows={4}
-          className="w-full bg-slate-900/60 border border-slate-700 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-600/50 resize-none"
+          className="w-full bg-slate-900/60 border border-slate-700/60 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-600/50 resize-none transition-colors"
         />
       </div>
       <p className="text-xs text-slate-500">

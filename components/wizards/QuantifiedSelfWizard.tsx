@@ -8,6 +8,7 @@ import { wizardSessionService } from '../../services/wizardSessionService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { practices } from '../../constants';
+import { PulseMatrixIcon } from '../visualizations/SacredGeometryIcons';
 
 // ─── Types ────────────────────────────────────────────────────────
 type WizardStep =
