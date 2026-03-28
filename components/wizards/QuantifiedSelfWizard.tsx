@@ -2,7 +2,12 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { z } from 'zod';
 import { WizardFrame } from '../shared/WizardFrame';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
-import type { QuantifiedSelfSession, QuantifiedSelfDraft } from '../../types';
+import type { QuantifiedSelfSession, QuantifiedSelfDraft } from '../../src/types';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
+import { wizardSessionService } from '../../services/wizardSessionService';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { useInsightsContext } from '../../contexts/InsightsContext';
+import { practices } from '../../constants';
 import { PulseMatrixIcon } from '../visualizations/SacredGeometryIcons';
 
 // ─── Types ────────────────────────────────────────────────────────
@@ -64,11 +69,12 @@ interface ProfileResult {
 
 function interpretProfile(scores: Record<StanceKey, number>): ProfileResult {
   const sorted = Object.entries(scores).sort(([, a], [, b]) => b - a);
-  const [highest] = sorted[0] as [StanceKey, number];
-  const [, lowestScore] = sorted[sorted.length - 1] as [StanceKey, number];
+  const [highest, highestScore] = sorted[0] as [StanceKey, number];
+  const [lowest, lowestScore] = sorted[sorted.length - 1] as [StanceKey, number];
   const allLow = Object.values(scores).every(v => v < 35);
-  const highestScore = sorted[0][1];
+  const allMedium = Object.values(scores).every(v => v >= 35 && v <= 65);
 
+  // Pattern keys
   const patterns: Record<string, ProfileResult> = {
     machine_construct: {
       pattern: 'machine_construct',
@@ -128,6 +134,7 @@ function interpretProfile(scores: Record<StanceKey, number>): ProfileResult {
     },
   };
 
+  // Determine pattern
   let patternKey = 'unresolved';
   if (allLow) {
     patternKey = 'low_all';
@@ -135,7 +142,7 @@ function interpretProfile(scores: Record<StanceKey, number>): ProfileResult {
     patternKey = 'vessel_high';
   } else if (highest === 'home' && scores.home > scores.machine + 15) {
     patternKey = 'home_high';
-  } else if (highest === 'machine' && highest === 'construct' && highestScore - lowestScore > 30) {
+  } else if ((highest === 'machine' || highest === 'construct') && sorted[1][0] === (highest === 'machine' ? 'construct' : 'machine') && highestScore - lowestScore > 30) {
     patternKey = scores.machine > scores.construct ? 'machine_construct' : 'construct_machine';
   } else if (highest === 'machine' && scores.construct < 30) {
     patternKey = 'machine_only';
@@ -153,7 +160,7 @@ const ABSENT_BODY_PANELS = [
   },
   {
     title: 'Why It Happens',
-    text: 'The quantified self began with sincere intent — self-knowledge through data. But data cannot capture the felt sense of embodiment: the warmth of sun, the texture of breath, the aliveness of movement without agenda.',
+    text: 'The quantified self began with sincere intent—self-knowledge through data. But data cannot capture the felt sense of embodiment: the warmth of sun, the texture of breath, the aliveness of movement without agenda.',
   },
   {
     title: 'The Metamodern Path',
@@ -177,9 +184,9 @@ const INTEGRAL_BODY_PANELS = [
 ];
 
 const BODY_LAYERS_OPTIONS = [
-  { id: 'gross', label: 'Gross / physical' },
-  { id: 'subtle', label: 'Subtle / energetic' },
-  { id: 'causal', label: 'Causal / witnessing' },
+  { id: 'gross', label: 'Gross/physical' },
+  { id: 'subtle', label: 'Subtle/energetic' },
+  { id: 'causal', label: 'Causal/witnessing' },
   { id: 'multiple', label: 'All three together' },
 ];
 
@@ -196,113 +203,18 @@ const bodyStanceSchema = z.object({
   tensionName: z.string().min(10).max(100),
 });
 
-// ─── Shared decorative elements ──────────────────────────────────
-
-function EmeraldDivider() {
-  return (
-    <div className="flex items-center justify-center py-2">
-      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-emerald-700/30 to-transparent" />
-    </div>
-  );
-}
-
-function DataDivider() {
-  return (
-    <div className="flex items-center gap-3 py-3">
-      <div className="h-px flex-1 bg-gradient-to-r from-transparent to-emerald-800/30" />
-      <div className="w-1 h-1 bg-emerald-500/30" />
-      <div className="h-px flex-1 bg-gradient-to-l from-transparent to-emerald-800/30" />
-    </div>
-  );
-}
-
-function StanceBar({ label, score, color }: { label: string; score: number; color: string }) {
-  return (
-    <div className="animate-qs-fadeInUp">
-      <div className="flex justify-between text-xs mb-1.5">
-        <span className="text-slate-300 font-mono">{label}</span>
-        <span className="text-slate-500 font-mono">{score}%</span>
-      </div>
-      <div className="h-2 bg-slate-800/60 rounded-full overflow-hidden">
-        <div
-          className={`h-full ${color} rounded-full animate-qs-barFill`}
-          style={{ '--bar-width': `${score}%`, width: `${score}%` } as React.CSSProperties}
-        />
-      </div>
-    </div>
-  );
-}
-
-function ReactionButtons({ value, onChange }: {
-  value: string;
-  onChange: (v: 'resonates' | 'curious' | 'pushback') => void;
-}) {
-  return (
-    <div className="flex gap-2 flex-wrap">
-      {(['resonates', 'curious', 'pushback'] as const).map((r) => (
-        <button
-          key={r}
-          onClick={() => onChange(r)}
-          className={`px-4 py-2 rounded-xl border text-xs font-mono transition-all duration-300 ${
-            value === r
-              ? 'border-emerald-500/50 bg-gradient-to-r from-emerald-950/30 to-slate-900/40 text-emerald-200'
-              : 'border-slate-700/40 bg-slate-900/20 text-slate-400 hover:border-slate-600/60'
-          }`}
-        >
-          {r === 'resonates' ? 'Resonates' : r === 'curious' ? 'Curious' : 'Push back'}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// ─── Stance Slider ────────────────────────────────────────────────
-
-function StanceSlider({ label, description, value, onChange, color }: {
-  label: string;
-  description: string;
-  value: number;
-  onChange: (v: number) => void;
-  color: string;
-}) {
-  const readout = value < 30 ? 'Not me' : value < 70 ? 'Sometimes' : 'Very much me';
-  return (
-    <div className="space-y-5 animate-qs-fadeInUp">
-      <div>
-        <h3 className="text-lg font-display text-slate-100 mb-1">{label}</h3>
-        <p className="text-sm text-slate-400 leading-relaxed">{description}</p>
-      </div>
-      <div className="space-y-3">
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className={`w-full ${color} h-1.5 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer`}
-          style={{ background: `linear-gradient(to right, var(--slider-color, #10b981) 0%, var(--slider-color, #10b981) ${value}%, #1e293b ${value}%, #1e293b 100%)` }}
-        />
-        <div className="flex justify-between items-center">
-          <span className="text-xs text-slate-500 font-mono">{value}%</span>
-          <span className={`text-xs font-mono transition-all duration-300 ${
-            value >= 70 ? 'text-emerald-400' : value >= 30 ? 'text-slate-400' : 'text-slate-500'
-          }`}>{readout}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ─── Component ────────────────────────────────────────────────────
 interface Props {
   onClose: () => void;
-  onSave: (session: QuantifiedSelfSession) => void;
-  draft?: QuantifiedSelfDraft | null;
-  setDraft?: (d: QuantifiedSelfDraft | null) => void;
   userId?: string;
 }
 
-export default function QuantifiedSelfWizard({ onClose, onSave, draft, setDraft, userId }: Props) {
+export default function QuantifiedSelfWizard({ onClose, userId }: Props) {
+  const { setIntegratedInsights } = useInsightsContext();
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<Partial<QuantifiedSelfDraft>>(
+    'aura-draft-quantified-self',
+    {}
+  );
   const [bodyChecking, setBodyChecking] = useState(draft?.bodyChecking ?? '');
   const [bodyBeing, setBodyBeing] = useState(draft?.bodyBeing ?? '');
   const [stanceVessel, setStanceVessel] = useState(draft?.stanceVessel ?? 50);
@@ -334,9 +246,8 @@ export default function QuantifiedSelfWizard({ onClose, onSave, draft, setDraft,
   const highest = sortedStances[0][0] as StanceKey;
   const lowest = sortedStances[sortedStances.length - 1][0] as StanceKey;
 
-  const saveDraft = useCallback((updates: Partial<QuantifiedSelfDraft> = {}) => {
-    if (!setDraft) return;
-    setDraft({
+  const saveDraftLocal = useCallback((updates: Partial<QuantifiedSelfDraft> = {}) => {
+    updateDraft({
       bodyChecking,
       bodyBeing,
       stanceVessel,
@@ -354,7 +265,7 @@ export default function QuantifiedSelfWizard({ onClose, onSave, draft, setDraft,
       openQuestion,
       ...updates,
     });
-  }, [bodyChecking, bodyBeing, stanceVessel, stanceMachine, stanceConstruct, stanceHome, profileReaction, lowestStanceResponse, absentBodyReaction, userExample, aiReflection, aiReaction, bodyLayersAccess, shiftNote, openQuestion, setDraft]);
+  }, [bodyChecking, bodyBeing, stanceVessel, stanceMachine, stanceConstruct, stanceHome, profileReaction, lowestStanceResponse, absentBodyReaction, userExample, aiReflection, aiReaction, bodyLayersAccess, shiftNote, openQuestion, updateDraft]);
 
   const handleAIReflection = useCallback(async () => {
     if (aiReflection) return;
@@ -388,516 +299,499 @@ Return ONLY valid JSON, no markdown, no explanation.`;
 
       setAiReflection(result.reflection);
       setAiTensionName(result.tensionName);
-      saveDraft({ aiReflection: result.reflection });
+      saveDraftLocal({ aiReflection: result.reflection });
     } catch (err) {
       console.error('AI reflection failed:', err);
-      setAiReflection('Unable to generate reflection. Your stance profile is still captured in the session.');
-      setAiTensionName('the measure-sense oscillation');
     } finally {
       setIsLoading(false);
     }
-  }, [bodyChecking, bodyBeing, stanceVessel, stanceMachine, stanceConstruct, stanceHome, userExample, lowest, aiReflection, saveDraft]);
-
-  // Auto-trigger AI
-  useEffect(() => {
-    if (currentStep === 'AI_REFLECTION' && !aiReflection && !isLoading) {
-      handleAIReflection();
-    }
-  }, [currentStep, aiReflection, isLoading, handleAIReflection]);
+  }, [bodyChecking, bodyBeing, stanceVessel, stanceMachine, stanceConstruct, stanceHome, userExample, lowest, aiReflection, saveDraftLocal]);
 
   const handleNext = useCallback(() => {
-    saveDraft();
-    if (currentStep === 'CLOSE') {
-      const session: QuantifiedSelfSession = {
-        id: `quantified-self-${crypto.randomUUID()}`,
-        createdAt: Date.now(),
-        userId,
-        draft: {
-          bodyChecking,
-          bodyBeing,
-          stanceVessel,
-          stanceMachine,
-          stanceConstruct,
-          stanceHome,
-          profileReaction,
-          lowestStanceResponse,
-          absentBodyReaction,
-          userExample,
-          aiReflection,
-          aiReaction,
-          bodyLayersAccess,
-          shiftNote,
-          openQuestion,
-        },
-      };
-      onSave(session);
-      return;
-    }
+    saveDraftLocal();
     if (stepIndex < totalSteps - 1) {
       setStepIndex(stepIndex + 1);
       setAbsentSubStep(0);
       setIntegralSubStep(0);
     }
-  }, [currentStep, stepIndex, totalSteps, saveDraft, userId, bodyChecking, bodyBeing, stanceVessel, stanceMachine, stanceConstruct, stanceHome, profileReaction, lowestStanceResponse, absentBodyReaction, userExample, aiReflection, aiReaction, bodyLayersAccess, shiftNote, openQuestion, onSave]);
+  }, [stepIndex, totalSteps, saveDraftLocal]);
 
   const handleBack = useCallback(() => {
     if (stepIndex > 0) setStepIndex(stepIndex - 1);
-    else onClose();
-  }, [stepIndex, onClose]);
+  }, [stepIndex]);
 
-  const nextButtonText = (() => {
-    if (currentStep === 'CLOSE') return 'Complete';
-    if (currentStep === 'YOUR_EXAMPLE') return 'Reflect with AI';
-    return 'Next';
-  })();
+  const handleComplete = useCallback(async () => {
+    saveDraftLocal();
+    const sessionId = `quantified-self-${Date.now()}`;
+    const sessionDraft = {
+        bodyChecking,
+        bodyBeing,
+        stanceVessel,
+        stanceMachine,
+        stanceConstruct,
+        stanceHome,
+        profileReaction,
+        lowestStanceResponse,
+        absentBodyReaction,
+        userExample,
+        aiReflection,
+        aiReaction,
+        bodyLayersAccess,
+        shiftNote,
+        openQuestion,
+    };
+    
+    const session: QuantifiedSelfSession = {
+      id: sessionId,
+      createdAt: Date.now(),
+      userId,
+      draft: sessionDraft,
+    };
+    
+    if (userId) {
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: sessionId,
+          type: 'Quantified Self',
+          content: session,
+          created_at: new Date(session.createdAt).toISOString(),
+        });
+
+        const insight = await generateInsightFromSession({
+          wizardType: 'Quantified Self',
+          sessionId: sessionId,
+          sessionName: 'Quantified Self Practice',
+          sessionReport: JSON.stringify(sessionDraft),
+          sessionSummary: `Completed Quantified Self process. Highest stance: ${highest}, Lowest stance: ${lowest}. Explored integrating ${lowestStanceResponse.substring(0, 50)}...`,
+          userId,
+          availablePractices: Object.values(practices).flatMap(category =>
+              Array.isArray(category) ? category.map((p: any) => ({ id: p.id, name: p.name })) : []
+          ),
+        });
+
+        if (insight) {
+          setIntegratedInsights(prev => [insight, ...prev]);
+        }
+      } catch (err) {
+        console.error('[QuantifiedSelf] save/insight error:', err);
+      }
+    }
+    
+    clearDraft();
+    onClose();
+  }, [saveDraftLocal, userId, highest, lowest, bodyChecking, bodyBeing, stanceVessel, stanceMachine, stanceConstruct, stanceHome, profileReaction, lowestStanceResponse, absentBodyReaction, userExample, aiReflection, aiReaction, bodyLayersAccess, shiftNote, openQuestion, clearDraft, onClose, setIntegratedInsights]);
 
   // ─── Render ────────────────────────────────────────────────────
   return (
     <WizardFrame
       title="The Quantified Self and Its Limits"
+      headerSlot={<p className="text-sm text-slate-400 mt-1">Map your cultural stances toward your body — machine, construct, vessel, home.</p>}
+      onClose={onClose}
       currentStep={stepIndex + 1}
       totalSteps={totalSteps}
-      onClose={onClose}
-      onBack={handleBack}
       onNext={handleNext}
-      nextButtonText={nextButtonText}
+      onBack={handleBack}
       isLoading={isLoading}
       accentColor="emerald"
     >
-      <div className="space-y-6">
-        {currentStep === 'BODY_CHECKING' && (
-          <div className="space-y-6 animate-qs-fadeInUp">
-            {/* Hero */}
-            <div className="flex flex-col items-center text-center pt-2">
-              <div className="mb-5">
-                <PulseMatrixIcon size={44} className="text-emerald-400/70" />
-              </div>
-              <p className="text-xs font-mono uppercase tracking-[0.2em] text-emerald-500/40 mb-2">Body</p>
-              <h2 className="text-3xl font-display text-slate-100 tracking-wide">The Quantified Self</h2>
-              <p className="text-sm text-slate-400 mt-2">and its limits</p>
-              <p className="text-sm text-slate-400 mt-3 max-w-md leading-relaxed">
-                Map your cultural stances toward your body — machine, construct, vessel, home.
-              </p>
-            </div>
+      {currentStep === 'BODY_CHECKING' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">How do you typically check in with your body? What do you notice first?</p>
+          <textarea
+            value={bodyChecking}
+            onChange={(e) => setBodyChecking(e.target.value)}
+            placeholder="E.g., 'I start with my energy level and how I slept. Then breathing...'"
+            className="w-full h-24 bg-slate-700 border border-slate-600 rounded text-slate-100 placeholder-slate-500 p-3"
+          />
+        </div>
+      )}
 
-            <DataDivider />
+      {currentStep === 'BODY_BEING' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">What matters most to you when it comes to your body? Health? Feeling? Appearance? Power?</p>
+          <textarea
+            value={bodyBeing}
+            onChange={(e) => setBodyBeing(e.target.value)}
+            placeholder="E.g., 'Strength and how I feel, not the scale...'"
+            className="w-full h-24 bg-slate-700 border border-slate-600 rounded text-slate-100 placeholder-slate-500 p-3"
+          />
+        </div>
+      )}
 
-            <div>
-              <label className="text-xs font-mono text-slate-500 uppercase tracking-wider mb-2 block">How do you check in with your body?</label>
-              <textarea
-                value={bodyChecking}
-                onChange={(e) => setBodyChecking(e.target.value)}
-                placeholder="E.g., 'I start with my energy level and how I slept. Then breathing...'"
-                rows={4}
-                className="w-full bg-slate-900/60 border border-slate-700/60 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-600/50 resize-none leading-relaxed transition-colors"
-              />
-            </div>
+      {currentStep === 'CULTURAL_INTRO' && (
+        <div className="space-y-6">
+          <p className="text-slate-200">We carry four cultural stances toward our bodies, often in tension:</p>
+          <div className="space-y-4 text-sm text-slate-300">
+            <div><strong>Vessel:</strong> The body as instrument for something larger — spirit, energy, presence.</div>
+            <div><strong>Machine:</strong> The body as system to optimize and improve through data and effort.</div>
+            <div><strong>Construct:</strong> The body as a design — something you build, present, architect.</div>
+            <div><strong>Home:</strong> The body as place to dwell, return to, rest in. Belonging, not project.</div>
           </div>
-        )}
+          <p className="text-xs text-slate-400 pt-4">On the next four screens, you'll rate how much each stance feels like you.</p>
+        </div>
+      )}
 
-        {currentStep === 'BODY_BEING' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <h3 className="text-lg font-display text-slate-100">What matters most</h3>
-            <p className="text-sm text-slate-400 leading-relaxed">
-              When it comes to your body — what do you prioritize? Health? Feeling? Appearance? Power?
-            </p>
-            <textarea
-              value={bodyBeing}
-              onChange={(e) => setBodyBeing(e.target.value)}
-              placeholder="E.g., 'Strength and how I feel, not the scale...'"
-              rows={4}
-              className="w-full bg-slate-900/60 border border-slate-700/60 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-600/50 resize-none leading-relaxed transition-colors"
+      {currentStep === 'STANCE_VESSEL' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">
+            <strong>Vessel:</strong> Your body is an instrument for larger forces — spirit, energy, presence, wisdom.
+          </p>
+          <div className="space-y-3">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={stanceVessel}
+              onChange={(e) => setStanceVessel(Number(e.target.value))}
+              className="w-full accent-emerald-500"
             />
+            <div className="text-sm text-slate-400">{stanceVessel}% — {stanceVessel < 30 ? 'Not me' : stanceVessel < 70 ? 'Sometimes' : 'Very much me'}</div>
           </div>
-        )}
+        </div>
+      )}
 
-        {currentStep === 'CULTURAL_INTRO' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <h3 className="text-lg font-display text-slate-100">Four cultural stances</h3>
-            <p className="text-sm text-slate-300 leading-relaxed">We carry four stances toward our bodies, often in tension:</p>
-            <div className="space-y-3">
-              {[
-                { name: 'Vessel', desc: 'Instrument for something larger — spirit, energy, presence.', color: 'border-l-teal-500/50' },
-                { name: 'Machine', desc: 'System to optimize and improve through data and effort.', color: 'border-l-emerald-500/50' },
-                { name: 'Construct', desc: 'A design — something you intentionally build and present.', color: 'border-l-amber-500/50' },
-                { name: 'Home', desc: 'A place to dwell, return to, rest in. Belonging, not project.', color: 'border-l-rose-500/50' },
-              ].map((s, i) => (
-                <div key={s.name} className={`p-4 rounded-xl border-l-4 ${s.color} border border-slate-800/30 bg-slate-900/30 animate-qs-fadeInUp qs-stagger-${i + 1}`}>
-                  <p className="text-sm text-slate-200"><strong>{s.name}:</strong> {s.desc}</p>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-slate-500 italic pt-1">On the next four screens, you'll rate how much each stance feels like you.</p>
-          </div>
-        )}
-
-        {currentStep === 'STANCE_VESSEL' && (
-          <StanceSlider
-            label="Vessel"
-            description="Your body is an instrument for larger forces — spirit, energy, presence, wisdom."
-            value={stanceVessel}
-            onChange={setStanceVessel}
-            color="accent-teal-500"
-          />
-        )}
-
-        {currentStep === 'STANCE_MACHINE' && (
-          <StanceSlider
-            label="Machine"
-            description="Your body is a system to understand, measure, and optimize."
-            value={stanceMachine}
-            onChange={setStanceMachine}
-            color="accent-emerald-500"
-          />
-        )}
-
-        {currentStep === 'STANCE_CONSTRUCT' && (
-          <StanceSlider
-            label="Construct"
-            description="Your body is a design — something you intentionally build and present."
-            value={stanceConstruct}
-            onChange={setStanceConstruct}
-            color="accent-amber-500"
-          />
-        )}
-
-        {currentStep === 'STANCE_HOME' && (
-          <StanceSlider
-            label="Home"
-            description="Your body is a place to dwell, return to, belong. Not a project."
-            value={stanceHome}
-            onChange={setStanceHome}
-            color="accent-rose-500"
-          />
-        )}
-
-        {currentStep === 'PROFILE_REVEAL' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <h3 className="text-lg font-display text-slate-100">Your stance profile</h3>
-            <div className="space-y-4 p-5 rounded-xl border border-slate-700/40 bg-slate-900/30">
-              <StanceBar label="Vessel" score={stanceVessel} color="bg-teal-500" />
-              <StanceBar label="Machine" score={stanceMachine} color="bg-emerald-500" />
-              <StanceBar label="Construct" score={stanceConstruct} color="bg-amber-500" />
-              <StanceBar label="Home" score={stanceHome} color="bg-rose-500" />
-            </div>
-          </div>
-        )}
-
-        {currentStep === 'PROFILE_INTERPRETATION' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <p className="text-xs font-mono text-emerald-500/50 uppercase tracking-[0.15em]">Your pattern</p>
-            <h3 className="text-2xl font-display text-emerald-100">{profile.headline}</h3>
-            <p className="text-sm text-slate-300 leading-relaxed">{profile.description}</p>
-            <EmeraldDivider />
-            <div className="space-y-2">
-              <p className="text-xs font-mono text-slate-500 uppercase tracking-wider">Does this land?</p>
-              <ReactionButtons value={profileReaction} onChange={(r) => setProfileReaction(r)} />
-            </div>
-          </div>
-        )}
-
-        {currentStep === 'HIGHEST_COST' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <h3 className="text-lg font-display text-slate-100">The cost of your dominant stance</h3>
-            <div className="flex items-baseline gap-2 mb-2">
-              <span className="text-2xl font-display text-emerald-300">{highest.charAt(0).toUpperCase() + highest.slice(1)}</span>
-              <span className="text-sm text-slate-500">is dominant</span>
-            </div>
-            <div className="p-5 rounded-xl border-l-4 border-l-emerald-500/40 border border-emerald-800/20 bg-gradient-to-r from-emerald-950/15 to-slate-900/40">
-              <p className="text-sm text-slate-300 leading-relaxed">{profile.highestCost}</p>
-            </div>
-          </div>
-        )}
-
-        {currentStep === 'LOWEST_CARRIES' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <h3 className="text-lg font-display text-slate-100">What your lowest stance carries</h3>
-            <div className="flex items-baseline gap-2 mb-2">
-              <span className="text-2xl font-display text-slate-400">{lowest.charAt(0).toUpperCase() + lowest.slice(1)}</span>
-              <span className="text-sm text-slate-500">least resonant — yet it carries a gift</span>
-            </div>
-            <div className="p-5 rounded-xl border border-slate-700/40 bg-slate-900/40">
-              <p className="text-sm text-slate-300 leading-relaxed">{LOWEST_COST_RESPONSES[lowest]}</p>
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs font-mono text-slate-500 uppercase tracking-wider">How does this feel?</p>
-              <ReactionButtons value={lowestStanceResponse} onChange={(r) => setLowestStanceResponse(r)} />
-            </div>
-          </div>
-        )}
-
-        {currentStep === 'ABSENT_BODY' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-mono text-emerald-500/50 uppercase tracking-[0.15em]">The absent body</p>
-              <div className="flex items-center gap-1.5">
-                {[0, 1, 2].map(i => (
-                  <div key={i} className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${
-                    i <= absentSubStep ? 'bg-emerald-400 shadow-[0_0_6px_rgba(16,185,129,0.4)]' : 'bg-slate-700'
-                  }`} />
-                ))}
-              </div>
-            </div>
-            <div
-              key={absentSubStep}
-              className="p-5 rounded-xl border-l-4 border-l-emerald-500/40 border border-emerald-800/20 bg-gradient-to-br from-emerald-950/10 to-slate-900/40 space-y-3 animate-qs-fadeInUp"
-            >
-              <h4 className="text-xl font-display text-emerald-100">{ABSENT_BODY_PANELS[absentSubStep].title}</h4>
-              <p className="text-sm text-slate-300 leading-relaxed">{ABSENT_BODY_PANELS[absentSubStep].text}</p>
-            </div>
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setAbsentSubStep(Math.max(0, absentSubStep - 1))}
-                disabled={absentSubStep === 0}
-                className="text-xs text-slate-500 hover:text-slate-300 disabled:opacity-30 transition-colors"
-              >
-                &larr; Previous
-              </button>
-              <button
-                onClick={() => setAbsentSubStep(Math.min(2, absentSubStep + 1))}
-                disabled={absentSubStep === 2}
-                className="text-xs text-emerald-400/60 hover:text-emerald-300 disabled:opacity-30 transition-colors"
-              >
-                Next &rarr;
-              </button>
-            </div>
-            {absentSubStep === 2 && (
-              <>
-                <EmeraldDivider />
-                <div className="space-y-2">
-                  <p className="text-xs font-mono text-slate-500 uppercase tracking-wider">Reaction?</p>
-                  <ReactionButtons value={absentBodyReaction} onChange={(r) => setAbsentBodyReaction(r)} />
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {currentStep === 'METAMODERN_BODY' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <p className="text-xs font-mono uppercase tracking-[0.2em] text-emerald-500/40">The metamodern body</p>
-            <div className="p-6 rounded-xl border-l-4 border-l-emerald-500/50 border border-emerald-800/20 bg-gradient-to-br from-emerald-950/15 to-slate-900/40">
-              <p className="text-base text-slate-200 leading-relaxed font-serif italic">
-                Both paths have truth. Measure what you can. Sense what you cannot. Hold the oscillation.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {currentStep === 'YOUR_EXAMPLE' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <h3 className="text-lg font-display text-slate-100">Your example</h3>
-            <p className="text-sm text-slate-400 leading-relaxed">
-              Bring one specific moment where you felt the tension between quantifying and sensing your body.
-            </p>
-            <textarea
-              value={userExample}
-              onChange={(e) => setUserExample(e.target.value)}
-              placeholder="E.g., 'Running on the treadmill, watching the distance counter, but not feeling my breath...'"
-              rows={5}
-              className="w-full bg-slate-900/60 border border-slate-700/60 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-600/50 resize-none leading-relaxed transition-colors"
+      {currentStep === 'STANCE_MACHINE' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">
+            <strong>Machine:</strong> Your body is a system to understand, measure, and optimize.
+          </p>
+          <div className="space-y-3">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={stanceMachine}
+              onChange={(e) => setStanceMachine(Number(e.target.value))}
+              className="w-full accent-emerald-500"
             />
+            <div className="text-sm text-slate-400">{stanceMachine}% — {stanceMachine < 30 ? 'Not me' : stanceMachine < 70 ? 'Sometimes' : 'Very much me'}</div>
           </div>
-        )}
+        </div>
+      )}
 
-        {currentStep === 'AI_REFLECTION' && (
-          <QSReflectionStep
-            isLoading={isLoading}
-            reflection={aiReflection}
-            tensionName={aiTensionName}
-            reaction={aiReaction}
-            onReact={(r) => { setAiReaction(r); saveDraft({ aiReaction: r }); }}
-          />
-        )}
+      {currentStep === 'STANCE_CONSTRUCT' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">
+            <strong>Construct:</strong> Your body is a design — something you intentionally build and present.
+          </p>
+          <div className="space-y-3">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={stanceConstruct}
+              onChange={(e) => setStanceConstruct(Number(e.target.value))}
+              className="w-full accent-amber-500"
+            />
+            <div className="text-sm text-slate-400">{stanceConstruct}% — {stanceConstruct < 30 ? 'Not me' : stanceConstruct < 70 ? 'Sometimes' : 'Very much me'}</div>
+          </div>
+        </div>
+      )}
 
-        {currentStep === 'INTEGRAL_BODY' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-mono text-emerald-500/50 uppercase tracking-[0.15em]">Three bodies</p>
-              <div className="flex items-center gap-1.5">
-                {[0, 1, 2].map(i => (
-                  <div key={i} className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${
-                    i <= integralSubStep ? 'bg-emerald-400 shadow-[0_0_6px_rgba(16,185,129,0.4)]' : 'bg-slate-700'
-                  }`} />
-                ))}
+      {currentStep === 'STANCE_HOME' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">
+            <strong>Home:</strong> Your body is a place to dwell, return to, belong. Not a project.
+          </p>
+          <div className="space-y-3">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={stanceHome}
+              onChange={(e) => setStanceHome(Number(e.target.value))}
+              className="w-full accent-rose-500"
+            />
+            <div className="text-sm text-slate-400">{stanceHome}% — {stanceHome < 30 ? 'Not me' : stanceHome < 70 ? 'Sometimes' : 'Very much me'}</div>
+          </div>
+        </div>
+      )}
+
+      {currentStep === 'PROFILE_REVEAL' && (
+        <div className="space-y-6">
+          <p className="text-slate-200 text-sm">Your stance profile:</p>
+          <div className="space-y-4">
+            {[
+              { stance: 'Vessel', score: stanceVessel, color: 'bg-teal-500' },
+              { stance: 'Machine', score: stanceMachine, color: 'bg-emerald-500' },
+              { stance: 'Construct', score: stanceConstruct, color: 'bg-amber-500' },
+              { stance: 'Home', score: stanceHome, color: 'bg-rose-500' },
+            ].map(({ stance, score, color }) => (
+              <div key={stance}>
+                <div className="flex justify-between text-xs text-slate-400 mb-1">
+                  <span>{stance}</span>
+                  <span>{score}%</span>
+                </div>
+                <div className="h-2 bg-slate-700 rounded overflow-hidden">
+                  <div
+                    className={`h-full ${color} transition-all duration-500`}
+                    style={{ width: `${score}%` }}
+                  />
+                </div>
               </div>
-            </div>
+            ))}
+          </div>
+        </div>
+      )}
 
-            {/* Previously viewed */}
-            {integralSubStep > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {INTEGRAL_BODY_PANELS.slice(0, integralSubStep).map(p => (
-                  <span key={p.title} className="text-xs font-mono text-slate-500 bg-slate-800/40 px-2.5 py-1 rounded-full border border-slate-700/30">
-                    {p.title}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div
-              key={integralSubStep}
-              className="p-5 rounded-xl border-l-4 border-l-emerald-500/40 border border-emerald-800/20 bg-gradient-to-br from-emerald-950/10 to-slate-900/40 space-y-3 animate-qs-fadeInUp"
-            >
-              <h4 className="text-xl font-display text-emerald-100">{INTEGRAL_BODY_PANELS[integralSubStep].title}</h4>
-              <p className="text-sm text-slate-300 leading-relaxed">{INTEGRAL_BODY_PANELS[integralSubStep].text}</p>
-            </div>
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setIntegralSubStep(Math.max(0, integralSubStep - 1))}
-                disabled={integralSubStep === 0}
-                className="text-xs text-slate-500 hover:text-slate-300 disabled:opacity-30 transition-colors"
-              >
-                &larr; Previous
-              </button>
-              {integralSubStep < 2 ? (
+      {currentStep === 'PROFILE_INTERPRETATION' && (
+        <div className="space-y-6">
+          <h3 className="text-lg text-slate-100 font-serif">{profile.headline}</h3>
+          <p className="text-sm text-slate-300">{profile.description}</p>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-400 uppercase">Does this land?</p>
+            <div className="flex gap-2 flex-wrap">
+              {['resonates', 'curious', 'pushback'].map((reaction) => (
                 <button
-                  onClick={() => setIntegralSubStep(integralSubStep + 1)}
-                  className="text-xs text-emerald-400/60 hover:text-emerald-300 transition-colors"
-                >
-                  Next &rarr;
-                </button>
-              ) : (
-                <p className="text-xs text-slate-500 italic">All three bodies introduced.</p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {currentStep === 'BODY_LAYERS_ACCESS' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <h3 className="text-lg font-display text-slate-100">Which layers do you most easily access?</h3>
-            <div className="space-y-2">
-              {BODY_LAYERS_OPTIONS.map(({ id, label }) => (
-                <label
-                  key={id}
-                  className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all duration-300 ${
-                    bodyLayersAccess.includes(id)
-                      ? 'border-emerald-600/30 bg-emerald-950/15'
-                      : 'border-slate-800/40 bg-slate-900/20 hover:border-slate-700/60'
+                  key={reaction}
+                  onClick={() => setProfileReaction(reaction as 'resonates' | 'curious' | 'pushback')}
+                  className={`px-3 py-2 rounded text-xs font-medium transition ${
+                    profileReaction === reaction
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   }`}
                 >
-                  <input
-                    type="checkbox"
-                    checked={bodyLayersAccess.includes(id)}
-                    onChange={(e) => {
-                      if (e.target.checked) setBodyLayersAccess([...bodyLayersAccess, id]);
-                      else setBodyLayersAccess(bodyLayersAccess.filter(x => x !== id));
-                    }}
-                    className="accent-emerald-500 w-4 h-4"
-                  />
-                  <span className="text-sm text-slate-300">{label}</span>
-                </label>
+                  {reaction === 'resonates' ? '✓ Resonates' : reaction === 'curious' ? '? Curious' : '✕ Push back'}
+                </button>
               ))}
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {currentStep === 'INTEGRATION' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <h3 className="text-lg font-display text-slate-100">Integration</h3>
-            <p className="text-sm text-slate-400 leading-relaxed">One shift you notice about your relationship to your body:</p>
-            <textarea
-              value={shiftNote}
-              onChange={(e) => setShiftNote(e.target.value)}
-              placeholder="E.g., 'I'm measuring less and noticing more...'"
-              rows={4}
-              className="w-full bg-slate-900/60 border border-slate-700/60 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-600/50 resize-none transition-colors"
-            />
-          </div>
-        )}
-
-        {currentStep === 'PRACTICE' && (
-          <div className="space-y-5 animate-qs-fadeInUp">
-            <h3 className="text-lg font-display text-slate-100">Practice</h3>
-            <p className="text-xs font-mono text-emerald-500/50 uppercase tracking-wider">Suggested practice from your profile</p>
-            <div className="p-5 rounded-xl border-l-4 border-l-emerald-500/50 border border-emerald-800/20 bg-gradient-to-r from-emerald-950/15 to-slate-900/40">
-              <p className="text-sm text-slate-300 leading-relaxed">{profile.practice}</p>
-            </div>
-          </div>
-        )}
-
-        {currentStep === 'CLOSE' && (
-          <div className="space-y-6 animate-qs-fadeInUp">
-            <div className="flex items-center gap-3">
-              <PulseMatrixIcon size={20} className="text-emerald-500/40" />
-              <h3 className="text-lg font-display text-slate-100">Closing</h3>
-            </div>
-
-            {/* Expanding center line */}
-            <div className="flex justify-center">
-              <div className="h-px w-full max-w-[200px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent animate-sof-expandCenter" />
-            </div>
-
-            <div>
-              <label className="text-xs font-mono text-slate-500 uppercase tracking-wider mb-2 block">One open question</label>
-              <textarea
-                value={openQuestion}
-                onChange={(e) => setOpenQuestion(e.target.value)}
-                placeholder="What are you still wondering?"
-                rows={4}
-                className="w-full bg-slate-900/60 border border-slate-700/60 rounded-lg px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-600/50 resize-none transition-colors"
-              />
-            </div>
-            <p className="text-xs text-slate-500">
-              Session will be saved to your Intelligence Hub.
-            </p>
-          </div>
-        )}
-      </div>
-    </WizardFrame>
-  );
-}
-
-// ─── AI Reflection Sub-component ──────────────────────────────────
-
-function QSReflectionStep({ isLoading, reflection, tensionName, reaction, onReact }: {
-  isLoading: boolean;
-  reflection: string;
-  tensionName: string;
-  reaction: string;
-  onReact: (r: 'resonates' | 'curious' | 'pushback') => void;
-}) {
-  const [loadingPhase, setLoadingPhase] = useState(0);
-
-  useEffect(() => {
-    if (!isLoading) { setLoadingPhase(0); return; }
-    const timer = setTimeout(() => setLoadingPhase(1), 2500);
-    return () => clearTimeout(timer);
-  }, [isLoading]);
-
-  return (
-    <div className="space-y-5 animate-qs-fadeInUp">
-      <h3 className="text-lg font-display text-slate-100">AI reflection</h3>
-      {isLoading && (
-        <div className="flex items-center gap-3 py-8">
-          <div className="flex gap-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" style={{ animationDelay: '0ms' }} />
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" style={{ animationDelay: '150ms' }} />
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" style={{ animationDelay: '300ms' }} />
-          </div>
-          <p className="text-sm text-slate-400 font-mono transition-all duration-300">
-            {loadingPhase === 0 ? 'Reading your body stances...' : 'Naming the tension...'}
+      {currentStep === 'HIGHEST_COST' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">
+            <strong>{highest.charAt(0).toUpperCase() + highest.slice(1)}</strong> is your dominant stance.
+          </p>
+          <p className="text-sm text-slate-200 bg-slate-700/50 p-3 rounded border border-slate-600">
+            {profile.highestCost}
           </p>
         </div>
       )}
-      {!isLoading && reflection && (
-        <div className="space-y-4">
-          <div className="p-5 rounded-xl border border-slate-700/40 bg-slate-900/40 text-sm text-slate-300 leading-relaxed whitespace-pre-wrap animate-qs-fadeInUp">
-            {reflection}
-          </div>
-          {tensionName && (
-            <div className="p-4 rounded-xl border-l-4 border-l-emerald-500/50 border border-emerald-800/20 bg-gradient-to-r from-emerald-950/15 to-transparent animate-qs-fadeInUp qs-stagger-1">
-              <p className="text-xs font-mono text-emerald-500/50 uppercase tracking-wider mb-1.5">Your tension</p>
-              <p className="text-base text-emerald-200/90 italic font-serif leading-relaxed">"{tensionName}"</p>
-            </div>
-          )}
-          <EmeraldDivider />
+
+      {currentStep === 'LOWEST_CARRIES' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">
+            <strong>{lowest.charAt(0).toUpperCase() + lowest.slice(1)}</strong> is your least resonant stance. Yet it carries a gift.
+          </p>
+          <p className="text-sm text-slate-200 bg-slate-700/50 p-3 rounded border border-slate-600 mb-4">
+            {LOWEST_COST_RESPONSES[lowest]}
+          </p>
           <div className="space-y-2">
-            <p className="text-xs font-mono text-slate-500 uppercase tracking-wider">How does this land?</p>
-            <ReactionButtons value={reaction} onChange={onReact} />
+            <p className="text-xs font-semibold text-slate-400 uppercase">How does this feel?</p>
+            <div className="flex gap-2 flex-wrap">
+              {['resonates', 'curious', 'pushback'].map((reaction) => (
+                <button
+                  key={reaction}
+                  onClick={() => setLowestStanceResponse(reaction)}
+                  className={`px-3 py-2 rounded text-xs font-medium transition ${
+                    lowestStanceResponse === reaction
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                  }`}
+                >
+                  {reaction === 'resonates' ? '✓ Yes' : reaction === 'curious' ? '?' : '✕ No'}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
-    </div>
+
+      {currentStep === 'ABSENT_BODY' && (
+        <div className="space-y-6">
+          <div className="bg-slate-700/50 p-4 rounded border border-slate-600">
+            <h4 className="text-sm font-semibold text-slate-100 mb-2">{ABSENT_BODY_PANELS[absentSubStep].title}</h4>
+            <p className="text-sm text-slate-300">{ABSENT_BODY_PANELS[absentSubStep].text}</p>
+          </div>
+          <div className="flex gap-2 justify-between">
+            <button
+              onClick={() => setAbsentSubStep(Math.max(0, absentSubStep - 1))}
+              disabled={absentSubStep === 0}
+              className="px-3 py-2 text-xs rounded bg-slate-700 disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="text-xs text-slate-400">{absentSubStep + 1} / 3</span>
+            <button
+              onClick={() => setAbsentSubStep(Math.min(2, absentSubStep + 1))}
+              disabled={absentSubStep === 2}
+              className="px-3 py-2 text-xs rounded bg-slate-700 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+          <div className="space-y-2 pt-2">
+            <p className="text-xs font-semibold text-slate-400 uppercase">Reaction?</p>
+            <div className="flex gap-2 flex-wrap">
+              {['resonates', 'curious', 'pushback'].map((reaction) => (
+                <button
+                  key={reaction}
+                  onClick={() => setAbsentBodyReaction(reaction as 'resonates' | 'curious' | 'pushback')}
+                  className={`px-3 py-2 rounded text-xs font-medium transition ${
+                    absentBodyReaction === reaction
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                  }`}
+                >
+                  {reaction === 'resonates' ? '✓ Resonates' : reaction === 'curious' ? '? Curious' : '✕ Push back'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {currentStep === 'METAMODERN_BODY' && (
+        <div className="space-y-6">
+          <p className="text-slate-200 text-sm">
+            Both paths have truth. Measure what you can. Sense what you cannot. Hold the oscillation.
+          </p>
+        </div>
+      )}
+
+      {currentStep === 'YOUR_EXAMPLE' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">Bring one specific moment where you felt the tension between quantifying and sensing your body.</p>
+          <textarea
+            value={userExample}
+            onChange={(e) => setUserExample(e.target.value)}
+            placeholder="E.g., 'Running on the treadmill, watching the distance counter, but not feeling my breath...'"
+            className="w-full h-24 bg-slate-700 border border-slate-600 rounded text-slate-100 placeholder-slate-500 p-3"
+          />
+        </div>
+      )}
+
+      {currentStep === 'AI_REFLECTION' && (
+        <div className="space-y-6">
+          {!aiReflection ? (
+            <button
+              onClick={handleAIReflection}
+              disabled={isLoading || !userExample}
+              className="w-full px-4 py-3 bg-emerald-600 text-white rounded font-medium disabled:opacity-50"
+            >
+              {isLoading ? 'Reflecting...' : 'Generate Reflection'}
+            </button>
+          ) : (
+            <>
+              <div className="bg-slate-700/50 p-4 rounded border border-slate-600">
+                <p className="text-sm text-slate-300">{aiReflection}</p>
+                {aiTensionName && <p className="text-xs text-slate-400 mt-2 italic">"{aiTensionName}"</p>}
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-slate-400 uppercase">How does this land?</p>
+                <div className="flex gap-2 flex-wrap">
+                  {['resonates', 'curious', 'pushback'].map((reaction) => (
+                    <button
+                      key={reaction}
+                      onClick={() => setAiReaction(reaction as 'resonates' | 'curious' | 'pushback')}
+                      className={`px-3 py-2 rounded text-xs font-medium transition ${
+                        aiReaction === reaction
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                      }`}
+                    >
+                      {reaction === 'resonates' ? '✓ Resonates' : reaction === 'curious' ? '? Curious' : '✕ Push back'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {currentStep === 'INTEGRAL_BODY' && (
+        <div className="space-y-6">
+          <div className="bg-slate-700/50 p-4 rounded border border-slate-600">
+            <h4 className="text-sm font-semibold text-slate-100 mb-2">{INTEGRAL_BODY_PANELS[integralSubStep].title}</h4>
+            <p className="text-sm text-slate-300">{INTEGRAL_BODY_PANELS[integralSubStep].text}</p>
+          </div>
+          <div className="flex gap-2 justify-between">
+            <button
+              onClick={() => setIntegralSubStep(Math.max(0, integralSubStep - 1))}
+              disabled={integralSubStep === 0}
+              className="px-3 py-2 text-xs rounded bg-slate-700 disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="text-xs text-slate-400">{integralSubStep + 1} / 3</span>
+            <button
+              onClick={() => setIntegralSubStep(Math.min(2, integralSubStep + 1))}
+              disabled={integralSubStep === 2}
+              className="px-3 py-2 text-xs rounded bg-slate-700 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
+
+      {currentStep === 'BODY_LAYERS_ACCESS' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">Which layers of body do you most easily access?</p>
+          <div className="space-y-3">
+            {BODY_LAYERS_OPTIONS.map(({ id, label }) => (
+              <label key={id} className="flex items-center gap-3 p-2 rounded hover:bg-slate-700/50 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={bodyLayersAccess.includes(id)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setBodyLayersAccess([...bodyLayersAccess, id]);
+                    } else {
+                      setBodyLayersAccess(bodyLayersAccess.filter(x => x !== id));
+                    }
+                  }}
+                  className="accent-emerald-500"
+                />
+                <span className="text-sm text-slate-300">{label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {currentStep === 'INTEGRATION' && (
+        <div className="space-y-6">
+          <p className="text-slate-200 text-sm">One shift you notice about your relationship to your body:</p>
+          <textarea
+            value={shiftNote}
+            onChange={(e) => setShiftNote(e.target.value)}
+            placeholder="E.g., 'I'm measuring less and noticing more...'"
+            className="w-full h-20 bg-slate-700 border border-slate-600 rounded text-slate-100 placeholder-slate-500 p-3"
+          />
+        </div>
+      )}
+
+      {currentStep === 'PRACTICE' && (
+        <div className="space-y-6">
+          <p className="text-slate-200 text-sm">Suggested practice:</p>
+          <div className="bg-slate-700/50 p-4 rounded border border-slate-600">
+            <p className="text-sm text-slate-300">{profile.practice}</p>
+          </div>
+        </div>
+      )}
+
+      {currentStep === 'CLOSE' && (
+        <div className="space-y-6">
+          <p className="text-sm text-slate-300">One open question you're sitting with:</p>
+          <textarea
+            value={openQuestion}
+            onChange={(e) => setOpenQuestion(e.target.value)}
+            placeholder="What are you still wondering?"
+            className="w-full h-20 bg-slate-700 border border-slate-600 rounded text-slate-100 placeholder-slate-500 p-3"
+          />
+          <button
+            onClick={handleComplete}
+            className="w-full px-4 py-3 bg-emerald-600 text-white rounded font-medium hover:bg-emerald-700"
+          >
+            Complete Session
+          </button>
+        </div>
+      )}
+    </WizardFrame>
   );
 }
