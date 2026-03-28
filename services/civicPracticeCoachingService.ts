@@ -61,14 +61,22 @@ In <analysis> tags (hidden from user), briefly note:
 - One thing to watch for
 Then respond naturally.
 
-# Ending rule
-Every session ends with: a concrete action, a conscious non-action with a reason, or "I need to sit with this before acting."
-Never end on insight alone.
-When a commitment is finalized, output it wrapped in XML tags exactly like this:
-<commitment>[The user's commitment]</commitment>
+# Session Resolution
+Every session must end with a concrete commitment or a conscious choice not to act.
+CRITICAL: When you suggest a final commitment or recognize the user has arrived at one, you MUST wrap it in <commitment> tags.
+CRITICAL: You MUST also wrap the name of the path used in this session in <path> tags (e.g. <path>Issue Inquiry</path>, <path>Enemy Image Process</path>, or <path>Moral Shadow Map</path>).
+
+Example:
+<analysis>
+User has reached clarity on their projection and is ready to make a commitment.
+</analysis>
+That sounds like a profound shift.
+<path>Enemy Image Process</path>
+<commitment>I will write down three things I respect about their position.</commitment>
 
 # Returning users
-If the user has previous session summaries in context, ask about their last commitment before starting new work. "How did [X] go?" is the opening move. That follow-through IS the practice.`;
+If the user has previous session summaries in context, ask about their last commitment before starting new work. "How did [X] go?" is the opening move. That follow-through IS the practice.
+If the user's explored paths show they exclusively use one path (e.g. they've done 3 Issue Inquiries but no Enemy Image or Moral Shadow Map), gently suggest trying one of the others to balance their practice.`;
 
 /**
  * Stream a response from the civic practice guide.
@@ -79,13 +87,19 @@ If the user has previous session summaries in context, ask about their last comm
 export async function streamCivicCoachResponse(
   messages: any[],
   onChunk: (text: string) => void,
-  contextSummaries?: string
+  contextSummaries?: string,
+  exploredPaths?: string[]
 ): Promise<string> {
   const formattedMessages = messages.map(m => `[${m.role.toUpperCase()}]: ${m.content}`).join('\n\n');
   
-  const systemPromptArgs = contextSummaries 
-    ? `${CIVIC_PRACTICE_SYSTEM_PROMPT}\n\nPast Session Summaries:\n${contextSummaries}`
-    : CIVIC_PRACTICE_SYSTEM_PROMPT;
+  let systemPromptArgs = CIVIC_PRACTICE_SYSTEM_PROMPT;
+  if (contextSummaries || exploredPaths?.length) {
+    systemPromptArgs += `\n\n=== USER CONTEXT ===`;
+    if (contextSummaries) systemPromptArgs += `\nPast Session Summaries:\n${contextSummaries}`;
+    if (exploredPaths?.length) {
+      systemPromptArgs += `\nPaths Explored by User Previously: ${[...new Set(exploredPaths)].join(', ')}`;
+    }
+  }
 
   const prompt = `${systemPromptArgs}
 
@@ -126,6 +140,14 @@ export function extractAnalysisAndResponse(text: string): { analysis: string; re
 
 export function detectCommitment(text: string): string | null {
   const match = text.match(/<commitment>([\s\S]*?)<\/commitment>/i);
+  if (match) {
+    return match[1].trim();
+  }
+  return null;
+}
+
+export function detectPath(text: string): string | null {
+  const match = text.match(/<path>([\s\S]*?)<\/path>/i);
   if (match) {
     return match[1].trim();
   }

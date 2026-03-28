@@ -15,6 +15,9 @@ import SafetyBanner from '../shared/SafetyBanner.tsx';
 import { AutonomicLadder } from '../visualizations/AutonomicLadder';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import AetherBreathIcon from '../visualizations/SacredGeometryIcons/AetherBreathIcon';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { useInsightsContext } from '../../contexts/InsightsContext';
+import { practices } from '../../constants';
 
 // ── Step machine ──────────────────────────────────────────────────────────────
 type Step =
@@ -71,6 +74,7 @@ interface Props {
 }
 
 export default function PolyvagalWizard({ isOpen, onClose, userId, handoffWizard }: Props) {
+  const { setIntegratedInsights } = useInsightsContext();
   const [step, setStep] = useState<Step>('ONBOARDING');
   const [draft, updateDraft, , clearDraft] = useWizardDraft<PolyvagalDraft>('aura-draft-polyvagal', INITIAL_DRAFT);
   const [aiScript, setAiScript] = useState('');
@@ -171,16 +175,40 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       handoffWizard: handoffWizard ?? null,
     };
     if (userId) {
-      await wizardSessionService.saveSession({
-        session_id: session.id,
-        user_id: userId,
-        type: 'Polyvagal Trainer',
-        content: session,
-      });
+      try {
+        await wizardSessionService.saveSession({
+          session_id: session.id,
+          user_id: userId,
+          type: 'Polyvagal Trainer',
+          content: session,
+        });
+        const insight = await generateInsightFromSession({
+          wizardType: 'Polyvagal Trainer',
+          sessionId: session.id,
+          sessionName: 'Nervous System State Check-In',
+          sessionReport: JSON.stringify({
+            state: session.assessment.derivedState,
+            report: session.assessment.selfReport,
+            intervention: session.interventionId,
+            anchor: session.ventralAnchor,
+            notes: session.sessionNotes
+          }),
+          sessionSummary: `State: ${session.assessment.derivedState}. ${session.interventionCompleted ? 'Completed an intervention.' : 'Paused.'}`,
+          userId,
+          availablePractices: Object.values(practices).flatMap(category =>
+            Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
+          ),
+        });
+        if (insight) {
+          setIntegratedInsights(prev => [insight, ...prev]);
+        }
+      } catch (err) {
+        console.error('[PolyvagalWizard] save/insight error:', err);
+      }
     }
     clearDraft();
     onClose();
-  }, [draft, derivedState, userId, handoffWizard, clearDraft, onClose]);
+  }, [draft, derivedState, userId, handoffWizard, clearDraft, onClose, setIntegratedInsights]);
 
   if (!isOpen) return null;
 
