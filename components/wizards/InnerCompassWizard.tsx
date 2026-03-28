@@ -146,7 +146,9 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       setDraft(d => ({ ...d, fishbowlResponse: result, thirdPerspectiveUnlocked: perspCount === 3 }));
       return result;
     } catch (err) {
-      setError('Failed to generate perspectives. Please try again.');
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('[InnerCompass] generateFishbowl failed:', msg, err);
+      setError(`Failed to generate perspectives: ${msg}`);
       return null;
     } finally {
       setLoading(false);
