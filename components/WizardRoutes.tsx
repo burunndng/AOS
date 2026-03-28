@@ -69,6 +69,7 @@ const StructureOfFeelingWizard = lazy(() => import('./wizards/StructureOfFeeling
 const PhenomenonMapperWizard = lazy(() => import('./wizards/PhenomenonMapperWizard'));
 const ReturnOfRitualWizard = lazy(() => import('./wizards/ReturnOfRitualWizard.tsx'));
 const QuantifiedSelfWizard = lazy(() => import('./wizards/QuantifiedSelfWizard.tsx'));
+const InnerCompassWizard = lazy(() => import('./wizards/InnerCompassWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -730,6 +731,13 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
             case 'quantified-self':
               return (
                 <QuantifiedSelfWizard
+                  onClose={() => navigateBack()}
+                  userId={userId}
+                />
+              );
+            case 'inner-compass':
+              return (
+                <InnerCompassWizard
                   onClose={() => navigateBack()}
                   userId={userId}
                 />

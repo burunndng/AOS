@@ -81,7 +81,8 @@ interface InsightGenerationInput {
   | 'Phenomenon Mapper'
   | 'Structure of Feeling'
   | 'Return of Ritual'
-  | 'Quantified Self';
+  | 'Quantified Self'
+  | 'Inner Compass';
   sessionId: string;
   sessionName: string;
   sessionReport: string;
