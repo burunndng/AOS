@@ -300,9 +300,12 @@ Return ONLY valid JSON, no markdown, no explanation.`;
         }
       } catch (err) {
         console.error('[ReturnOfRitual] save/insight error:', err);
+        alert('Warning: Session may not have been saved. Check console for details.');
       }
+    } else {
+      console.warn('[ReturnOfRitual] No userId, not saving to Supabase');
     }
-    
+
     clearDraft();
     onClose();
   }, [saveDraftLocal, userId, hasRituals, routineChecklist, postDeconstructionFeeling, ritualRelationship, userRoutine, routineFunction, aiReflection, aiReaction, principlesPresent, gapResponse, integralReaction, shiftNote, openQuestion, clearDraft, onClose, setIntegratedInsights]);
