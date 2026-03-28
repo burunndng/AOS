@@ -18,6 +18,10 @@ import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection
 import { defusionExternalizationSchema, defusionPatternObservationSchema } from '../../services/ai/wizardSchemas';
 import type { DefusionSession, DefusionExperiment, DefusionExperimentType } from '../../types';
 import { getIconComponent, type IconName } from '../../.claude/lib/iconMap';
+import { wizardSessionService } from '../../services/wizardSessionService';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { useInsightsContext } from '../../contexts/InsightsContext';
+import { practices } from '../../constants';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -156,6 +160,7 @@ interface DefusionLabWizardProps {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function DefusionLabWizard({ onClose, onSave, userId }: DefusionLabWizardProps) {
+    const { setIntegratedInsights } = useInsightsContext();
     // Draft persistence
     const [session, updateSession, , clearDraft] = useWizardDraft<Partial<DefusionSession>>(
         'aura-draft-defusion-lab',
@@ -358,13 +363,48 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                     completedAt: new Date().toISOString(),
                     crisisLevel: crisisLevel || undefined,
                 };
+                
+                if (userId) {
+                    try {
+                        await wizardSessionService.saveSession({
+                            user_id: userId,
+                            session_id: toSave.id,
+                            type: 'Defusion Lab',
+                            content: toSave,
+                            created_at: toSave.date
+                        });
+                        const insight = await generateInsightFromSession({
+                            wizardType: 'Defusion Lab',
+                            sessionId: toSave.id,
+                            sessionName: 'Defusion Lab Practice',
+                            sessionReport: JSON.stringify({
+                                thought: toSave.thought,
+                                preFusionRating: toSave.preFusionRating,
+                                postFusionRating: toSave.postFusionRating,
+                                experiments: toSave.experiments.map(e => e.type),
+                                pattern: toSave.patternObservation?.recurringStory || ''
+                            }),
+                            sessionSummary: `Shifted fusion from ${toSave.preFusionRating} to ${toSave.postFusionRating} on thought: "${toSave.thought.substring(0, 50)}..."`,
+                            userId,
+                            availablePractices: Object.values(practices).flatMap(category =>
+                                Array.isArray(category) ? category.map((p: any) => ({ id: p.id, name: p.name })) : []
+                            ),
+                        });
+                        if (insight) {
+                            setIntegratedInsights(prev => [insight, ...prev]);
+                        }
+                    } catch (err) {
+                        console.error('[DefusionLab] save/insight error:', err);
+                    }
+                }
+                
                 onSave?.(toSave);
                 clearDraft();
                 onClose();
                 break;
             }
         }
-    }, [step, thought, preFusionRating, postFusionRating, chosenAction, session, crisisLevel, updateSession, fetchExternalization, onSave, clearDraft, onClose]);
+    }, [step, thought, preFusionRating, postFusionRating, chosenAction, session, crisisLevel, updateSession, fetchExternalization, onSave, clearDraft, onClose, userId, setIntegratedInsights]);
 
     const handleBack = useCallback(() => {
         const idx = STEPS.findIndex((s) => s.id === step);

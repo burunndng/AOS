@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import {
   CivicCompassIcon
 } from '../visualizations/SacredGeometryIcons';
-import { streamCivicCoachResponse, extractAnalysisAndResponse, detectCommitment, CivicMessage } from '../../services/civicPracticeCoachingService';
+import { streamCivicCoachResponse, extractAnalysisAndResponse, detectCommitment, detectPath, CivicMessage } from '../../services/civicPracticeCoachingService';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { generateInsightFromSession } from '../../services/insightGenerator';
@@ -93,7 +93,19 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
         setSessionPastSummary(past3);
       }
 
-      setState(loaded);
+      const extractedCommitments = history.map(h => h.commitment).filter(Boolean);
+      const exploredPaths = history.map(h => typeof h.pathUsed === 'string' ? h.pathUsed : h.insight?.insightNote).filter(Boolean);
+
+      const mergedState = {
+        ...loaded,
+        lastCommitments: extractedCommitments,
+        // We temporarily store exploredPaths on the state or as a separate ref/state. Since CivicChatState doesn't have it, let's just pass it to AI later by re-reading it or we can add it to state.
+      };
+
+      // Let's add exploredPaths as a module level or state variable if needed.
+      // But we can just compute it directly inside handleSendMessage later.
+
+      setState(mergedState);
       
       if (loaded.hasConsented && loaded.messages.length > 0) {
         setPhase('chat');
@@ -157,10 +169,14 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
     setIsLoading(true);
 
     try {
+      const history = (StorageManager.getUntyped(HISTORY_KEY) as any[]) || [];
+      const exploredPaths = history.map(h => typeof h.pathUsed === 'string' ? h.pathUsed : h.insight?.insightNote).filter(Boolean);
+
       const rawResponse = await streamCivicCoachResponse(
         msgs,
         (chunk) => setStreamingText(prev => prev + chunk),
-        sessionPastSummary
+        sessionPastSummary,
+        exploredPaths
       );
 
       const { response: cleanResponse } = extractAnalysisAndResponse(rawResponse);
@@ -174,13 +190,16 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
 
       // Check for commitment completion
       const commitment = detectCommitment(rawResponse);
+      const pathUsed = detectPath(rawResponse);
+      
       if (commitment) {
         // Automatically save history and commitment
         const history = (StorageManager.getUntyped(HISTORY_KEY) as any[]) || [];
         StorageManager.setUntyped(HISTORY_KEY, [{ 
           sessionId: updated.sessionId, 
           date: new Date().toISOString(), 
-          commitment 
+          commitment,
+          pathUsed
         }, ...history].slice(0, 75));
 
         if (userId) {
@@ -307,6 +326,19 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
                </ul>
             </div>
 
+            {state?.lastCommitments && state.lastCommitments.length > 0 && (
+              <div className="bg-amber-950/20 border border-amber-900/30 rounded-2xl p-5 sm:p-6 space-y-4">
+                <h3 className="text-sm font-bold text-amber-500 uppercase tracking-wide">Your Past Commitments:</h3>
+                <div className="space-y-3">
+                  {state.lastCommitments.slice(0, 3).map((comm, idx) => (
+                    <div key={idx} className="bg-stone-900/40 p-3 rounded-xl border border-stone-800 text-sm text-stone-300">
+                      {comm}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <button
               onClick={handleConsent}
               className="w-full py-4 bg-amber-700 hover:bg-amber-600 text-white rounded-xl font-medium transition-all shadow-lg min-h-[44px]"
@@ -358,7 +390,7 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
              <div className="flex-1 overflow-y-auto mb-4 space-y-5 rounded-2xl" style={{ scrollbarWidth: 'none' }}>
                 {state.messages.map(msg => {
                    const isUser = msg.role === 'user';
-                   const cleanedText = msg.content.replace(/<commitment>[\s\S]*?<\/commitment>/i, '').trim();
+                   const cleanedText = msg.content.replace(/<commitment>[\s\S]*?<\/commitment>/i, '').replace(/<path>[\s\S]*?<\/path>/i, '').trim();
                    const commitmentMatch = msg.content.match(/<commitment>([\s\S]*?)<\/commitment>/i);
 
                    return (
@@ -388,7 +420,7 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
                       {streamingText ? (
                         <p className="text-sm leading-relaxed whitespace-pre-wrap">
                           {renderBodyCheckIcon(streamingText)}
-                          <span>{streamingText.replace(/<analysis>[\s\S]*?(<\/analysis>|$)/i, '').replace(/<commitment>/i, '')}</span>
+                          <span>{streamingText.replace(/<analysis>[\s\S]*?(<\/analysis>|$)/i, '').replace(/<commitment>/i, '').replace(/<path>[\s\S]*?(<\/path>|$)/i, '').replace(/<path>/i, '')}</span>
                           <span className="inline-block w-1.5 h-3.5 ml-1 bg-amber-500/70 animate-pulse" />
                         </p>
                       ) : (

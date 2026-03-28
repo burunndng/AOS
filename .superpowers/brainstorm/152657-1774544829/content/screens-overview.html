@@ -1,0 +1,151 @@
+<h2>Full Phenomenon Mapper — Screen Flow</h2>
+<p class="subtitle">8 screens — click any card to select it as your preferred layout direction</p>
+
+<style>
+.flow { display: flex; flex-wrap: wrap; gap: 16px; margin: 24px 0; }
+.screen-card { background: #1a1a2e; border: 1px solid #2a2a4a; border-radius: 12px; padding: 16px; width: calc(25% - 12px); min-width: 180px; cursor: pointer; transition: border-color 0.2s; }
+.screen-card:hover { border-color: #7c3aed; }
+.screen-num { font-size: 10px; color: #6b7280; font-family: monospace; letter-spacing: 0.1em; margin-bottom: 6px; }
+.screen-name { font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 8px; }
+.screen-desc { font-size: 11px; color: #9ca3af; line-height: 1.5; }
+.screen-key { display: inline-block; font-size: 10px; background: #7c3aed22; color: #a78bfa; border: 1px solid #7c3aed44; border-radius: 4px; padding: 2px 6px; margin-top: 8px; }
+
+.mockup-preview { margin-top: 32px; }
+.quad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #2a2a4a; border-radius: 8px; overflow: hidden; max-width: 400px; }
+.quad { padding: 14px; font-size: 11px; }
+.quad-ul { background: #1e1b4b; color: #a78bfa; }
+.quad-ur { background: #1a2e1a; color: #6ee7b7; }
+.quad-ll { background: #1e1a2e; color: #c4b5fd; }
+.quad-lr { background: #1a2a2a; color: #5eead4; }
+.quad-label { font-size: 9px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.quad-title { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.placed-card { display: inline-block; background: rgba(255,255,255,0.08); border-radius: 4px; padding: 2px 8px; font-size: 10px; margin: 2px; }
+
+.placement-screen { background: #12121f; border: 1px solid #2a2a4a; border-radius: 12px; padding: 20px; max-width: 500px; margin-top: 24px; }
+.phenomenon-card { background: #1e1b4b; border: 1px solid #7c3aed44; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; }
+.phen-label { font-size: 9px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.08em; }
+.phen-name { font-size: 16px; font-weight: 600; color: #e2e8f0; margin-top: 4px; }
+.quad-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
+.quad-choice { border: 1px solid #2a2a4a; border-radius: 8px; padding: 10px; cursor: pointer; transition: all 0.2s; }
+.quad-choice:hover { border-color: #7c3aed; background: #1e1b4b; }
+.quad-choice.selected { border-color: #7c3aed; background: #1e1b4b; }
+.qc-label { font-size: 9px; opacity: 0.5; text-transform: uppercase; }
+.qc-title { font-size: 12px; font-weight: 600; }
+.qc-desc { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+.reasoning-box { background: #0d0d1a; border: 1px solid #2a2a4a; border-radius: 6px; padding: 10px 12px; font-size: 11px; color: #9ca3af; font-style: italic; margin-top: 12px; }
+</style>
+
+<div class="flow">
+  <div class="screen-card">
+    <div class="screen-num">01</div>
+    <div class="screen-name">Intro & Mode</div>
+    <div class="screen-desc">What is AQAL mapping? Choose: Learning (explore a concept) or Practice (examine a real situation)</div>
+    <div class="screen-key">WizardFrame step 1</div>
+  </div>
+  <div class="screen-card">
+    <div class="screen-num">02</div>
+    <div class="screen-name">Phenomena Sourcing</div>
+    <div class="screen-desc">Pick from curated library (Burnout, Grief, Conflict…) OR describe your situation for AI to generate cards OR type your own</div>
+    <div class="screen-key">3-path entry</div>
+  </div>
+  <div class="screen-card">
+    <div class="screen-num">03</div>
+    <div class="screen-name">Card Review</div>
+    <div class="screen-desc">Review the 4–6 phenomenon cards generated. Edit names, remove cards, add one more. Confirm before mapping begins.</div>
+    <div class="screen-key">Edit + confirm</div>
+  </div>
+  <div class="screen-card">
+    <div class="screen-num">04</div>
+    <div class="screen-name">Placement (×N)</div>
+    <div class="screen-desc">For each card: see the phenomenon, pick its primary quadrant, type your reasoning. Progress bar shows card N of N.</div>
+    <div class="screen-key">Core loop</div>
+  </div>
+  <div class="screen-card">
+    <div class="screen-num">05</div>
+    <div class="screen-name">Map Review</div>
+    <div class="screen-desc">See all placed cards on a 2×2 grid. Tap any card to revisit its placement. Visualize the full picture before AI analysis.</div>
+    <div class="screen-key">Visual overview</div>
+  </div>
+  <div class="screen-card">
+    <div class="screen-num">06</div>
+    <div class="screen-name">AI Challenge</div>
+    <div class="screen-desc">AI flags 2–3 most interesting tensions: counter-placements, reductionism risks, overlooked dimensions. Quick scannable format.</div>
+    <div class="screen-key">callGrokThenAIJson</div>
+  </div>
+  <div class="screen-card">
+    <div class="screen-num">07</div>
+    <div class="screen-name">Socratic Dialogue</div>
+    <div class="screen-desc">Optional. AI picks the richest tension and opens a brief Socratic exchange (3–5 turns). User can exit to synthesis at any time.</div>
+    <div class="screen-key">Optional depth</div>
+  </div>
+  <div class="screen-card">
+    <div class="screen-num">08</div>
+    <div class="screen-name">Synthesis</div>
+    <div class="screen-desc">AI generates integral synthesis — what the full map reveals about tetra-arising. Saved as insight to Intelligence Hub.</div>
+    <div class="screen-key">insightGenerator</div>
+  </div>
+</div>
+
+<div class="mockup-preview">
+  <h3>Screen 4: Placement (core loop)</h3>
+  <p class="subtitle">This is the heart of the wizard — shown once per phenomenon card</p>
+
+  <div class="placement-screen">
+    <div style="font-size:10px;color:#6b7280;margin-bottom:12px;">CARD 2 OF 5 · PLACING</div>
+    <div class="phenomenon-card">
+      <div class="phen-label">Phenomenon</div>
+      <div class="phen-name">The exhaustion I feel on Sunday nights</div>
+    </div>
+    <div style="font-size:12px;color:#9ca3af;margin-bottom:10px;">Which quadrant does this primarily belong to?</div>
+    <div class="quad-choices">
+      <div class="quad-choice selected">
+        <div class="qc-label">UL · Interior Individual</div>
+        <div class="qc-title">I — Subjective</div>
+        <div class="qc-desc">Thoughts, feelings, meaning</div>
+      </div>
+      <div class="quad-choice">
+        <div class="qc-label">UR · Exterior Individual</div>
+        <div class="qc-title">IT — Objective</div>
+        <div class="qc-desc">Body, behavior, neurology</div>
+      </div>
+      <div class="quad-choice">
+        <div class="qc-label">LL · Interior Collective</div>
+        <div class="qc-title">WE — Intersubjective</div>
+        <div class="qc-desc">Culture, shared meaning</div>
+      </div>
+      <div class="quad-choice">
+        <div class="qc-label">LR · Exterior Collective</div>
+        <div class="qc-title">ITS — Interobjective</div>
+        <div class="qc-desc">Systems, structures, patterns</div>
+      </div>
+    </div>
+    <div class="reasoning-box">Why this quadrant? "It feels like an emotional weight, dread about the week — not just tiredness in my body…"</div>
+  </div>
+
+  <h3 style="margin-top:28px;">Screen 5: Map Review</h3>
+  <p class="subtitle">All placements visible at once before AI analysis</p>
+  <div class="quad-grid">
+    <div class="quad quad-ul">
+      <div class="quad-label">UL · I</div>
+      <div class="quad-title">Interior Individual</div>
+      <span class="placed-card">Sunday dread</span>
+      <span class="placed-card">Sense of failure</span>
+    </div>
+    <div class="quad quad-ur">
+      <div class="quad-label">UR · IT</div>
+      <div class="quad-title">Exterior Individual</div>
+      <span class="placed-card">Cortisol spike</span>
+    </div>
+    <div class="quad quad-ll">
+      <div class="quad-label">LL · WE</div>
+      <div class="quad-title">Interior Collective</div>
+      <span class="placed-card">Hustle culture myth</span>
+    </div>
+    <div class="quad quad-lr">
+      <div class="quad-label">LR · ITS</div>
+      <div class="quad-title">Exterior Collective</div>
+      <span class="placed-card">40-hr work week</span>
+      <span class="placed-card">Email availability norm</span>
+    </div>
+  </div>
+</div>
