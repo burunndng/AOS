@@ -667,6 +667,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
               return (
                 <DefusionLabWizard
                   onClose={() => navigateBack()}
+                  userId={userId}
                 />
               );
             case 'daily-checkin':
@@ -723,9 +724,6 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
               return (
                 <ReturnOfRitualWizard
                   onClose={() => navigateBack()}
-                  onSave={handlers.handleSaveReturnOfRitual}
-                  draft={drafts.draftReturnOfRitual}
-                  setDraft={drafts.setDraftReturnOfRitual}
                   userId={userId}
                 />
               );
@@ -733,9 +731,6 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
               return (
                 <QuantifiedSelfWizard
                   onClose={() => navigateBack()}
-                  onSave={handlers.handleSaveQuantifiedSelf}
-                  draft={drafts.draftQuantifiedSelf}
-                  setDraft={drafts.setDraftQuantifiedSelf}
                   userId={userId}
                 />
               );

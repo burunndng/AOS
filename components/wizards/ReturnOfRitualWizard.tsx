@@ -2,7 +2,12 @@ import React, { useState, useCallback } from 'react';
 import { z } from 'zod';
 import { WizardFrame } from '../shared/WizardFrame';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
-import type { ReturnOfRitualSession, ReturnOfRitualDraft } from '../../types';
+import type { ReturnOfRitualSession, ReturnOfRitualDraft } from '../../src/types';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
+import { wizardSessionService } from '../../services/wizardSessionService';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { useInsightsContext } from '../../contexts/InsightsContext';
+import { practices } from '../../constants';
 
 // ─── Types ────────────────────────────────────────────────────────
 type WizardStep =
@@ -132,13 +137,15 @@ const ritualReflectionSchema = z.object({
 // ─── Component ────────────────────────────────────────────────────
 interface Props {
   onClose: () => void;
-  onSave: (session: ReturnOfRitualSession) => void;
-  draft?: ReturnOfRitualDraft | null;
-  setDraft?: (d: ReturnOfRitualDraft | null) => void;
   userId?: string;
 }
 
-export default function ReturnOfRitualWizard({ onClose, onSave, draft, setDraft, userId }: Props) {
+export default function ReturnOfRitualWizard({ onClose, userId }: Props) {
+  const { setIntegratedInsights } = useInsightsContext();
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<Partial<ReturnOfRitualDraft>>(
+    'aura-draft-return-of-ritual',
+    {}
+  );
   const [hasRituals, setHasRituals] = useState(draft?.hasRituals ?? '');
   const [routineChecklist, setRoutineChecklist] = useState<string[]>(draft?.routineChecklist ?? []);
   const [postDeconstructionFeeling, setPostDeconstructionFeeling] = useState(draft?.postDeconstructionFeeling ?? '');
@@ -167,9 +174,8 @@ export default function ReturnOfRitualWizard({ onClose, onSave, draft, setDraft,
   const missingPrinciples = PRINCIPLE_DEFINITIONS.filter(p => !principlesPresent.includes(p.id));
   const dominantMissing = missingPrinciples[0];
 
-  const saveDraft = useCallback((updates: Partial<ReturnOfRitualDraft> = {}) => {
-    if (!setDraft) return;
-    setDraft({
+  const saveDraftLocal = useCallback((updates: Partial<ReturnOfRitualDraft> = {}) => {
+    updateDraft({
       hasRituals,
       routineChecklist,
       postDeconstructionFeeling,
@@ -185,7 +191,7 @@ export default function ReturnOfRitualWizard({ onClose, onSave, draft, setDraft,
       openQuestion,
       ...updates,
     });
-  }, [hasRituals, routineChecklist, postDeconstructionFeeling, ritualRelationship, userRoutine, routineFunction, aiReflection, aiReaction, principlesPresent, gapResponse, integralReaction, shiftNote, openQuestion, setDraft]);
+  }, [hasRituals, routineChecklist, postDeconstructionFeeling, ritualRelationship, userRoutine, routineFunction, aiReflection, aiReaction, principlesPresent, gapResponse, integralReaction, shiftNote, openQuestion, updateDraft]);
 
   const handleAIReflection = useCallback(async () => {
     if (aiReflection) return;
@@ -218,35 +224,32 @@ Return ONLY valid JSON, no markdown, no explanation.`;
 
       setAiReflection(result.reflection);
       setAiKeyInsight(result.keyInsight);
-      saveDraft({ aiReflection: result.reflection });
+      saveDraftLocal({ aiReflection: result.reflection });
     } catch (err) {
       console.error('AI reflection failed:', err);
     } finally {
       setIsLoading(false);
     }
-  }, [userRoutine, routineFunction, ritualRelationship, postDeconstructionFeeling, principlesPresent, aiReflection, saveDraft]);
+  }, [userRoutine, routineFunction, ritualRelationship, postDeconstructionFeeling, principlesPresent, aiReflection, saveDraftLocal]);
 
   const handleNext = useCallback(() => {
-    saveDraft();
+    saveDraftLocal();
     if (stepIndex < totalSteps - 1) {
       setStepIndex(stepIndex + 1);
       setWhyWorksSubStep(0);
       setExpandedExampleCard(null);
       setPrincipleIndex(0);
     }
-  }, [stepIndex, totalSteps, saveDraft]);
+  }, [stepIndex, totalSteps, saveDraftLocal]);
 
   const handleBack = useCallback(() => {
     if (stepIndex > 0) setStepIndex(stepIndex - 1);
   }, [stepIndex]);
 
   const handleComplete = useCallback(async () => {
-    saveDraft();
-    const session: ReturnOfRitualSession = {
-      id: `return-of-ritual-${Date.now()}`,
-      createdAt: Date.now(),
-      userId,
-      draft: {
+    saveDraftLocal();
+    const sessionId = `return-of-ritual-${Date.now()}`;
+    const sessionDraft = {
         hasRituals,
         routineChecklist,
         postDeconstructionFeeling,
@@ -260,18 +263,56 @@ Return ONLY valid JSON, no markdown, no explanation.`;
         integralReaction,
         shiftNote,
         openQuestion,
-      },
     };
-    onSave(session);
-  }, [saveDraft, userId, hasRituals, routineChecklist, postDeconstructionFeeling, ritualRelationship, userRoutine, routineFunction, aiReflection, aiReaction, principlesPresent, gapResponse, integralReaction, shiftNote, openQuestion, onSave]);
+    
+    const session: ReturnOfRitualSession = {
+      id: sessionId,
+      createdAt: Date.now(),
+      userId,
+      draft: sessionDraft,
+    };
+    
+    if (userId) {
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: sessionId,
+          type: 'Return of Ritual',
+          content: session,
+          created_at: new Date(session.createdAt).toISOString(),
+        });
+
+        const insight = await generateInsightFromSession({
+          wizardType: 'Return of Ritual',
+          sessionId: sessionId,
+          sessionName: 'Return of Ritual Process',
+          sessionReport: JSON.stringify(sessionDraft),
+          sessionSummary: `Completed Return of Ritual. Current ritual status: ${sessionDraft.hasRituals}. Explored routine: ${sessionDraft.userRoutine.substring(0, 50)}...`,
+          userId,
+          availablePractices: Object.values(practices).flatMap(category =>
+              Array.isArray(category) ? category.map((p: any) => ({ id: p.id, name: p.name })) : []
+          ),
+        });
+
+        if (insight) {
+          setIntegratedInsights(prev => [insight, ...prev]);
+        }
+      } catch (err) {
+        console.error('[ReturnOfRitual] save/insight error:', err);
+      }
+    }
+    
+    clearDraft();
+    onClose();
+  }, [saveDraftLocal, userId, hasRituals, routineChecklist, postDeconstructionFeeling, ritualRelationship, userRoutine, routineFunction, aiReflection, aiReaction, principlesPresent, gapResponse, integralReaction, shiftNote, openQuestion, clearDraft, onClose, setIntegratedInsights]);
 
   // ─── Render ────────────────────────────────────────────────────
   return (
     <WizardFrame
       title="The Return of Ritual"
-      subtitle="Design sacred space after deconstruction — knowing it's constructed, letting it work anyway."
+      headerSlot={<p className="text-sm text-slate-400 mt-1">Design sacred space after deconstruction — knowing it's constructed, letting it work anyway.</p>}
       onClose={onClose}
-      stepIndex={stepIndex}
+      currentStep={stepIndex + 1}
       totalSteps={totalSteps}
       onNext={handleNext}
       onBack={handleBack}

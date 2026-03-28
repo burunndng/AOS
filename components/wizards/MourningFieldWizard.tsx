@@ -7,6 +7,9 @@ import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { wizardSessionService } from '../../services/wizardSessionService';
 import { PsychopompLanternIcon } from '../visualizations/SacredGeometryIcons';
 import type { GriefPhase, GriefTranscriptEntry, MourningFieldSession, DPMTrack, IntegratedInsight } from '../../types';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { useInsightsContext } from '../../contexts/InsightsContext';
+import { practices } from '../../constants';
 
 type Content = { parts: Array<{ text: string }> };
 
@@ -127,6 +130,7 @@ const shadowSpring = { type: 'spring' as const, stiffness: 240, damping: 30, mas
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClose, insightContext, userId }) => {
+  const { setIntegratedInsights } = useInsightsContext();
   const [session, setSession] = useState<MourningFieldSession | null>(null);
   const [, setSavedDraft, , clearSavedDraft] = useWizardDraft<MourningFieldSession | null>('aura-mourning-field-draft', null);
   const [currentPhase, setCurrentPhase] = useState<GriefPhase>('ARRIVAL');
@@ -271,6 +275,26 @@ const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClo
           lossDescription: session.lossDescription,
         },
       });
+      
+      const insight = await generateInsightFromSession({
+        wizardType: 'Mourning Field',
+        sessionId: session.id,
+        sessionName: 'Mourning Field Session',
+        sessionReport: JSON.stringify({
+          dpmTrack: session.dpmTrackChosen,
+          themes: session.meaningThemes,
+          loss: session.lossDescription,
+          flagged: session.prolongedGriefFlagged
+        }),
+        sessionSummary: `Explored loss ${session.dpmTrackChosen ? `via ${session.dpmTrackChosen} path` : ''}. ${session.meaningThemes?.length ? `Themes: ${session.meaningThemes.join(', ')}` : ''}`,
+        userId,
+        availablePractices: Object.values(practices).flatMap(category =>
+          Array.isArray(category) ? category.map((p: any) => ({ id: p.id, name: p.name })) : []
+        ),
+      });
+      if (insight) {
+        setIntegratedInsights(prev => [insight, ...prev]);
+      }
     } catch (err) {
       console.error('Session save error:', err);
     } finally {
@@ -278,7 +302,7 @@ const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClo
       setIsSaving(false);
       onClose();
     }
-  }, [session, userId, isSaving, clearSavedDraft, onClose]);
+  }, [session, userId, isSaving, clearSavedDraft, onClose, setIntegratedInsights]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -455,7 +479,7 @@ const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClo
 
       {/* Crisis banner */}
       <AnimatePresence>
-        {crisisLevel !== 'none' && crisisLevel !== 'low' && (
+        {crisisLevel !== 'none' && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
