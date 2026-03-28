@@ -375,9 +375,14 @@ Return ONLY valid JSON, no markdown, no explanation.`;
         }
       } catch (err) {
         console.error('[QuantifiedSelf] save/insight error:', err);
+        // Still close the wizard even if save fails, but show a warning
+        alert('Warning: Session may not have been saved. Check console for details.');
       }
+    } else {
+      // No userId - still close but warn
+      console.warn('[QuantifiedSelf] No userId, not saving to Supabase');
     }
-    
+
     clearDraft();
     onClose();
   }, [saveDraftLocal, userId, highest, lowest, bodyChecking, bodyBeing, stanceVessel, stanceMachine, stanceConstruct, stanceHome, profileReaction, lowestStanceResponse, absentBodyReaction, userExample, aiReflection, aiReaction, bodyLayersAccess, shiftNote, openQuestion, clearDraft, onClose, setIntegratedInsights]);
