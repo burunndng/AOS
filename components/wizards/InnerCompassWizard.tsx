@@ -5,7 +5,7 @@
  */
 import React, { useState, useCallback, useMemo } from 'react';
 import { WizardFrame } from '../shared/WizardFrame';
-import { callGrokThenAIJson } from '../../services/aiService';
+import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { fishbowlResponseSchema, bridgeAndPracticeResponseSchema } from '../../services/ai/fishbowlSchemas';
 import type { FishbowlResponse, BridgeAndPracticeResponse } from '../../services/ai/fishbowlSchemas';
