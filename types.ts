@@ -4651,3 +4651,26 @@ export interface StructureOfFeelingSession {
   practiceReflection?: string;
 }
 
+export interface InnerCompassSession {
+  sessionId: string;
+  userId: string;
+  metaphorId: string;
+  metaphorText: string;
+  extensionSelections: Array<{ prompt: string; selected: string }>;
+  perspectiveIds: string[];
+  fishbowlResponse: {
+    perspectives: Array<{
+      perspectiveName: string;
+      response: string;
+    }>;
+  };
+  bridgeQuestion: string;
+  practice: string;
+  calibrationFeedback?: {
+    perspectiveName: string;
+    feeling: 'yes' | 'partly' | 'no';
+    correction?: string;
+  };
+  completedAt: string;
+}
+
