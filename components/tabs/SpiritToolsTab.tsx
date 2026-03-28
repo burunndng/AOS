@@ -14,8 +14,10 @@ import {
   AOSArrowIcon,
   TonglenGatewayIcon,
   CivicCompassIcon,
-  HermeticVesselIcon
+  HermeticVesselIcon,
+  AstralCompassIcon
 } from '../visualizations/SacredGeometryIcons';
+import { DailyCardPull } from '../shared/DailyCardPull';
 import { useNavigationContext } from '../../contexts/NavigationContext.tsx';
 import { WIZARD_PROGRESSION_MAP } from '../../data/wizardProgressionMap.ts';
 import WhatNextCard from '../shared/WhatNextCard.tsx';
@@ -154,6 +156,9 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           />
         )}
 
+        {/* Daily Card Pull */}
+        <DailyCardPull setActiveWizard={(id) => setActiveWizard(id)} />
+
         {/* Header */}
         <motion.header
           className="relative pt-4"
@@ -184,6 +189,14 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               description="Not sure which meditation practice is right for you? Take our comprehensive assessment to discover personalized recommendations from 12 major meditation traditions."
               onStart={() => setActiveWizard('meditation')}
               cta="Find Your Practice"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<AstralCompassIcon size={24} />}
+              title="Inner Compass"
+              description="Choose a metaphor for where you are. Hear multiple contemplative perspectives respond. Receive a bridge question and a concrete practice experiment."
+              onStart={() => setActiveWizard('inner-compass')}
+              cta="Begin Session"
               reduceMotion={reduceMotion}
             />
             <SpiritToolCard
