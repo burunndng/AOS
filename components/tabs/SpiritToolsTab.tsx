@@ -15,7 +15,8 @@ import {
   TonglenGatewayIcon,
   CivicCompassIcon,
   HermeticVesselIcon,
-  AstralCompassIcon
+  AstralCompassIcon,
+  NonDualEyeIcon
 } from '../visualizations/SacredGeometryIcons';
 import { DailyCardPull } from '../shared/DailyCardPull';
 import { useNavigationContext } from '../../contexts/NavigationContext.tsx';
@@ -272,6 +273,14 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               description="Design sacred space after deconstruction — knowing it's constructed, letting it work anyway."
               onStart={() => setActiveWizard('return-of-ritual')}
               cta="Begin"
+              reduceMotion={reduceMotion}
+            />
+            <SpiritToolCard
+              icon={<NonDualEyeIcon size={24} />}
+              title="Archetypal Contemplation"
+              description="Contemplate Major Arcana imagery through the Three Faces of Spirit — a post-metaphysical meditation practice."
+              onStart={() => setActiveWizard('archetypal-contemplation')}
+              cta="Begin Practice"
               reduceMotion={reduceMotion}
             />
 

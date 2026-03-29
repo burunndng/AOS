@@ -82,7 +82,8 @@ interface InsightGenerationInput {
   | 'Structure of Feeling'
   | 'Return of Ritual'
   | 'Quantified Self'
-  | 'Inner Compass';
+  | 'Inner Compass'
+  | 'Archetypal Contemplation';
   sessionId: string;
   sessionName: string;
   sessionReport: string;

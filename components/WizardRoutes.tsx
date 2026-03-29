@@ -70,6 +70,7 @@ const PhenomenonMapperWizard = lazy(() => import('./wizards/PhenomenonMapperWiza
 const ReturnOfRitualWizard = lazy(() => import('./wizards/ReturnOfRitualWizard.tsx'));
 const QuantifiedSelfWizard = lazy(() => import('./wizards/QuantifiedSelfWizard.tsx'));
 const InnerCompassWizard = lazy(() => import('./wizards/InnerCompassWizard.tsx'));
+const ArchetypalContemplationWizard = lazy(() => import('./wizards/ArchetypalContemplationWizard.tsx'));
 
 interface WizardRoutesProps {
   activeWizard: string | null;
@@ -740,6 +741,14 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <InnerCompassWizard
                   onClose={() => navigateBack()}
                   userId={userId}
+                />
+              );
+            case 'archetypal-contemplation':
+              return (
+                <ArchetypalContemplationWizard
+                  onComplete={() => navigateBack()}
+                  onExit={() => navigateBack()}
+                  insightContext={insightContext}
                 />
               );
             default:
