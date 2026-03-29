@@ -831,14 +831,17 @@ export default function ArchetypalContemplationWizard({
   // ── Layout ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="fixed inset-0 z-50 min-h-screen bg-stone-950/95 backdrop-blur-sm flex">
-      {/* Ambient glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-teal-500/8 blur-[120px] rounded-full pointer-events-none" />
+    <div className="fixed inset-0 z-50 min-h-screen bg-gradient-to-b from-stone-950 via-stone-950 to-stone-900 backdrop-blur-md flex">
+      {/* Ambient glow — primary teal depth */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-teal-600/5 blur-3xl rounded-full pointer-events-none opacity-70" />
+      {/* Secondary glow — warm stone undertone */}
+      <div className="absolute bottom-0 right-0 w-[700px] h-[700px] bg-stone-800/6 blur-3xl rounded-full pointer-events-none" />
 
       {/* Sidebar */}
-      <aside className="hidden md:flex w-64 shrink-0 flex-col bg-stone-950 border-r border-stone-800/50 p-5 overflow-y-auto relative z-10">
-        <div className="mb-6">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-teal-500/70 font-mono">Archetypal Contemplation</h2>
+      <aside className="hidden md:flex w-64 shrink-0 flex-col bg-gradient-to-b from-stone-950 to-stone-900 border-r border-stone-800/70 p-6 overflow-y-auto relative z-10 shadow-2xl">
+        <div className="mb-8 pb-4 border-b border-stone-800/50">
+          <h2 className="text-xs font-bold uppercase tracking-widest text-teal-400/80 font-mono">Archetypal Contemplation</h2>
+          <p className="text-[10px] text-stone-500 mt-1.5 leading-relaxed">Three Faces of Spirit</p>
         </div>
         <div className="flex flex-col gap-1">
           {steps.map((s, i) => {
@@ -864,41 +867,41 @@ export default function ArchetypalContemplationWizard({
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
-        <div className="flex justify-end p-4">
+        <div className="flex justify-end p-4 border-b border-stone-800/30">
           <button
             onClick={handleExit}
-            className="text-stone-600 hover:text-stone-300 transition-colors text-sm"
+            className="text-stone-600 hover:text-stone-400 transition-colors text-sm font-medium tracking-wide"
           >
-            Close
+            ✕ Close
           </button>
         </div>
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 pb-32">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto px-8 pb-32">
           {renderScreen()}
         </div>
 
         {state.step !== 'closing' && (
-          <div className="shrink-0 border-t border-stone-800/50 bg-stone-950/90 backdrop-blur-sm px-6 py-4 flex justify-between items-center">
+          <div className="shrink-0 border-t border-stone-800/60 bg-gradient-to-t from-stone-900/95 to-stone-950/80 backdrop-blur-md px-6 py-4 flex justify-between items-center shadow-lg">
             <div>
               {canGoBack && (
                 <button
                   onClick={goBack}
-                  className="px-4 py-2 text-stone-400 text-sm hover:text-stone-200 transition-colors"
+                  className="px-3 py-1.5 text-stone-500 text-sm hover:text-teal-400 transition-colors duration-200 font-medium"
                 >
-                  Back
+                  ← Back
                 </button>
               )}
             </div>
             <button
               onClick={goNext}
               disabled={!canAdvance}
-              className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              className={`px-8 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 ${
                 canAdvance
-                  ? 'bg-teal-500/10 border border-teal-500/40 text-teal-300 hover:bg-teal-500/20'
-                  : 'border border-stone-800/50 text-stone-600 cursor-not-allowed'
+                  ? 'bg-gradient-to-r from-teal-600/20 to-teal-500/15 border border-teal-500/50 text-teal-300 hover:from-teal-600/30 hover:to-teal-500/25 hover:border-teal-400/60 shadow-lg hover:shadow-teal-500/10'
+                  : 'border border-stone-800/40 text-stone-600 cursor-not-allowed opacity-50'
               }`}
             >
-              {state.step === 'harvest' ? 'Complete' : 'Continue'}
+              {state.step === 'harvest' ? 'Complete' : 'Continue →'}
             </button>
           </div>
         )}
