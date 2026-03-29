@@ -52,9 +52,9 @@ const GOLD = {
   WHITE: { r: 255, g: 248, b: 220 },   // glint, peak luminance
 };
 
-// Cool countertemperature for darks (Tier 1: structural)
-const DARK_BG = { r: 4, g: 5, b: 12 };   // cool navy instead of pure black
-const DARK_VIGNETTE_BASE = { r: 2, g: 3, b: 8 }; // barely-perceptible navy
+// Pitch black void background
+const DARK_BG = { r: 2, g: 2, b: 2 };
+const DARK_VIGNETTE_BASE = { r: 1, g: 1, b: 1 };
 
 // Deny tone base frequency (Tier 3: technical)
 const DENY_TONE_START_HZ = 240; // raised from 160 for audibility
@@ -343,13 +343,13 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     const buildEdges = (): RichEdge[] => {
       const e: RichEdge[] = [];
       // {8/3} star polygon — skip-3 connections
-      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 3) % 8, tier: 'star', width: 1.0, alpha: 0.8, blur: 10, color: GOLD.MID });
+      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 3) % 8, tier: 'star', width: 1.2, alpha: 1.0, blur: 10, color: GOLD.MID });
       // Outer ring
-      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 1) % 8, tier: 'ring', width: 0.7, alpha: 0.5, blur: 6, color: GOLD.LIGHT });
+      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 1) % 8, tier: 'ring', width: 0.9, alpha: 0.85, blur: 6, color: GOLD.LIGHT });
       // Inner ring (indices 8–15 map to innerPts)
-      for (let i = 0; i < 8; i++) e.push({ a: 8 + i, b: 8 + ((i + 1) % 8), tier: 'inner-ring', width: 0.5, alpha: 0.3, blur: 4, color: GOLD.LIGHT });
+      for (let i = 0; i < 8; i++) e.push({ a: 8 + i, b: 8 + ((i + 1) % 8), tier: 'inner-ring', width: 0.6, alpha: 0.65, blur: 4, color: GOLD.LIGHT });
       // Spokes: outer vertices to center (index 16 = center sentinel)
-      for (let i = 0; i < 8; i++) e.push({ a: i, b: 16, tier: 'spoke', width: 0.35, alpha: 0.15, blur: 2, color: GOLD.DARK });
+      for (let i = 0; i < 8; i++) e.push({ a: i, b: 16, tier: 'spoke', width: 0.4, alpha: 0.35, blur: 2, color: GOLD.DARK });
       return e;
     };
 
@@ -380,7 +380,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         this.x = x; this.y = y; this.angle = angle;
         this.speed = Math.random() * 4 + 2;
         this.maxLen = Math.random() * Math.max(W(), H()) * 0.5 + 80;
-        this.opacity = Math.random() * 0.4 + 0.15;
+        this.opacity = Math.random() * 0.5 + 0.3;
         // Tier 2, item 10: Third ray width for depth perception (70% thin, 22% mid, 8% thick)
         const r = Math.random();
         this.width = r < 0.7 ? 0.4 : r < 0.92 ? 0.8 : 1.2;
@@ -577,15 +577,15 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         for (const vi of completedOuterVerts) {
           const p = outerV[vi];
           const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 12);
-          halo.addColorStop(0, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.25)`);
+          halo.addColorStop(0, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.5)`);
           halo.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
           ctx.fillStyle = halo;
           ctx.beginPath();
           ctx.arc(p.x, p.y, 12, 0, TAU);
           ctx.fill();
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 1.2, 0, TAU);
-          ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.7)`;
+          ctx.arc(p.x, p.y, 1.4, 0, TAU);
+          ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.95)`;
           ctx.shadowBlur = 0;
           ctx.fill();
         }
@@ -593,7 +593,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           const p = innerV[vi];
           ctx.beginPath();
           ctx.arc(p.x, p.y, 1.0, 0, TAU);
-          ctx.fillStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.4)`;
+          ctx.fillStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.8)`;
           ctx.shadowBlur = 0;
           ctx.fill();
         }
@@ -699,15 +699,15 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         }
 
         // Inscribed circles (idle)
-        ctx.lineWidth = 0.4;
-        ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.18 * pulse})`;
+        ctx.lineWidth = 0.5;
+        ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.5 * pulse})`;
         ctx.shadowBlur = 3;
         ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.06 * pulse})`;
         ctx.beginPath();
         ctx.arc(cx, cy, r * scaleMod * PHI_INV, 0, TAU);
         ctx.stroke();
-        ctx.lineWidth = 0.3;
-        ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.09 * pulse})`;
+        ctx.lineWidth = 0.4;
+        ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.3 * pulse})`;
         ctx.shadowBlur = 3;
         ctx.beginPath();
         ctx.arc(cx, cy, r * scaleMod * PHI_INV * PHI_INV, 0, TAU);
@@ -716,32 +716,32 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         // Vertex jewel dots — pulsing subtly offset per vertex
         for (let vi = 0; vi < 8; vi++) {
           const p = outerV[vi];
-          const jewAlpha = 0.7 * (0.85 + 0.15 * Math.sin(idleT + vi * 0.8)) * pulse;
-          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 12);
-          halo.addColorStop(0, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${jewAlpha * 0.35})`);
+          const jewAlpha = 1.0 * (0.85 + 0.15 * Math.sin(idleT + vi * 0.8)) * pulse;
+          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 14);
+          halo.addColorStop(0, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${jewAlpha * 0.55})`);
           halo.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
           ctx.fillStyle = halo;
           ctx.shadowBlur = 0;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 12, 0, TAU);
+          ctx.arc(p.x, p.y, 14, 0, TAU);
           ctx.fill();
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 1.4, 0, TAU);
+          ctx.arc(p.x, p.y, 1.6, 0, TAU);
           ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${jewAlpha})`;
           ctx.fill();
         }
         for (let vi = 0; vi < 8; vi++) {
           const p = innerV[vi];
-          const jewAlpha = 0.4 * (0.85 + 0.15 * Math.sin(idleT + (vi + 8) * 0.8)) * pulse;
-          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 8);
-          halo.addColorStop(0, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${jewAlpha * 0.3})`);
+          const jewAlpha = 0.85 * (0.85 + 0.15 * Math.sin(idleT + (vi + 8) * 0.8)) * pulse;
+          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 10);
+          halo.addColorStop(0, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${jewAlpha * 0.5})`);
           halo.addColorStop(1, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0)`);
           ctx.fillStyle = halo;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 8, 0, TAU);
+          ctx.arc(p.x, p.y, 10, 0, TAU);
           ctx.fill();
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 1.0, 0, TAU);
+          ctx.arc(p.x, p.y, 1.2, 0, TAU);
           ctx.fillStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${jewAlpha})`;
           ctx.fill();
         }
@@ -750,8 +750,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         ctx.restore();
 
         // Ambient glow from octagram center
-        const glowR = r * 1.8;
-        const glowAlpha = 0.03 * pulse;
+        const glowR = r * 2.2;
+        const glowAlpha = 0.08 * pulse;
 
         // Tier 1, item 4: Flash glow from gold to error terracotta on error
         let glowColor = { r: GOLD.MID.r, g: GOLD.MID.g, b: GOLD.MID.b };
@@ -1183,7 +1183,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         .gate-root {
           position: fixed;
           inset: 0;
-          background: #020203;
+          background: #000000;
           display: flex;
           justify-content: center;
           align-items: center;
