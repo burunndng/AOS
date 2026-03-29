@@ -453,6 +453,69 @@ export const BioenergeneticsSessionSchema = z.object({
 
 export const BioenergeneticsSessionArraySchema = z.array(BioenergeneticsSessionSchema);
 
+// ===== Somatic Cartography Schemas =====
+
+const SomaticZoneMarkSchema = z.object({
+  zone: z.string(),
+  intensity: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  depth: z.enum(['surface', 'deep', 'both', 'diffuse', 'unclear']),
+  qualities: z.array(z.string()),
+  note: z.string().optional(),
+});
+
+export const SomaticBodyMapDraftSchema = z.object({
+  sessionId: z.string(),
+  startedAt: z.string(),
+  step: z.enum(['C1', 'C2', 'C3', 'C4']),
+  contextTags: z.array(z.string()),
+  marks: z.array(SomaticZoneMarkSchema),
+  nothingNotable: z.boolean(),
+  overallIntensity: z.number().optional(),
+  freeText: z.string().optional(),
+  postSessionState: z.enum(['settled', 'energized', 'neutral', 'stirred_up', 'foggy', 'disconnected']).optional(),
+});
+
+export const SomaticInquiryDraftSchema = z.object({
+  sessionId: z.string(),
+  startedAt: z.string(),
+  step: z.enum(['I1', 'I2', 'I3', 'POST_STATE']),
+  anchorZone: z.string().optional(),
+  offlineStartAt: z.string().optional(),
+  offlineDurationMs: z.number().optional(),
+  offlineReturnAt: z.string().optional(),
+  i1Notes: z.string().optional(),
+  i2ObservationNotes: z.string().optional(),
+  i3IntegrationNotes: z.string().optional(),
+  completedHere: z.boolean(),
+  postSessionState: z.enum(['settled', 'energized', 'neutral', 'stirred_up', 'foggy', 'disconnected']).optional(),
+});
+
+export const SomaticSafetyProfileSchema = z.object({
+  userId: z.string(),
+  accessLevel: z.enum(['standard', 'inquiry_paused', 'support_referred']),
+  onboardingCompletedAt: z.string().optional(),
+  silhouettePreference: z.enum(['front_back', 'front_only', 'text_list']),
+  aiEnabled: z.boolean(),
+  adverseSessionFlags: z.array(z.string()),
+  inquiryDismissCount: z.number(),
+  lastInquiryAt: z.string().optional(),
+  screeningAnswers: z.record(z.string(), z.string()).optional(),
+});
+
+export const SomaticBodyMapHistoryEntrySchema = z.object({
+  id: z.string(),
+  completedAt: z.string(),
+  contextTags: z.array(z.string()),
+  marks: z.array(SomaticZoneMarkSchema),
+  nothingNotable: z.boolean(),
+  overallIntensity: z.number().optional(),
+  freeText: z.string().optional(),
+  postSessionState: z.enum(['settled', 'energized', 'neutral', 'stirred_up', 'foggy', 'disconnected']).optional(),
+  linkedInsightId: z.string().optional(),
+});
+
+export const SomaticBodyMapHistorySchema = z.array(SomaticBodyMapHistoryEntrySchema);
+
 // Schema Detective Session Schema
 export const SchemaSessionSchema = z.object({
   id: z.string(),
@@ -737,6 +800,12 @@ export const STORAGE_KEYS = {
 
   // Intelligence Hub Cache
   INTELLIGENCE_HUB_CACHE: 'intelligenceHubCache',
+
+  // Somatic Cartography
+  SOMATIC_BODY_MAP_DRAFT: 'aura-draft-somatic-cartography-checkin',
+  SOMATIC_INQUIRY_DRAFT: 'aura-draft-somatic-cartography-inquiry',
+  SOMATIC_SAFETY_PROFILE: 'aura-somatic-safety-profile',
+  SOMATIC_BODY_MAP_HISTORY: 'aura-somaticBodyMapHistory',
 } as const;
 
 // ===== Schema Registry =====
@@ -817,6 +886,12 @@ export const STORAGE_SCHEMAS = {
 
   // Intelligence Hub Cache
   [STORAGE_KEYS.INTELLIGENCE_HUB_CACHE]: z.any(), // Complex nested structure
+
+  // Somatic Cartography
+  [STORAGE_KEYS.SOMATIC_BODY_MAP_DRAFT]: SomaticBodyMapDraftSchema.nullable(),
+  [STORAGE_KEYS.SOMATIC_INQUIRY_DRAFT]: SomaticInquiryDraftSchema.nullable(),
+  [STORAGE_KEYS.SOMATIC_SAFETY_PROFILE]: SomaticSafetyProfileSchema.nullable(),
+  [STORAGE_KEYS.SOMATIC_BODY_MAP_HISTORY]: SomaticBodyMapHistorySchema,
 } as const;
 
 // ===== Version Registry =====
@@ -886,4 +961,10 @@ export const STORAGE_VERSIONS = {
   [STORAGE_KEYS.PRACTICE_DESIGNER_ACTIVE_PLAN]: 1,
 
   [STORAGE_KEYS.INTELLIGENCE_HUB_CACHE]: 1,
+
+  // Somatic Cartography
+  [STORAGE_KEYS.SOMATIC_BODY_MAP_DRAFT]: 1,
+  [STORAGE_KEYS.SOMATIC_INQUIRY_DRAFT]: 1,
+  [STORAGE_KEYS.SOMATIC_SAFETY_PROFILE]: 1,
+  [STORAGE_KEYS.SOMATIC_BODY_MAP_HISTORY]: 1,
 } as const;

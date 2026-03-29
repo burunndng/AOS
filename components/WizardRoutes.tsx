@@ -45,6 +45,7 @@ const GoldenShadowWizard = lazy(() => import('./wizards/GoldenShadowWizard.tsx')
 const AttachmentPracticeWizard = lazy(() => import('./wizards/AttachmentPracticeWizard.tsx'));
 const ContemplativeInquiryWizard = lazy(() => import('./wizards/ContemplativeInquiryWizard.tsx'));
 const InteroceptionWizard = lazy(() => import('./wizards/InteroceptionWizard.tsx'));
+const SomaticCartographyWizard = lazy(() => import('./wizards/SomaticCartographyWizard.tsx'));
 const IntegralPracticeDesignerWizard = lazy(() => import('./wizards/IntegralPracticeDesignerWizard.tsx'));
 const UltimateConcernWizard = lazy(() => import('./wizards/UltimateConcernWizard.tsx'));
 const GenerativityMapWizard = lazy(() => import('./wizards/GenerativityMapWizard.tsx'));
@@ -553,6 +554,14 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <InteroceptionWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
+                />
+              );
+            case 'somatic-cartography':
+              return (
+                <SomaticCartographyWizard
+                  isOpen={true}
+                  onClose={() => navigateBack()}
+                  userId={userId ?? ''}
                 />
               );
             case 'integral-practice-designer':

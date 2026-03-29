@@ -235,6 +235,12 @@ export default function BodyToolsTab({
               onStart={() => setActiveWizard('interoception')}
             />
             <BodyToolCard
+              icon={<EngramArchiveIcon size={28} />}
+              title="Somatic Cartography"
+              description="Map recurring tensions across 28 body zones. Daily check-ins build a personal heat map revealing your somatic patterns over time."
+              onStart={() => setActiveWizard('somatic-cartography')}
+            />
+            <BodyToolCard
               icon={<AOSClockIcon size={28} />}
               title="Chronobiology Protocol"
               description="Map your biological rhythms over 3–5 days, identify peak energy windows, and redesign your weekly schedule for optimal alignment."
