@@ -831,9 +831,9 @@ export default function ArchetypalContemplationWizard({
   // ── Layout ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="fixed inset-0 z-50 min-h-screen bg-stone-950/80 backdrop-blur-sm flex">
+    <div className="fixed inset-0 z-50 min-h-screen bg-stone-950/95 backdrop-blur-sm flex">
       {/* Ambient glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-teal-500/4 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-teal-500/8 blur-[120px] rounded-full pointer-events-none" />
 
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 shrink-0 flex-col bg-stone-950 border-r border-stone-800/50 p-5 overflow-y-auto relative z-10">
