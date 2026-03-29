@@ -27,7 +27,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'The Fool stands at the edge of a cliff, about to step into the unknown, a small dog barking at its heels\u2014the soul before its first breath of experience.',
     shadowAspect: 'Recklessness',
     lightAspect: 'Pure potential',
-    imageFile: '00-fool.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/9/90/RWS_Tarot_00_Fool.jpg',
     contemplativePrompt: 'What calls you forward into the unknown?',
   },
   {
@@ -42,7 +42,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'Above the Magician\u2019s head burns the lemniscate of eternity; before him the four suits of the Tarot represent the four elements he commands.',
     shadowAspect: 'Manipulation',
     lightAspect: 'Focused will',
-    imageFile: '01-magician.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/d/de/RWS_Tarot_01_Magician.jpg',
     contemplativePrompt: 'Where does authentic will arise in you?',
   },
   {
@@ -57,7 +57,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'Between two pillars she sits, half-revealing and half-concealing the mysteries behind her\u2014the unconscious as teacher, speaking in image and symbol.',
     shadowAspect: 'Withdrawal',
     lightAspect: 'Inner wisdom',
-    imageFile: '02-high-priestess.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/8/88/RWS_Tarot_02_High_Priestess.jpg',
     contemplativePrompt: 'What do you know that you haven\u2019t yet acknowledged?',
   },
   {
@@ -72,7 +72,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'The Empress sits in a field of wheat, crowned with stars\u2014she is nature itself, the generative force that turns seed into harvest.',
     shadowAspect: 'Smothering',
     lightAspect: 'Abundance',
-    imageFile: '03-empress.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/d/d2/RWS_Tarot_03_Empress.jpg',
     contemplativePrompt: 'What in you is ready to be born?',
   },
   {
@@ -87,7 +87,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'Enthroned on stone, the Emperor holds an ankh scepter\u2014the principle of form, structure, and will that shapes the world.',
     shadowAspect: 'Rigidity',
     lightAspect: 'Protective order',
-    imageFile: '04-emperor.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/c/c3/RWS_Tarot_04_Emperor.jpg',
     contemplativePrompt: 'Where does structure serve life, and where does it imprison?',
   },
   {
@@ -102,7 +102,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'The Hierophant raises his hand in blessing between two supplicants\u2014the bridge between heaven and earth, mediating wisdom through institution and tradition.',
     shadowAspect: 'Dogmatism',
     lightAspect: 'Sacred transmission',
-    imageFile: '05-hierophant.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/8/8d/RWS_Tarot_05_Hierophant.jpg',
     contemplativePrompt: 'What teachings have formed you\u2014and which have you outgrown?',
   },
   {
@@ -117,7 +117,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'An angel descends toward two figures\u2014the card depicts not merely romance but the sacred marriage of opposites within the self.',
     shadowAspect: 'Indecision',
     lightAspect: 'Sacred union',
-    imageFile: '06-lovers.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/3/3a/RWS_Tarot_06_Lovers.jpg',
     contemplativePrompt: 'What inner opposites are calling to be reconciled?',
   },
   {
@@ -132,7 +132,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'The charioteer stands between two sphinxes of opposing nature, mastering them not through reins but through will alone.',
     shadowAspect: 'Control',
     lightAspect: 'Directed will',
-    imageFile: '07-chariot.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/9/9b/RWS_Tarot_07_Chariot.jpg',
     contemplativePrompt: 'What must you integrate to move forward?',
   },
   {
@@ -147,7 +147,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'A woman gently closes the mouth of a lion\u2014not through force but through love, the lemniscate of infinity floating above her head.',
     shadowAspect: 'Repression',
     lightAspect: 'Loving courage',
-    imageFile: '08-strength.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/f/f5/RWS_Tarot_08_Strength.jpg',
     contemplativePrompt: 'What wild force in you is ready to be befriended?',
   },
   {
@@ -162,7 +162,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'The Hermit stands alone on a mountaintop, holding a lantern\u2014not to light his own path, for he has found it, but to guide those still seeking.',
     shadowAspect: 'Isolation',
     lightAspect: 'Discernment',
-    imageFile: '09-hermit.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/4/4d/RWS_Tarot_09_Hermit.jpg',
     contemplativePrompt: 'What have you learned in your solitude?',
   },
   {
@@ -177,7 +177,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'On the wheel ride the sphinx, the serpent, and the jackal-headed god\u2014the card speaks of patterns recurring across lifetimes, the cycles of rise and fall.',
     shadowAspect: 'Resignation',
     lightAspect: 'Flowing with change',
-    imageFile: '10-wheel.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/3/3c/RWS_Tarot_10_Wheel_of_Fortune.jpg',
     contemplativePrompt: 'What pattern keeps returning in your life?',
   },
   {
@@ -192,7 +192,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'Justice holds scales and sword with perfect equipoise\u2014not punitive judgment but the universe\u2019s deep tendency toward balance and truth.',
     shadowAspect: 'Rigidity',
     lightAspect: 'Discerning truth',
-    imageFile: '11-justice.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/e/e0/RWS_Tarot_11_Justice.jpg',
     contemplativePrompt: 'Where in your life is balance calling to be restored?',
   },
   {
@@ -207,7 +207,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'The Hanged Man dangles serenely from one foot, a halo of light about his head\u2014he has chosen surrender, and in that surrender found illumination.',
     shadowAspect: 'Martyrdom',
     lightAspect: 'Voluntary surrender',
-    imageFile: '12-hanged-man.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/2/2b/RWS_Tarot_12_Hanged_Man.jpg',
     contemplativePrompt: 'What would change if you surrendered your current perspective?',
   },
   {
@@ -222,7 +222,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'The skeletal rider moves through a field where kings and bishops lie fallen\u2014not destruction but transformation, the necessary ending that makes new life possible.',
     shadowAspect: 'Denial',
     lightAspect: 'Transformation',
-    imageFile: '13-death.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/d/d7/RWS_Tarot_13_Death.jpg',
     contemplativePrompt: 'What needs to die in you so something new can live?',
   },
   {
@@ -237,7 +237,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'An angel stands with one foot in water, one on land, pouring liquid between two cups in a constant circular flow\u2014the art of divine blending.',
     shadowAspect: 'Conflict-avoidance',
     lightAspect: 'Dynamic balance',
-    imageFile: '14-temperance.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/e/e0/RWS_Tarot_14_Temperance.jpg',
     contemplativePrompt: 'What elements in you need alchemical blending?',
   },
   {
@@ -252,7 +252,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'Two figures are chained to a pedestal below a horned figure\u2014yet the chains are loose, easily removed; the devil is what we refuse to see in ourselves.',
     shadowAspect: 'Bondage',
     lightAspect: 'Reclaiming projections',
-    imageFile: '15-devil.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/5/55/RWS_Tarot_15_Devil.jpg',
     contemplativePrompt: 'What are you pretending you are not?',
   },
   {
@@ -267,7 +267,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'Lightning strikes a crown from a tower; two figures fall through the air\u2014the sudden revelation that unmakes what was falsely built, clearing ground for truth.',
     shadowAspect: 'Chaos',
     lightAspect: 'Liberation through destruction',
-    imageFile: '16-tower.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/5/53/RWS_Tarot_16_Tower.jpg',
     contemplativePrompt: 'What false structure is ready to fall?',
   },
   {
@@ -282,7 +282,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'A naked figure kneels at a pool beneath a great star and seven smaller stars, pouring water in a continuous gift\u2014hope as a cosmic force, not wishful thinking.',
     shadowAspect: 'Naive idealism',
     lightAspect: 'Renewed trust',
-    imageFile: '17-star.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/d/db/RWS_Tarot_17_Star.jpg',
     contemplativePrompt: 'What hope are you afraid to trust?',
   },
   {
@@ -297,7 +297,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'A dog and wolf howl at a moon that sheds dewdrops; a crayfish emerges from the pool\u2014the full weight of the unconscious, with all its distortions and gifts.',
     shadowAspect: 'Illusion',
     lightAspect: 'Navigating the unconscious',
-    imageFile: '18-moon.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/7/7f/RWS_Tarot_18_Moon.jpg',
     contemplativePrompt: 'What is rising from your depths?',
   },
   {
@@ -312,7 +312,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'A child rides a white horse before a wall of sunflowers, arms outstretched in joy\u2014consciousness fully incarnate, the solar Self radiating its own nature.',
     shadowAspect: 'Inflation',
     lightAspect: 'Radiant consciousness',
-    imageFile: '19-sun.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/1/17/RWS_Tarot_19_Sun.jpg',
     contemplativePrompt: 'What in you knows itself fully?',
   },
   {
@@ -327,7 +327,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'An angel sounds a trumpet; the dead rise from their coffins\u2014not final judgment but the call of the Self, awakening what had been buried in unconsciousness.',
     shadowAspect: 'Self-condemnation',
     lightAspect: 'Awakening to calling',
-    imageFile: '20-judgement.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/d/dd/RWS_Tarot_20_Judgement.jpg',
     contemplativePrompt: 'What is calling you to rise?',
   },
   {
@@ -342,7 +342,7 @@ export const MAJOR_ARCANA: MajorArcanaCard[] = [
     pollackDescription: 'A dancing figure is enclosed in a laurel wreath, the four evangelists in the corners\u2014the completion of one cycle of the great work, full integration achieved.',
     shadowAspect: 'Stagnation',
     lightAspect: 'Wholeness',
-    imageFile: '21-world.jpg',
+    imageFile: 'https://upload.wikimedia.org/wikipedia/commons/f/f8/RWS_Tarot_21_World.jpg',
     contemplativePrompt: 'What does completion feel like in this moment?',
   },
 ];
