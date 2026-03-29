@@ -129,6 +129,7 @@ function isSpiritModality(mindToolType: string | undefined | null): boolean {
     'Generativity Map',
     'Return of Ritual',
     'ritual',
+    'Archetypal',
   ];
   return spiritKeywords.some(keyword => mindToolType.includes(keyword));
 }
