@@ -255,7 +255,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     const ctx = canvas.getContext('2d')!;
 
     let rafId: number;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2); // Cap at 2x for perf
+    const dpr = window.devicePixelRatio || 1; // Full native resolution for crisp geometry
 
     const resize = () => {
       canvas.width = window.innerWidth * dpr;
@@ -404,8 +404,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         c.lineTo(ex, ey);
         c.strokeStyle = g;
         c.lineWidth = this.width;
-        c.shadowBlur = 4; // Tier 2: raised from 3 (structural haze tier)
-        c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.15)`;
+        c.shadowBlur = 2;
+        c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.12)`;
         c.stroke();
         c.shadowBlur = 0;
       }
@@ -422,8 +422,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         c.lineTo(ex, ey);
         c.strokeStyle = g;
         c.lineWidth = this.width;
-        c.shadowBlur = 10; // Tier 2: raised from 4 (active heat tier)
-        c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.2)`;
+        c.shadowBlur = 4;
+        c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.15)`;
         c.stroke();
         c.shadowBlur = 0;
       }
@@ -490,16 +490,14 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       // Phase-aware modulation
       const inInput = phaseRef.current === 'input';
 
-      // ── Normal gentle fade (with cool countertemperature) ──────────────────
-      // Granted phase: GSAP timeline handles canvas opacity/scale + root fade.
-      ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},0.08)`;
+      // ── Full clear each frame for crisp, HD rendering ──────────────────
+      ctx.clearRect(0, 0, W(), H());
+      // Lay down the dark background
+      ctx.fillStyle = `rgb(${DARK_BG.r},${DARK_BG.g},${DARK_BG.b})`;
       ctx.fillRect(0, 0, W(), H());
 
       // ── Drawing phase ───────────────────────────────────────
       if (frame <= DRAW_FRAMES) {
-        // Crisper draw-phase trail
-        ctx.fillStyle = `rgba(${DARK_VIGNETTE_BASE.r},${DARK_VIGNETTE_BASE.g},${DARK_VIGNETTE_BASE.b},0.11)`;
-        ctx.fillRect(0, 0, W(), H());
 
         const outerV = octoPts(cx, cy, r);
         const innerV = innerPts(cx, cy, r);
@@ -524,10 +522,10 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           ctx.moveTo(pA.x, pA.y);
           ctx.lineTo(pB.x, pB.y);
           ctx.stroke();
-          // Bloom pass — same geometry, wider + fainter
-          ctx.lineWidth = edge.width + 2;
-          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a * 0.15})`;
-          ctx.shadowBlur = edge.blur + 4;
+          // Bloom pass — subtle glow halo, tighter spread for HD clarity
+          ctx.lineWidth = edge.width + 1;
+          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a * 0.1})`;
+          ctx.shadowBlur = edge.blur * 0.6;
           ctx.beginPath();
           ctx.moveTo(pA.x, pA.y);
           ctx.lineTo(pB.x, pB.y);
@@ -690,10 +688,10 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           ctx.moveTo(pA.x, pA.y);
           ctx.lineTo(pB.x, pB.y);
           ctx.stroke();
-          // Bloom pass
-          ctx.lineWidth = edge.width + 2;
-          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a * 0.15})`;
-          ctx.shadowBlur = edge.blur + 4;
+          // Bloom pass — tighter for HD clarity
+          ctx.lineWidth = edge.width + 1;
+          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a * 0.1})`;
+          ctx.shadowBlur = edge.blur * 0.6;
           ctx.beginPath();
           ctx.moveTo(pA.x, pA.y);
           ctx.lineTo(pB.x, pB.y);
@@ -703,7 +701,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         // Inscribed circles (idle)
         ctx.lineWidth = 0.4;
         ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.18 * pulse})`;
-        ctx.shadowBlur = 4;
+        ctx.shadowBlur = 3;
         ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.06 * pulse})`;
         ctx.beginPath();
         ctx.arc(cx, cy, r * scaleMod * PHI_INV, 0, TAU);

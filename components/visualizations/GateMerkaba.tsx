@@ -119,7 +119,7 @@ export default function GateMerkaba() {
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 0.9,
         }}
-        dpr={isMobile ? 1 : Math.min(window.devicePixelRatio, 1.5)}
+        dpr={isMobile ? 1.5 : Math.min(window.devicePixelRatio, 3)}
         style={{ width: '100%', height: '100%' }}
       >
         <ambientLight intensity={0.6} />
