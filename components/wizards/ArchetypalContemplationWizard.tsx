@@ -95,7 +95,7 @@ function CardReveal({ card }: { card: MajorArcanaCard }) {
           >
             {!imgError ? (
               <img
-                src={`/images/arcana/${card.imageFile}`}
+                src={card.imageFile}
                 alt={card.name}
                 className="w-full h-full object-cover"
                 onError={() => setImgError(true)}
@@ -122,7 +122,7 @@ function GazeImage({ card }: { card: MajorArcanaCard }) {
     <div className="w-56 h-80 rounded-xl border-2 border-teal-500/40 bg-stone-900 overflow-hidden flex items-center justify-center">
       {!imgError ? (
         <img
-          src={`/images/arcana/${card.imageFile}`}
+          src={card.imageFile}
           alt={card.name}
           className="w-full h-full object-cover"
           onError={() => setImgError(true)}
