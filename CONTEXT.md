@@ -1,12 +1,12 @@
 # Current Task
-Polished SpiritToolsTab card aesthetics — removed orange glow/shadow from cards, refined amber accents to golden-warm amber-400 range.
+Added IFS wizard self-energy baseline, post-session check with adverse event tracking, and matched Spirit tab card font sizes to Mind tab.
 
 ## Key Decisions
-- Spirit module card borders use `amber-400/14` (not amber-500) — amber-500 reads as orange in Tailwind; amber-400 is true warm gold
-- Hover shadow (`shadow-amber-500/8`) removed entirely — was the primary source of orange glow ring around cards
-- SVG background: replaced all `rgba(245,158,11)` (amber-500) with `rgba(251,191,36)` (amber-400) for color consistency
+- IFS post-session check (affect 1–5, one-word, willingness) shown before final save; `adverseFlag: true` auto-set when affect ≤ 2 for future surfacing
+- Self-energy baseline (1–5 scale) captured on intro screen and stored to session — non-blocking, grounding note shown if score ≤ 2
+- Spirit card fonts now match Mind tab: title `text-xl sm:text-2xl font-normal`, description `text-sm sm:text-base font-light`
 
 ## Next Steps
-- Visual QA pass on Spirit tab across light/dark scenarios
-- Check if other tabs (Mind, Body, Shadow) have similar amber-500 slop in card borders
-- end-of-session-documentation-aos skill needs registering in project .claude/skills/ for auto-discovery
+- Surface `adverseFlag` sessions in insights/dashboard (currently stored but not displayed)
+- Visual QA pass on Spirit tab card sizing across breakpoints
+- IFS wizard lacks SME (IFS-certified therapist) review — flag before production rollout
