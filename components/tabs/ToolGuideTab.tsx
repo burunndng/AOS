@@ -45,7 +45,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
     <div className="relative min-h-[100dvh] bg-stone-950 overflow-hidden pb-32 lg:pb-8">
       {/* Background Gradients */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-teal-500/5 rounded-full blur-3xl" />
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl" />
         <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl" />
         <div className="absolute bottom-1/4 left-1/3 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl" />
@@ -185,7 +185,7 @@ export default function ToolGuideTab({ setActiveWizard }: ToolGuideTabProps) {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
               {modules.map(m => (
                 <div key={m.id} className="space-y-1">
-                  <p className={`font-semibold ${m.color === 'teal' ? 'text-teal-400' : m.color === 'purple' ? 'text-purple-400' : m.color === 'emerald' ? 'text-emerald-400' : 'text-amber-400'}`}>{m.label.replace(' Tools', '')}</p>
+                  <p className={`font-semibold ${m.color === 'blue' ? 'text-blue-400' : m.color === 'purple' ? 'text-purple-400' : m.color === 'emerald' ? 'text-emerald-400' : 'text-amber-400'}`}>{m.label.replace(' Tools', '')}</p>
                   <p className="text-slate-500 text-sm">{m.tools.length} tools</p>
                 </div>
               ))}

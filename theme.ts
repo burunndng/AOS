@@ -35,10 +35,10 @@ export const colors = {
   },
   modules: {
     core: { primary: '#8B7355', bg: 'rgba(139, 115, 85, 0.2)', border: 'rgba(139, 115, 85, 0.3)', text: '#8B7355' },
-    mind: { primary: '#22d3ee', bg: 'rgba(34, 211, 238, 0.2)', border: 'rgba(34, 211, 238, 0.3)', text: '#22d3ee' },
+    mind: { primary: '#3b82f6', bg: 'rgba(59, 130, 246, 0.2)', border: 'rgba(59, 130, 246, 0.3)', text: '#3b82f6' },
     shadow: { primary: '#c084fc', bg: 'rgba(192, 132, 252, 0.2)', border: 'rgba(192, 132, 252, 0.3)', text: '#c084fc' },
     body: { primary: '#fb923c', bg: 'rgba(251, 146, 60, 0.2)', border: 'rgba(251, 146, 60, 0.3)', text: '#fb923c' },
-    spirit: { primary: '#facc15', bg: 'rgba(250, 204, 21, 0.2)', border: 'rgba(250, 204, 21, 0.3)', text: '#facc15' },
+    spirit: { primary: '#c9830a', bg: 'rgba(201, 131, 10, 0.2)', border: 'rgba(201, 131, 10, 0.3)', text: '#c9830a' },
     'integral-theory': { primary: '#2C5F5C', bg: 'rgba(44, 95, 92, 0.2)', border: 'rgba(44, 95, 92, 0.3)', text: '#2C5F5C' },
   }
 };
@@ -85,16 +85,16 @@ export const theme = {
       label: 'Core',
     },
     mind: {
-      primary: 'cyan-400',
-      primaryHex: '#22d3ee',
-      secondary: '#0ea5e9',
-      glow: 'rgba(34, 211, 238, 0.25)',
-      gradient: 'from-cyan-500/20 via-blue-500/15 to-cyan-600/20',
-      gradientBg: 'from-cyan-950/40 to-blue-950/30',
-      borderColor: 'border-cyan-500/30',
-      borderColorHover: 'hover:border-cyan-400/60',
-      accentClass: 'accent-cyan',
-      shadowColor: '0 8px 32px rgba(34, 211, 238, 0.2)',
+      primary: 'blue-500',
+      primaryHex: '#3b82f6',
+      secondary: '#2563eb',
+      glow: 'rgba(59, 130, 246, 0.25)',
+      gradient: 'from-blue-600/20 via-blue-500/15 to-indigo-600/20',
+      gradientBg: 'from-blue-950/40 to-indigo-950/30',
+      borderColor: 'border-blue-500/30',
+      borderColorHover: 'hover:border-blue-400/60',
+      accentClass: 'accent-blue',
+      shadowColor: '0 8px 32px rgba(59, 130, 246, 0.2)',
       label: 'Mind',
     },
     shadow: {
@@ -124,16 +124,16 @@ export const theme = {
       label: 'Body',
     },
     spirit: {
-      primary: 'yellow-500',
-      primaryHex: '#d4a90e',
-      secondary: '#14b8a6',
-      glow: 'rgba(212, 169, 14, 0.25)',
-      gradient: 'from-yellow-600/20 via-teal-600/15 to-yellow-700/20',
-      gradientBg: 'from-yellow-950/40 to-teal-950/30',
-      borderColor: 'border-yellow-600/30',
-      borderColorHover: 'hover:border-yellow-500/60',
-      accentClass: 'accent-yellow',
-      shadowColor: '0 8px 32px rgba(212, 169, 14, 0.2)',
+      primary: 'amber-500',
+      primaryHex: '#c9830a',
+      secondary: '#d97706',
+      glow: 'rgba(201, 131, 10, 0.25)',
+      gradient: 'from-amber-600/20 via-amber-500/15 to-yellow-700/20',
+      gradientBg: 'from-amber-950/40 to-yellow-950/30',
+      borderColor: 'border-amber-500/30',
+      borderColorHover: 'hover:border-amber-400/60',
+      accentClass: 'accent-amber',
+      shadowColor: '0 8px 32px rgba(201, 131, 10, 0.2)',
       label: 'Spirit',
     },
     'integral-theory': {
@@ -506,10 +506,10 @@ export const buttonSystem = {
 
   // Module-specific variants
   module: {
-    mind: 'bg-transparent hover:bg-cyan-950/30 border border-cyan-500/30 hover:border-cyan-400/60 text-cyan-400 hover:text-cyan-300 transition-all duration-300',
+    mind: 'bg-transparent hover:bg-blue-950/30 border border-blue-500/30 hover:border-blue-400/60 text-blue-400 hover:text-blue-300 transition-all duration-300',
     shadow: 'bg-transparent hover:bg-purple-950/30 border border-purple-500/30 hover:border-purple-400/60 text-purple-400 hover:text-purple-300 transition-all duration-300',
     body: 'bg-transparent hover:bg-orange-950/30 border border-orange-500/30 hover:border-orange-400/60 text-orange-400 hover:text-orange-300 transition-all duration-300',
-    spirit: 'bg-transparent hover:bg-yellow-950/30 border border-yellow-500/30 hover:border-yellow-400/60 text-yellow-400 hover:text-yellow-300 transition-all duration-300',
+    spirit: 'bg-transparent hover:bg-amber-950/30 border border-amber-500/30 hover:border-amber-400/60 text-amber-400 hover:text-amber-300 transition-all duration-300',
   },
 
   // Shared button classes
