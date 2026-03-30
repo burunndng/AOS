@@ -61,12 +61,12 @@ const SpiritToolCard = ({
   <motion.div
     variants={cardVariants}
     whileHover={reduceMotion ? {} : { scale: 1.015, transition: EASE_QUICK }}
-    className="group relative bg-slate-900/60 border border-amber-500/25 rounded-xl p-6 flex flex-col hover:border-amber-400/45 hover:shadow-lg hover:shadow-amber-500/8 focus-within:border-amber-400/45"
+    className="group relative bg-neutral-900/60 border border-amber-500/25 rounded-xl p-6 flex flex-col hover:border-amber-400/45 hover:shadow-lg hover:shadow-amber-500/8 focus-within:border-amber-400/45"
   >
     <div className="absolute inset-0 bg-gradient-to-br from-amber-500/4 to-yellow-500/4 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
     <div className="relative z-10 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-3">
-        <div className="p-2 bg-amber-500/10 rounded-lg border border-amber-500/20 text-amber-400 shrink-0">
+        <div className="p-2 bg-neutral-950 rounded-lg border border-neutral-800 text-amber-400 group-hover:text-amber-300 group-hover:border-amber-500/20 transition-all duration-300 shrink-0">
           {icon}
         </div>
         <h3 className="text-lg font-bold tracking-tight text-slate-100 font-serif leading-tight">{title}</h3>
@@ -134,7 +134,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
   const spiritProgression = lastClosedWizard ? WIZARD_PROGRESSION_MAP[lastClosedWizard] : null;
   const showWhatNext = !!(spiritProgression && spiritProgression.moduleKey === 'spirit');
   return (
-    <div className="relative min-h-[100dvh]">
+    <div className="relative min-h-[100dvh] bg-neutral-950">
       {/* Background — sacred geometry threshold */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
         <SacredGeometryBackground />
@@ -168,12 +168,12 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           transition={hoverTransition}
         >
           <motion.div
-            className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700 rounded-full"
+            className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-amber-500 via-amber-600 to-amber-800 rounded-full"
             initial={reduceMotion ? false : { scaleY: 0, originY: 0 }}
             animate={{ scaleY: 1 }}
             transition={{ ...hoverTransition, delay: reduceMotion ? 0 : 0.1 }}
           />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-amber-300 tracking-tight pl-4">Spirit Tools.</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-light font-serif text-amber-500 tracking-tight pl-4">Spirit Tools.</h1>
           <p className="text-sm sm:text-base text-slate-300 mt-2 pl-4 max-w-2xl leading-relaxed">Contemplative practices for deepening meditation, concentration, and spiritual insight.</p>
         </motion.header>
 
@@ -299,7 +299,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                       <motion.div
                         key={session.id}
                         variants={cardVariants}
-                        className="bg-slate-900/50 border border-amber-500/20 rounded-lg p-4 flex justify-between items-start hover:border-amber-400/40 transition-colors duration-200"
+                        className="bg-neutral-900/50 border border-amber-500/20 rounded-lg p-4 flex justify-between items-start hover:border-amber-400/40 transition-colors duration-200"
                       >
                         <div className="flex-grow">
                           <div className="text-sm font-semibold text-slate-200">
