@@ -465,6 +465,13 @@ export interface IFSSession {
   aiIndications?: string[];
   linkedInsightId?: string;
   identifiedParts?: Array<{ name: string; role?: string }>;
+  selfEnergyBaseline?: number; // 1–5 at session start
+  postSessionCheck?: {
+    affect: number; // 1–5: much worse → much better
+    partWord: string;
+    willingness: 'yes' | 'maybe' | 'no';
+    adverseFlag?: boolean; // true if affect <= 2
+  };
 }
 
 export interface AqalReportData {
