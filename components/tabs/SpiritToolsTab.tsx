@@ -75,7 +75,7 @@ const SpiritToolCard = ({
       <button
         type="button"
         onClick={onStart}
-        className="bg-amber-950/80 border border-amber-500/40 text-amber-300 hover:bg-amber-900/80 hover:border-amber-400/60 hover:text-amber-200 px-4 py-2 rounded-lg font-medium transition-all duration-200 text-xs self-start flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+        className="bg-neutral-900/90 border border-amber-400/30 text-amber-200 hover:bg-neutral-800/90 hover:border-amber-400/50 hover:text-amber-100 px-4 py-2 rounded-lg font-medium transition-all duration-200 text-xs self-start flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
       >
         <span>{cta}</span>
         <AOSArrowIcon size={12} className="group-hover/btn:translate-x-0.5 transition-transform" />
@@ -320,7 +320,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                         <button
                           type="button"
                           onClick={() => setActiveWizard('big-mind')}
-                          className="text-amber-400 hover:text-amber-300 text-sm font-medium ml-4 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 rounded"
+                          className="text-amber-200 hover:text-amber-100 text-sm font-medium ml-4 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60 rounded"
                         >
                           Review
                         </button>
