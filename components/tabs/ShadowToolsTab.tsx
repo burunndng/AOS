@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { ThreeTwoOneSession, IFSSession, IFSPart, MemoryReconsolidationDraft, MemoryReconsolidationSession, ShadowSessionResult, RelationalBlueprintDraft, AttachmentAssessmentSession, Practice } from '../../types.ts';
 import { AttachmentStyle } from '../../data/attachmentMappings.ts';
 import AttachmentRecommendations from '../shared/AttachmentRecommendations.tsx';
@@ -73,7 +72,7 @@ const ShadowToolCard = ({ icon, title, description, onStart, hasDraft, onResume,
       <div className="flex flex-wrap gap-4 mt-auto">
         <button onClick={onStart} className="min-h-[44px] bg-neutral-950 text-neutral-200 hover:text-white px-7 rounded-xl font-mono text-xs uppercase tracking-widest transition-all duration-300 self-start border border-neutral-800 hover:border-purple-500/50 flex items-center gap-3 group/btn relative overflow-hidden">
           <span className="relative z-10">Initiate Ritual</span>
-          <ArrowRight size={14} className="relative z-10 text-purple-500 group-hover/btn:text-purple-400 transform group-hover/btn:translate-x-1 transition-transform" />
+          <AOSArrowIcon size={14} className="relative z-10 text-purple-500 group-hover/btn:text-purple-400 transform group-hover/btn:translate-x-1 transition-transform" />
           <div className="absolute inset-0 bg-purple-500/5 opacity-0 group-hover/btn:opacity-100 transition-opacity" />
         </button>
         {hasDraft && onResume && (
@@ -286,7 +285,7 @@ export default function ShadowToolsTab({
                     onClick={() => setShowAttachmentWizard(true)}
                     className="min-h-[44px] bg-transparent border border-neutral-700 hover:border-purple-500/40 text-neutral-300 hover:text-white px-8 rounded-xl font-mono text-xs uppercase tracking-[0.2em] transition-all duration-300 flex items-center justify-center gap-3 w-fit group/audit shadow-sm"
                   >
-                    Initiate Diagnostics <ArrowRight size={14} className="text-purple-500 transform group-hover/audit:translate-x-1 transition-transform" />
+                    Initiate Diagnostics <AOSArrowIcon size={14} className="text-purple-500 transform group-hover/audit:translate-x-1 transition-transform" />
                   </button>
                 )}
               </div>
@@ -387,7 +386,7 @@ export default function ShadowToolsTab({
                 <p className="text-[13px] text-neutral-500 font-light leading-relaxed group-hover:text-neutral-400 transition-colors flex-grow mb-6">{tool.desc}</p>
                 <div className="flex items-center justify-between mt-auto pt-5 border-t border-neutral-900/60 group-hover:border-neutral-800 transition-colors group/link">
                   <span className="text-[10px] uppercase font-mono tracking-[0.2em] text-transparent group-hover:text-purple-400 transition-colors">Access</span>
-                  <ArrowRight size={14} className="text-neutral-700 group-hover:text-purple-400 transform group-hover/link:translate-x-1 transition-all" />
+                  <AOSArrowIcon size={14} className="text-neutral-700 group-hover:text-purple-400 transform group-hover/link:translate-x-1 transition-all" />
                 </div>
               </button>
             ))}
@@ -403,7 +402,7 @@ export default function ShadowToolsTab({
             className="group min-h-[44px] flex items-center justify-center gap-3 px-8 py-4 rounded-full border border-neutral-800 bg-neutral-950/50 hover:bg-neutral-900 hover:border-purple-900/60 transition-all duration-500 text-xs font-mono uppercase tracking-[0.2em] text-neutral-500 hover:text-neutral-300"
           >
             <span>{showAdvancedTools ? 'Seal Archive' : 'Open System Archive (5)'}</span>
-            {showAdvancedTools ? <ChevronUp size={14} className="group-hover:-translate-y-0.5 transition-transform" /> : <ChevronDown size={14} className="group-hover:translate-y-0.5 transition-transform" />}
+            {showAdvancedTools ? <AOSArrowIcon size={14} className="-rotate-90 group-hover:-translate-y-0.5 transition-transform" /> : <AOSArrowIcon size={14} className="rotate-90 group-hover:translate-y-0.5 transition-transform" />}
           </button>
 
           {showAdvancedTools && (
