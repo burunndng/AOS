@@ -33,10 +33,10 @@ export const flexColCenter = 'flex flex-col items-center justify-center';
  */
 export const getModuleClasses = (module: 'mind' | 'shadow' | 'body' | 'spirit') => {
   const colorMap = {
-    mind: 'text-amber-500 bg-amber-950/30 border-amber-500/30 hover:border-amber-400/50 hover:shadow-[0_0_24px_rgba(245,158,11,0.2)]',
+    mind: 'text-blue-400 bg-blue-950/30 border-blue-500/30 hover:border-blue-400/50 hover:shadow-[0_0_24px_rgba(59,130,246,0.2)]',
     shadow: 'text-purple-500 bg-purple-950/30 border-purple-500/30 hover:border-purple-400/50 hover:shadow-[0_0_24px_rgba(192,132,252,0.2)]',
     body: 'text-emerald-500 bg-emerald-950/30 border-emerald-500/30 hover:border-emerald-400/50 hover:shadow-[0_0_24px_rgba(16,185,129,0.2)]',
-    spirit: 'text-teal-400 bg-teal-950/30 border-teal-500/30 hover:border-teal-400/50 hover:shadow-[0_0_24px_rgba(45,212,191,0.2)]',
+    spirit: 'text-amber-400 bg-amber-950/30 border-amber-500/30 hover:border-amber-400/50 hover:shadow-[0_0_24px_rgba(245,158,11,0.2)]',
   };
   return colorMap[module];
 };

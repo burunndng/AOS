@@ -152,7 +152,7 @@ export interface Module {
   id: ModuleId;
   label: string;
   description: string;
-  color: 'teal' | 'purple' | 'emerald' | 'amber';
+  color: 'blue' | 'purple' | 'emerald' | 'amber';
   count: number;
   tools: Tool[];
 }
@@ -1199,7 +1199,7 @@ export const modules: Module[] = [
     id: 'mind',
     label: 'Mind Tools',
     description: 'Cognitive development, emotional patterns, and meaning-making',
-    color: 'teal',
+    color: 'blue',
     count: mindTools.length,
     tools: mindTools
   },
@@ -1234,13 +1234,13 @@ export const modules: Module[] = [
 // ============================================================================
 
 export const colorMap = {
-  teal: {
-    bg: 'bg-teal-500/10',
-    border: 'border-teal-500/30',
-    borderActive: 'border-teal-500/60',
-    text: 'text-teal-300',
-    textHover: 'text-teal-400',
-    ctaButton: 'bg-teal-600 hover:bg-teal-700'
+  blue: {
+    bg: 'bg-blue-500/10',
+    border: 'border-blue-500/30',
+    borderActive: 'border-blue-500/60',
+    text: 'text-blue-300',
+    textHover: 'text-blue-400',
+    ctaButton: 'bg-blue-600 hover:bg-blue-700'
   },
   purple: {
     bg: 'bg-purple-500/10',
