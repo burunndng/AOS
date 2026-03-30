@@ -69,9 +69,9 @@ const SpiritToolCard = ({
         <div className="p-2 bg-neutral-950 rounded-lg border border-neutral-800 text-amber-400 group-hover:text-amber-300 group-hover:border-amber-400/14 transition-all duration-300 shrink-0">
           {icon}
         </div>
-        <h3 className="text-lg font-bold tracking-tight text-slate-100 font-serif leading-tight">{title}</h3>
+        <h3 className="text-xl sm:text-2xl font-normal tracking-tight text-slate-100 font-serif leading-tight">{title}</h3>
       </div>
-      <p className="text-sm text-slate-300 mb-5 flex-grow leading-relaxed">{description}</p>
+      <p className="text-sm sm:text-base text-slate-300 mb-5 flex-grow leading-relaxed font-light">{description}</p>
       <button
         type="button"
         onClick={onStart}
