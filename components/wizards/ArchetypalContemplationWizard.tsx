@@ -831,7 +831,7 @@ export default function ArchetypalContemplationWizard({
   // ── Layout ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="fixed inset-0 z-50 min-h-screen bg-gradient-to-b from-stone-950 via-stone-950 to-stone-900 backdrop-blur-md flex">
+    <div className="fixed inset-0 z-50 h-[100dvh] bg-gradient-to-b from-stone-950 via-stone-950 to-stone-900 backdrop-blur-md flex">
       {/* Ambient glow — primary teal depth */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-teal-600/5 blur-3xl rounded-full pointer-events-none opacity-70" />
       {/* Secondary glow — warm stone undertone */}
@@ -866,7 +866,7 @@ export default function ArchetypalContemplationWizard({
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0 relative z-10">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 relative z-10">
         <div className="flex justify-end p-4 border-b border-stone-800/30">
           <button
             onClick={handleExit}
