@@ -41,7 +41,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
     return () => container.removeEventListener('click', handleFirstClick);
   }, []);
 
-  // Manual pause/resume via bottom bar
+  // Manual pause/resume
   const toggleAudio = () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -49,8 +49,9 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
       audio.pause();
       setIsPlaying(false);
     } else {
-      audio.play().catch(() => {});
-      setIsPlaying(true);
+      audio.volume = 0.1;
+      hasPlayedRef.current = true;
+      audio.play().then(() => setIsPlaying(true)).catch(() => {});
     }
   };
 
@@ -223,14 +224,24 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
         <source src="/ambient.mp3" type="audio/mpeg" />
       </audio>
 
-      {/* Pause/resume bar — only visible once audio has started */}
-      {isPlaying !== false && hasPlayedRef.current && (
+      {/* Ambient audio control */}
+      {isPlaying ? (
         <button
           onClick={toggleAudio}
-          className={`fixed bottom-0 left-0 right-0 h-1 transition-colors cursor-pointer z-40 ${isPlaying ? 'bg-accent/50' : 'bg-transparent hover:bg-white/10'}`}
-          title={isPlaying ? "Click to pause" : "Click to resume"}
-          aria-label={isPlaying ? "Pause audio" : "Resume audio"}
+          className="fixed bottom-0 left-0 right-0 h-1 bg-accent/50 cursor-pointer z-40 hover:bg-accent/70 transition-colors"
+          title="Click to pause"
+          aria-label="Pause audio"
         />
+      ) : (
+        <button
+          onClick={toggleAudio}
+          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-900/70 border border-neutral-800 text-neutral-500 hover:text-neutral-300 transition-colors text-[10px] font-mono uppercase tracking-widest"
+          title="Play ambient audio"
+          aria-label="Play ambient audio"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-neutral-600" />
+          ambient
+        </button>
       )}
     </div>
   );
