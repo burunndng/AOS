@@ -73,25 +73,27 @@ function CardReveal({ card }: { card: MajorArcanaCard }) {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="relative w-56 h-80" style={{ perspective: '1000px' }}>
+      <div className="relative w-44 h-64 sm:w-56 sm:h-80" style={{ perspective: '1000px' }}>
         <div
           className="absolute inset-0 transition-transform duration-700"
           style={{
             transformStyle: 'preserve-3d',
+            WebkitTransformStyle: 'preserve-3d',
             transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+            WebkitTransform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
           }}
         >
           {/* Card back */}
           <div
             className="absolute inset-0 rounded-xl border-2 border-teal-500/40 bg-stone-800 flex items-center justify-center"
-            style={{ backfaceVisibility: 'hidden' }}
+            style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
           >
             <div className="w-16 h-16 border-2 border-teal-500/30 rounded-full" />
           </div>
           {/* Card front */}
           <div
             className="absolute inset-0 rounded-xl border-2 border-teal-500/40 bg-stone-900 overflow-hidden flex flex-col items-center justify-center"
-            style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+            style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)', WebkitTransform: 'rotateY(180deg)' }}
           >
             {!imgError ? (
               <img
@@ -99,7 +101,7 @@ function CardReveal({ card }: { card: MajorArcanaCard }) {
                 alt={card.name}
                 className="w-full h-full object-cover"
                 onError={() => setImgError(true)}
-              />
+                    />
             ) : (
               <CardPlaceholder card={card} />
             )}
@@ -119,7 +121,7 @@ function GazeImage({ card }: { card: MajorArcanaCard }) {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <div className="w-56 h-80 rounded-xl border-2 border-teal-500/40 bg-stone-900 overflow-hidden flex items-center justify-center">
+    <div className="w-44 h-64 sm:w-56 sm:h-80 rounded-xl border-2 border-teal-500/40 bg-stone-900 overflow-hidden flex items-center justify-center">
       {!imgError ? (
         <img
           src={card.imageFile}
