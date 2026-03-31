@@ -293,25 +293,74 @@ function IntegralMandala() {
                     fill="transparent"
                     style={{ pointerEvents: 'all' }}
                   />
-                  {/* Visible node */}
-                  <circle
-                    cx={pos.x}
-                    cy={pos.y}
-                    r={r}
-                    fill={isSelected ? data.color : data.colorDark}
-                    stroke={data.color}
-                    strokeWidth={isSelected ? 2 : 1}
+                  {/* Sphere node */}
+                  <g
+                    transform={`translate(${pos.x}, ${pos.y}) scale(${r / 9})`}
                     filter={isSelected ? `url(#glow-${mod})` : undefined}
-                    style={{ transition: 'all 0.3s ease', pointerEvents: 'none' }}
-                  />
+                    style={{ pointerEvents: 'none' }}
+                  >
+                    {/* Sphere fill background */}
+                    <circle
+                      cx={0} cy={0} r={9}
+                      fill={isSelected ? data.color : data.colorDark}
+                      opacity={isSelected ? 0.95 : 0.85}
+                    />
+                    {/* Outer boundary */}
+                    <circle
+                      cx={0} cy={0} r={9}
+                      fill="none"
+                      stroke={data.color}
+                      strokeWidth={isSelected ? 1.8 : 1.2}
+                      opacity="1"
+                    />
+                    {/* Tilted meridian */}
+                    <path
+                      d="M 3.07 -8.46 C 5 -3.5 5 1.5 -3.07 8.46"
+                      fill="none"
+                      stroke={isSelected ? '#030304' : data.color}
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      opacity="0.85"
+                    />
+                    <path
+                      d="M -3.07 8.46 C -5 3.5 -5 -1.5 3.07 -8.46"
+                      fill="none"
+                      stroke={isSelected ? '#030304' : data.color}
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      opacity="0.85"
+                    />
+                    {/* Equator */}
+                    <line
+                      x1="-9" y1="0" x2="9" y2="0"
+                      stroke={isSelected ? '#030304' : data.color}
+                      strokeWidth="0.8"
+                      opacity="0.65"
+                    />
+                    {/* Lower latitude arc */}
+                    <path
+                      d="M -7.5 3 Q 0 6.5 7.5 3"
+                      fill="none"
+                      stroke={isSelected ? '#030304' : data.color}
+                      strokeWidth="0.4"
+                      opacity="0.35"
+                    />
+                    {/* Center dot */}
+                    <circle
+                      cx={0} cy={0} r={0.9}
+                      fill={isSelected ? '#030304' : data.color}
+                      opacity="0.9"
+                    />
+                  </g>
+                  {/* Letter label */}
                   <text
                     x={pos.x}
                     y={pos.y + 1}
                     textAnchor="middle"
                     dominantBaseline="middle"
                     fill={isSelected ? '#030304' : data.color}
-                    fontSize="11"
-                    fontWeight="600"
+                    fontSize="9"
+                    fontWeight="700"
                     style={{ pointerEvents: 'none' }}
                   >
                     {mod[0]}
