@@ -662,25 +662,17 @@ export async function getPersonalizedHowTo(practice: Practice, userAnswer: strin
 export async function generatePracticeScript(userPrompt: string): Promise<{ title: string, script: string }> {
   const fallback = {
     title: 'Guided Practice',
-    script: 'We are unable to generate a script at this moment. Please try again or create your own practice.'
+    script: 'OPENING (2 min)\n1. Find a comfortable position, seated or lying down.\n2. Close your eyes and take three slow breaths.\n\nCORE PRACTICE (6 min)\n1. Bring attention to the natural rhythm of your breath (1 minute).\n2. Notice any tension and release it with each exhale (2 minutes).\n3. Rest in open awareness (3 minutes).\n\nCLOSING (2 min)\n1. Gently deepen the breath and return movement to the hands and feet.\n2. Open your eyes slowly before returning to activity.'
   };
 
   const { data } = await ErrorHandler.wrapAsync(
     async () => {
-      const prompt = `Generate a guided practice script based on this user request: "${userPrompt}".
-    The output should be a JSON object with two keys: "title" (a creative and fitting title for the practice) and "script" (the full text of the guided meditation script, around 300-500 words).
-    The script should be gentle, guiding, and paced appropriately for a spoken meditation. Include pauses where appropriate, indicated by "(...)"
+      const systemPrompt = `You are generating a structured practice guide — instruction-style, not narration. Write direct commands the practitioner follows themselves. No "you may want to..." or narrator voice. Use timing cues like "(30 seconds)" or "(2 minutes)" inline within steps. Structure the script with exactly three phases: OPENING, CORE PRACTICE, and CLOSING. Each phase has a header line like "OPENING (2 min)" followed by numbered instructions.`;
 
-    Example output format:
-    {
-      "title": "Finding Your Calm Center",
-      "script": "Begin by finding a comfortable position. (...) Gently close your eyes. (...)"
-    }
-
-    Return ONLY the JSON object.`;
+      const prompt = `${systemPrompt}\n\nUser request: ${userPrompt}\n\nReturn ONLY a JSON object: {"title": "...", "script": "OPENING (X min)\\n1. ...\\n2. ...\\n\\nCORE PRACTICE (X min)\\n1. ...\\n\\nCLOSING (X min)\\n1. ..."}`;
 
       // Use Grok 4.1 via OpenRouter
-      const responseText = await callOpenRouterGrokPrimary(prompt, 3000);
+      const responseText = await callOpenRouterGrokPrimary(prompt, 2000);
       const parsed = safeJsonParse(responseText, null, 'generatePracticeScript');
 
       if (!parsed || typeof parsed !== 'object' || !parsed.title || !parsed.script) {
