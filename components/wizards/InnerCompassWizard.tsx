@@ -103,8 +103,9 @@ export default function InnerCompassWizard({ onClose, userId }: InnerCompassWiza
     setLoading(true);
     setError(null);
     try {
-      const selectedPerspectives = draft.perspectiveIds.length > 0
-        ? PERSPECTIVES.filter(p => draft.perspectiveIds.includes(p.id)).slice(0, perspCount)
+      const perspectiveIds = draft.perspectiveIds ?? [];
+      const selectedPerspectives = perspectiveIds.length > 0
+        ? PERSPECTIVES.filter(p => perspectiveIds.includes(p.id)).slice(0, perspCount)
         : pickRandom(PERSPECTIVES, perspCount);
 
       const perspIds = selectedPerspectives.map(p => p.id);
