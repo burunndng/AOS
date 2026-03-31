@@ -523,12 +523,12 @@ export default function GuidedPracticeGenerator({ isOpen, onClose, onLogPractice
                         onClick={() => { setSelectedModule(key); setPrompt(''); setSelectedPreset(null); }}
                         className={`flex flex-col items-center gap-1.5 p-3 rounded-lg border transition-all ${
                           isSelected
-                            ? `${config.border} ${config.bg} ${config.accent}`
-                            : 'border-white/10 bg-white/5 text-white/50 hover:border-white/20 hover:text-white/70'
+                            ? `${config.border} ${config.bg}`
+                            : 'border-white/10 bg-white/5 hover:border-white/25'
                         }`}
                       >
-                        <Icon size={22} color="currentColor" />
-                        <span className="text-xs font-medium tracking-wide">{config.label}</span>
+                        <Icon size={22} color={isSelected ? 'oklch(0.78 0.12 75deg)' : 'oklch(0.65 0.09 75deg)'} />
+                        <span className={`text-xs font-medium tracking-wide ${isSelected ? config.accent : 'text-white/75'}`}>{config.label}</span>
                       </button>
                     );
                   })}
