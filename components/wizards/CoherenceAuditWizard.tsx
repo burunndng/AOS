@@ -256,7 +256,7 @@ export default function CoherenceAuditWizard({
 
   return (
     <div className="fixed inset-0 bg-stone-950/90 backdrop-blur-md flex items-center justify-center p-4 md:p-6 z-50 animate-in fade-in duration-300">
-      <div className="bg-stone-950 rounded-2xl border border-stone-800 w-full max-w-2xl h-[85vh] flex flex-col shadow-2xl relative overflow-hidden">
+      <div className="bg-stone-950 rounded-2xl border border-stone-800 w-full max-w-2xl h-[85dvh] flex flex-col shadow-2xl relative overflow-hidden">
 
         {/* Subtle ambient glow top/left */}
         <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-amber-600/10 rounded-full blur-[100px] pointer-events-none" />

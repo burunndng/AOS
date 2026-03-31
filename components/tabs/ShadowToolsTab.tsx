@@ -183,7 +183,7 @@ export default function ShadowToolsTab({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
               { slot: 'Entry',     time: '~15 min', title: 'Shadow Journaling', wizardId: 'shadow-journaling', icon: <EngramArchiveIcon size={24} /> },
-              { slot: 'Practice', time: '~20 min', title: '3-2-1 Shadow',       wizardId: 'three-two-one',     icon: <UmbraFragmentIcon size={24} /> },
+              { slot: 'Practice', time: '~20 min', title: '3-2-1 Shadow',       wizardId: '321',               icon: <UmbraFragmentIcon size={24} /> },
               { slot: 'Deep Work',time: '~45 min', title: 'IFS',                wizardId: 'ifs',               icon: <WorldEngineIcon size={24} /> },
             ].map(item => (
               <button
@@ -266,7 +266,7 @@ export default function ShadowToolsTab({
             RELATIONAL DIAGNOSTICS & ATTACHMENT
         ═══════════════════════════════════════════════════════ */}
         <section className="mt-16 sm:mt-24">
-          <div className="relative overflow-hidden group p-8 sm:p-12 lg:p-16 bg-neutral-900/40 border border-neutral-800/80 rounded-3xl transition-all duration-700 hover:border-purple-500/20">
+          <div className="relative overflow-hidden group p-8 sm:p-12 lg:p-16 bg-neutral-900/40 border border-neutral-800/80 rounded-3xl transition-all duration-700 hover:border-purple-500/20 cursor-pointer" onClick={() => setShowAttachmentWizard(true)}>
             {/* Extremely subtle glass-morphism effect */}
             <div className="absolute inset-0 bg-gradient-to-br from-neutral-800/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000 blur-2xl pointer-events-none" />
 
