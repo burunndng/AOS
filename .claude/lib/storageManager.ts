@@ -36,6 +36,7 @@ const HISTORY_KEYS = [
   STORAGE_KEYS.INTEGRAL_BODY_PLAN_HISTORY,
   STORAGE_KEYS.PRACTICE_DESIGNER_HISTORY, // Cap practice designer history
   STORAGE_KEYS.INTEGRATED_INSIGHTS, // Cap unbounded insights array
+  STORAGE_KEYS.SOMATIC_BODY_MAP_HISTORY, // Cap somatic cartography check-in history
 ] as const;
 
 /**
