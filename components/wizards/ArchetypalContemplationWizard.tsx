@@ -237,7 +237,7 @@ function GatewayScreen({
             }}
           >
             <img
-              src="/tarot-gateway-star.png"
+              src="/tarot-gateway-star.avif"
               alt="The Star"
               className="w-full h-full object-cover rounded-xl"
               style={{
@@ -268,7 +268,7 @@ function GatewayScreen({
             }}
           >
             <img
-              src="/tarot-gateway-magus.png"
+              src="/tarot-gateway-magus.avif"
               alt="The Magus"
               className="w-full h-full object-cover rounded-xl"
               style={{
