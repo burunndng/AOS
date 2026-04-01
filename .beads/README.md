@@ -9,7 +9,7 @@ Beads is issue tracking that lives in your repo, making it perfect for AI coding
 **Learn more:** [github.com/steveyegge/beads](https://github.com/steveyegge/beads)
 
 ## Quick Start
-
+ 
 ### Essential Commands
 
 ```bash
