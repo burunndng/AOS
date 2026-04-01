@@ -88,9 +88,9 @@ The voice is that of a knowledgeable guide — unhurried, intelligent, never cli
 
 Module accent system (always OKLCH, always `--module-accent` / `--module-glow`):
 - Shadow: purple `oklch(0.58 0.18 290deg)` — depth, transformation
-- Mind: amber/gold `oklch(0.72 0.16 75deg)` — clarity, discernment
+- Mind: blue `oklch(0.62 0.16 240deg)` — clarity, discernment
 - Body: emerald `oklch(0.72 0.17 160deg)` — vitality, groundedness
-- Spirit: teal `oklch(0.70 0.14 185deg)` — luminosity, transcendence
+- Spirit: golden-bronze `oklch(0.72 0.10 65deg)` — luminosity, transcendence (amber-400 hue, reduced chroma for bronze not orange)
 
 Typography: **Geist Mono** (headings, monospace precision) + **Geist Sans / Inter** (body). Accent colors appear sparingly — 1–3 times per screen, never scattered.
 

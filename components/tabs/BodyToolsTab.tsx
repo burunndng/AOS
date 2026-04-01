@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../../types.ts';
 import { formatIntegralBodyPlanAsText, formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
@@ -60,7 +59,7 @@ const BodyToolCard = ({ icon, title, description, onStart }: { icon: React.React
         className="group/btn min-h-[44px] bg-neutral-950 text-neutral-200 hover:text-white px-7 rounded-xl font-mono text-xs uppercase tracking-widest transition-all duration-[280ms] self-start border border-neutral-800 hover:border-emerald-500/50 focus-visible:outline-none focus-visible:border-emerald-500/70 focus-visible:shadow-[0_0_0_2px_rgba(16,185,129,0.3)] flex items-center gap-3 relative overflow-hidden"
       >
         <span className="relative z-10">Begin Practice</span>
-        <ArrowRight size={14} className="relative z-10 text-emerald-500 group-hover/btn:text-emerald-400 transform group-hover/btn:translate-x-1 transition-transform" />
+        <AOSArrowIcon size={14} className="relative z-10 text-emerald-500 group-hover/btn:text-emerald-400 transform group-hover/btn:translate-x-1 transition-transform" />
         <div className="absolute inset-0 bg-emerald-500/5 opacity-0 group-hover/btn:opacity-100 transition-opacity" />
       </button>
     </div>
@@ -235,6 +234,12 @@ export default function BodyToolsTab({
               onStart={() => setActiveWizard('interoception')}
             />
             <BodyToolCard
+              icon={<EngramArchiveIcon size={28} />}
+              title="Somatic Cartography"
+              description="Map recurring tensions across 28 body zones. Daily check-ins build a personal heat map revealing your somatic patterns over time."
+              onStart={() => setActiveWizard('somatic-cartography')}
+            />
+            <BodyToolCard
               icon={<AOSClockIcon size={28} />}
               title="Chronobiology Protocol"
               description="Map your biological rhythms over 3–5 days, identify peak energy windows, and redesign your weekly schedule for optimal alignment."
@@ -344,7 +349,7 @@ function PlanReportCard({
             <span>{plan.dailyTargets.proteinGrams}g protein</span>
           </div>
         </div>
-        {isExpanded ? <ChevronUp size={18} className="text-emerald-400 mt-1 shrink-0" /> : <ChevronDown size={18} className="text-neutral-600 mt-1 shrink-0" />}
+        {isExpanded ? <AOSArrowIcon size={18} className="-rotate-90 text-emerald-400 mt-1 shrink-0" /> : <AOSArrowIcon size={18} className="rotate-90 text-neutral-600 mt-1 shrink-0" />}
       </button>
 
       {isExpanded && (
@@ -452,7 +457,7 @@ function WorkoutReportCard({
             <span>{program.workouts.length} workout{program.workouts.length > 1 ? 's' : ''}</span>
           </div>
         </div>
-        {isExpanded ? <ChevronUp size={18} className="text-teal-400 mt-1 shrink-0" /> : <ChevronDown size={18} className="text-neutral-600 mt-1 shrink-0" />}
+        {isExpanded ? <AOSArrowIcon size={18} className="-rotate-90 text-teal-400 mt-1 shrink-0" /> : <AOSArrowIcon size={18} className="rotate-90 text-neutral-600 mt-1 shrink-0" />}
       </button>
 
       {isExpanded && (

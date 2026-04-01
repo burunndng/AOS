@@ -156,6 +156,13 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [unburdenReady, setUnburdenReady] = useState(false); // Readiness gate before ritual
   const [voiceIOError, setVoiceIOError] = useState<string | null>(null);
   const [voiceMode, setVoiceMode] = useState<'text' | 'voice'>('text');
+  // Self-energy baseline (intro screen)
+  const [selfEnergyScore, setSelfEnergyScore] = useState<number | null>(null);
+  // Post-session check
+  const [showPostSessionCheck, setShowPostSessionCheck] = useState(false);
+  const [postAffect, setPostAffect] = useState<number | null>(null);
+  const [postPartWord, setPostPartWord] = useState('');
+  const [postWillingness, setPostWillingness] = useState<'yes' | 'maybe' | 'no' | null>(null);
 
   useEffect(() => {
     if (!hasStartedSession && userId) {
@@ -491,10 +498,22 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     await handleSaveAndClose(finalSession);
   };
 
-  const handleFinish = async () => {
+  const handleFinish = () => {
     if (!session) return;
+    setShowPostSessionCheck(true);
+  };
+
+  const submitPostSessionCheck = async () => {
+    if (!session || postAffect === null || !postWillingness) return;
+    const check = {
+      affect: postAffect,
+      partWord: postPartWord.trim(),
+      willingness: postWillingness,
+      adverseFlag: postAffect <= 2,
+    };
+    const finalSession = { ...session, postSessionCheck: check };
     setIsClosing(true);
-    await handleSaveAndClose(session);
+    await handleSaveAndClose(finalSession);
   };
 
   const getPartInfo = async () => {
@@ -574,6 +593,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       },
       'CLOSING': {
         text: 'Take three slow breaths. Feel your feet on the floor. You are Self — not any part. What do you want to carry forward from today?',
+        textarea: true,
       },
     };
 
@@ -595,12 +615,16 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <p className="text-xs sm:text-sm text-stone-300 mb-3 leading-relaxed">{content.text}</p>
         {content.textarea && (
           <textarea
-            value={somaticNote}
+            value={currentPhase === 'CLOSING' ? (session?.integrationNote || '') : somaticNote}
             onChange={(e) => {
-              setSomaticNote(e.target.value);
-              setSession(prev => prev ? { ...prev, integrationNote: e.target.value } : prev);
+              if (currentPhase === 'CLOSING') {
+                setSession(prev => prev ? { ...prev, integrationNote: e.target.value } : prev);
+              } else {
+                setSomaticNote(e.target.value);
+                setSession(prev => prev ? { ...prev, integrationNote: e.target.value } : prev);
+              }
             }}
-            placeholder="Where in your body do you feel it?"
+            placeholder={currentPhase === 'CLOSING' ? "What do you want to carry forward from today?" : "Where in your body do you feel it?"}
             rows={2}
             className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 py-2 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-purple-500/40 resize-none transition-all"
           />
@@ -628,7 +652,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <div className="bg-rose-950/20 border border-rose-800/30 rounded-2xl p-4 mx-3 mb-3">
           <h3 className="text-xs sm:text-sm font-serif font-semibold text-rose-300 mb-2">✦ Before the Unburdening</h3>
           <p className="text-xs text-rose-200/60 mb-3 leading-relaxed">
-            Unburdening works best when the part has been fully heard and the protective part has given permission. Has the part signalled it\'s ready to release what it\'s been carrying?
+            Before proceeding: has the protective part given clear, explicit permission to go deeper? Has the exile felt genuinely heard — not just acknowledged? Rushing past a protector's hesitation can close things down. Only proceed when there is genuine openness, not just willingness to try.
           </p>
           <div className="flex gap-2">
             <button
@@ -713,6 +737,85 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         >
           Perform the Unburdening
         </button>
+      </div>
+    );
+  };
+
+  const renderPostSessionCheck = () => {
+    const affectLabels = ['Much worse', 'Worse', 'Same', 'Better', 'Much better'];
+    const canSubmit = postAffect !== null && postWillingness !== null;
+    return (
+      <div className="fixed inset-0 z-[60] bg-stone-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="max-w-sm w-full space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="text-center">
+            <MerkabaIcon size={40} className="mx-auto text-purple-400/60 mb-3" />
+            <h2 className="font-serif text-xl text-stone-100">Before you go</h2>
+            <p className="text-xs text-stone-500 mt-1">Three quick questions</p>
+          </div>
+
+          {/* Q1: Affect */}
+          <div className="bg-stone-900/60 border border-stone-800/50 rounded-2xl p-4">
+            <p className="text-sm text-stone-300 mb-3">How do you feel right now compared to when you started?</p>
+            <div className="flex gap-1.5">
+              {affectLabels.map((label, i) => (
+                <button
+                  key={i}
+                  onClick={() => setPostAffect(i + 1)}
+                  className={`flex-1 py-2 rounded-xl text-[10px] font-medium transition-all text-center leading-tight ${
+                    postAffect === i + 1
+                      ? 'bg-purple-700 border border-purple-500/60 text-white'
+                      : 'bg-stone-800/60 border border-stone-700/40 text-stone-400 hover:border-purple-700/40'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {postAffect !== null && postAffect <= 2 && (
+              <p className="text-[11px] text-amber-400/80 mt-2">If you're feeling unsettled, take a few minutes before moving on. You can return to this session anytime.</p>
+            )}
+          </div>
+
+          {/* Q2: One word */}
+          <div className="bg-stone-900/60 border border-stone-800/50 rounded-2xl p-4">
+            <p className="text-sm text-stone-300 mb-2">One word for the part you worked with today</p>
+            <input
+              type="text"
+              value={postPartWord}
+              onChange={(e) => setPostPartWord(e.target.value)}
+              placeholder="e.g. guardian, critic, young one..."
+              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40 transition-all"
+            />
+          </div>
+
+          {/* Q3: Willingness to return */}
+          <div className="bg-stone-900/60 border border-stone-800/50 rounded-2xl p-4">
+            <p className="text-sm text-stone-300 mb-3">Would you return to work with this part?</p>
+            <div className="flex gap-2">
+              {(['yes', 'maybe', 'no'] as const).map(opt => (
+                <button
+                  key={opt}
+                  onClick={() => setPostWillingness(opt)}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all capitalize ${
+                    postWillingness === opt
+                      ? 'bg-purple-700 border border-purple-500/60 text-white'
+                      : 'bg-stone-800/60 border border-stone-700/40 text-stone-400 hover:border-purple-700/40'
+                  }`}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={submitPostSessionCheck}
+            disabled={!canSubmit || isClosing}
+            className="w-full py-3 bg-gradient-to-r from-purple-700 to-purple-600 hover:from-purple-600 hover:to-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all shadow-lg shadow-purple-900/30 text-sm"
+          >
+            {isClosing ? 'Saving…' : 'Save & Close'}
+          </button>
+        </div>
       </div>
     );
   };
@@ -1042,10 +1145,44 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         </div>
       )}
 
+      {/* Self-energy baseline */}
+      <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <p className="text-sm font-serif font-semibold text-stone-300 mb-1">How settled do you feel right now?</p>
+        <p className="text-xs text-stone-600 mb-4">Parts work is easier when you're relatively present. This is just for your awareness.</p>
+        <div className="flex gap-1.5">
+          {[
+            { score: 1, label: 'Flooded' },
+            { score: 2, label: 'Unsettled' },
+            { score: 3, label: 'Neutral' },
+            { score: 4, label: 'Open' },
+            { score: 5, label: 'Settled' },
+          ].map(({ score, label }) => (
+            <button
+              key={score}
+              onClick={() => setSelfEnergyScore(score)}
+              className={`flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight ${
+                selfEnergyScore === score
+                  ? 'bg-purple-800 border border-purple-500/60 text-white'
+                  : 'bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300'
+              }`}
+            >
+              {score}<br /><span className="text-[10px]">{label}</span>
+            </button>
+          ))}
+        </div>
+        {selfEnergyScore !== null && selfEnergyScore <= 2 && (
+          <p className="text-xs text-amber-400/80 mt-3 leading-relaxed">
+            You can still begin — but consider taking a few slow breaths first. A flooded or defended state makes it harder to access Self-energy. There's no rush.
+          </p>
+        )}
+      </div>
+
       {/* CTA Button */}
       <button
         onClick={() => {
+          const baseline = selfEnergyScore ?? undefined;
           setHasStartedSession(true);
+          setSession(prev => prev ? { ...prev, selfEnergyBaseline: baseline } : prev);
           if (introOpeningInput.trim()) {
             // Queue the message to send once chat mounts
             setTimeout(() => sendText(introOpeningInput.trim()), 100);
@@ -1081,6 +1218,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   // Main session view — full-screen like DBT
   return (
     <div className="fixed inset-0 z-50 bg-stone-950 text-stone-100 flex flex-col" style={{ height: '100dvh' }}>
+      {showPostSessionCheck && renderPostSessionCheck()}
       {/* Sticky header */}
       <div className="sticky top-0 z-10 bg-stone-950/90 backdrop-blur-md border-b border-purple-500/20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">

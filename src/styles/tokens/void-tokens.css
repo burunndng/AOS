@@ -12,12 +12,12 @@
 }
 
 [data-module="mind"] {
-  --void-base:     oklch(0.08 0.01 75deg);
-  --void-base-hex: #100e08;
-  --module-accent:  oklch(0.72 0.16 75deg);
-  --module-accent-hex: #c9930f;
-  --module-glow:   oklch(0.72 0.16 75deg / 0.12);
-  --module-glow-hex: rgba(201, 147, 15, 0.12);
+  --void-base:     oklch(0.08 0.015 255deg);  /* deep blue near-black */
+  --void-base-hex: #07080f;
+  --module-accent:  oklch(0.52 0.22 255deg);  /* deep sapphire blue */
+  --module-accent-hex: #3451c7;
+  --module-glow:   oklch(0.52 0.22 255deg / 0.12);
+  --module-glow-hex: rgba(52, 81, 199, 0.12);
 }
 
 [data-module="body"] {
@@ -30,10 +30,10 @@
 }
 
 [data-module="spirit"] {
-  --void-base:     oklch(0.08 0.01 185deg);
-  --void-base-hex: #080d0e;
-  --module-accent:  oklch(0.70 0.14 185deg);
-  --module-accent-hex: #2dd4bf;
-  --module-glow:   oklch(0.70 0.14 185deg / 0.12);
-  --module-glow-hex: rgba(45, 212, 191, 0.12);
+  --void-base:     oklch(0.08 0.01 48deg);   /* warm golden near-black */
+  --void-base-hex: #0f0c07;
+  --module-accent:  oklch(0.65 0.14 50deg);  /* golden-bronze */
+  --module-accent-hex: #c9900a;
+  --module-glow:   oklch(0.65 0.14 50deg / 0.12);
+  --module-glow-hex: rgba(201, 144, 10, 0.12);
 }

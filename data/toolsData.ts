@@ -152,7 +152,7 @@ export interface Module {
   id: ModuleId;
   label: string;
   description: string;
-  color: 'teal' | 'purple' | 'emerald' | 'amber';
+  color: 'blue' | 'purple' | 'emerald' | 'amber';
   count: number;
   tools: Tool[];
 }
@@ -356,6 +356,156 @@ export const mindTools: Tool[] = [
     wizardId: 'epistemic-crucible',
     module: 'mind',
     iconName: 'Crucible'
+  },
+  {
+    id: 'bias-detective',
+    name: 'Bias Detective',
+    description: 'Deep-dive investigation into a specific cognitive bias you suspect is operating. Structured evidence gathering and behavioral audit.',
+    whenToUse: [
+      'Want to go deeper than general bias awareness',
+      'Suspect a specific bias is shaping a current situation',
+      'Seeking concrete examples of bias in your own behavior'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'bias',
+    module: 'mind',
+    iconName: 'Algorithm'
+  },
+  {
+    id: 'coherence-audit',
+    name: 'Coherence Audit',
+    description: 'Stress-test your espoused values against your actual behaviors. Surface the gap between who you say you are and how you actually operate.',
+    whenToUse: [
+      'Feeling a nagging sense of inauthenticity',
+      'Want to identify where values and actions diverge',
+      'Seeking honest reckoning with your behavioral patterns'
+    ],
+    timeEstimate: '25-40 mins',
+    depth: 'Deep Work',
+    wizardId: 'coherence-audit',
+    module: 'mind',
+    iconName: 'CelticContinuum'
+  },
+  {
+    id: 'daily-checkin',
+    name: 'Daily Check-In',
+    description: 'Structured 5-step daily integration practice. Anchor your day with somatic awareness, intention, and reflective clarity.',
+    whenToUse: [
+      'Beginning or ending your day with intention',
+      'Want a brief daily practice that builds over time',
+      'Seeking to integrate emotional and cognitive states'
+    ],
+    timeEstimate: '10-15 mins',
+    depth: 'Practice',
+    wizardId: 'daily-checkin',
+    module: 'mind',
+    iconName: 'CircadianWave'
+  },
+  {
+    id: 'defusion-lab',
+    name: 'Defusion Lab',
+    description: 'ACT-based cognitive defusion for sticky thoughts. Change your relationship to repetitive mental patterns through 3-5 minute structured sessions.',
+    whenToUse: [
+      'A thought keeps returning and feels too real',
+      'Want to create distance from a mental narrative',
+      'Practicing ACT or interested in cognitive flexibility'
+    ],
+    timeEstimate: '5-15 mins',
+    depth: 'Practice',
+    wizardId: 'defusion-lab',
+    module: 'mind',
+    iconName: 'DefusionPrism'
+  },
+  {
+    id: 'enneagram-compass',
+    name: 'Enneagram Compass',
+    description: 'Tri-centric Enneagram assessment across Gut, Heart, and Head triads. Discover your type, wing, and instinctual variants.',
+    whenToUse: [
+      'Want to understand your Enneagram type in depth',
+      'Seeking to identify core motivations and fears',
+      'Exploring instinctual drives across social, sexual, self-preservation lines'
+    ],
+    timeEstimate: '30-45 mins',
+    depth: 'Assessment',
+    wizardId: 'enneagram-compass',
+    module: 'mind',
+    iconName: 'OuroborosGate'
+  },
+  {
+    id: 'examining-core-belief',
+    name: 'Examining Core Belief',
+    description: 'Structured examination of a core belief — tracing its origins, testing its evidence, and updating its hold on your identity.',
+    whenToUse: [
+      'A belief about yourself or the world feels limiting',
+      'Want to understand where a deep assumption comes from',
+      'Seeking to loosen the grip of a long-held narrative'
+    ],
+    timeEstimate: '25-35 mins',
+    depth: 'Deep Work',
+    wizardId: 'examining-core-belief',
+    module: 'mind',
+    iconName: 'RecursionWell'
+  },
+  {
+    id: 'interpretation-lens',
+    name: 'Interpretation Lens',
+    description: 'Cognitive Bias Modification for growth-oriented interpretations. Retrain automatic meaning-making toward adaptive patterns.',
+    whenToUse: [
+      'Noticing habitual negative interpretations of ambiguous events',
+      'Want to shift automatic attribution patterns',
+      'Interested in CBM-based cognitive flexibility training'
+    ],
+    timeEstimate: '15-20 mins',
+    depth: 'Practice',
+    wizardId: 'cbm-interpretation-lens',
+    module: 'mind',
+    iconName: 'TransformativeArc'
+  },
+  {
+    id: 'life-architecture',
+    name: 'Life Architecture',
+    description: 'Redesign the structural conditions of your life — schedule, environment, relationships, and commitments — around your deepest values.',
+    whenToUse: [
+      'Feeling misaligned between daily structure and what matters most',
+      'Wanting to design your life intentionally rather than by default',
+      'In a transition and building a new life architecture'
+    ],
+    timeEstimate: '35-50 mins',
+    depth: 'Deep Work',
+    wizardId: 'life-arch',
+    module: 'mind',
+    iconName: 'WorldEngine'
+  },
+  {
+    id: 'phenomenon-mapper',
+    name: 'Phenomenon Mapper',
+    description: 'Source and map a phenomenon in your experience through AI Socratic challenge. Build a rigorous map of what is actually happening.',
+    whenToUse: [
+      'Want to understand the structure of a recurring experience',
+      'Seeking precision and clarity about something you\'re living through',
+      'Interested in phenomenological inquiry'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'phenomenon-mapper',
+    module: 'mind',
+    iconName: 'StructuralLattice'
+  },
+  {
+    id: 'reality-tunnel',
+    name: 'Reality Tunnel',
+    description: 'Explore and flex your epistemic reality tunnel. Map the beliefs and filters that shape what you perceive as real.',
+    whenToUse: [
+      'Curious about your own epistemic filters and blind spots',
+      'Want to test the flexibility of your worldview',
+      'Exploring how your belief system shapes your perception'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'reality-tunnel',
+    module: 'mind',
+    iconName: 'VesicaSacra'
   }
 ];
 
@@ -559,6 +709,66 @@ export const shadowTools: Tool[] = [
     module: 'shadow',
     iconName: 'CrystalLattice'
   },
+  {
+    id: 'mourning-field',
+    name: 'Mourning Field',
+    description: 'A grounded grief companion drawing from the Dual Process Model, meaning reconstruction, and CFT self-compassion. Holds space for loss without rushing resolution.',
+    whenToUse: [
+      'Processing grief, loss, or bereavement',
+      'Oscillating between loss-focused and restoration-focused mourning',
+      'Seeking non-pathologizing support for grief'
+    ],
+    timeEstimate: '30-60 mins',
+    depth: 'Deep Work',
+    wizardId: 'mourning-field',
+    module: 'shadow',
+    iconName: 'PsychopompLantern'
+  },
+  {
+    id: 'cultural-shadow',
+    name: 'Cultural Shadow Excavator',
+    description: 'Excavate deeply conditioned cultural scripts, lineage patterns, and collective shadow material inherited from family, religion, class, and origin.',
+    whenToUse: [
+      'Exploring cultural conditioning and inherited belief systems',
+      'Investigating lineage trauma or collective shadow',
+      'Seeking to understand how cultural identity shapes shadow material'
+    ],
+    timeEstimate: '30-45 mins',
+    depth: 'Deep Work',
+    wizardId: 'cultural-shadow',
+    module: 'shadow',
+    iconName: 'KalachakraMaw'
+  },
+  {
+    id: 'relational-blueprint',
+    name: 'Relational Blueprint',
+    description: 'Map the cast of characters in a relational pattern, trace its somatic signature, and excavate the origin wound shaping your relational blueprint.',
+    whenToUse: [
+      'The same relational dynamic keeps appearing across different relationships',
+      'Want to understand where a pattern originates — not just manage it',
+      'Seeking somatic and historical depth in relational work'
+    ],
+    timeEstimate: '35-50 mins',
+    depth: 'Deep Work',
+    wizardId: 'relational-blueprint',
+    module: 'shadow',
+    iconName: 'NeuralConvergence'
+  },
+  {
+    id: 'relational-field',
+    name: 'Relational Field Mapper',
+    description: 'Map the full relational field around a significant relationship or dynamic. Surface the systemic forces, roles, and patterns at play.',
+    whenToUse: [
+      'Wanting a systemic view of a relationship or group dynamic',
+      'Sensing invisible forces shaping a relational situation',
+      'Working with family systems or organizational dynamics'
+    ],
+    timeEstimate: '25-40 mins',
+    depth: 'Deep Work',
+    wizardId: 'relational-field',
+    module: 'shadow',
+    iconName: 'SynapseNetwork'
+  }
 ];
 
 // ============================================================================
@@ -655,6 +865,51 @@ export const bodyTools: Tool[] = [
     wizardId: 'interoception',
     module: 'body',
     iconName: 'SomaThread'
+  },
+  {
+    id: 'chronobiology',
+    name: 'Chronobiology Protocol',
+    description: 'Map your energy and focus rhythms over 5 days, identify biological performance windows, audit schedule mismatches, and redesign your week around your biology.',
+    whenToUse: [
+      'Feeling chronically fatigued or fighting your own energy patterns',
+      'Want to align your schedule with your biological rhythms',
+      'Seeking to optimize cognitive and physical performance through timing'
+    ],
+    timeEstimate: '25-35 mins',
+    depth: 'Assessment',
+    wizardId: 'chronobiology',
+    module: 'body',
+    iconName: 'CircadianWave'
+  },
+  {
+    id: 'polyvagal-trainer',
+    name: 'Polyvagal Trainer',
+    description: 'Assess your current autonomic state (dorsal/sympathetic/ventral), receive AI co-regulation, and build a ventral vagal anchor through targeted interventions.',
+    whenToUse: [
+      'Stuck in freeze, shutdown, or chronic fight-or-flight',
+      'Want to understand your autonomic nervous system patterns',
+      'Seeking to build reliable ventral vagal regulation capacity'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Practice',
+    wizardId: 'polyvagal-trainer',
+    module: 'body',
+    iconName: 'AetherBreath'
+  },
+  {
+    id: 'quantified-self',
+    name: 'Quantified Self',
+    description: 'Integral embodiment tracking and body quantification. Build a data-informed picture of your physical patterns, cycles, and performance.',
+    whenToUse: [
+      'Want to track body patterns and metrics within an integral framework',
+      'Seeking evidence-based insight into your physical rhythms',
+      'Combining self-tracking with embodied self-knowledge'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Assessment',
+    wizardId: 'quantified-self',
+    module: 'body',
+    iconName: 'SenseMandala'
   }
 ];
 
@@ -827,6 +1082,111 @@ export const spiritTools: Tool[] = [
     wizardId: '4-quadrant-catalyst',
     module: 'spirit',
     iconName: 'TransformativeArc'
+  },
+  {
+    id: 'tonglen',
+    name: 'Tonglen',
+    description: 'Tibetan compassion meditation with expanding circles. Breathe in suffering, breathe out relief — for yourself, loved ones, and all beings.',
+    whenToUse: [
+      'Want to cultivate deep compassion through formal practice',
+      'Feeling contracted around suffering — your own or others\'',
+      'Seeking a contemplative practice rooted in Tibetan Buddhism'
+    ],
+    timeEstimate: '20-35 mins',
+    depth: 'Deep Work',
+    wizardId: 'tonglen',
+    module: 'spirit',
+    iconName: 'AethonBloom'
+  },
+  {
+    id: 'generativity-map',
+    name: 'Generativity Map',
+    description: 'Erikson Stage 7 work — map your contribution, legacy, and the ways you\'re showing up for the next generation. Transform stagnation into generativity.',
+    whenToUse: [
+      'Feeling stagnant, purposeless, or disconnected from contribution',
+      'Want to understand your legacy and impact',
+      'Working through midlife questions of meaning and generativity'
+    ],
+    timeEstimate: '25-40 mins',
+    depth: 'Deep Work',
+    wizardId: 'generativity-map',
+    module: 'spirit',
+    iconName: 'EvolutionaryUnfolding'
+  },
+  {
+    id: 'inner-compass',
+    name: 'Inner Compass',
+    description: 'Fishbowl multi-perspective reflection with metaphor and breath overlay. Access inner guidance through structured contemplative inquiry.',
+    whenToUse: [
+      'Seeking inner guidance on a life question',
+      'Want to access multiple inner voices in structured dialogue',
+      'Looking for clarity through contemplative self-reflection'
+    ],
+    timeEstimate: '20-30 mins',
+    depth: 'Deep Work',
+    wizardId: 'inner-compass',
+    module: 'spirit',
+    iconName: 'InfiniteBridge'
+  },
+  {
+    id: 'integral-civic-practice',
+    name: 'Integral Civic Practice',
+    description: 'Coaching for civic engagement, contribution, and commitment. Identify your civic path and build commitments grounded in integral values.',
+    whenToUse: [
+      'Want to deepen your civic engagement from an integral perspective',
+      'Seeking clarity on how to contribute to collective transformation',
+      'Working on the intersection of inner development and outer action'
+    ],
+    timeEstimate: '25-40 mins',
+    depth: 'Practice',
+    wizardId: 'integral-civic-practice',
+    module: 'spirit',
+    iconName: 'ConsciousNode'
+  },
+  {
+    id: 'archetypal-contemplation',
+    name: 'Archetypal Contemplation',
+    description: 'Major Arcana contemplation — draw a Tarot archetype and harvest its wisdom through 1st, 2nd, and 3rd person perspectives and multi-voice resonance.',
+    whenToUse: [
+      'Want to work with archetypal energies and symbols',
+      'Seeking transpersonal insight through Major Arcana imagery',
+      'Exploring Tarot as a contemplative and developmental mirror'
+    ],
+    timeEstimate: '25-40 mins',
+    depth: 'Deep Work',
+    wizardId: 'archetypal-contemplation',
+    module: 'spirit',
+    iconName: 'Abrahadabra'
+  },
+  {
+    id: 'return-of-ritual',
+    name: 'Return of Ritual',
+    description: 'Reframe routine into metamodern ritual. Move beyond postmodern irony to reclaim the power of intentional practice and sacred structure.',
+    whenToUse: [
+      'Feeling disconnected from meaningful routine or structure',
+      'Interested in the psychological and spiritual function of ritual',
+      'Wanting to build practices with genuine depth and intention'
+    ],
+    timeEstimate: '25-40 mins',
+    depth: 'Practice',
+    wizardId: 'return-of-ritual',
+    module: 'spirit',
+    iconName: 'DharmaLotus'
+  },
+  {
+    id: 'structure-of-feeling',
+    name: 'Structure of Feeling',
+    description: 'Compare philosophical and psychological frameworks for understanding your felt experience. Generate practices from the frameworks that resonate most.',
+    whenToUse: [
+      'Want to understand your experience through multiple frameworks',
+      'Seeking a bridge between intellectual understanding and lived practice',
+      'Interested in comparing contemplative or philosophical models'
+    ],
+    timeEstimate: '30-45 mins',
+    depth: 'Deep Work',
+    wizardId: 'structure-of-feeling',
+    module: 'spirit',
+    iconName: 'ApophaticFrame'
   }
 ];
 
@@ -839,7 +1199,7 @@ export const modules: Module[] = [
     id: 'mind',
     label: 'Mind Tools',
     description: 'Cognitive development, emotional patterns, and meaning-making',
-    color: 'teal',
+    color: 'blue',
     count: mindTools.length,
     tools: mindTools
   },
@@ -874,13 +1234,13 @@ export const modules: Module[] = [
 // ============================================================================
 
 export const colorMap = {
-  teal: {
-    bg: 'bg-teal-500/10',
-    border: 'border-teal-500/30',
-    borderActive: 'border-teal-500/60',
-    text: 'text-teal-300',
-    textHover: 'text-teal-400',
-    ctaButton: 'bg-teal-600 hover:bg-teal-700'
+  blue: {
+    bg: 'bg-blue-500/10',
+    border: 'border-blue-500/30',
+    borderActive: 'border-blue-500/60',
+    text: 'text-blue-300',
+    textHover: 'text-blue-400',
+    ctaButton: 'bg-blue-600 hover:bg-blue-700'
   },
   purple: {
     bg: 'bg-purple-500/10',

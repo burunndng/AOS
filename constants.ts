@@ -76,6 +76,7 @@ export const WIZARD_INSIGHT_POLICY = {
     'Quantified Self',
     'Inner Compass',
     'Archetypal Contemplation',
+    'Somatic Cartography',
   ] as const,
 
   /**
