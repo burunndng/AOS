@@ -1,3 +1,15 @@
+## 2026-04-01 — Fix tarot images + size increase in ArchetypalContemplationWizard
+
+### Fixed
+- **`components/wizards/ArchetypalContemplationWizard.tsx`** — Tarot gateway images (Star & Magus) were corrupted/misformatted: `tarot-gateway-magus.png` was actually AVIF, `tarot-gateway-star.png` was JPEG. Converted both to proper AVIF format (229K + 468K, 90% smaller than PNG), updated `src` paths from `.png` to `.avif`. Root cause: file format mismatch when converting oversized PNGs for PWA cache limits.
+
+### Changed
+- **`public/tarot-gateway-magus.avif`** — Added optimized AVIF image (229K, was 2.4M PNG).
+- **`public/tarot-gateway-star.avif`** — Added optimized AVIF image (468K, was 7.5M PNG).
+- **`components/wizards/ArchetypalContemplationWizard.tsx`** — Increased tarot card container size 30%: width 120px→156px, height 200px→260px. Improves visibility on gateway screen.
+
+---
+
 ## 2026-03-23 — Fix Interpretation Lens wizard progress persistence
 
 ### Fixed
