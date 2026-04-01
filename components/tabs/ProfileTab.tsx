@@ -25,6 +25,7 @@ import { forumAIService } from '../../services/forumAIService';
 import { BOT_PERSONA_NAMES } from '../../services/forumAIService';
 import { useSubscription } from '../../hooks/useSubscription';
 import type { SubscriptionTierName } from '../../hooks/useSubscription';
+import RedeemCodeModal from '../modals/RedeemCodeModal';
 
 // ─── Avatar color ─────────────────────────────────────────────────────────────
 
@@ -105,6 +106,7 @@ export default function ProfileTab() {
   const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [upgrading, setUpgrading] = useState(false);
+  const [showRedeemModal, setShowRedeemModal] = useState(false);
   const [showDangerZone, setShowDangerZone] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
@@ -467,6 +469,31 @@ export default function ProfileTab() {
           </div>
         </div>
       )}
+
+      {/* Promo code redemption */}
+      {!isProOrAbove && (
+        <div className="bg-stone-900/40 border border-stone-800 rounded-xl p-4 flex items-center justify-between gap-4">
+          <p className="text-xs text-stone-500">Have a promo code?</p>
+          <button
+            onClick={() => setShowRedeemModal(true)}
+            className="px-3 py-1.5 bg-stone-800 hover:bg-stone-700 border border-stone-700 text-amber-400 text-xs font-medium rounded-lg transition-colors"
+          >
+            Redeem Code
+          </button>
+        </div>
+      )}
+      {isProOrAbove && (
+        <div className="bg-emerald-950/20 border border-emerald-800/30 rounded-xl p-4">
+          <p className="text-xs text-emerald-400 font-medium">
+            Premium active
+            {(() => {
+              const exp = (user as any)?.preferences?.subscription_expires_at;
+              return exp ? ` · expires ${new Date(exp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : '';
+            })()}
+          </p>
+        </div>
+      )}
+      <RedeemCodeModal isOpen={showRedeemModal} onClose={() => setShowRedeemModal(false)} />
 
       {/* Practice Activity */}
       {(sessionCount !== null || insightCount !== null) && (

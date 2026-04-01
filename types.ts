@@ -3480,6 +3480,21 @@ export interface UserPreferences {
 }
 
 /**
+ * Promo Code for manual access gating
+ */
+export interface PromoCode {
+  id: string;
+  code: string;
+  created_by: string;
+  redeemed_by: string | null;
+  days_valid: number;
+  expires_at: string;
+  redeemed_at: string | null;
+  status: 'active' | 'redeemed' | 'revoked';
+  created_at: string;
+}
+
+/**
  * Authentication State
  */
 export interface AuthUser {
