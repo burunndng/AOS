@@ -221,8 +221,8 @@ function GatewayScreen({
           <div
             className="absolute"
             style={{
-              width: '120px',
-              height: '200px',
+              width: '156px',
+              height: '260px',
               left: '10px',
               bottom: '0',
               transformOrigin: 'bottom center',
@@ -252,8 +252,8 @@ function GatewayScreen({
           <div
             className="absolute"
             style={{
-              width: '120px',
-              height: '200px',
+              width: '156px',
+              height: '260px',
               right: '10px',
               bottom: '0',
               transformOrigin: 'bottom center',
