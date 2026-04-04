@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   SenseMandalaIcon,
@@ -50,6 +50,7 @@ const SpiritToolCard = ({
   onStart,
   cta,
   reduceMotion,
+  time,
 }: {
   icon: React.ReactNode;
   title: string;
@@ -57,6 +58,7 @@ const SpiritToolCard = ({
   onStart: () => void;
   cta: string;
   reduceMotion?: boolean;
+  time?: string;
 }) => (
   <motion.div
     variants={cardVariants}
@@ -69,7 +71,10 @@ const SpiritToolCard = ({
         <div className="p-2 bg-neutral-950 rounded-lg border border-neutral-800 text-amber-400 group-hover:text-amber-300 group-hover:border-amber-400/14 transition-all duration-300 shrink-0">
           {icon}
         </div>
-        <h3 className="text-xl sm:text-2xl font-normal tracking-tight text-slate-100 font-serif leading-tight">{title}</h3>
+        <div>
+          <h3 className="text-xl sm:text-2xl font-normal tracking-tight text-slate-100 font-serif leading-tight">{title}</h3>
+          {time && <p className="text-[10px] font-mono text-amber-400/50 mt-0.5">{time}</p>}
+        </div>
       </div>
       <p className="text-sm sm:text-base text-slate-300 mb-5 flex-grow leading-relaxed font-light">{description}</p>
       <button
@@ -128,6 +133,7 @@ const SacredGeometryBackground = () => (
 export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: SpiritToolsTabProps) {
   const { lastClosedWizard, setLastClosedWizard } = useNavigationContext();
   const reduceMotion = useReducedMotion() ?? false;
+  const [practiceExpanded, setPracticeExpanded] = useState(false);
   const hoverScale = reduceMotion ? {} : { scale: 1.008, transition: EASE_QUICK };
   const hoverTransition = reduceMotion ? NO_MOTION : SPRING_STANDARD;
 
@@ -191,6 +197,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('meditation')}
               cta="Find Your Practice"
               reduceMotion={reduceMotion}
+              time="~20 min"
             />
             <SpiritToolCard
               icon={<AstralCompassIcon size={24} />}
@@ -199,6 +206,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('inner-compass')}
               cta="Begin Session"
               reduceMotion={reduceMotion}
+              time="~15 min"
             />
             <SpiritToolCard
               icon={<AOSBrainIcon size={24} />}
@@ -207,6 +215,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('contemplative-inquiry')}
               cta="Start Session"
               reduceMotion={reduceMotion}
+              time="~30 min"
             />
           </motion.div>
         </motion.section>
@@ -218,6 +227,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
           </div>
           <p className="text-xs text-slate-400 mb-6">Enter the territory through direct and sustained cultivation</p>
 
+          {/* Always-visible: first 3 core practices */}
           <motion.div className="grid grid-cols-1 lg:grid-cols-2 gap-5" variants={staggerContainer}>
             <SpiritToolCard
               icon={<AOSClockIcon size={24} />}
@@ -226,6 +236,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('states-training')}
               cta="Start Session"
               reduceMotion={reduceMotion}
+              time="~25 min"
             />
             <SpiritToolCard
               icon={<InfiniteBridgeIcon size={24} />}
@@ -234,6 +245,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('big-mind')}
               cta="Start Process"
               reduceMotion={reduceMotion}
+              time="~45 min"
             />
             <SpiritToolCard
               icon={<TwinPillarsIcon size={24} />}
@@ -242,48 +254,76 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('tree-of-life')}
               cta="Begin Coaching"
               reduceMotion={reduceMotion}
+              time="~40 min"
             />
-            <SpiritToolCard
-              icon={<MerkabaIcon size={24} />}
-              title="Advaita Master Coach"
-              description="Engage directly with the teachings of Advaita Vedanta through an AI transmission. Explore the nature of the Self, the dissolution of the seeker, and recognition of what you already are."
-              onStart={() => setActiveWizard('advaita')}
-              cta="Begin Inquiry"
-              reduceMotion={reduceMotion}
-            />
-            <SpiritToolCard
-              icon={<TonglenGatewayIcon size={24} />}
-              title="Tonglen"
-              description="Breathe in suffering, breathe out relief. A Tibetan compassion practice that integrates shadow work and expanding circles of care."
-              onStart={() => setActiveWizard('tonglen')}
-              cta="Begin Practice"
-              reduceMotion={reduceMotion}
-            />
-            <SpiritToolCard
-              icon={<AOSConfirmIcon size={24} />}
-              title="4-Quadrant Catalyst"
-              description="Anchor an abstract insight into the four corners of reality with micro-actions and structural edits."
-              onStart={() => setActiveWizard('4-quadrant-catalyst')}
-              cta="Open Catalyst"
-              reduceMotion={reduceMotion}
-            />
-            <SpiritToolCard
-              icon={<HermeticVesselIcon size={24} />}
-              title="The Return of Ritual"
-              description="Design sacred space after deconstruction — knowing it's constructed, letting it work anyway."
-              onStart={() => setActiveWizard('return-of-ritual')}
-              cta="Begin"
-              reduceMotion={reduceMotion}
-            />
-            <SpiritToolCard
-              icon={<NonDualEyeIcon size={24} />}
-              title="Archetypal Contemplation"
-              description="Contemplate Major Arcana imagery through the Three Faces of Spirit — a post-metaphysical meditation practice."
-              onStart={() => setActiveWizard('archetypal-contemplation')}
-              cta="Begin Practice"
-              reduceMotion={reduceMotion}
-            />
+          </motion.div>
 
+          {/* Expandable: remaining 5 practices */}
+          <div
+            id="spirit-practice-extended"
+            role="region"
+            aria-hidden={!practiceExpanded}
+            className={`transition-all duration-500 ease-in-out overflow-hidden motion-reduce:transition-none ${practiceExpanded ? 'max-h-[2000px] opacity-100 mt-5' : 'max-h-0 opacity-0'}`}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <SpiritToolCard
+                icon={<MerkabaIcon size={24} />}
+                title="Advaita Master Coach"
+                description="Engage directly with the teachings of Advaita Vedanta through an AI transmission. Explore the nature of the Self, the dissolution of the seeker, and recognition of what you already are."
+                onStart={() => setActiveWizard('advaita')}
+                cta="Begin Inquiry"
+                reduceMotion={reduceMotion}
+                time="~35 min"
+              />
+              <SpiritToolCard
+                icon={<TonglenGatewayIcon size={24} />}
+                title="Tonglen"
+                description="Breathe in suffering, breathe out relief. A Tibetan compassion practice that integrates shadow work and expanding circles of care."
+                onStart={() => setActiveWizard('tonglen')}
+                cta="Begin Practice"
+                reduceMotion={reduceMotion}
+                time="~20 min"
+              />
+              <SpiritToolCard
+                icon={<AOSConfirmIcon size={24} />}
+                title="4-Quadrant Catalyst"
+                description="Anchor an abstract insight into the four corners of reality with micro-actions and structural edits."
+                onStart={() => setActiveWizard('4-quadrant-catalyst')}
+                cta="Open Catalyst"
+                reduceMotion={reduceMotion}
+                time="~20 min"
+              />
+              <SpiritToolCard
+                icon={<HermeticVesselIcon size={24} />}
+                title="The Return of Ritual"
+                description="Design sacred space after deconstruction — knowing it's constructed, letting it work anyway."
+                onStart={() => setActiveWizard('return-of-ritual')}
+                cta="Begin"
+                reduceMotion={reduceMotion}
+                time="~25 min"
+              />
+              <SpiritToolCard
+                icon={<NonDualEyeIcon size={24} />}
+                title="Archetypal Contemplation"
+                description="Contemplate Major Arcana imagery through the Three Faces of Spirit — a post-metaphysical meditation practice."
+                onStart={() => setActiveWizard('archetypal-contemplation')}
+                cta="Begin Practice"
+                reduceMotion={reduceMotion}
+                time="~30 min"
+              />
+            </div>
+          </div>
+
+          <button
+            onClick={() => setPracticeExpanded(v => !v)}
+            aria-expanded={practiceExpanded}
+            aria-controls="spirit-practice-extended"
+            className="mt-5 text-[10px] font-mono uppercase tracking-widest text-amber-400/50 hover:text-amber-300 transition-colors motion-reduce:transition-none"
+          >
+            {practiceExpanded ? 'Show less' : 'Show 5 more practices'}
+          </button>
+
+          <div className="mt-6">
             {/* Big Mind history — spans full width */}
             <AnimatePresence>
               {historyBigMind && historyBigMind.length > 0 && (
@@ -291,7 +331,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto', transition: SPRING_STANDARD }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="col-span-1 lg:col-span-2 mt-2 pt-6 border-t border-amber-400/14 overflow-hidden"
+                  className="mt-2 pt-6 border-t border-amber-400/14 overflow-hidden"
                 >
                   <h4 className="text-lg font-semibold text-slate-100 mb-4 font-serif">Recent Sessions</h4>
                   <motion.div className="space-y-3" variants={staggerContainer} initial="hidden" animate="visible">
@@ -330,7 +370,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                 </motion.div>
               )}
             </AnimatePresence>
-          </motion.div>
+          </div>
         </motion.section>
 
         {/* ── THE MAP ── */}
@@ -348,6 +388,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('consciousness-graph')}
               cta="Explore the Graph"
               reduceMotion={reduceMotion}
+              time="~15 min"
             />
             <SpiritToolCard
               icon={<AscensionFlameIcon size={24} />}
@@ -356,6 +397,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('jhana')}
               cta="Open Jhana Guide"
               reduceMotion={reduceMotion}
+              time="~20 min"
             />
             <SpiritToolCard
               icon={<VoidEclipseIcon size={24} />}
@@ -364,6 +406,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('insight-practice-map')}
               cta="Open Ouroboros"
               reduceMotion={reduceMotion}
+              time="~10 min"
             />
           </motion.div>
         </motion.section>
@@ -383,6 +426,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('ultimate-concern')}
               cta="Begin"
               reduceMotion={reduceMotion}
+              time="~35 min"
             />
             <SpiritToolCard
               icon={<AscensionFlameIcon size={24} />}
@@ -391,6 +435,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('generativity-map')}
               cta="Begin"
               reduceMotion={reduceMotion}
+              time="~30 min"
             />
             <SpiritToolCard
               icon={<CivicCompassIcon size={24} />}
@@ -399,6 +444,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
               onStart={() => setActiveWizard('integral-civic-practice')}
               cta="Begin Practice"
               reduceMotion={reduceMotion}
+              time="~25 min"
             />
           </motion.div>
         </motion.section>
