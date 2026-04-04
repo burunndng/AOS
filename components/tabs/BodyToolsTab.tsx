@@ -19,6 +19,7 @@ import {
 import { useNavigationContext } from '../../contexts/NavigationContext.tsx';
 import { WIZARD_PROGRESSION_MAP } from '../../data/wizardProgressionMap.ts';
 import WhatNextCard from '../shared/WhatNextCard.tsx';
+import IntensityBadge, { IntensityLevel } from '../shared/IntensityBadge.tsx';
 
 interface BodyToolsTabProps {
   setActiveWizard: (wizardName: string | null, linkedInsightId?: string) => void;
@@ -42,7 +43,7 @@ interface BodyToolsTabProps {
   onUpdatePlanStatus?: (planId: string, status: 'active' | 'completed' | 'abandoned') => void;
 }
 
-const BodyToolCard = ({ icon, title, description, onStart }: { icon: React.ReactNode; title: string; description: string; onStart: () => void }) => (
+const BodyToolCard = ({ icon, title, description, onStart, time, intensity }: { icon: React.ReactNode; title: string; description: string; onStart: () => void; time?: string; intensity?: IntensityLevel }) => (
   <div className="group relative bg-neutral-900/60 border border-neutral-800 rounded-2xl p-7 sm:p-8 flex flex-col transition-all duration-[280ms] [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] hover:border-emerald-500/30 hover:bg-neutral-900/80 hover:shadow-[0_8px_32px_rgba(0,0,0,0.7),0_0_20px_rgba(16,185,129,0.05)] hover:-translate-y-1 overflow-hidden">
     {/* Emerald edge glow */}
     <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
@@ -51,7 +52,10 @@ const BodyToolCard = ({ icon, title, description, onStart }: { icon: React.React
         <div className="p-3.5 rounded-xl bg-neutral-950 border border-neutral-800 text-emerald-400 group-hover:text-emerald-300 group-hover:border-emerald-500/20 transition-all duration-[280ms] w-fit shadow-inner">
           {icon}
         </div>
-        <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-neutral-100 font-serif group-hover:text-white transition-colors">{title}</h2>
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-neutral-100 font-serif group-hover:text-white transition-colors">{title}</h2>
+          {time && intensity && <div className="mt-1.5"><IntensityBadge time={time} intensity={intensity} accentColor="oklch(0.72 0.17 160deg)" /></div>}
+        </div>
       </div>
       <p className="text-neutral-400 mb-8 flex-grow leading-relaxed font-light group-hover:text-neutral-300 transition-colors text-lg">{description}</p>
       <button
@@ -108,6 +112,7 @@ export default function BodyToolsTab({
   const { lastClosedWizard, setLastClosedWizard } = useNavigationContext();
   const [expandedPlan, setExpandedPlan] = useState<string | null>(null);
   const [expandedWorkout, setExpandedWorkout] = useState<string | null>(null);
+  const [extendedOpen, setExtendedOpen] = useState(false);
 
   const bodyProgression = lastClosedWizard ? WIZARD_PROGRESSION_MAP[lastClosedWizard] : null;
   const showWhatNext = !!(bodyProgression && bodyProgression.moduleKey === 'body');
@@ -190,68 +195,109 @@ export default function BodyToolsTab({
             <h2 className="text-sm font-mono uppercase tracking-[0.2em] text-neutral-500">Core Somatic Protocols</h2>
             <div className="flex-grow h-px bg-neutral-900"></div>
           </div>
+          {/* Always visible: first 4 foundational tools */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
             <BodyToolCard
               icon={<VesselFrameIcon size={28} />}
               title="Integral Body Architect"
               description="Synthesize a 7-day plan that balances Yang programming (training, sleep, nutrition) with Yin cultivation (Qigong, breathing, subtle body work)."
               onStart={() => setActiveWizard('integral-body-architect')}
+              time="~25 min"
+              intensity="medium"
             />
             <BodyToolCard
               icon={<SenseMandalaIcon size={28} />}
               title="Somatic Practice Generator"
               description="Generate precise, spatially-aware guided practices like Qigong or Somatic Movement using an AI trained on human movement."
               onStart={() => setActiveWizard('somatic')}
+              time="~20 min"
+              intensity="light"
             />
             <BodyToolCard
               icon={<ResonanceFieldIcon size={28} />}
               title="Nervous System State Check-In"
               description="Before cognitive or shadow work — locate your polyvagal state (Ventral/Sympathetic/Dorsal) and return to nervous system safety through somatic co-regulation and state-appropriate interventions."
               onStart={() => setActiveWizard('polyvagal-trainer')}
+              time="~20 min"
+              intensity="light"
             />
             <BodyToolCard
               icon={<PulseMatrixIcon size={28} />}
               title="Dynamic Workout Architect"
               description="Generate personalized, adaptive workout programs tailored to your goals, equipment, experience level, and somatic awareness."
               onStart={() => setActiveWizard('dynamic-workout-architect')}
-            />
-            <BodyToolCard
-              icon={<AetherBreathIcon size={28} />}
-              title="Bioenergetics & Breathing"
-              description="Explore Reichian-Lowenian bioenergetics practices: grounding, chest opening, pelvic release, and nervous system discharge techniques."
-              onStart={() => setActiveWizard('bioenergetics')}
-            />
-            <BodyToolCard
-              icon={<RosaCrucisIcon size={28} />}
-              title="Scarlett"
-              description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Dr. Vex."
-              onStart={() => setActiveWizard('sexology-coach')}
-            />
-            <BodyToolCard
-              icon={<SomaticPillarIcon size={28} />}
-              title="Interoception Training"
-              description="Develop sensitivity to internal body signals and somatic wisdom through guided interoceptive awareness practices."
-              onStart={() => setActiveWizard('interoception')}
-            />
-            <BodyToolCard
-              icon={<EngramArchiveIcon size={28} />}
-              title="Somatic Cartography"
-              description="Map recurring tensions across 28 body zones. Daily check-ins build a personal heat map revealing your somatic patterns over time."
-              onStart={() => setActiveWizard('somatic-cartography')}
-            />
-            <BodyToolCard
-              icon={<AOSClockIcon size={28} />}
-              title="Chronobiology Protocol"
-              description="Map your biological rhythms over 3–5 days, identify peak energy windows, and redesign your weekly schedule for optimal alignment."
-              onStart={() => setActiveWizard('chronobiology')}
-            />
-            <BodyToolCard
-              icon={<SenseMandalaIcon size={28} />}
-              title="The Quantified Self and Its Limits"
-              description="Map your cultural stances toward your body — machine, construct, vessel, home."
-              onStart={() => setActiveWizard('quantified-self')}
+              time="~30 min"
+              intensity="medium"
             />
           </div>
+
+          {/* Expandable: remaining 6 extended protocols */}
+          <div
+            id="body-extended-protocols"
+            role="region"
+            aria-hidden={!extendedOpen}
+            className={`transition-all duration-500 ease-in-out overflow-hidden motion-reduce:transition-none ${extendedOpen ? 'max-h-[3000px] opacity-100 mt-8' : 'max-h-0 opacity-0'}`}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+              <BodyToolCard
+                icon={<AetherBreathIcon size={28} />}
+                title="Bioenergetics & Breathing"
+                description="Explore Reichian-Lowenian bioenergetics practices: grounding, chest opening, pelvic release, and nervous system discharge techniques."
+                onStart={() => setActiveWizard('bioenergetics')}
+                time="~45 min"
+                intensity="deep"
+              />
+              <BodyToolCard
+                icon={<RosaCrucisIcon size={28} />}
+                title="Scarlett"
+                description="Expert guidance on sexual health, desire, pleasure, and embodiment (18+ only). Private conversations with Dr. Vex."
+                onStart={() => setActiveWizard('sexology-coach')}
+                time="~30 min"
+                intensity="medium"
+              />
+              <BodyToolCard
+                icon={<SomaticPillarIcon size={28} />}
+                title="Interoception Training"
+                description="Develop sensitivity to internal body signals and somatic wisdom through guided interoceptive awareness practices."
+                onStart={() => setActiveWizard('interoception')}
+                time="~20 min"
+                intensity="light"
+              />
+              <BodyToolCard
+                icon={<EngramArchiveIcon size={28} />}
+                title="Somatic Cartography"
+                description="Map recurring tensions across 28 body zones. Daily check-ins build a personal heat map revealing your somatic patterns over time."
+                onStart={() => setActiveWizard('somatic-cartography')}
+                time="~35 min"
+                intensity="medium"
+              />
+              <BodyToolCard
+                icon={<AOSClockIcon size={28} />}
+                title="Chronobiology Protocol"
+                description="Map your biological rhythms over 3–5 days, identify peak energy windows, and redesign your weekly schedule for optimal alignment."
+                onStart={() => setActiveWizard('chronobiology')}
+                time="~25 min"
+                intensity="light"
+              />
+              <BodyToolCard
+                icon={<SenseMandalaIcon size={28} />}
+                title="The Quantified Self and Its Limits"
+                description="Map your cultural stances toward your body — machine, construct, vessel, home."
+                onStart={() => setActiveWizard('quantified-self')}
+                time="~20 min"
+                intensity="light"
+              />
+            </div>
+          </div>
+
+          <button
+            onClick={() => setExtendedOpen(v => !v)}
+            aria-expanded={extendedOpen}
+            aria-controls="body-extended-protocols"
+            className="mt-6 text-[10px] font-mono uppercase tracking-widest text-emerald-400/50 hover:text-emerald-300 transition-colors motion-reduce:transition-none"
+          >
+            {extendedOpen ? 'Show less' : 'Show 6 more practices'}
+          </button>
         </section>
 
         {/* Saved Reports Section */}

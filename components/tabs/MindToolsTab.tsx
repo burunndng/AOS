@@ -116,6 +116,7 @@ export default function MindToolsTab({
         )}
 
         {/* Featured — Start Here */}
+        <p className="text-[10px] uppercase tracking-widest text-teal-400/60 mb-2 font-mono">Begin here</p>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="relative">
             <MindToolCard
@@ -153,12 +154,15 @@ export default function MindToolsTab({
             />
             <span className="absolute top-3 right-3 text-xs font-mono text-blue-500/60 pointer-events-none">~25 min</span>
           </div>
-          <MindToolCard
-            icon={<TesseractIcon size={24} />}
-            title="Integral Map"
-            description="Place phenomena across AQAL's four quadrants — then receive AI challenges and Socratic probing to reveal how everything co-arises."
-            onStart={() => setActiveWizard('phenomenon-mapper')}
-          />
+          <div className="relative">
+            <MindToolCard
+              icon={<TesseractIcon size={24} />}
+              title="Integral Map"
+              description="Place phenomena across AQAL's four quadrants — then receive AI challenges and Socratic probing to reveal how everything co-arises."
+              onStart={() => setActiveWizard('phenomenon-mapper')}
+            />
+            <span className="absolute top-3 right-3 text-xs font-mono text-blue-500/60 pointer-events-none">~15 min</span>
+          </div>
         </div>
 
         <SectionDivider />
@@ -181,9 +185,9 @@ export default function MindToolsTab({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
-              { id: 'so', title: 'Object of Awareness', desc: 'Hold unconscious patterns as objects — shift what runs you from subject to seen.', icon: <ConsciousNodeIcon size={20} /> },
-              { id: 'examining-core-belief', title: 'Core Belief Inquiry', desc: 'Deep dive into limiting beliefs using CBT. Surface and restructure the assumptions underneath behavior.', icon: <InquiryVortexIcon size={20} /> },
-              { id: 'moral-reasoning', title: 'Moral Reasoning', desc: 'Reveal the underlying moral reasoning structure driving your ethical choices.', icon: <DharmaLotusIcon size={20} /> },
+              { id: 'so', title: 'Object of Awareness', desc: 'Hold unconscious patterns as objects — shift what runs you from subject to seen.', icon: <ConsciousNodeIcon size={20} />, time: '~30 min' },
+              { id: 'examining-core-belief', title: 'Core Belief Inquiry', desc: 'Deep dive into limiting beliefs using CBT. Surface and restructure the assumptions underneath behavior.', icon: <InquiryVortexIcon size={20} />, time: '~25 min' },
+              { id: 'moral-reasoning', title: 'Moral Reasoning', desc: 'Reveal the underlying moral reasoning structure driving your ethical choices.', icon: <DharmaLotusIcon size={20} />, time: '~35 min' },
             ].map(tool => (
               <button
                 key={tool.id}
@@ -194,7 +198,7 @@ export default function MindToolsTab({
                   <div className="text-blue-500/70 group-hover:text-blue-400 transition-colors">
                     {tool.icon}
                   </div>
-                  <AOSArrowIcon size={14} className="text-neutral-600 group-hover:text-blue-500 group-hover:translate-x-1 transition-all" />
+                  <span className="text-[10px] font-mono text-blue-500/50">{tool.time}</span>
                 </div>
                 <h4 className="font-semibold text-neutral-200 group-hover:text-blue-300 transition-colors mb-2">{tool.title}</h4>
                 <p className="text-xs text-neutral-500 leading-relaxed group-hover:text-neutral-400 transition-colors">{tool.desc}</p>
@@ -247,10 +251,10 @@ export default function MindToolsTab({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { id: 'ps', title: 'Perspective Shifter', desc: 'Adopt 1st, 2nd, and 3rd person conceptual views.', icon: <AOSArrowIcon size={20} /> },
-              { id: 'pm', title: 'Polarity Mapper', desc: 'Map and manage complex both/and tensions.', icon: <PolarityScaleIcon size={20} /> },
-              { id: 'biasfinder', title: 'Bias Finder', desc: 'Identify cognitive biases actively distorting your thought.', icon: <InquiryVortexIcon size={20} /> },
-              { id: 'defusion-lab', title: 'Defusion Lab', desc: "Change your relationship with sticky thoughts. Move from 'I am this thought' to 'I notice this thought'.", icon: <DefusionPrismIcon size={20} /> },
+              { id: 'ps', title: 'Perspective Shifter', desc: 'Adopt 1st, 2nd, and 3rd person conceptual views.', icon: <AOSArrowIcon size={20} />, time: '~20 min' },
+              { id: 'pm', title: 'Polarity Mapper', desc: 'Map and manage complex both/and tensions.', icon: <PolarityScaleIcon size={20} />, time: '~25 min' },
+              { id: 'biasfinder', title: 'Bias Finder', desc: 'Identify cognitive biases actively distorting your thought.', icon: <InquiryVortexIcon size={20} />, time: '~20 min' },
+              { id: 'defusion-lab', title: 'Defusion Lab', desc: "Change your relationship with sticky thoughts. Move from 'I am this thought' to 'I notice this thought'.", icon: <DefusionPrismIcon size={20} />, time: '~15 min' },
             ].map(tool => (
               <button
                 key={tool.id}
@@ -261,7 +265,7 @@ export default function MindToolsTab({
                   <div className="text-blue-500/70 group-hover:text-blue-400 transition-colors">
                     {tool.icon}
                   </div>
-                  <AOSArrowIcon size={14} className="text-neutral-600 group-hover:text-blue-500 group-hover:translate-x-1 transition-all" />
+                  <span className="text-[10px] font-mono text-blue-500/50">{tool.time}</span>
                 </div>
                 <h4 className="font-semibold text-neutral-200 group-hover:text-blue-300 transition-colors mb-2">{tool.title}</h4>
                 <p className="text-xs text-neutral-500 leading-relaxed group-hover:text-neutral-400 transition-colors">{tool.desc}</p>
