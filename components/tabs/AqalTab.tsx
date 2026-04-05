@@ -60,9 +60,9 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
             <span className="text-xs text-amber-300 uppercase tracking-wider mt-1">Interior Collective</span>
             <span className="text-[10px] text-slate-400 mt-2">Culture • Shared Values</span>
           </div>
-          <div className="bg-red-900/20 border border-red-500/30 p-4 rounded-lg flex flex-col items-center justify-center text-center h-32 hover:bg-red-900/30 transition-colors">
-            <span className="text-2xl font-bold text-red-400">Its</span>
-            <span className="text-xs text-red-300 uppercase tracking-wider mt-1">Exterior Collective</span>
+          <div className="bg-indigo-900/20 border border-indigo-500/30 p-4 rounded-lg flex flex-col items-center justify-center text-center h-32 hover:bg-indigo-900/30 transition-colors">
+            <span className="text-2xl font-bold text-indigo-400">Its</span>
+            <span className="text-xs text-indigo-300 uppercase tracking-wider mt-1">Exterior Collective</span>
             <span className="text-[10px] text-slate-400 mt-2">Systems • Environment</span>
           </div>
         </div>
@@ -158,7 +158,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
               </div>
               <div className={`bg-slate-800/50 border ${report.quadrantScores && report.quadrantScores.Its <= 2 ? 'border-orange-500/50' : 'border-slate-800'} rounded-lg p-5 card-luminous-hover`}>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xl font-bold text-red-300">Its (Interobjective)</h3>
+                  <h3 className="text-xl font-bold text-indigo-300">Its (Interobjective)</h3>
                   {report.quadrantScores && (
                     <span className={`text-xs ${report.quadrantScores.Its <= 2 ? 'text-orange-400 font-semibold' : 'text-slate-400'}`}>
                       {report.quadrantScores.Its}/10 {report.quadrantScores.Its <= 2 && '⚠️'}
@@ -168,7 +168,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
                 <p className="text-xs text-slate-500 italic mb-2">Exterior-Collective: systems, environments, structures</p>
                 {report.quadrantScores && (
                   <div className="w-full bg-slate-700 rounded-full h-1.5 mb-3">
-                    <div className="bg-red-400 h-1.5 rounded-full" style={{ width: `${report.quadrantScores.Its * 10}%` }}></div>
+                    <div className="bg-indigo-400 h-1.5 rounded-full" style={{ width: `${report.quadrantScores.Its * 10}%` }}></div>
                   </div>
                 )}
                 <p className="text-slate-300 text-sm leading-relaxed">{report.quadrantInsights.Its}</p>
