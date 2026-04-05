@@ -1,4 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
+import { WizardFrame } from '../shared/WizardFrame';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import {
   therapyAssessmentQuestions,
   THERAPY_ASSESSMENT_STAGES,
@@ -542,17 +544,49 @@ function LoadingScreen() {
   );
 }
 
+interface TherapyStyleDraft {
+  phase: 'welcome' | 'questions' | 'loading' | 'results';
+  currentIndex: number;
+  answers: Record<string, string[]>;
+}
+
+const DRAFT_INITIAL: TherapyStyleDraft = {
+  phase: 'welcome',
+  currentIndex: 0,
+  answers: {},
+};
+
 export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }) {
-  const [phase, setPhase] = useState<'welcome' | 'questions' | 'loading' | 'results'>('welcome');
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string[]>>({});
+  const [draft, updateDraft, , clearDraft] = useWizardDraft<TherapyStyleDraft>(
+    'aura-draft-therapy-style',
+    DRAFT_INITIAL
+  );
+
+  const [phase, setPhase] = useState<'welcome' | 'questions' | 'loading' | 'results'>(draft.phase);
+  const [currentIndex, setCurrentIndex] = useState(draft.currentIndex);
+  const [answers, setAnswers] = useState<Record<string, string[]>>(draft.answers);
   const [results, setResults] = useState<TherapyAssessmentResults | null>(null);
+
+  // Sync session state to draft on changes
+  useEffect(() => {
+    updateDraft({ phase, currentIndex, answers });
+  }, [phase, currentIndex, answers]);
 
   const totalQuestions = therapyAssessmentQuestions.length;
   const currentQuestion = therapyAssessmentQuestions[currentIndex];
   const currentAnswer = answers[currentQuestion?.id] || [];
 
   const canProceed = currentAnswer.length > 0;
+
+  // Map phases to WizardFrame step numbers (1-based)
+  const phaseToStep: Record<string, number> = {
+    welcome: 1,
+    questions: 2,
+    loading: 3,
+    results: 4,
+  };
+  const currentStep = phaseToStep[phase] ?? 1;
+  const totalSteps = 4;
 
   const handleSelect = useCallback(
     (values: string[]) => {
@@ -565,62 +599,89 @@ export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }
   );
 
   const handleNext = useCallback(async () => {
-    if (currentIndex < totalQuestions - 1) {
-      setCurrentIndex((i) => i + 1);
-    } else {
-      setPhase('loading');
-
-      const scoringResult = calculateTherapyScores(answers);
-
-      let narrative = '';
-      try {
-        narrative = await generateTherapyNarrative(
-          answers,
-          scoringResult.topRecommendations,
-          scoringResult.flags,
-          ''
-        );
-      } catch (e) {
-        console.error('Narrative generation failed:', e);
-        narrative =
-          'We were unable to generate a personalized narrative at this time. Please review your modality matches above.';
-      }
-
-      setResults({
-        narrative,
-        recommendations: scoringResult.topRecommendations,
-        flags: scoringResult.flags,
-        allScores: scoringResult.rawScores,
-      });
-      setPhase('results');
+    if (phase === 'welcome') {
+      setPhase('questions');
+      return;
     }
-  }, [currentIndex, totalQuestions, answers]);
+    if (phase === 'questions') {
+      if (currentIndex < totalQuestions - 1) {
+        setCurrentIndex((i) => i + 1);
+      } else {
+        setPhase('loading');
+
+        const scoringResult = calculateTherapyScores(answers);
+
+        let narrative = '';
+        try {
+          narrative = await generateTherapyNarrative(
+            answers,
+            scoringResult.topRecommendations,
+            scoringResult.flags,
+            ''
+          );
+        } catch (e) {
+          console.error('Narrative generation failed:', e);
+          narrative =
+            'We were unable to generate a personalized narrative at this time. Please review your modality matches above.';
+        }
+
+        setResults({
+          narrative,
+          recommendations: scoringResult.topRecommendations,
+          flags: scoringResult.flags,
+          allScores: scoringResult.rawScores,
+        });
+        setPhase('results');
+      }
+    }
+  }, [phase, currentIndex, totalQuestions, answers]);
 
   const handleBack = useCallback(() => {
-    if (currentIndex > 0) {
-      setCurrentIndex((i) => i - 1);
+    if (phase === 'questions') {
+      if (currentIndex > 0) {
+        setCurrentIndex((i) => i - 1);
+      } else {
+        setPhase('welcome');
+      }
     }
-  }, [currentIndex]);
+  }, [phase, currentIndex]);
 
   const handleRestart = useCallback(() => {
     setPhase('welcome');
     setCurrentIndex(0);
     setAnswers({});
     setResults(null);
-  }, []);
+    clearDraft();
+  }, [clearDraft]);
+
+  const nextButtonText =
+    phase === 'welcome'
+      ? 'Begin Assessment'
+      : phase === 'questions' && currentIndex === totalQuestions - 1
+      ? 'Get Recommendations'
+      : 'Continue';
+
+  const isNextDisabled =
+    (phase === 'questions' && !canProceed) ||
+    phase === 'loading' ||
+    phase === 'results';
+
+  const showBackButton = phase === 'questions';
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-950 text-stone-100 overflow-y-auto" style={{ height: '100dvh' }}>
-      {/* Close button */}
-      <button
-        onClick={() => onClose?.()}
-        className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/60 hover:bg-purple-800 text-purple-400 hover:text-purple-300 transition-colors min-h-[44px] min-w-[44px]"
-        aria-label="Close assessment"
-      >
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
+    <WizardFrame
+      title="Find Your Therapy Style"
+      currentStep={currentStep}
+      totalSteps={totalSteps}
+      accentColor="amber"
+      onClose={() => onClose?.()}
+      onBack={handleBack}
+      onNext={handleNext}
+      showBackButton={showBackButton}
+      nextButtonText={nextButtonText}
+      nextButtonDisabled={isNextDisabled}
+      isLoading={phase === 'loading'}
+    >
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {phase === 'welcome' && (
           <WelcomeScreen onStart={() => setPhase('questions')} />
@@ -635,35 +696,6 @@ export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }
               selected={currentAnswer}
               onSelect={handleSelect}
             />
-
-            <div className="flex justify-between mt-10 sm:mt-12">
-              <button
-                onClick={handleBack}
-                disabled={currentIndex === 0}
-                className="px-6 py-3 text-slate-400 hover:text-slate-200
-                  disabled:opacity-20 disabled:cursor-not-allowed transition-all duration-200
-                  min-h-[44px] text-sm font-medium hover:bg-stone-800/40 rounded-lg
-                  transform hover:scale-105 active:scale-95"
-              >
-                ← Back
-              </button>
-              <button
-                onClick={handleNext}
-                disabled={!canProceed}
-                className="px-8 py-3 bg-gradient-to-r from-purple-700 via-purple-600 to-purple-700
-                  text-slate-100 rounded-xl font-semibold
-                  hover:from-purple-600 hover:via-purple-500 hover:to-purple-600
-                  disabled:opacity-30 disabled:cursor-not-allowed
-                  transition-all duration-300 min-h-[44px] text-sm
-                  shadow-lg shadow-purple-900/40 hover:shadow-xl hover:shadow-purple-800/50
-                  transform hover:scale-[1.02] active:scale-[0.98]
-                  disabled:transform-none disabled:shadow-none"
-              >
-                {currentIndex === totalQuestions - 1
-                  ? 'Get Recommendations →'
-                  : 'Continue →'}
-              </button>
-            </div>
           </>
         )}
 
@@ -673,6 +705,6 @@ export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }
           <ResultsView results={results} onRestart={handleRestart} />
         )}
       </div>
-    </div>
+    </WizardFrame>
   );
 }

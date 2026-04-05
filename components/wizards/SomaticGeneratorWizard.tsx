@@ -9,6 +9,7 @@ import PulseMatrixIcon from '../visualizations/SacredGeometryIcons/PulseMatrixIc
 import AetherBreathIcon from '../visualizations/SacredGeometryIcons/AetherBreathIcon';
 import { SOMATIC_PRESETS, PRACTICE_TYPES, practices } from '../../constants.ts';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
+import { WizardFrame } from '../shared/WizardFrame';
 import { useAuth } from '../../contexts/AuthContext.tsx';
 
 type WizardStep = 'DEFINE' | 'GENERATING' | 'REVIEW' | 'REFLECTION' | 'HANDOFF';
@@ -685,60 +686,57 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
     }
   };
 
+  const STEP_INDEX: Record<WizardStep, number> = {
+    DEFINE: 0,
+    GENERATING: 0,
+    REVIEW: 1,
+    REFLECTION: 2,
+    HANDOFF: 3,
+  };
+
+  const NEXT_BUTTON_TEXT: Partial<Record<WizardStep, string>> = {
+    DEFINE: 'Generate Practice',
+    REVIEW: 'Continue to Reflection',
+    REFLECTION: 'See Next Steps',
+    HANDOFF: 'Save & Complete',
+  };
+
+  const handleNext = () => {
+    if (step === 'DEFINE') { handleGenerateScript(); return; }
+    if (step === 'REVIEW') { setStep('REFLECTION'); return; }
+    if (step === 'REFLECTION') { setStep('HANDOFF'); return; }
+    if (step === 'HANDOFF') { handleSave(); return; }
+  };
+
+  const handleBack = () => {
+    if (step === 'REVIEW') { setStep('DEFINE'); return; }
+    if (step === 'REFLECTION') { setStep('REVIEW'); return; }
+    if (step === 'HANDOFF') { setStep('REFLECTION'); return; }
+  };
+
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-0 sm:p-4 animate-fade-in">
-        <div className="bg-neutral-800 border border-neutral-700 rounded-none sm:rounded-lg shadow-2xl w-full h-[100dvh] sm:h-auto max-w-2xl flex flex-col sm:max-h-[90vh]">
-            <header className="sticky top-0 p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-center bg-neutral-800 z-10">
-                <div>
-                  <h2 className="text-lg sm:text-2xl font-bold font-serif tracking-tight text-emerald-400 flex items-center gap-2"><SomaticPillarIcon size={20} className="text-emerald-400 sm:w-6 sm:h-6" /> Somatic Practice Generator</h2>
-                  {step !== 'GENERATING' && (
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      {({'DEFINE': 'Step 1 of 4', 'REVIEW': 'Step 2 of 4', 'REFLECTION': 'Step 3 of 4', 'HANDOFF': 'Step 4 of 4'} as Record<string, string>)[step] || ''}
-                    </p>
-                  )}
-                </div>
-                <button onClick={onClose} className="text-slate-500 hover:text-slate-300 min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 sm:mr-0" aria-label="Close"><X size={24} /></button>
-            </header>
-            <main className="p-3 sm:p-6 flex-grow overflow-y-auto">
-                {error && <p className="text-red-400 bg-red-900/30 p-2 rounded-md text-xs sm:text-sm mb-4">{error}</p>}
-                {insightContext && (
-                  <div className="mb-4 bg-emerald-900/20 border border-emerald-700/50 rounded-lg p-3 sm:p-4">
-                    <p className="text-xs sm:text-sm text-emerald-200">
-                      <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
-                    </p>
-                  </div>
-                )}
-                {renderContent()}
-            </main>
-            <footer className="sticky bottom-0 p-3 sm:p-4 border-t border-neutral-700 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-0 bg-neutral-800">
-                <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition order-2 sm:order-1">Cancel</button>
-                {step === 'DEFINE' && <button onClick={handleGenerateScript} disabled={isLoading || !intention.trim()} className="btn-luminous px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] order-1 sm:order-2">Generate Practice <ArrowRight size={16}/></button>}
-                {step === 'REVIEW' && (
-                  <button
-                    onClick={() => setStep('REFLECTION')}
-                    className="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2 flex items-center gap-2"
-                  >
-                    Continue to Reflection <ArrowRight size={16} />
-                  </button>
-                )}
-                {step === 'REFLECTION' && (
-                  <button
-                    onClick={() => setStep('HANDOFF')}
-                    className="bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2 flex items-center gap-2"
-                  >
-                    See Next Steps <ArrowRight size={16} />
-                  </button>
-                )}
-                {step === 'HANDOFF' && (
-                  <button
-                    onClick={handleSave}
-                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md font-medium min-h-[44px] order-1 sm:order-2"
-                  >
-                    Save & Complete
-                  </button>
-                )}
-            </footer>
+    <WizardFrame
+      title="Somatic Practice Generator"
+      currentStep={STEP_INDEX[step]}
+      totalSteps={4}
+      isLoading={isLoading}
+      showBackButton={step !== 'DEFINE' && step !== 'GENERATING'}
+      nextButtonText={NEXT_BUTTON_TEXT[step]}
+      nextButtonDisabled={step === 'DEFINE' && !intention.trim()}
+      onClose={onClose}
+      onBack={handleBack}
+      onNext={handleNext}
+      accentColor="emerald"
+      errorMessage={error || undefined}
+    >
+      {insightContext && (
+        <div className="mb-4 bg-emerald-900/20 border border-emerald-700/50 rounded-lg p-3 sm:p-4">
+          <p className="text-xs sm:text-sm text-emerald-200">
+            <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+          </p>
         </div>
-    </div>
+      )}
+      {renderContent()}
+    </WizardFrame>
   );
 }
