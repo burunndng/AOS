@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { v4 as uuidv4 } from 'uuid';
 import {
   CivicCompassIcon
@@ -66,7 +67,22 @@ interface IntegralCivicPracticeWizardProps {
   userId?: string;
 }
 
+interface CivicPracticeDraft {
+  phase: Phase;
+  sessionId: string;
+}
+
+const CIVIC_DRAFT_INITIAL: CivicPracticeDraft = {
+  phase: 'onboarding',
+  sessionId: '',
+};
+
 export default function IntegralCivicPracticeWizard({ onClose, userId }: IntegralCivicPracticeWizardProps) {
+  const [, updateDraft] = useWizardDraft<CivicPracticeDraft>(
+    'aura-draft-integral-civic-practice',
+    CIVIC_DRAFT_INITIAL
+  );
+
   const [state, setState] = useState<CivicChatState | null>(null);
   const [phase, setPhase] = useState<Phase>('onboarding');
   const [userInput, setUserInput] = useState('');
@@ -75,7 +91,7 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
   const [streamingText, setStreamingText] = useState('');
   const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
   const chatEndRef = useRef<HTMLDivElement>(null);
-  
+
   // Render history summary for AI returning users
   const [sessionPastSummary, setSessionPastSummary] = useState<string>('');
 
@@ -115,6 +131,11 @@ export default function IntegralCivicPracticeWizard({ onClose, userId }: Integra
       console.error('Civic Coach initialization error:', err);
     }
   }, []);
+
+  // Sync phase and sessionId to draft on changes
+  useEffect(() => {
+    updateDraft({ phase, sessionId: state?.sessionId ?? '' });
+  }, [phase, state?.sessionId]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
