@@ -5,7 +5,7 @@ describe('createDebounce', () => {
   it('should only call the function once after delay when rapidly called', async () => {
     const mockFn = vi.fn();
     const debounced = createDebounce(mockFn, 100);
-
+ 
     debounced('first');
     debounced('second');
     debounced('third');
