@@ -17,7 +17,6 @@ import AuthCallback from './components/AuthCallback.tsx';
 import GateScreen from './components/GateScreen.tsx';
 import AppOnboarding from './components/shared/AppOnboarding.tsx';
 import { useToast } from './components/shared/ToastContext.tsx';
-import { DisclaimerBanner } from './components/shared/DisclaimerBanner.tsx';
 
 // Lazy-loaded Core Enhancements
 const AnimatedMerkabaCoach = lazy(() => import('./components/shared/AnimatedMerkabaCoach.tsx'));
@@ -258,9 +257,6 @@ function AuraApp() {
             {/* TabRoutes reads all state from context directly - no props needed */}
             <TabRoutes />
           </Suspense>
-          <div className="mt-8">
-            <DisclaimerBanner />
-          </div>
         </div>
       </main>
 
