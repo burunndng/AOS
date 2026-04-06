@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { FileText } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
@@ -16,47 +16,11 @@ interface DashboardTabProps {
 }
 
 export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab }: DashboardTabProps) {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const hasPlayedRef = useRef(false);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [show3DVisualization, setShow3DVisualization] = useState(false);
   const [showPDF, setShowPDF] = useState(false);
 
-  // Play once on first click anywhere inside the dashboard container
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const handleFirstClick = () => {
-      if (hasPlayedRef.current) return;
-      hasPlayedRef.current = true;
-      const audio = audioRef.current;
-      if (!audio) return;
-      audio.volume = 0.1;
-      audio.play().then(() => setIsPlaying(true)).catch(() => {});
-    };
-
-    container.addEventListener('click', handleFirstClick);
-    return () => container.removeEventListener('click', handleFirstClick);
-  }, []);
-
-  // Manual pause/resume
-  const toggleAudio = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (isPlaying) {
-      audio.pause();
-      setIsPlaying(false);
-    } else {
-      audio.volume = 0.1;
-      hasPlayedRef.current = true;
-      audio.play().then(() => setIsPlaying(true)).catch(() => {});
-    }
-  };
-
   return (
-    <div ref={containerRef} className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-32 lg:pb-8">
+    <div className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-32 lg:pb-8">
       {/* Subtle background effect - background icon */}
       <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none animate-dash-spin" />
 
@@ -97,7 +61,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
 
           {/* Icon */}
           <div className="relative">
-            <OctagramStarIcon size={160} className={`text-accent mx-auto opacity-90 transition-all duration-700 ${isPlaying ? 'drop-shadow-[0_0_30px_rgba(20,184,166,0.5)]' : 'drop-shadow-[0_0_20px_rgba(20,184,166,0.3)]'}`} />
+            <OctagramStarIcon size={160} className="text-accent mx-auto opacity-90 transition-all duration-700 drop-shadow-[0_0_20px_rgba(20,184,166,0.3)]" />
           </div>
         </button>
 
@@ -219,30 +183,6 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
 
       </div>
 
-      {/* Background Audio */}
-      <audio ref={audioRef} loop>
-        <source src="/ambient.mp3" type="audio/mpeg" />
-      </audio>
-
-      {/* Ambient audio control */}
-      {isPlaying ? (
-        <button
-          onClick={toggleAudio}
-          className="fixed bottom-0 left-0 right-0 h-1 bg-accent/50 cursor-pointer z-40 hover:bg-accent/70 transition-colors"
-          title="Click to pause"
-          aria-label="Pause audio"
-        />
-      ) : (
-        <button
-          onClick={toggleAudio}
-          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-900/70 border border-neutral-800 text-neutral-500 hover:text-neutral-300 transition-colors text-[10px] font-mono uppercase tracking-widest"
-          title="Play ambient audio"
-          aria-label="Play ambient audio"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-neutral-600" />
-          ambient
-        </button>
-      )}
     </div>
   );
 }
