@@ -14,7 +14,7 @@ Beads is issue tracking that lives in your repo, making it perfect for AI coding
 
 ```bash
 # Create new issues
-bd create "Add user authentication"
+bd create "Add user authentication" 
 
 # View all issues
 bd list
