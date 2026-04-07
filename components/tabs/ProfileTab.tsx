@@ -446,10 +446,10 @@ export default function ProfileTab() {
                 onClick={async () => {
                   if (!user?.id) return;
                   setUpgrading(true);
-                  const res = await fetch('/api/stripe-checkout', {
+                  const res = await fetch('/api/stripe', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId: user.id, userEmail: user.email }),
+                    body: JSON.stringify({ action: 'checkout', userId: user.id, userEmail: user.email }),
                   });
                   const { url } = await res.json();
                   if (url) window.location.href = url;
