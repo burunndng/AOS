@@ -295,7 +295,7 @@ export default function ShadowToolsTab({
   const countPracticed = (ids: string[]) => ids.filter(id => sessionHistory.has(id)).length;
 
   // ── SECTION DEFINITIONS ──
-  const thresholdIds = ['shadow-journaling', '321', 'golden-shadow'];
+  const thresholdIds = ['shadow-journaling', '321', 'therapy-style'];
   const descentIds = ['ifs', 'memory-recon', 'mourning-field', 'schema-detective', 'schema-reflection'];
   const relationalIds = ['attachment-assessment', 'attachment-practice', 'relational', 'relational-blueprint', 'cultural-shadow'];
   const crucibleIds = ['axis', 'psychedelic', 'dbt-coach', 'therapy-style'];
@@ -355,7 +355,7 @@ export default function ShadowToolsTab({
             {[
               { slot: 'Entry',     time: '~15 min', title: 'Shadow Journaling',    wizardId: 'shadow-journaling', icon: <EngramArchiveIcon size={24} />, intensity: 'light' as IntensityLevel },
               { slot: 'Practice',  time: '~20 min', title: '3-2-1 Shadow',         wizardId: '321',               icon: <UmbraFragmentIcon size={24} />, intensity: 'medium' as IntensityLevel },
-              { slot: 'Golden',    time: '~20 min', title: 'Golden Shadow',        wizardId: 'golden-shadow',     icon: <SeedOfLifeIcon size={24} />,    intensity: 'light' as IntensityLevel },
+              { slot: 'Compass',   time: '~5 min',  title: 'Modality Mapping',     wizardId: 'therapy-style',     icon: <MoralCompassIcon size={24} />,  intensity: 'light' as IntensityLevel },
             ].map(item => (
               <button
                 key={item.wizardId}
