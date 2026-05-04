@@ -8,8 +8,8 @@ import {
 } from '../types.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage } from './openRouterService.ts';
 
-const PRIMARY_MODEL = 'x-ai/grok-4.1-fast';
-const MIMO_FALLBACK_MODEL = 'xiaomi/mimo-v2-flash';
+const PRIMARY_MODEL = 'openrouter/free';
+const MIMO_FALLBACK_MODEL = 'openrouter/free';
 
 interface GeneratePlanInput {
   goalStatement: string;

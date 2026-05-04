@@ -7,26 +7,29 @@
  * Primary models - used for most AI generation tasks
  */
 export const PRIMARY_MODELS = {
+  /** OpenRouter Free - Default model for all tasks */
+  FREE: 'openrouter/free',
+
   /** Grok 4.1 Fast - Default primary model for most tasks */
-  GROK_4_1_FAST: 'x-ai/grok-4.1-fast',
+  GROK_4_1_FAST: 'openrouter/free',
 
   /** Grok 4.1 Non-Reasoning - For tasks that don't need chain-of-thought */
-  GROK_4_1_NON_REASONING: 'grok-4.1-fast-non-reasoning',
+  GROK_4_1_NON_REASONING: 'openrouter/free',
 
   /** GPT OSS 120B - Used in some specialized services */
-  GPT_OSS_120B: 'openai/gpt-oss-120b',
+  GPT_OSS_120B: 'openrouter/free',
 
   /** GPT OSS 120B Exacto - Used in bias detection */
-  GPT_OSS_120B_EXACTO: 'openai/gpt-oss-120b:exacto',
+  GPT_OSS_120B_EXACTO: 'openrouter/free',
 
   /** GPT OSS 120B Nitro - Used in Integral Practice Designer (fast) */
-  GPT_OSS_120B_NITRO: 'openai/gpt-oss-120b:nitro',
+  GPT_OSS_120B_NITRO: 'openrouter/free',
 
   /** DeepSeek V3.2 - Used in DBT Coach */
-  DEEPSEEK_V3_2: 'deepseek-v3.2@preset/32exp',
+  DEEPSEEK_V3_2: 'openrouter/free',
 
   /** Inception Mercury 2 - Used for slow multi-step wizards */
-  INCEPTION_MERCURY_2: 'inception/mercury-2',
+  INCEPTION_MERCURY_2: 'openrouter/free',
 } as const;
 
 /**
@@ -34,21 +37,21 @@ export const PRIMARY_MODELS = {
  */
 export const FALLBACK_MODELS = {
   /** Qwen 3 30B - Default fallback for most tasks */
-  QWEN_3_30B: 'qwen/qwen3-30b-a3b-instruct-2507',
+  QWEN_3_30B: 'openrouter/free',
 
   /** MiMo V2 Flash - Fallback for Relational Blueprint wizard */
-  MIMO_V2_FLASH_NITRO: 'xiaomi/mimo-v2-flash',
+  MIMO_V2_FLASH_NITRO: 'openrouter/free',
 } as const;
 
 /**
  * Default model configuration
  */
 export const DEFAULT_MODELS = {
-  /** Standard primary model (Grok 4.1 Fast) */
-  PRIMARY: PRIMARY_MODELS.GROK_4_1_FAST,
+  /** Standard primary model */
+  PRIMARY: 'openrouter/free',
 
-  /** Standard fallback model (Qwen 3 30B) */
-  FALLBACK: FALLBACK_MODELS.QWEN_3_30B,
+  /** Standard fallback model */
+  FALLBACK: 'openrouter/free',
 } as const;
 
 /**
@@ -56,7 +59,7 @@ export const DEFAULT_MODELS = {
  */
 export type PrimaryModel = typeof PRIMARY_MODELS[keyof typeof PRIMARY_MODELS];
 export type FallbackModel = typeof FALLBACK_MODELS[keyof typeof FALLBACK_MODELS];
-export type AIModel = PrimaryModel | FallbackModel;
+export type AIModel = PrimaryModel | FallbackModel | string;
 
 /**
  * Checks if a model string is a valid primary model

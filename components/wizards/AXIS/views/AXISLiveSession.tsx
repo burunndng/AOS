@@ -97,11 +97,7 @@ function parseAXISResponse(raw: string): { userFacing: string; brief: string } {
 }
 
 const MODELS = [
-  { id: 'z-ai/glm-5', label: 'GLM-5' },
-  { id: 'x-ai/grok-4.1-fast', label: 'Grok 4.1 Fast' },
-  { id: 'xiaomi/mimo-v2-flash:nitro', label: 'MiMo Flash' },
-  { id: 'moonshotai/kimi-k2.5', label: 'Kimi K2.5' },
-  { id: 'qwen/qwen3-30b-a3b-instruct-2507', label: 'Qwen 3 30B' },
+  { id: 'openrouter/free', label: 'Free' },
 ] as const;
 type ModelId = typeof MODELS[number]['id'];
 
@@ -675,7 +671,7 @@ export default function AXISLiveSession({
   const [error, setError] = useState<string | null>(null);
   const [userExchangeCount, setUserExchangeCount] = useState(0);
   const [lastBrief, setLastBrief] = useState('');
-  const [selectedModel, setSelectedModel] = useState<ModelId>('z-ai/glm-5');
+  const [selectedModel, setSelectedModel] = useState<ModelId>('openrouter/free');
   const [modelLocked, setModelLocked] = useState(false);
   const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const [memoryItems, setMemoryItems] = useState<MemoryItem[]>([]);
@@ -793,7 +789,7 @@ export default function AXISLiveSession({
       });
       // If selected model returns empty, cascade through fallbacks
       if (!result.text || !result.success) {
-        const fallbackChain: ModelId[] = ['x-ai/grok-4.1-fast', 'xiaomi/mimo-v2-flash:nitro'];
+        const fallbackChain: ModelId[] = ['openrouter/free'];
         for (const fallbackModel of fallbackChain) {
           if (fallbackModel === selectedModel) continue;
           console.warn('[AXISLiveSession] Empty/failed response, retrying with', fallbackModel);
