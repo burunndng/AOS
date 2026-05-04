@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura OS — Offline</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0c0a09;
+      color: #e5e1d8;
+      font-family: -apple-system, system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 320px;
+    }
+
+    .glyph {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 2rem;
+      opacity: 0.6;
+    }
+
+    .glyph svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a78bfa;
+      margin-bottom: 0.75rem;
+    }
+
+    p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #9ca3af;
+      margin-bottom: 2rem;
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid #8b5cf6;
+      color: #a78bfa;
+      padding: 0.625rem 1.5rem;
+      font-size: 0.875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    button:hover, button:active {
+      background: #8b5cf620;
+      color: #c4b5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="glyph">
+      <!-- Sacred geometry octagram approximation -->
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="28" stroke="#8b5cf6" stroke-width="1" opacity="0.4"/>
+        <circle cx="32" cy="32" r="18" stroke="#8b5cf6" stroke-width="1" opacity="0.6"/>
+        <circle cx="32" cy="32" r="5" fill="#8b5cf6" opacity="0.5"/>
+        <line x1="32" y1="4" x2="32" y2="60" stroke="#8b5cf6" stroke-width="0.75" opacity="0.3"/>
+        <line x1="4" y1="32" x2="60" y2="32" stroke="#8b5cf6" stroke-width="0.75" opacity="0.3"/>
+        <line x1="12" y1="12" x2="52" y2="52" stroke="#8b5cf6" stroke-width="0.75" opacity="0.3"/>
+        <line x1="52" y1="12" x2="12" y2="52" stroke="#8b5cf6" stroke-width="0.75" opacity="0.3"/>
+      </svg>
+    </div>
+
+    <h1>The Void Is Silent</h1>
+    <p>No connection detected. The practice continues when you return to the network.</p>
+
+    <button onclick="window.location.reload()">Reconnect</button>
+  </div>
+</body>
+</html>
