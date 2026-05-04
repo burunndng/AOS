@@ -20,13 +20,13 @@ interface ProviderConfig {
 const PROVIDER_CONFIGS: Record<BigMindProvider, ProviderConfig> = {
   google: {
     provider: 'openrouter',
-    model: 'x-ai/grok-4.1-fast',
+    model: 'openrouter/free',
     maxTokens: 1000,
     temperature: 0.7
   },
   openrouter: {
     provider: 'openrouter',
-    model: DEEPSEEK_MODEL,
+    model: 'openrouter/free',
     maxTokens: 1000,
     temperature: 0.7
   }
