@@ -434,8 +434,8 @@ export async function generateCoachResponse(
 
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
-    const primaryModel = 'xiaomi/mimo-v2-flash';
-    const fallbackModel = 'x-ai/grok-4.1-fast';
+    const primaryModel = 'openrouter/free';
+    const fallbackModel = 'openrouter/free';
     const fallbackConfig = { fallbackModel };
 
     try {

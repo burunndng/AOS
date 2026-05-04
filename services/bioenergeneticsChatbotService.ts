@@ -101,10 +101,8 @@ export async function generateBioenergeneticsChatbotResponse(
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
     // Primary model for fast, efficient responses
-    const primaryModel = 'qwen/qwen3-30b-a3b-instruct-2507';
-    
-    // DeepSeek as fallback
-    const fallbackModel = 'deepseek/deepseek-chat';
+    const primaryModel = 'openrouter/free';
+    const fallbackModel = 'openrouter/free';
 
     // Try primary model (Qwen 3 Next for fast somatic responses)
     try {
