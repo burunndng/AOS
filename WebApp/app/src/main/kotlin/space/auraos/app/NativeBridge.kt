@@ -2,8 +2,6 @@ package space.auraos.app
 
 import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.webkit.JavascriptInterface
 import android.widget.Toast
 
@@ -26,12 +24,7 @@ class NativeBridge(private val context: Context) {
     }
 
     @JavascriptInterface
-    fun isOnline(): Boolean {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    }
+    fun isOnline(): Boolean = context.isNetworkAvailable()
 
     @JavascriptInterface
     fun getAppVersion(): String = BuildConfig.VERSION_NAME
