@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Alchemical Void dark background -->
+    <color name="background">#0c0a09</color>
+    <!-- Purple accent — matches PWA icon gradient -->
+    <color name="primary">#8b5cf6</color>
+    <color name="primary_dark">#6d28d9</color>
+</resources>
