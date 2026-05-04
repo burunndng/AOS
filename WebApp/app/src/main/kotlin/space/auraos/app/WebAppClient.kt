@@ -14,11 +14,12 @@ class WebAppClient(
 ) : WebViewClient() {
 
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-        val url = request.url.toString()
-        return if (url.startsWith(WEBAPP_URL)) {
+        val uri = request.url
+        val appHost = Uri.parse(WEBAPP_URL).host
+        return if (uri.host?.equals(appHost, ignoreCase = true) == true) {
             false
         } else {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            val intent = Intent(Intent.ACTION_VIEW, uri)
             context.startActivity(intent)
             true
         }
