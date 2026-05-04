@@ -474,30 +474,25 @@ export async function askGrokAboutInsight(
     content: userMessage
   });
 
-  const requestBody: GrokChatRequest = {
-    messages,
-    model: 'grok-4.1-fast-non-reasoning',
-    stream: false,
-    temperature: 0.7
-  };
-
   try {
-    const response = await fetch(`${GROK_API_BASE}/chat/completions`, {
+    const response = await fetch('/api/openrouter-proxy', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
-      body: JSON.stringify(requestBody)
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'openrouter/free',
+        messages,
+        temperature: 0.7,
+        max_tokens: 2000,
+      })
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`Grok API error: ${response.status} - ${errorText}`);
+      throw new Error(`Proxy error: ${response.status} - ${errorText}`);
     }
 
-    const data: GrokChatResponse = await response.json();
-    const rawResponse = data.choices[0]?.message?.content || 'No response from Grok';
+    const data = await response.json();
+    const rawResponse = data.choices[0]?.message?.content || 'No response';
 
     // Sanitize and limit the response
     return sanitizeAndLimitResponse(rawResponse, 70);

@@ -15,7 +15,7 @@ import { supabase } from './supabaseClient';
 import { ForumCategory } from '../types';
 
 const PROXY_URL = '/api/openrouter-proxy';
-const BOT_MODEL = 'openai/gpt-oss-20b:nitro';
+const BOT_MODEL = 'openrouter/free';
 
 // ============================================================================
 // CONFIG
