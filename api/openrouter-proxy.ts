@@ -47,6 +47,7 @@ function checkRateLimit(ip: string): boolean {
 // Allowed model whitelist — prevent clients from routing to expensive or unauthorized models
 const ALLOWED_MODELS = new Set([
   'openrouter/free',
+  'deepseek/deepseek-v4-pro', // AI Intelligence Hub
   'inception/mercury-2', // AI Coach primary model
   'grok/grok-4.1-fast',
   'deepseek/deepseek-v3.2-exp',
