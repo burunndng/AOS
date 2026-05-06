@@ -21,6 +21,9 @@ import {
   UpdatePostInput,
   ForumCategory,
   ForumPaginationParams,
+  ForumReaction,
+  ForumReactionType,
+  PostReactionCounts,
 } from '../types';
 import { createMentionNotification, createReplyNotification } from './forumNotificationService';
 
@@ -43,7 +46,7 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
   try {
     const { data: profilesData, error: profilesError } = await supabase
       .from('user_profiles')
-      .select('id, display_name, preferences, created_at')
+      .select('id, display_name, preferences, created_at, bio, practice_focus')
       .in('id', userIds);
 
     if (!profilesError && profilesData) {
@@ -56,6 +59,8 @@ async function fetchUserProfiles(userIds: string[]): Promise<Map<string, ForumAu
             avatar_url: prefs.avatar_url || null,
             created_at: row.created_at,
             subscription_tier: prefs.subscription_tier || undefined,
+            bio: row.bio || null,
+            practice_focus: row.practice_focus || [],
           });
         }
       });
@@ -397,6 +402,7 @@ export const createPost = async (input: CreatePostInput): Promise<ForumPost | nu
           is_edited: false,
           likes_count: 0,
           is_deleted: false,
+          parent_post_id: input.parent_post_id || null,
         },
       ])
       .select()
@@ -769,5 +775,203 @@ export const getForumStats = async (): Promise<{
   } catch (err) {
     console.error('Unexpected error fetching stats:', err);
     return null;
+  }
+};
+
+// ============================================================================
+// REACTIONS
+// ============================================================================
+
+export const addReaction = async (postId: string, reactionType: ForumReactionType): Promise<boolean> => {
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return false;
+    }
+
+    const { error } = await supabase
+      .from('forum_reactions')
+      .insert([
+        {
+          post_id: postId,
+          user_id: userData.user.id,
+          reaction_type: reactionType,
+        },
+      ]);
+
+    if (error) {
+      console.error('Error adding reaction:', error);
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error('Unexpected error adding reaction:', err);
+    return false;
+  }
+};
+
+export const removeReaction = async (postId: string, reactionType: ForumReactionType): Promise<boolean> => {
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) {
+      console.error('Not authenticated');
+      return false;
+    }
+
+    const { error } = await supabase
+      .from('forum_reactions')
+      .delete()
+      .eq('post_id', postId)
+      .eq('user_id', userData.user.id)
+      .eq('reaction_type', reactionType);
+
+    if (error) {
+      console.error('Error removing reaction:', error);
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error('Unexpected error removing reaction:', err);
+    return false;
+  }
+};
+
+export const getPostReactions = async (
+  postIds: string[],
+  currentUserId: string | null
+): Promise<Map<string, { counts: PostReactionCounts; userReactions: ForumReactionType[] }>> => {
+  const reactionsMap = new Map<
+    string,
+    { counts: PostReactionCounts; userReactions: ForumReactionType[] }
+  >();
+
+  if (postIds.length === 0) {
+    return reactionsMap;
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('forum_reactions')
+      .select('*')
+      .in('post_id', postIds);
+
+    if (error) {
+      console.error('Error fetching reactions:', error);
+      return reactionsMap;
+    }
+
+    if (!data) {
+      return reactionsMap;
+    }
+
+    // Initialize counts for each post
+    postIds.forEach((postId) => {
+      reactionsMap.set(postId, {
+        counts: {
+          resonates: 0,
+          'sits-with-me': 0,
+          'challenges-me': 0,
+          grateful: 0,
+        },
+        userReactions: [],
+      });
+    });
+
+    // Aggregate reactions
+    (data as any[]).forEach((reaction) => {
+      const postId = reaction.post_id;
+      if (reactionsMap.has(postId)) {
+        const entry = reactionsMap.get(postId)!;
+        entry.counts[reaction.reaction_type as ForumReactionType]++;
+
+        if (currentUserId && reaction.user_id === currentUserId) {
+          entry.userReactions.push(reaction.reaction_type);
+        }
+      }
+    });
+
+    return reactionsMap;
+  } catch (err) {
+    console.error('Unexpected error fetching reactions:', err);
+    return reactionsMap;
+  }
+};
+
+// ============================================================================
+// USER FORUM PROFILES
+// ============================================================================
+
+export const getUserForumProfile = async (
+  userId: string
+): Promise<(ForumAuthor & { recentPosts: ForumPost[] }) | null> => {
+  try {
+    // Fetch user profile
+    const { data: profileData, error: profileError } = await supabase
+      .from('user_profiles')
+      .select('id, display_name, preferences, created_at, bio, practice_focus, subscription_tier')
+      .eq('id', userId)
+      .single();
+
+    if (profileError || !profileData) {
+      console.error('Error fetching user profile:', profileError);
+      return null;
+    }
+
+    const prefs = (profileData as any).preferences || {};
+    const author: ForumAuthor = {
+      id: (profileData as any).id,
+      display_name: (profileData as any).display_name || prefs.display_name || null,
+      avatar_url: prefs.avatar_url || null,
+      created_at: (profileData as any).created_at,
+      subscription_tier: prefs.subscription_tier || undefined,
+      bio: (profileData as any).bio || null,
+      practice_focus: (profileData as any).practice_focus || [],
+    };
+
+    // Fetch recent non-deleted posts
+    const { data: postsData, error: postsError } = await supabase
+      .from('forum_posts')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('is_deleted', false)
+      .order('created_at', { ascending: false })
+      .limit(10);
+
+    if (postsError) {
+      console.error('Error fetching recent posts:', postsError);
+      return { ...author, recentPosts: [] };
+    }
+
+    return {
+      ...author,
+      recentPosts: (postsData as ForumPost[]) || [],
+    };
+  } catch (err) {
+    console.error('Unexpected error fetching user forum profile:', err);
+    return null;
+  }
+};
+
+export const updateUserForumProfile = async (
+  userId: string,
+  updates: { bio?: string; practice_focus?: string[] }
+): Promise<void> => {
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user || userData.user.id !== userId) {
+      console.error('Unauthorized: can only update own profile');
+      return;
+    }
+
+    const { error } = await supabase.from('user_profiles').update(updates).eq('id', userId);
+
+    if (error) {
+      console.error('Error updating user profile:', error);
+    }
+  } catch (err) {
+    console.error('Unexpected error updating user profile:', err);
   }
 };

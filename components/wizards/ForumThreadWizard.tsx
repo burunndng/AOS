@@ -14,6 +14,7 @@ import {
   EndlessKnotIcon,
   FlowerOfLifeIcon,
 } from '../shared/SacredNavIcons';
+import TiptapEditor from '../forum/TiptapEditor';
 
 interface ForumThreadWizardProps {
   onClose: () => void;
@@ -199,27 +200,16 @@ export default function ForumThreadWizard({ onClose, onSuccess }: ForumThreadWiz
 
           {/* Description (Optional) */}
           <div>
-            <label htmlFor="thread-description" className="block text-sm font-medium text-slate-200 mb-2">
+            <label className="block text-sm font-medium text-slate-200 mb-2">
               Description <span className="text-slate-500">(Optional)</span>
             </label>
-            <textarea
-              id="thread-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+            <TiptapEditor
+              content={description}
+              onChange={setDescription}
               placeholder="Add more context, background, or specific questions..."
-              rows={8}
-              className="
-                w-full px-4 py-3 rounded-lg
-                bg-slate-800 border border-slate-700
-                text-slate-100 placeholder-slate-500
-                focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50
-                transition-all duration-200
-                text-base
-              "
-              maxLength={5000}
             />
             <p className="mt-2 text-xs text-slate-500">
-              {description.length}/5000 characters
+              Content formatting supported: bold, italic, blockquote, code, bullet lists
             </p>
           </div>
 

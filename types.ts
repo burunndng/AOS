@@ -3598,6 +3598,22 @@ export interface ProtectedRouteProps {
 // ============================================================================
 
 export type ForumCategory = 'practice-sharing' | 'insights' | 'questions' | 'community';
+export type ForumReactionType = 'resonates' | 'sits-with-me' | 'challenges-me' | 'grateful';
+
+export interface ForumReaction {
+  id: string;
+  post_id: string;
+  user_id: string;
+  reaction_type: ForumReactionType;
+  created_at: string;
+}
+
+export interface PostReactionCounts {
+  resonates: number;
+  'sits-with-me': number;
+  'challenges-me': number;
+  grateful: number;
+}
 
 /**
  * Author information for forum threads and posts
@@ -3610,6 +3626,8 @@ export interface ForumAuthor {
   avatar_url?: string | null;
   created_at?: string;
   subscription_tier?: 'free' | 'pro' | 'founding';
+  bio?: string | null;
+  practice_focus?: string[];
 }
 
 export interface ForumThread {
@@ -3637,9 +3655,12 @@ export interface ForumPost {
   is_edited: boolean;
   likes_count: number;
   is_deleted: boolean;
+  parent_post_id?: string | null;
   author?: ForumAuthor;
   liked_by_user?: boolean; // Current user has liked this post (persistent)
   bot_persona_name?: string | null; // Persona name for bot posts (e.g. "Mara", "Theo")
+  reactions?: PostReactionCounts;
+  user_reactions?: ForumReactionType[];
 }
 
 export interface ForumThreadWithPosts extends ForumThread {
@@ -3655,6 +3676,7 @@ export interface CreateThreadInput {
 export interface CreatePostInput {
   thread_id: string;
   content: string;
+  parent_post_id?: string | null;
 }
 
 export interface UpdatePostInput {
