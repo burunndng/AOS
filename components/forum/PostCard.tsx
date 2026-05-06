@@ -6,11 +6,13 @@
 
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { ForumPost } from '../../types';
+import { ForumPost, PostReactionCounts, ForumReactionType } from '../../types';
 import { Clock, Edit2, Trash2, Save, X, Star, Crown, Quote, Heart, Flag } from 'lucide-react';
-import { forumAIService } from '../../services/forumAIService';
+import { forumAIService, PERSONA_ACCENT, PERSONA_COLOR_CLASS } from '../../services/forumAIService';
 import { likePost, unlikePost } from '../../services/forumService';
 import { formatTimeAgo } from '../../utils/formatters';
+import TiptapEditor from './TiptapEditor';
+import ReactionBar from './ReactionBar';
 
 // Per-persona avatar gradients — each bot gets a distinct visual identity
 const PERSONA_GRADIENTS: Record<string, string> = {
@@ -60,9 +62,12 @@ interface PostCardProps {
   onDelete: (postId: string) => Promise<void>;
   onQuote?: (content: string, authorName: string) => void;
   onFlag?: (postId: string, threadId: string) => void;
+  onReply?: (parentPostId: string, parentAuthorName: string) => void;
+  onViewProfile?: (userId: string) => void;
+  replies?: ForumPost[];
 }
 
-export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuote, onFlag }: PostCardProps) {
+export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuote, onFlag, onReply, onViewProfile, replies }: PostCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(post.content);
   const [saving, setSaving] = useState(false);
@@ -70,6 +75,10 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
   const [likesCount, setLikesCount] = useState(post.likes_count || 0);
   const [liking, setLiking] = useState(false);
   const [liked, setLiked] = useState(false);
+  const [reactionCounts, setReactionCounts] = useState<PostReactionCounts>(
+    post.reactions || { resonates: 0, 'sits-with-me': 0, 'challenges-me': 0, grateful: 0 }
+  );
+  const [userReactions, setUserReactions] = useState<ForumReactionType[]>(post.user_reactions || []);
 
   const isOwnPost = currentUserId === post.user_id;
   const isAIPost = forumAIService.isAIPost(post.user_id);
@@ -148,24 +157,34 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           {/* Avatar */}
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-semibold bg-gradient-to-br ${
-            isAIPost
-              ? (PERSONA_GRADIENTS[post.bot_persona_name ?? ''] ?? DEFAULT_BOT_GRADIENT)
-              : 'from-cyan-600 to-cyan-800'
-          }`}>
+          <button
+            onClick={() => onViewProfile?.(post.user_id)}
+            className={`w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-semibold bg-gradient-to-br transition-opacity hover:opacity-80 ${
+              isAIPost
+                ? (PERSONA_GRADIENTS[post.bot_persona_name ?? ''] ?? DEFAULT_BOT_GRADIENT)
+                : 'from-cyan-600 to-cyan-800'
+            } ${onViewProfile ? 'cursor-pointer' : ''}`}>
             {isAIPost
               ? (post.bot_persona_name ? post.bot_persona_name[0].toUpperCase() : '?')
               : getUserInitials()}
-          </div>
+          </button>
 
           {/* Author Info */}
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className={`text-sm font-medium ${isAIPost ? 'text-amber-300' : 'text-stone-200'}`}>
+              <button
+                onClick={() => onViewProfile?.(post.user_id)}
+                className={`text-sm font-medium transition-colors ${
+                  isAIPost ? 'text-amber-300 hover:text-amber-200' : 'text-stone-200 hover:text-cyan-300'
+                } ${onViewProfile ? 'cursor-pointer' : ''}`}>
                 {getUserName()}
-              </span>
+              </button>
               {isAIPost && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-900/40 border border-amber-700/50 text-xs font-medium text-amber-300">
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${
+                  post.bot_persona_name && PERSONA_ACCENT[post.bot_persona_name]
+                    ? PERSONA_COLOR_CLASS[PERSONA_ACCENT[post.bot_persona_name]] || PERSONA_COLOR_CLASS.golden
+                    : PERSONA_COLOR_CLASS.golden
+                }`}>
                   {post.bot_persona_name ? `${post.bot_persona_name} · AI` : 'AI'}
                 </span>
               )}
@@ -238,21 +257,11 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
       {/* Post Content */}
       {isEditing ? (
         <div className="space-y-3">
-          <textarea
-            value={editContent}
-            onChange={(e) => setEditContent(e.target.value)}
-            rows={4}
-            maxLength={10000}
-            className="
-              w-full px-4 py-3 rounded-lg
-              bg-stone-950/50 border border-stone-700
-              text-stone-200 placeholder-stone-600
-              focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-purple-500/50
-              transition-all duration-200
-              text-base
-            "
+          <TiptapEditor
+            content={editContent}
+            onChange={setEditContent}
+            placeholder="Edit your post..."
           />
-          <p className="text-xs text-stone-600">Markdown supported: **bold**, *italic*, `code`, &gt; blockquote</p>
           <div className="flex items-center gap-2">
             <button
               onClick={handleSave}
@@ -320,40 +329,81 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
         </div>
       )}
 
-      {/* Like & Flag Actions */}
+      {/* Reactions & Actions */}
       {!isEditing && (
-        <div className="flex items-center justify-between mt-3 pt-2 border-t border-stone-800/50">
-          <div className="flex items-center gap-3">
-            {/* Like Button */}
-            <button
-              onClick={handleLike}
-              disabled={isOwnPost || !currentUserId || liking}
-              className={`
-                flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs transition-all duration-200
-                ${liked
-                  ? 'text-amber-400'
-                  : isOwnPost || !currentUserId
-                    ? 'text-stone-600 cursor-not-allowed'
-                    : 'text-stone-500 hover:text-amber-400 hover:bg-stone-800/50'
-                }
-              `}
-              title={isOwnPost ? 'Cannot like your own post' : 'Resonate'}
-            >
-              <Heart size={14} className={`transition-transform duration-200 ${liked ? 'fill-amber-400 scale-110' : ''}`} />
-              {likesCount > 0 && <span>{likesCount}</span>}
-            </button>
-          </div>
+        <div className="space-y-2 mt-3">
+          {/* Reaction Bar */}
+          <ReactionBar
+            postId={post.id}
+            counts={reactionCounts}
+            userReactions={userReactions}
+            currentUserId={currentUserId}
+            onReact={(type, added) => {
+              // Update local state on reaction
+              if (added) {
+                setReactionCounts({
+                  ...reactionCounts,
+                  [type]: reactionCounts[type] + 1,
+                });
+                setUserReactions([...userReactions, type]);
+              } else {
+                setReactionCounts({
+                  ...reactionCounts,
+                  [type]: Math.max(0, reactionCounts[type] - 1),
+                });
+                setUserReactions(userReactions.filter((r) => r !== type));
+              }
+            }}
+          />
 
-          {/* Flag (non-authors only) */}
-          {onFlag && !isOwnPost && currentUserId && (
-            <button
-              onClick={() => onFlag(post.id, post.thread_id)}
-              className="flex items-center gap-1 px-2 py-1 rounded-md text-xs text-stone-600 hover:text-rose-400 hover:bg-stone-800/50 transition-colors"
-              title="Flag post"
-            >
-              <Flag size={12} />
-            </button>
-          )}
+          {/* Reply & Flag Actions */}
+          <div className="flex items-center justify-between pt-2 border-t border-stone-800/50">
+            {onReply && (
+              <button
+                onClick={() => {
+                  const authorName = post.author?.display_name || post.author?.email?.split('@')[0] || 'Anonymous';
+                  onReply(post.id, authorName);
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs text-stone-500 hover:text-cyan-400 hover:bg-stone-800/50 transition-colors"
+                title="Reply to this post"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                Reply
+              </button>
+            )}
+
+            {/* Flag (non-authors only) */}
+            {onFlag && !isOwnPost && currentUserId && (
+              <button
+                onClick={() => onFlag(post.id, post.thread_id)}
+                className="flex items-center gap-1 px-2 py-1 rounded-md text-xs text-stone-600 hover:text-rose-400 hover:bg-stone-800/50 transition-colors"
+                title="Flag post"
+              >
+                <Flag size={12} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Nested Replies (one level deep) */}
+      {replies && replies.length > 0 && (
+        <div className="mt-4 ml-6 space-y-3 border-l border-stone-800 pl-4">
+          {replies.map((reply) => (
+            <PostCard
+              key={reply.id}
+              post={reply}
+              currentUserId={currentUserId}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              onQuote={onQuote}
+              onFlag={onFlag}
+              onViewProfile={onViewProfile}
+              // Don't pass onReply or replies for nested posts (only 1 level deep)
+            />
+          ))}
         </div>
       )}
     </div>
