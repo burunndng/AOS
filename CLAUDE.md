@@ -1,3 +1,16 @@
+
+## Codebase Index
+Pre-built index files are in `.ai-codex/`. Read these FIRST before exploring the codebase:
+- `.ai-codex/routes.md` -- all API routes
+- `.ai-codex/pages.md` -- page tree
+- `.ai-codex/lib.md` -- library exports
+- `.ai-codex/schema.md` -- database schema
+- `.ai-codex/components.md` -- component tree
+
+**Dependency & Architecture Analysis:**
+- `.kimi/DEPENDENCY_GRAPH.md` -- full static import analysis: service dependency chains, hooks subgraph, cross-boundary analysis, circular dependencies, and high-risk files. Use for refactors, cross-cutting changes, understanding coupling.
+- `.kimi/CODEBASE_MAP.md` -- visual layer DAG and structural overview. Use together with DEPENDENCY_GRAPH for complete picture.
+
 <!-- dgc-policy-v11 -->
 
 ## Workflow Rules
@@ -106,3 +119,4 @@ Typography: **Geist Mono** (headings, monospace precision) + **Geist Sans / Inte
 3. **Wizards are rituals, not forms.** Every step should feel ceremonial — breathing room, intentional motion, contemplative pacing. Never rush the user through inner work.
 4. **Motion serves the journey.** Animations reference breath cycles, fog lifting, ascending light. Hover states glow softly. Nothing snaps, bounces, or startles.
 5. **Depth over decoration.** Sacred geometry icons, glass morphism, layered shadows — every visual element earns its place by reinforcing psychological depth or spatial hierarchy.
+
