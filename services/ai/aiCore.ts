@@ -274,7 +274,7 @@ export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number =
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'deepseek/deepseek-v3.2',
+        model: 'openrouter/free',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.8,
         max_tokens: maxTokens,
@@ -462,7 +462,7 @@ export async function generateText(prompt: string): Promise<string> {
     async () => {
       return await executeWithFallback(
         'GeminiService',
-        'x-ai/grok-4.1-fast',
+        'openrouter/free',
         async (primaryModel) => {
           // Call Grok 4.1 as primary
           return await callOpenRouterGrokPrimary(prompt);

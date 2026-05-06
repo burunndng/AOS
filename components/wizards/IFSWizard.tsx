@@ -148,7 +148,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [isClosing, setIsClosing] = useState(false); // Track if user clicked FINISH and wizard is closing
   const [priorSessions, setPriorSessions] = useState<any[]>([]);
   const [showPriorSessions, setShowPriorSessions] = useState(false);
-  const [phaseGuideDismissed, setPhaseGuideDismissed] = useState(false); // Task 1: Phase guide dismissal
+  const [guideOpen, setGuideOpen] = useState(true); // Phase guide collapsible — open on IDENTIFY, closed on others
   const [unburdenRelease, setUnburdenRelease] = useState(''); // Task 5: Unburdening ritual fields
   const [unburdenElement, setUnburdenElement] = useState('light');
   const [unburdenOffer, setUnburdenOffer] = useState('');
@@ -156,6 +156,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   const [unburdenReady, setUnburdenReady] = useState(false); // Readiness gate before ritual
   const [voiceIOError, setVoiceIOError] = useState<string | null>(null);
   const [voiceMode, setVoiceMode] = useState<'text' | 'voice'>('text');
+  const [showVoiceOptions, setShowVoiceOptions] = useState(false);
   // Self-energy baseline (intro screen)
   const [selfEnergyScore, setSelfEnergyScore] = useState<number | null>(null);
   // Post-session check
@@ -196,6 +197,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       setSavedDraft(session);
     }
   }, [session, setSavedDraft]);
+
+  // Reset phase guide: open on IDENTIFY (entry phase), closed on all subsequent phases
+  useEffect(() => {
+    setGuideOpen(currentPhase === 'IDENTIFY');
+  }, [currentPhase]);
 
   // Early return AFTER all hooks (React Rules of Hooks compliance)
   if (!isOpen) return null;
@@ -567,10 +573,10 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   };
 
-  // Task 1: Phase-specific entry prompts
+  // Phase-specific entry prompts — collapsible, opens on IDENTIFY, closes on subsequent phases
   const guidedPhases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'INTEGRATE'];
   const renderPhaseGuide = () => {
-    if (phaseGuideDismissed || !guidedPhases.includes(currentPhase)) {
+    if (!guidedPhases.includes(currentPhase)) {
       return null;
     }
 
@@ -602,42 +608,50 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
 
     return (
       <div className="bg-stone-900/80 border border-purple-900/30 rounded-2xl p-4 mx-3 mb-3 relative backdrop-blur-sm">
-        <div className="flex justify-between items-start mb-2">
-          <h3 className="text-xs sm:text-sm font-serif font-semibold text-purple-300 flex items-center gap-1.5"><span className="text-purple-500">✦</span> Phase Guide</h3>
-          <button
-            onClick={() => setPhaseGuideDismissed(true)}
-            className="text-stone-600 hover:text-stone-300 text-lg leading-none transition-colors"
-            aria-label="Dismiss phase guide"
-          >
-            ×
-          </button>
+        <button
+          onClick={() => setGuideOpen(v => !v)}
+          aria-expanded={guideOpen}
+          aria-controls={`ifs-guide-${currentPhase}`}
+          className="w-full flex items-center justify-between mb-1 group"
+        >
+          <h3 className="text-xs sm:text-sm font-serif font-semibold text-purple-300 flex items-center gap-1.5">
+            <span className="text-purple-500">✦</span> Phase Guide
+          </h3>
+          <span className={`text-stone-500 group-hover:text-stone-300 transition-all duration-300 motion-reduce:transition-none text-xs ${guideOpen ? 'rotate-180' : ''}`}>▾</span>
+        </button>
+        <div
+          id={`ifs-guide-${currentPhase}`}
+          role="region"
+          aria-hidden={!guideOpen}
+          className={`transition-all duration-300 ease-in-out overflow-hidden motion-reduce:transition-none ${guideOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}
+        >
+          <p className="text-xs sm:text-sm text-stone-300 mb-3 mt-2 leading-relaxed">{content.text}</p>
+          {content.textarea && (
+            <textarea
+              value={currentPhase === 'CLOSING' ? (session?.integrationNote || '') : somaticNote}
+              onChange={(e) => {
+                if (currentPhase === 'CLOSING') {
+                  setSession(prev => prev ? { ...prev, integrationNote: e.target.value } : prev);
+                } else {
+                  setSomaticNote(e.target.value);
+                  setSession(prev => prev ? { ...prev, integrationNote: e.target.value } : prev);
+                }
+              }}
+              placeholder={currentPhase === 'CLOSING' ? "What do you want to carry forward from today?" : "Where in your body do you feel it?"}
+              rows={2}
+              className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 py-2 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-purple-500/40 resize-none transition-all"
+            />
+          )}
+          {content.fives && (
+            <div className="flex flex-wrap gap-2 mb-2 text-xs text-stone-300">
+              <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Find</span>
+              <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Focus</span>
+              <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Flesh Out</span>
+              <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Feel Toward</span>
+              <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Befriend</span>
+            </div>
+          )}
         </div>
-        <p className="text-xs sm:text-sm text-stone-300 mb-3 leading-relaxed">{content.text}</p>
-        {content.textarea && (
-          <textarea
-            value={currentPhase === 'CLOSING' ? (session?.integrationNote || '') : somaticNote}
-            onChange={(e) => {
-              if (currentPhase === 'CLOSING') {
-                setSession(prev => prev ? { ...prev, integrationNote: e.target.value } : prev);
-              } else {
-                setSomaticNote(e.target.value);
-                setSession(prev => prev ? { ...prev, integrationNote: e.target.value } : prev);
-              }
-            }}
-            placeholder={currentPhase === 'CLOSING' ? "What do you want to carry forward from today?" : "Where in your body do you feel it?"}
-            rows={2}
-            className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-3 py-2 text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-purple-500/40 resize-none transition-all"
-          />
-        )}
-        {content.fives && (
-          <div className="flex flex-wrap gap-2 mb-2 text-xs text-stone-300">
-            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Find</span>
-            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Focus</span>
-            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Flesh Out</span>
-            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Feel Toward</span>
-            <span className="px-2.5 py-1 rounded-lg bg-stone-800/60 border border-stone-700/40">Befriend</span>
-          </div>
-        )}
       </div>
     );
   };
@@ -989,48 +1003,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             rows={2}
             disabled={isSending || isSaving || isClosing}
           />
-          {/* Integrated voice mic button */}
-          <button
-            onClick={() => {
-              if (voiceIO.state === 'recording') {
-                voiceIO.stopRecording();
-              } else if (voiceIO.state === 'speaking') {
-                voiceIO.cancelSpeaking();
-              } else if (voiceIO.state === 'idle') {
-                setVoiceIOError(null);
-                voiceIO.startRecording();
-              }
-            }}
-            disabled={isSending || isSaving || isClosing || voiceIO.state === 'transcribing'}
-            title={
-              voiceIO.state === 'recording' ? 'Stop recording'
-              : voiceIO.state === 'transcribing' ? 'Transcribing…'
-              : voiceIO.state === 'speaking' ? 'Stop speaking'
-              : voiceIO.state === 'error' ? 'Voice error — click to retry'
-              : 'Speak your response'
-            }
-            className={`self-end min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-all shrink-0 ${
-              voiceIO.state === 'recording'
-                ? 'bg-red-950/60 border-red-500/50 text-red-400 animate-pulse'
-                : voiceIO.state === 'transcribing'
-                ? 'bg-stone-900/60 border-stone-700/40 text-stone-400 cursor-not-allowed'
-                : voiceIO.state === 'speaking'
-                ? 'bg-purple-950/60 border-purple-500/50 text-purple-400'
-                : voiceIO.state === 'error'
-                ? 'bg-rose-950/60 border-rose-500/50 text-rose-400'
-                : 'bg-stone-900/60 border-stone-700/40 text-purple-400 hover:border-purple-500/40 hover:bg-purple-950/30'
-            }`}
-          >
-            {voiceIO.state === 'transcribing' ? (
-              <Loader2 size={18} className="animate-spin" />
-            ) : voiceIO.state === 'speaking' ? (
-              <Volume2 size={18} />
-            ) : voiceIO.state === 'error' ? (
-              <AlertCircle size={18} />
-            ) : (
-              <Mic size={18} />
-            )}
-          </button>
           <button
             onClick={sendMessage}
             disabled={!userInput.trim() || isSending || isSaving}
@@ -1039,10 +1011,78 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             {isSending ? '...' : '→'}
           </button>
         </div>
-        {voiceIOError && (
-          <p className="text-[11px] text-rose-400 mt-1">{voiceIOError}</p>
-        )}
-        <p className="text-[11px] text-stone-600 mt-2">Enter to send · Shift+Enter for new line · mic to speak</p>
+        {/* Voice input — gated behind disclosure to reduce default cognitive load */}
+        <div className="mt-1.5">
+          <button
+            onClick={() => setShowVoiceOptions(v => !v)}
+            aria-expanded={showVoiceOptions}
+            aria-controls="ifs-voice-panel"
+            className="text-[11px] text-stone-600 hover:text-purple-400 transition-colors motion-reduce:transition-none"
+          >
+            {showVoiceOptions ? 'Hide voice input' : 'Voice input'}
+          </button>
+          <div
+            id="ifs-voice-panel"
+            role="region"
+            aria-hidden={!showVoiceOptions}
+            className={`transition-all duration-300 ease-in-out overflow-hidden motion-reduce:transition-none ${showVoiceOptions ? 'max-h-24 opacity-100 mt-2' : 'max-h-0 opacity-0'}`}
+          >
+            <div className="flex items-center gap-3">
+              {/* Integrated voice mic button */}
+              <button
+                onClick={() => {
+                  if (voiceIO.state === 'recording') {
+                    voiceIO.stopRecording();
+                  } else if (voiceIO.state === 'speaking') {
+                    voiceIO.cancelSpeaking();
+                  } else if (voiceIO.state === 'idle') {
+                    setVoiceIOError(null);
+                    voiceIO.startRecording();
+                  }
+                }}
+                disabled={isSending || isSaving || isClosing || voiceIO.state === 'transcribing'}
+                title={
+                  voiceIO.state === 'recording' ? 'Stop recording'
+                  : voiceIO.state === 'transcribing' ? 'Transcribing…'
+                  : voiceIO.state === 'speaking' ? 'Stop speaking'
+                  : voiceIO.state === 'error' ? 'Voice error — click to retry'
+                  : 'Speak your response'
+                }
+                className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-all shrink-0 ${
+                  voiceIO.state === 'recording'
+                    ? 'bg-red-950/60 border-red-500/50 text-red-400 animate-pulse'
+                    : voiceIO.state === 'transcribing'
+                    ? 'bg-stone-900/60 border-stone-700/40 text-stone-400 cursor-not-allowed'
+                    : voiceIO.state === 'speaking'
+                    ? 'bg-purple-950/60 border-purple-500/50 text-purple-400'
+                    : voiceIO.state === 'error'
+                    ? 'bg-rose-950/60 border-rose-500/50 text-rose-400'
+                    : 'bg-stone-900/60 border-stone-700/40 text-purple-400 hover:border-purple-500/40 hover:bg-purple-950/30'
+                }`}
+              >
+                {voiceIO.state === 'transcribing' ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : voiceIO.state === 'speaking' ? (
+                  <Volume2 size={18} />
+                ) : voiceIO.state === 'error' ? (
+                  <AlertCircle size={18} />
+                ) : (
+                  <Mic size={18} />
+                )}
+              </button>
+              <span className="text-[11px] text-stone-600">
+                {voiceIO.state === 'recording' ? 'Recording… tap to stop'
+                  : voiceIO.state === 'transcribing' ? 'Transcribing…'
+                  : voiceIO.state === 'speaking' ? 'Speaking… tap to stop'
+                  : 'Tap mic to speak your response'}
+              </span>
+            </div>
+            {voiceIOError && (
+              <p className="text-[11px] text-rose-400 mt-1">{voiceIOError}</p>
+            )}
+          </div>
+        </div>
+        <p className="text-[11px] text-stone-600 mt-2">Enter to send · Shift+Enter for new line</p>
       </div>
     </div>
   );

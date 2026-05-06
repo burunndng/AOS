@@ -11,7 +11,7 @@ async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000):
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'openai/gpt-oss-120b:exacto',
+        model: 'openrouter/free',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,

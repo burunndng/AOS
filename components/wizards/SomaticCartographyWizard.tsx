@@ -9,6 +9,8 @@
  */
 
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { WizardFrame } from '../shared/WizardFrame';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
 import {
   EngramArchiveIcon,
   SenseMandalaIcon,
@@ -136,6 +138,17 @@ export default function SomaticCartographyWizard({
   const [history, setHistory] = useState<BodyMapHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [resumeInquiryFromBackground, setResumeInquiryFromBackground] = useState(false);
+
+  // Draft persistence
+  const [, updateDraft] = useWizardDraft<{ screen: SomaticScreen }>(
+    'aura-draft-somatic-cartography',
+    { screen: 'HOME' }
+  );
+
+  // Sync current screen to draft on changes
+  useEffect(() => {
+    updateDraft({ screen });
+  }, [screen]);
 
   // On mount: read profile + history + check for mid-session inquiry
   useEffect(() => {

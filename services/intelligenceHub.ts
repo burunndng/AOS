@@ -58,7 +58,7 @@ import {
 const CONFIG = {
   CACHE_KEY: 'intelligentGuidanceCache',
   CACHE_DURATION_MS: 24 * 60 * 60 * 1000,
-  AI_MODEL: 'x-ai/grok-4.1-fast',
+  AI_MODEL: 'deepseek/deepseek-v4-pro',
   AI_MAX_TOKENS: 1800,
   AI_TEMPERATURE: 0.5,
   INCREMENTAL_UPDATE_THRESHOLD: 1, // Trigger AI from 1 new insight (enables first-session synthesis)

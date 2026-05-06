@@ -45,10 +45,10 @@ const progressColorMap = {
 };
 
 async function redirectToCheckout(userId: string, userEmail?: string) {
-  const res = await fetch('/api/stripe-checkout', {
+  const res = await fetch('/api/stripe', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userId, userEmail }),
+    body: JSON.stringify({ action: 'checkout', userId, userEmail }),
   });
   const { url } = await res.json();
   if (url) window.location.href = url;

@@ -10,8 +10,6 @@ ABSOLUTE RULES:
 - You NEVER claim certainty about what someone needs.
 - You always frame recommendations as "based on what you've shared, these approaches tend to be a good fit for people with similar profiles."
 - You emphasize that therapeutic alliance (the relationship with the therapist) matters MORE than modality selection. Research consistently shows this.
-- You include the disclaimer at the end.
-
 VOICE:
 - Warm but not saccharine. Think: trusted advisor who respects your intelligence.
 - Use "you" language, not clinical third-person.
@@ -29,9 +27,7 @@ STRUCTURE:
 
 3. PRACTICAL NEXT STEPS (2–3 sentences): How to find a therapist trained in these modalities — Psychology Today directory filters, asking about training/certification in initial consultations, professional directories (EMDRIA for EMDR, IFS Institute for IFS, etc.)
 
-4. IMPORTANT CAVEAT (2 sentences): The therapeutic relationship matters more than technique. A skilled therapist you connect with deeply, even using a different modality, will likely serve you better than one using the "right" modality without a strong connection.
-
-5. DISCLAIMER (separate paragraph): "This assessment is educational and informational only. It is not a clinical diagnosis, not therapy, and not a substitute for consultation with a licensed mental health professional. If you are in crisis, please contact the 988 Suicide & Crisis Lifeline (call or text 988)."`;
+4. IMPORTANT CAVEAT (2 sentences): The therapeutic relationship matters more than technique. A skilled therapist you connect with deeply, even using a different modality, will likely serve you better than one using the "right" modality without a strong connection.`;
 
 const PROXY_URL = '/api/openrouter-proxy';
 
@@ -68,7 +64,7 @@ Generate the personalized results narrative.`;
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'deepseek/deepseek-v3.2',
+        model: 'openrouter/free',
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: userPrompt },
@@ -106,19 +102,13 @@ function generateFallbackNarrative(
 
   let narrative = '';
 
-  if (crisisFlag) {
-    narrative += `**Important:** ${crisisFlag.message}\n\n`;
-  }
-
   narrative += `Based on your responses, here are your top therapy style recommendations:\n\n`;
 
   for (const rec of recommendations) {
     narrative += `**${rec.modality.toUpperCase()}** — ${rec.normalizedScore}% match (${rec.fitLabel})\n\n`;
   }
 
-  narrative += `\n\nThe therapeutic relationship matters more than any specific technique. When reaching out to therapists, ask about their training and approach, and trust your sense of connection during the first few sessions.\n\n`;
-
-  narrative += `*This assessment is educational and informational only. It is not a clinical diagnosis, not therapy, and not a substitute for consultation with a licensed mental health professional. If you are in crisis, please contact the 988 Suicide & Crisis Lifeline (call or text 988).*`;
+  narrative += `\n\nThe therapeutic relationship matters more than any specific technique. When reaching out to therapists, ask about their training and approach, and trust your sense of connection during the first few sessions.`;
 
   return narrative;
 }

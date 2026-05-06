@@ -10,14 +10,15 @@ import {
   type BotConfig,
   DEFAULT_PERSONAS,
 } from '../../services/adminService';
-import type { AdminUserRow } from '../../types';
+import { generatePromoCode, listPromoCodes, revokePromoCode } from '../../services/promoCodeService';
+import type { AdminUserRow, PromoCode } from '../../types';
 
 interface AdminPanelProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-type TabId = 'users' | 'insights' | 'forum' | 'stats' | 'bot';
+type TabId = 'users' | 'insights' | 'forum' | 'stats' | 'bot' | 'codes';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'users', label: 'Users' },
@@ -25,6 +26,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'forum', label: 'Forum' },
   { id: 'stats', label: 'Stats' },
   { id: 'bot', label: 'Bot' },
+  { id: 'codes', label: 'Codes' },
 ];
 
 const TIER_OPTIONS = ['free', 'pro', 'founding'] as const;
@@ -329,6 +331,144 @@ function BotTab() {
   );
 }
 
+// ── Codes Tab ─────────────────────────────────────────────────────────────────
+
+function CodesTab() {
+  const [codes, setCodes] = useState<PromoCode[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [daysValid, setDaysValid] = useState(30);
+  const [generating, setGenerating] = useState(false);
+  const [newCode, setNewCode] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [revoking, setRevoking] = useState<string | null>(null);
+
+  useEffect(() => {
+    listPromoCodes().then((rows) => { setCodes(rows); setLoading(false); });
+  }, []);
+
+  const handleGenerate = async () => {
+    setGenerating(true);
+    setNewCode(null);
+    const code = await generatePromoCode(daysValid);
+    if (code) {
+      setNewCode(code);
+      setCodes((prev) => [{
+        id: '',
+        code,
+        created_by: '',
+        redeemed_by: null,
+        days_valid: daysValid,
+        expires_at: new Date(Date.now() + daysValid * 86400000).toISOString(),
+        redeemed_at: null,
+        status: 'active',
+        created_at: new Date().toISOString(),
+      }, ...prev]);
+    }
+    setGenerating(false);
+  };
+
+  const handleCopy = (code: string) => {
+    navigator.clipboard.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handleRevoke = async (id: string) => {
+    if (!id) return;
+    setRevoking(id);
+    await revokePromoCode(id);
+    setCodes((prev) => prev.map((c) => c.id === id ? { ...c, status: 'revoked' } : c));
+    setRevoking(null);
+  };
+
+  const statusColor = (s: PromoCode['status']) =>
+    s === 'active' ? 'text-emerald-400' : s === 'redeemed' ? 'text-amber-400' : 'text-stone-500';
+
+  return (
+    <div className="space-y-6">
+      {/* Generate */}
+      <div className="bg-stone-900/50 border border-stone-700 rounded-xl p-4 space-y-3">
+        <p className="text-sm font-medium text-stone-300">Generate Code</p>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <label className="text-xs text-stone-500">Days valid:</label>
+            <input
+              type="number"
+              min={1}
+              max={365}
+              value={daysValid}
+              onChange={(e) => setDaysValid(Number(e.target.value))}
+              className="w-16 px-2 py-1 bg-stone-800 border border-stone-700 rounded text-stone-100 text-sm text-center focus:outline-none focus:ring-1 focus:ring-amber-400/40"
+            />
+          </div>
+          <button
+            onClick={handleGenerate}
+            disabled={generating}
+            className="px-4 py-1.5 bg-amber-600 hover:bg-amber-500 disabled:bg-stone-700 text-stone-950 text-sm font-semibold rounded-lg transition-colors"
+          >
+            {generating ? 'Generating…' : 'Generate'}
+          </button>
+        </div>
+        {newCode && (
+          <div className="flex items-center gap-3 mt-2">
+            <code className="flex-1 px-3 py-2 bg-stone-800 border border-emerald-700/40 rounded-lg text-emerald-300 font-mono text-sm tracking-widest">
+              {newCode}
+            </code>
+            <button
+              onClick={() => handleCopy(newCode)}
+              className="px-3 py-2 bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-300 text-xs rounded-lg transition-colors"
+            >
+              {copied ? 'Copied!' : 'Copy'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* List */}
+      {loading ? (
+        <div className="text-slate-400 py-8 text-center text-sm">Loading codes…</div>
+      ) : codes.length === 0 ? (
+        <div className="text-stone-500 py-8 text-center text-sm">No codes yet.</div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-stone-500 border-b border-stone-800">
+                <th className="text-left py-2 pr-4 font-medium">Code</th>
+                <th className="text-left py-2 pr-4 font-medium">Status</th>
+                <th className="text-left py-2 pr-4 font-medium">Days</th>
+                <th className="text-left py-2 pr-4 font-medium">Created</th>
+                <th className="text-left py-2 font-medium">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {codes.map((c) => (
+                <tr key={c.id || c.code} className="border-b border-stone-800/50">
+                  <td className="py-2 pr-4 font-mono text-stone-200 tracking-wider">{c.code}</td>
+                  <td className={`py-2 pr-4 font-medium ${statusColor(c.status)}`}>{c.status}</td>
+                  <td className="py-2 pr-4 text-stone-400">{c.days_valid}d</td>
+                  <td className="py-2 pr-4 text-stone-500">{new Date(c.created_at).toLocaleDateString()}</td>
+                  <td className="py-2">
+                    {c.status === 'active' && c.id && (
+                      <button
+                        onClick={() => handleRevoke(c.id)}
+                        disabled={revoking === c.id}
+                        className="text-rose-500 hover:text-rose-400 disabled:text-stone-600 text-xs transition-colors"
+                      >
+                        {revoking === c.id ? '…' : 'Revoke'}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main Panel ────────────────────────────────────────────────────────────────
 
 export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
@@ -401,6 +541,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
           {activeTab === 'forum' && <ForumTab />}
           {activeTab === 'stats' && <StatsTab />}
           {activeTab === 'bot' && <BotTab />}
+          {activeTab === 'codes' && <CodesTab />}
         </div>
       </div>
     </>

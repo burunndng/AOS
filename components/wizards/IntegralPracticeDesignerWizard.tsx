@@ -395,6 +395,7 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
   const [isComplete, setIsComplete] = useState(false);
   const [adherenceReview, setAdherenceReview] = useState<AdherenceReview | null>(null);
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
+  const [showGrounding, setShowGrounding] = useState(false);
 
   useEffect(() => {
     setAdherenceReview(loadAdherenceReview());
@@ -747,12 +748,29 @@ const IntegralPracticeDesignerWizard: React.FC<IntegralPracticeDesignerWizardPro
           </p>
         </div>
 
-        {/* Somatic grounding prompt */}
+        {/* Somatic grounding prompt — collapsible */}
         <div className="rounded-xl border border-stone-700/30 bg-stone-900/20 p-4">
-          <p className="text-xs text-stone-500 tracking-widest uppercase mb-2">Before You Write</p>
-          <p className="text-sm font-light text-stone-300 leading-relaxed italic">
-            Take a breath. Notice your body — where do you feel something right now? Tension, heaviness, warmth, or openness. Let that physical sense be your starting point, even if you don't have words for it yet.
-          </p>
+          <button
+            onClick={() => setShowGrounding(v => !v)}
+            aria-expanded={showGrounding}
+            aria-controls="ipd-grounding-panel"
+            className="flex items-center justify-between w-full text-left"
+          >
+            <p className="text-xs text-stone-500 tracking-widest uppercase">Before You Write</p>
+            <span className="text-xs text-teal-400/60 hover:text-teal-300 transition-colors motion-reduce:transition-none font-mono">
+              {showGrounding ? 'hide' : 'show'}
+            </span>
+          </button>
+          <div
+            id="ipd-grounding-panel"
+            role="region"
+            aria-hidden={!showGrounding}
+            className={`transition-all duration-300 ease-in-out overflow-hidden motion-reduce:transition-none ${showGrounding ? 'max-h-32 opacity-100 mt-2' : 'max-h-0 opacity-0'}`}
+          >
+            <p className="text-sm font-light text-stone-300 leading-relaxed italic">
+              Take a breath. Notice your body — where do you feel something right now? Tension, heaviness, warmth, or openness. Let that physical sense be your starting point, even if you don't have words for it yet.
+            </p>
+          </div>
         </div>
 
         {fields.map(({ key, prompt, placeholder }) => (
