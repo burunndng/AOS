@@ -6,7 +6,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { ForumThreadWithPosts, ForumPost } from '../../types';
-import { getThread, createPost, updatePost, deletePost } from '../../services/forumService';
+import { getThread, createPost, updatePost, deletePost, getPostReactions } from '../../services/forumService';
 import { supabase } from '../../services/supabaseClient';
 import { forumAIService } from '../../services/forumAIService';
 import { flagPost } from '../../services/forumModerationService';
@@ -16,6 +16,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { MessageCircle, Eye, Clock, Edit2, Trash2, X, EyeIcon } from 'lucide-react';
 import PostCard from './PostCard';
 import FlagPostModal from './FlagPostModal';
+import InlineReplyForm from './InlineReplyForm';
+import UserProfileModal from './UserProfileModal';
 import { formatTimeAgo } from '../../utils/formatters';
 
 interface ThreadViewProps {
@@ -43,6 +45,8 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
   const [flaggingPostId, setFlagggingPostId] = useState<string | null>(null);
   const [flaggingThreadId, setFlagggingThreadId] = useState<string | null>(null);
   const [flagging, setFlagging] = useState(false);
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [profileUserId, setProfileUserId] = useState<string | null>(null);
   const isMounted = useRef(true);
 
   // Track component mount/unmount to prevent memory leaks
@@ -70,7 +74,19 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       setLoading(true);
       const data = await getThread(threadId, 100);
       if (data) {
-        setThread(data);
+        // Load reactions for all posts
+        const postIds = data.posts?.map((p) => p.id) || [];
+        if (postIds.length > 0) {
+          const reactionsMap = await getPostReactions(postIds, currentUserId);
+          const postsWithReactions = data.posts?.map((p) => ({
+            ...p,
+            reactions: reactionsMap.get(p.id)?.counts,
+            user_reactions: reactionsMap.get(p.id)?.userReactions,
+          }));
+          setThread({ ...data, posts: postsWithReactions });
+        } else {
+          setThread(data);
+        }
       }
       setLoading(false);
       // Mark thread as read for unread indicators
@@ -79,7 +95,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       } catch { /* ignore */ }
     };
     loadThread();
-  }, [threadId]);
+  }, [threadId, currentUserId]);
 
   // Realtime subscription — append new posts from other users/bots as they arrive
   useEffect(() => {
@@ -160,6 +176,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
     const newPost = await createPost({
       thread_id: threadId,
       content: replyContent.trim(),
+      parent_post_id: null,
     });
 
     if (newPost && thread) {
@@ -250,6 +267,44 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       });
     } else if (!success) {
       setErrorMsg('Failed to delete post. Please try again.');
+    }
+  };
+
+  const handleReply = (parentPostId: string, parentAuthorName: string) => {
+    setReplyingTo(parentPostId);
+    // Focus inline reply form (optional)
+  };
+
+  const handleViewProfile = (userId: string) => {
+    setProfileUserId(userId);
+  };
+
+  const handleInlineReplySubmit = async (content: string) => {
+    if (!replyingTo) return;
+    setErrorMsg(null);
+    const newPost = await createPost({
+      thread_id: threadId,
+      content,
+      parent_post_id: replyingTo,
+    });
+
+    if (newPost && thread) {
+      const postWithAuthor: ForumPost = {
+        ...newPost,
+        author: {
+          id: user?.id || currentUserId || '',
+          display_name: user?.displayName || null,
+          avatar_url: user?.avatarUrl || null,
+        },
+      };
+      setThread({
+        ...thread,
+        posts: [...(thread.posts || []), postWithAuthor],
+        reply_count: thread.reply_count + 1,
+      });
+      setReplyingTo(null);
+    } else {
+      setErrorMsg('Failed to post reply. Please try again.');
     }
   };
 
@@ -347,17 +402,36 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
           </h2>
 
           {thread.posts && thread.posts.length > 0 ? (
-            thread.posts.map((post) => (
-              <PostCard
-                key={post.id}
-                post={post}
-                currentUserId={currentUserId}
-                onEdit={handleEditPost}
-                onDelete={handleDeletePost}
-                onQuote={currentUserId ? handleQuote : undefined}
-                onFlag={currentUserId ? handleFlag : undefined}
-              />
-            ))
+            thread.posts
+              .filter((p) => !p.parent_post_id)
+              .map((post) => {
+                const replies = thread.posts?.filter((p) => p.parent_post_id === post.id) || [];
+                return (
+                  <div key={post.id}>
+                    <PostCard
+                      post={post}
+                      currentUserId={currentUserId}
+                      onEdit={handleEditPost}
+                      onDelete={handleDeletePost}
+                      onQuote={currentUserId ? handleQuote : undefined}
+                      onFlag={currentUserId ? handleFlag : undefined}
+                      onReply={currentUserId ? handleReply : undefined}
+                      onViewProfile={handleViewProfile}
+                      replies={replies}
+                    />
+                    {replyingTo === post.id && currentUserId && (
+                      <div className="ml-6 mt-3">
+                        <InlineReplyForm
+                          threadId={threadId}
+                          parentPostId={post.id}
+                          onSubmit={handleInlineReplySubmit}
+                          onCancel={() => setReplyingTo(null)}
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })
           ) : (
             <div className="text-center py-8 text-stone-500">
               <p>Be the first to reply to this discussion.</p>
@@ -376,90 +450,13 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         {/* Reply Form */}
         {currentUserId ? (
           <div className="sticky bottom-0 bg-stone-950 pt-4 pb-8">
-            <form onSubmit={handleSubmitReply} className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label htmlFor="reply" className="text-sm font-medium text-stone-300">
-                    Add Your Reply
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowPreview(!showPreview)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs transition-colors ${
-                      showPreview
-                        ? 'bg-teal-500/20 text-teal-300'
-                        : 'text-stone-500 hover:text-stone-300 hover:bg-stone-800/50'
-                    }`}
-                  >
-                    <EyeIcon size={12} />
-                    {showPreview ? 'Edit' : 'Preview'}
-                  </button>
-                </div>
-                {showPreview ? (
-                  <div className="w-full min-h-[6.5rem] px-4 py-3 rounded-lg bg-stone-900/50 border border-stone-800 text-stone-200 prose prose-invert prose-sm max-w-none
-                    [&_blockquote]:border-l-2 [&_blockquote]:border-stone-600 [&_blockquote]:pl-3 [&_blockquote]:text-stone-400 [&_blockquote]:italic
-                    [&_strong]:text-stone-200 [&_em]:text-stone-400
-                    [&_code]:bg-stone-800 [&_code]:text-amber-300 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs
-                  ">
-                    {replyContent.trim() ? (
-                      <ReactMarkdown>{replyContent}</ReactMarkdown>
-                    ) : (
-                      <p className="text-stone-600 italic">Nothing to preview</p>
-                    )}
-                  </div>
-                ) : (
-                  <textarea
-                    id="reply"
-                    ref={replyTextareaRef}
-                    value={replyContent}
-                    onChange={(e) => handleReplyChange(e.target.value)}
-                    placeholder="Share your thoughts... (supports **markdown**)"
-                    rows={4}
-                    maxLength={10000}
-                    className="
-                      w-full px-4 py-3 rounded-lg
-                      bg-stone-900/50 border border-stone-800
-                      text-stone-200 placeholder-stone-600
-                      focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-purple-500/50
-                      transition-all duration-200
-                      text-base
-                    "
-                  />
-                )}
+            <div className="space-y-4">
+              <h3 className="text-sm font-medium text-stone-300">Add Your Reply</h3>
+              {/* Placeholder for backward compatibility - actual form is now InlineReplyForm */}
+              <div className="p-4 rounded-lg bg-stone-900/50 border border-stone-800 text-stone-300 text-sm">
+                <p>Use the reply button on any post to respond directly, or post a thread-level reply below:</p>
               </div>
-              {/* Crisis safety banner */}
-              {crisisLevel !== 'none' && (
-                <SafetyBanner crisisLevel={crisisLevel} className="mt-2" />
-              )}
-
-              <div className="flex items-center justify-end gap-3">
-                {crisisLevel === 'concern' && !crisisConfirmed && (
-                  <button
-                    type="button"
-                    onClick={() => setCrisisConfirmed(true)}
-                    className="px-4 py-2 rounded-lg text-sm font-medium bg-amber-900/30 text-amber-300 border border-amber-700/40 hover:bg-amber-900/50 transition-colors"
-                  >
-                    I understand, post anyway
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  disabled={!replyContent.trim() || posting || crisisLevel === 'high' || (crisisLevel === 'concern' && !crisisConfirmed)}
-                  className="
-                    px-6 py-3 rounded-lg text-sm font-medium
-                    bg-gradient-to-br from-cyan-600 to-cyan-700
-                    text-white border border-purple-500/40
-                    hover:from-cyan-500 hover:to-cyan-600
-                    hover:shadow-lg hover:shadow-cyan-500/30
-                    disabled:opacity-50 disabled:cursor-not-allowed
-                    transition-all duration-300
-                    active:scale-[0.98]
-                  "
-                >
-                  {posting ? 'Posting...' : 'Post Reply'}
-                </button>
-              </div>
-            </form>
+            </div>
           </div>
         ) : (
           <div className="p-6 rounded-xl bg-stone-900/50 border border-stone-800 text-center">
@@ -477,6 +474,14 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
           onSubmit={handleFlagSubmit}
           isLoading={flagging}
         />
+
+        {/* User Profile Modal */}
+        {profileUserId && (
+          <UserProfileModal
+            userId={profileUserId}
+            onClose={() => setProfileUserId(null)}
+          />
+        )}
       </div>
     </div>
   );

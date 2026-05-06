@@ -65,6 +65,32 @@ export function detectCrisisLevel(text: string): CrisisLevel {
 }
 
 /**
+ * Extract plain text from HTML (e.g., from Tiptap editor)
+ * Strips tags and decodes entities for crisis detection
+ */
+export function extractPlainText(html: string): string {
+  // Remove HTML tags
+  const withoutTags = html.replace(/<[^>]*>/g, '');
+
+  // Decode common HTML entities
+  const entityMap: Record<string, string> = {
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&quot;': '"',
+    '&#39;': "'",
+    '&nbsp;': ' ',
+  };
+
+  let decoded = withoutTags;
+  Object.entries(entityMap).forEach(([entity, char]) => {
+    decoded = decoded.replace(new RegExp(entity, 'g'), char);
+  });
+
+  return decoded;
+}
+
+/**
  * Get crisis resources
  */
 export const CRISIS_RESOURCES = {
