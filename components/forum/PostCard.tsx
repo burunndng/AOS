@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { ForumPost, PostReactionCounts, ForumReactionType } from '../../types';
 import { Clock, Edit2, Trash2, Save, X, Star, Crown, Quote, Heart, Flag } from 'lucide-react';
-import { forumAIService, PERSONA_ACCENT } from '../../services/forumAIService';
+import { forumAIService, PERSONA_ACCENT, PERSONA_COLOR_CLASS } from '../../services/forumAIService';
 import { likePost, unlikePost } from '../../services/forumService';
 import { formatTimeAgo } from '../../utils/formatters';
 import TiptapEditor from './TiptapEditor';
@@ -180,21 +180,11 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
                 {getUserName()}
               </button>
               {isAIPost && (
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${
                   post.bot_persona_name && PERSONA_ACCENT[post.bot_persona_name]
-                    ? (() => {
-                        const accent = PERSONA_ACCENT[post.bot_persona_name];
-                        const colorMap: Record<string, string> = {
-                          purple: 'bg-purple-900/40 border-purple-700/50 text-purple-300',
-                          blue: 'bg-blue-900/40 border-blue-700/50 text-blue-300',
-                          emerald: 'bg-emerald-900/40 border-emerald-700/50 text-emerald-300',
-                          golden: 'bg-amber-900/40 border-amber-700/50 text-amber-300',
-                          sky: 'bg-sky-900/40 border-sky-700/50 text-sky-300',
-                        };
-                        return colorMap[accent] || 'bg-amber-900/40 border-amber-700/50 text-amber-300';
-                      })()
-                    : 'bg-amber-900/40 border-amber-700/50 text-amber-300'
-                } border`}>
+                    ? PERSONA_COLOR_CLASS[PERSONA_ACCENT[post.bot_persona_name]] || PERSONA_COLOR_CLASS.golden
+                    : PERSONA_COLOR_CLASS.golden
+                }`}>
                   {post.bot_persona_name ? `${post.bot_persona_name} · AI` : 'AI'}
                 </span>
               )}
