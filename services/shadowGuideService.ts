@@ -7,7 +7,7 @@
 import { generateOpenRouterResponse, buildMessagesWithSystem } from './openRouterService';
 import type { ShadowExerciseId, ShadowExercisePhase } from '../types';
 
-export const SHADOW_JOURNALING_MODEL = 'x-ai/grok-4.1-fast';
+export const SHADOW_JOURNALING_MODEL = 'openrouter/free';
 export const SHADOW_JOURNALING_TEMPERATURE = 0.5;
 const SHADOW_JOURNALING_MAX_TOKENS = 800;
 

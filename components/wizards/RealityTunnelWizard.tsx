@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, ChevronRight, ChevronLeft, Save, AlertTriangle, Info, Loader2, ArrowRight } from 'lucide-react';
+import { WizardFrame } from '../shared/WizardFrame';
 import { v4 as uuidv4 } from 'uuid';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
@@ -197,7 +198,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
     const [step, setStep] = useState(0);
 
     // Auto-save draft
-    const [d, updateDraft] = useWizardDraft<RealityTunnelDraft>('reality-tunnel', draft ?? buildEmptyDraft());
+    const [d, updateDraft] = useWizardDraft<RealityTunnelDraft>('aura-draft-reality-tunnel', draft ?? buildEmptyDraft());
 
     const [aiLoading, setAiLoading] = useState(false);
     const [aiError, setAiError] = useState<string | null>(null);
@@ -210,6 +211,11 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
     useEffect(() => {
         if (scrollRef.current) scrollRef.current.scrollTop = 0;
     }, [step]);
+
+    // Sync session state to draft on changes
+    useEffect(() => {
+        updateDraft(d);
+    }, [d.belief, d.tunnelName, d.certaintyBefore, d.certaintyAfter, d.beliefOriginWhen, d.beliefOriginSource, d.beliefOriginContext, d.counterTunnelName, d.counterExperience, d.counterArgument, d.originalBodyArea, d.counterBodyArea, d.surpriseReflection, d.relationshipShift]);
 
     // Crisis detection debounced
     const crisisFields = [d.belief, d.beliefOriginWhen, d.beliefOriginSource, d.beliefOriginContext, d.counterExperience, d.counterArgument, d.surpriseReflection].join(' ');
@@ -606,6 +612,19 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
 
     // ─── Render ───────────────────────────────────────────────────────────────
     return (
+        <WizardFrame
+            title="Reality Tunnel"
+            currentStep={step}
+            totalSteps={6}
+            isLoading={aiLoading || saving}
+            showBackButton={step > 0}
+            onClose={onClose}
+            onBack={() => step > 0 && setStep(s => s - 1)}
+            onNext={step === 5 ? handleSave : handleNext}
+            accentColor="amber"
+            nextButtonDisabled={step < 5 ? !canAdvance() : !d.integration}
+            errorMessage={aiError}
+        >
         <div className="fixed inset-0 z-50 flex items-stretch bg-stone-950/95 backdrop-blur-md" role="dialog" aria-modal="true">
             {/* Ambient glow */}
             <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -721,6 +740,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                 </footer>
             </div>
         </div>
+        </WizardFrame>
     );
 };
 

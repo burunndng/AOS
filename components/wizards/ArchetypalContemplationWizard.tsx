@@ -73,25 +73,27 @@ function CardReveal({ card }: { card: MajorArcanaCard }) {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="relative w-56 h-80" style={{ perspective: '1000px' }}>
+      <div className="relative w-44 h-64 sm:w-56 sm:h-80" style={{ perspective: '1000px' }}>
         <div
           className="absolute inset-0 transition-transform duration-700"
           style={{
             transformStyle: 'preserve-3d',
+            WebkitTransformStyle: 'preserve-3d',
             transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+            WebkitTransform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
           }}
         >
           {/* Card back */}
           <div
             className="absolute inset-0 rounded-xl border-2 border-teal-500/40 bg-stone-800 flex items-center justify-center"
-            style={{ backfaceVisibility: 'hidden' }}
+            style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
           >
             <div className="w-16 h-16 border-2 border-teal-500/30 rounded-full" />
           </div>
           {/* Card front */}
           <div
             className="absolute inset-0 rounded-xl border-2 border-teal-500/40 bg-stone-900 overflow-hidden flex flex-col items-center justify-center"
-            style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+            style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)', WebkitTransform: 'rotateY(180deg)' }}
           >
             {!imgError ? (
               <img
@@ -99,7 +101,7 @@ function CardReveal({ card }: { card: MajorArcanaCard }) {
                 alt={card.name}
                 className="w-full h-full object-cover"
                 onError={() => setImgError(true)}
-              />
+                    />
             ) : (
               <CardPlaceholder card={card} />
             )}
@@ -119,7 +121,7 @@ function GazeImage({ card }: { card: MajorArcanaCard }) {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <div className="w-56 h-80 rounded-xl border-2 border-teal-500/40 bg-stone-900 overflow-hidden flex items-center justify-center">
+    <div className="w-44 h-64 sm:w-56 sm:h-80 rounded-xl border-2 border-teal-500/40 bg-stone-900 overflow-hidden flex items-center justify-center">
       {!imgError ? (
         <img
           src={card.imageFile}
@@ -169,6 +171,162 @@ function SidebarMarginalia({ state }: { state: ContemplationSessionState }) {
           <p className="text-stone-400 leading-snug">{item.value}</p>
         </div>
       ))}
+    </div>
+  );
+}
+
+// ─── Gateway screen ─────────────────────────────────────────────────────────────
+
+function GatewayScreen({
+  experienceLevel,
+  onSelect,
+}: {
+  experienceLevel: ExperienceLevel | undefined;
+  onSelect: (level: ExperienceLevel) => void;
+}) {
+  const [phase, setPhase] = useState<'cards' | 'flipping' | 'revealed'>('cards');
+
+  const handleCardClick = () => {
+    if (phase !== 'cards') return;
+    setPhase('flipping');
+    setTimeout(() => setPhase('revealed'), 900);
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto flex flex-col items-center gap-8 sm:gap-10">
+      {/* Title */}
+      <div className="text-center space-y-2">
+        <h1 className="text-3xl sm:text-4xl font-serif text-teal-300 tracking-tight">Archetypal Contemplation</h1>
+        <p className="text-stone-500 text-sm font-mono tracking-widest uppercase">A Practice with the Major Arcana</p>
+      </div>
+
+      {/* Card pair gateway */}
+      {phase !== 'revealed' && (
+        <button
+          onClick={handleCardClick}
+          aria-label="Enter the practice"
+          className="group relative flex items-end justify-center gap-0 focus:outline-none"
+          style={{ perspective: '1200px', height: '280px', width: '260px' }}
+        >
+          {/* Subtle glow behind cards */}
+          <div
+            className="absolute inset-0 rounded-2xl pointer-events-none transition-opacity duration-500"
+            style={{
+              background: 'radial-gradient(ellipse 60% 50% at 50% 80%, oklch(0.55 0.15 200deg / 0.25), transparent)',
+              opacity: phase === 'flipping' ? 0 : 1,
+            }}
+          />
+
+          {/* Left card — The Star */}
+          <div
+            className="absolute"
+            style={{
+              width: '156px',
+              height: '260px',
+              left: '10px',
+              bottom: '0',
+              transformOrigin: 'bottom center',
+              transformStyle: 'preserve-3d',
+              transition: 'transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease 0.55s',
+              transform: phase === 'cards'
+                ? 'rotate(-8deg) translateY(0px)'
+                : phase === 'flipping'
+                ? 'rotate(-8deg) rotateY(180deg) scale(0.85)'
+                : 'rotate(-8deg) rotateY(180deg) scale(0.85)',
+              opacity: phase === 'revealed' ? 0 : 1,
+            }}
+          >
+            <img
+              src="/tarot-gateway-star.avif"
+              alt="The Star"
+              className="w-full h-full object-cover rounded-xl"
+              style={{
+                boxShadow: '0 8px 32px oklch(0.55 0.15 200deg / 0.35), 0 2px 8px rgb(0 0 0 / 0.6)',
+                border: '1px solid oklch(0.70 0.14 185deg / 0.35)',
+              }}
+              draggable={false}
+            />
+          </div>
+
+          {/* Right card — The Magus */}
+          <div
+            className="absolute"
+            style={{
+              width: '156px',
+              height: '260px',
+              right: '10px',
+              bottom: '0',
+              transformOrigin: 'bottom center',
+              transformStyle: 'preserve-3d',
+              transition: 'transform 0.75s cubic-bezier(0.4, 0, 0.2, 1) 0.08s, opacity 0.4s ease 0.6s',
+              transform: phase === 'cards'
+                ? 'rotate(8deg) translateY(0px)'
+                : phase === 'flipping'
+                ? 'rotate(8deg) rotateY(-180deg) scale(0.85)'
+                : 'rotate(8deg) rotateY(-180deg) scale(0.85)',
+              opacity: phase === 'revealed' ? 0 : 1,
+            }}
+          >
+            <img
+              src="/tarot-gateway-magus.avif"
+              alt="The Magus"
+              className="w-full h-full object-cover rounded-xl"
+              style={{
+                boxShadow: '0 8px 32px oklch(0.72 0.16 75deg / 0.3), 0 2px 8px rgb(0 0 0 / 0.6)',
+                border: '1px solid oklch(0.72 0.16 75deg / 0.3)',
+              }}
+              draggable={false}
+            />
+          </div>
+
+          {/* Hover hint */}
+          {phase === 'cards' && (
+            <p
+              className="absolute -bottom-8 left-0 right-0 text-center text-xs text-stone-500 group-hover:text-teal-400/70 transition-colors duration-300 font-mono tracking-wider"
+            >
+              touch to enter
+            </p>
+          )}
+        </button>
+      )}
+
+      {/* Quote + MCQ — revealed after flip */}
+      <div
+        className="w-full space-y-6 transition-all duration-500"
+        style={{
+          opacity: phase === 'revealed' ? 1 : 0,
+          transform: phase === 'revealed' ? 'translateY(0)' : 'translateY(12px)',
+          pointerEvents: phase === 'revealed' ? 'auto' : 'none',
+          marginTop: phase === 'revealed' ? '0' : '-60px',
+        }}
+      >
+        <blockquote className="border-l-2 border-teal-500/30 pl-4 italic text-stone-300 text-sm leading-relaxed">
+          &ldquo;The Tarot is a collection of meditations &mdash; a series of spiritual exercises. Each card is a &lsquo;master&rsquo; in the sense of a spiritual entity which a sincere and sufficiently prepared student can contact through meditation.&rdquo;
+          <footer className="text-stone-500 text-xs mt-2 not-italic">&mdash; Valentin Tomberg</footer>
+        </blockquote>
+
+        <div className="space-y-3">
+          <p className="text-stone-400 text-xs uppercase tracking-widest font-mono">Your experience</p>
+          {([
+            { level: 'new' as ExperienceLevel, label: 'New to contemplative practice', desc: 'Gentler entry, more guidance' },
+            { level: 'some' as ExperienceLevel, label: 'Some experience', desc: 'Balanced approach' },
+            { level: 'experienced' as ExperienceLevel, label: 'Established practice', desc: 'Direct, minimal scaffolding' },
+          ]).map(({ level, label, desc }) => (
+            <button
+              key={level}
+              onClick={() => onSelect(level)}
+              className={`w-full text-left p-4 rounded-xl border transition-all duration-200 ${
+                experienceLevel === level
+                  ? 'border-teal-500/60 bg-teal-500/10'
+                  : 'border-stone-700/50 bg-stone-900/40 hover:border-stone-600/60'
+              }`}
+            >
+              <p className={`text-sm font-medium ${experienceLevel === level ? 'text-teal-300' : 'text-stone-200'}`}>{label}</p>
+              <p className="text-xs text-stone-500 mt-0.5">{desc}</p>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -396,39 +554,7 @@ export default function ArchetypalContemplationWizard({
     }
   };
 
-  const renderGateway = () => (
-    <div className="max-w-2xl mx-auto space-y-8">
-      <div className="text-center space-y-3">
-        <h1 className="text-3xl font-serif text-teal-300 tracking-tight">Archetypal Contemplation</h1>
-        <p className="text-stone-400 text-sm">A Practice with the Major Arcana</p>
-      </div>
-      <blockquote className="border-l-2 border-teal-500/30 pl-4 italic text-stone-300 text-sm leading-relaxed">
-        &ldquo;The Tarot is a collection of meditations &mdash; a series of spiritual exercises. Each card is a &lsquo;master&rsquo; in the sense of a spiritual entity which a sincere and sufficiently prepared student can contact through meditation.&rdquo;
-        <footer className="text-stone-500 text-xs mt-2 not-italic">&mdash; Valentin Tomberg</footer>
-      </blockquote>
-      <div className="space-y-3">
-        <p className="text-stone-400 text-xs uppercase tracking-widest font-mono">Your experience</p>
-        {([
-          { level: 'new' as ExperienceLevel, label: 'New to contemplative practice', desc: 'Gentler entry, more guidance' },
-          { level: 'some' as ExperienceLevel, label: 'Some experience', desc: 'Balanced approach' },
-          { level: 'experienced' as ExperienceLevel, label: 'Established practice', desc: 'Direct, minimal scaffolding' },
-        ]).map(({ level, label, desc }) => (
-          <button
-            key={level}
-            onClick={() => updateState({ experienceLevel: level })}
-            className={`w-full text-left p-4 rounded-xl border transition-all duration-200 ${
-              state.experienceLevel === level
-                ? 'border-teal-500/60 bg-teal-500/10'
-                : 'border-stone-700/50 bg-stone-900/40 hover:border-stone-600/60'
-            }`}
-          >
-            <p className={`text-sm font-medium ${state.experienceLevel === level ? 'text-teal-300' : 'text-stone-200'}`}>{label}</p>
-            <p className="text-xs text-stone-500 mt-0.5">{desc}</p>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+  const renderGateway = () => <GatewayScreen experienceLevel={state.experienceLevel} onSelect={(level) => updateState({ experienceLevel: level })} />;
 
   const renderGround = () => (
     <div className="max-w-xl mx-auto">
@@ -831,7 +957,7 @@ export default function ArchetypalContemplationWizard({
   // ── Layout ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="fixed inset-0 z-50 min-h-screen bg-gradient-to-b from-stone-950 via-stone-950 to-stone-900 backdrop-blur-md flex">
+    <div className="fixed inset-0 z-50 h-[100dvh] bg-gradient-to-b from-stone-950 via-stone-950 to-stone-900 backdrop-blur-md flex">
       {/* Ambient glow — primary teal depth */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-teal-600/5 blur-3xl rounded-full pointer-events-none opacity-70" />
       {/* Secondary glow — warm stone undertone */}
@@ -866,7 +992,7 @@ export default function ArchetypalContemplationWizard({
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0 relative z-10">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 relative z-10">
         <div className="flex justify-end p-4 border-b border-stone-800/30">
           <button
             onClick={handleExit}

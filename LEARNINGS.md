@@ -1,5 +1,14 @@
 # LEARNINGS.md Index
 
+## Image & Media Handling
+
+### [File format mismatches cause silent failures in browsers — 2026-04-01]
+What: Files saved with wrong extension (.png containing AVIF/JPEG data) load silently in browsers but break in PWA service workers. Always verify actual format with `file` command, not just extension. AVIF compression delivers 90%+ size reduction vs PNG for large tarot/art images.
+Where: `public/tarot-gateway-*.avif`, `components/wizards/ArchetypalContemplationWizard.tsx`
+Reuse when: Converting large images for performance or optimizing PWA cache. Always check `file public/image.png` output before committing. Use AVIF for art/photos (preserve fidelity at small size), PNG/WebP for UI (compatibility).
+
+---
+
 ## Wizard State Management
 
 ### [Multi-step wizards with progressive disclosure need draft persistence — 2026-03-23]

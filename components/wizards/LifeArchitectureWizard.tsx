@@ -477,8 +477,13 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         return (
           <div className="space-y-5">
             <SectionBox>
-              <h3 className="font-serif text-lg text-emerald-300 mb-1">The map of your actual life</h3>
-              <p className="text-stone-500 text-xs mb-5">Hours per week in each domain</p>
+              <h3 className="font-serif text-lg text-emerald-300 mb-1">Where your time goes</h3>
+              <p className="text-stone-500 text-xs mb-4">Hours per week in each domain — set current reality, then target</p>
+              {/* Column headers */}
+              <div className="grid grid-cols-2 gap-3 mb-1 pl-0 pr-0">
+                <p className="text-[10px] uppercase tracking-widest text-rose-400/60 font-mono text-center">Current</p>
+                <p className="text-[10px] uppercase tracking-widest text-emerald-400/60 font-mono text-center">Target</p>
+              </div>
               <div className="space-y-5">
                 {TIME_DOMAINS.map(domain => {
                   const a = actual[domain] ?? 0;

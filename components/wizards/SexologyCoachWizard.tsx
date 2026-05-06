@@ -301,7 +301,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
 
       {/* Centered container */}
       <div className="relative h-full flex items-center justify-center p-2 md:p-4">
-        <div className="bg-stone-950 border border-rose-500/15 rounded-2xl w-full max-w-2xl h-[90vh] md:h-[85vh] flex flex-col shadow-2xl shadow-red-950/20 relative overflow-hidden">
+        <div className="bg-stone-950 border border-rose-500/15 rounded-2xl w-full max-w-2xl h-[90dvh] md:h-[85dvh] flex flex-col shadow-2xl shadow-red-950/20 relative overflow-hidden">
 
           {/* Protocol overlays */}
           {overlayView === 'drawer' && (

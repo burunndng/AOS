@@ -1,12 +1,12 @@
 
  ▐▛███▜▌   Claude Code v2.1.63
 ▝▜█████▛▘  Sonnet 4.6 · Claude Pro
-  ▘▘ ▝▝    …/AOS-claude-audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXb…
+  ▘▘ ▝▝    …/AOS-claude-audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXb… 
 
 ✻ Conversation compacted (ctrl+o for history)
 
   ⎿  Read tests/utils/test-utils.tsx (49 lines)
-  ⎿  Read tests/components/KeganAssessmentWizard.fixes.test.tsx (259 lines)
+  ⎿  Read tests/components/KeganAssessmentWizard.fixes.test.tsx (259 lines) 
   ⎿  Referenced file components/wizards/IntegralBodyArchitectWizard.tsx
   ⎿  Read src/components/mastery/ModulePod.tsx (140 lines)
   ⎿  Referenced file components/wizards/StatesTrainingWizard.tsx

@@ -9,7 +9,7 @@ const GateMerkaba = lazy(() => import('./visualizations/GateMerkaba'));
 
 // ── Configuration ──────────────────────────────────────────────────────────
 const CORRECT_CODE = 'enter';
-const AMBIENT_TRACK = 'https://files.catbox.moe/kbn0ap.mp3';
+const AMBIENT_TRACK = 'https://files.catbox.moe/6sliv3.mp3';
 const FADE_INITIAL_VOLUME = 0.35;
 const FADE_DURATION_MS = 800;
 const FADE_INTERVAL_MS = 40;

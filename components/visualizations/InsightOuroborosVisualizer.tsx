@@ -269,7 +269,9 @@ interface StageNodeProps {
 
 function StageNode({ stage, index, total, path, isSelected, onSelect }: StageNodeProps) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const t = index / (total - 1);
+  // Use index/total (not index/(total-1)) so all nodes are evenly spaced around the
+  // full closed loop — prevents node 1 and node 16 from overlapping at t=0/t=1
+  const t = index / total;
   const pos = useMemo(() => path.getPointAt(t), [path, t]);
   const colors = STAGE_COLORS[stage.stage] ?? { base: '#0a1a20', emissive: '#1a6070' };
 
@@ -289,11 +291,16 @@ function StageNode({ stage, index, total, path, isSelected, onSelect }: StageNod
 
   return (
     <group position={pos}>
+      {/* Large invisible hit sphere — makes nodes much easier to click */}
+      <mesh onClick={(e) => { e.stopPropagation(); onSelect(stage.stage); }} visible={false}>
+        <sphereGeometry args={[1.4, 8, 8]} />
+        <meshBasicMaterial transparent opacity={0} />
+      </mesh>
       <mesh
         ref={meshRef}
         onClick={(e) => { e.stopPropagation(); onSelect(stage.stage); }}
       >
-        <icosahedronGeometry args={[0.55, 2]} />
+        <icosahedronGeometry args={[0.72, 2]} />
         <meshStandardMaterial
           color={colors.base}
           emissive={colors.emissive}

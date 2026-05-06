@@ -2,7 +2,7 @@
 description: Use when asked what to work on next in AOS, what the top priorities are, what needs fixing, or when starting a new session and needing to find the highest-value next task
 ---
 
----
+--- 
 name: aos-priority-scanner
 description: Use when asked what to work on next in AOS, what the top priorities are, what needs fixing, or when starting a new session and needing to find the highest-value next task across safety, quality, features, and tech debt dimensions.
 ---

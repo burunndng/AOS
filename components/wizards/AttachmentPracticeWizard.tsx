@@ -11,7 +11,7 @@
 
 import React, { useState, useEffect, useCallback, memo } from 'react';
 import { z } from 'zod';
-import { WizardFrame } from '../shared/WizardFrame';
+import { X } from 'lucide-react';
 import PhenomenologicalReportInput, {
   PhenomenologicalReport,
 } from '../shared/PhenomenologicalReportInput';
@@ -1145,57 +1145,115 @@ export default function AttachmentPracticeWizard({
   ) : null;
 
   return (
-    <WizardFrame
-      title={`Attachment Practice${!isFirstSession && attachmentProfile ? ` — ${attachmentProfile.primaryStyle.charAt(0).toUpperCase() + attachmentProfile.primaryStyle.slice(1)}` : ''}`}
-      currentStep={step}
-      totalSteps={totalSteps}
-      isLoading={isLoading}
-      showBackButton={step > 1 && !isSomaticStep}
-      nextButtonText={getNextLabel()}
-      onClose={onClose}
-      onBack={handleBack}
-      onNext={handleNextOrClose}
-      accentColor="purple"
-      headerSlot={profileBanner}
-      leftFooterSlot={
-        step > 1 && step < totalSteps ? (
+    <div className="fixed inset-0 z-50 bg-stone-950 text-stone-100 flex flex-col" style={{ height: '100dvh' }}>
+      {/* Sticky header */}
+      <div className="sticky top-0 z-10 bg-stone-950/90 backdrop-blur-md border-b border-purple-500/20">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <DyadBridgeIcon size={28} className="text-purple-400" />
+            <div>
+              <h1 className="font-serif text-lg sm:text-xl font-bold text-stone-100">
+                Attachment Practice
+                {!isFirstSession && attachmentProfile
+                  ? ` — ${attachmentProfile.primaryStyle.charAt(0).toUpperCase() + attachmentProfile.primaryStyle.slice(1)}`
+                  : ''}
+              </h1>
+              <p className="text-[11px] text-stone-500 leading-none mt-0.5">{getStepLabel()}</p>
+            </div>
+          </div>
           <button
             onClick={onClose}
-            className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/60 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors min-h-[44px] min-w-[44px]"
+            aria-label="Close"
           >
-            Save Draft & Exit
+            <X size={20} />
           </button>
-        ) : undefined
-      }
-    >
-      <div className="space-y-4">
-        {/* Crisis banner */}
-        {crisisLevel !== 'none' && (
-          <SafetyBanner crisisLevel={crisisLevel} />
-        )}
+        </div>
 
-        {/* Error */}
-        {error && (
-          <div className="bg-rose-950/40 border border-rose-700/50 rounded-lg px-4 py-3 text-sm text-rose-300">
-            {error}
+        {/* Step progress bar */}
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 pb-2">
+          <div className="flex items-center gap-1">
+            {Array.from({ length: totalSteps }).map((_, i) => (
+              <div
+                key={i}
+                className={`h-0.5 flex-1 rounded-full transition-all duration-300 ${
+                  i < step ? 'bg-purple-500' : 'bg-stone-800'
+                }`}
+              />
+            ))}
           </div>
-        )}
+          <p className="text-[10px] text-stone-600 mt-1">Step {step} of {totalSteps}</p>
+        </div>
 
-        {/* Step label */}
-        <p className="text-[10px] uppercase tracking-widest text-slate-500 font-medium">
-          {getStepLabel()}
-        </p>
-
-        {/* Step content */}
-        {renderStep()}
-
-        {/* On somatic step, hide WizardFrame next button — PhenomenologicalReportInput handles submit */}
-        {isSomaticStep && (
-          <p className="text-xs text-slate-500 italic text-center">
-            Complete the somatic report above to continue.
-          </p>
-        )}
+        {/* Returning user profile banner */}
+        {profileBanner}
       </div>
-    </WizardFrame>
+
+      {/* Main content area */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-4">
+          {/* Crisis banner */}
+          {crisisLevel !== 'none' && (
+            <SafetyBanner crisisLevel={crisisLevel} />
+          )}
+
+          {/* Error */}
+          {error && (
+            <div className="bg-rose-950/40 border border-rose-700/50 rounded-lg px-4 py-3 text-sm text-rose-300">
+              {error}
+            </div>
+          )}
+
+          {/* Step content */}
+          {renderStep()}
+
+          {/* On somatic step, note that PhenomenologicalReportInput handles submit */}
+          {isSomaticStep && (
+            <p className="text-xs text-slate-500 italic text-center">
+              Complete the somatic report above to continue.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom nav footer */}
+      <div className="border-t border-stone-800/60 bg-stone-950/90 backdrop-blur-md">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+          {/* Left: Save Draft */}
+          {step > 1 && step < totalSteps ? (
+            <button
+              onClick={onClose}
+              className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
+            >
+              Save Draft & Exit
+            </button>
+          ) : (
+            <div />
+          )}
+
+          {/* Right: Back + Next */}
+          <div className="flex items-center gap-3">
+            {step > 1 && !isSomaticStep && (
+              <button
+                onClick={handleBack}
+                disabled={isLoading}
+                className="px-4 py-2.5 rounded-xl border border-stone-700/60 text-stone-400 hover:text-stone-200 hover:border-stone-600 text-sm font-medium transition-all min-h-[44px] disabled:opacity-40"
+              >
+                Back
+              </button>
+            )}
+            {!isSomaticStep && (
+              <button
+                onClick={handleNextOrClose}
+                disabled={isLoading}
+                className="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-600 disabled:opacity-50 disabled:cursor-wait text-white text-sm font-medium transition-all min-h-[44px] shadow-lg shadow-purple-900/30"
+              >
+                {getNextLabel()}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
