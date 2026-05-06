@@ -71,7 +71,7 @@ export async function callScarlettVex(
 
     // Fix 2: Model fallback — Grok first, then Qwen on failure
     let response = await generateOpenRouterResponse(openRouterMessages, undefined, {
-      model: 'x-ai/grok-4.1-fast',
+      model: 'openrouter/free',
       maxTokens: 200,
       temperature: 0.5,
     });
@@ -79,7 +79,7 @@ export async function callScarlettVex(
     if (!response.success) {
       // Fallback to Qwen
       response = await generateOpenRouterResponse(openRouterMessages, undefined, {
-        model: 'qwen/qwen3-30b-a3b-instruct-2507',
+        model: 'openrouter/free',
         maxTokens: 200,
         temperature: 0.5,
       });

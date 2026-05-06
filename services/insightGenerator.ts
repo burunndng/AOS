@@ -187,7 +187,7 @@ export async function generateInsightFromSession(
         messages,
         undefined,
         {
-          model: 'x-ai/grok-4.1-fast',
+          model: 'openrouter/free',
           maxTokens: 3000,
           temperature: 0.3,
           reasoning: { enabled: true }
@@ -216,7 +216,7 @@ export async function generateInsightFromSession(
           messages,
           undefined,
           {
-            model: 'qwen/qwen3-30b-a3b-instruct-2507',
+            model: 'openrouter/free',
             maxTokens: 3000,
             temperature: 0.3
           }

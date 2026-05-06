@@ -237,7 +237,31 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // Stream or return response
+    // Pipe SSE stream or return JSON
+    if (parsed.stream) {
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+
+      if (!response.body) {
+        return res.status(502).json({ error: 'No stream body from upstream' });
+      }
+
+      const reader = (response.body as unknown as ReadableStream<Uint8Array>).getReader();
+      const decoder = new TextDecoder();
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          res.write(decoder.decode(value, { stream: true }));
+        }
+      } finally {
+        reader.releaseLock();
+        res.end();
+      }
+      return;
+    }
+
     const data = await response.json();
     return res.status(200).json(data);
   } catch (err) {

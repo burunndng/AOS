@@ -439,7 +439,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     const result = await callGrokThenAIJson<KeganConfoundAnalysis>(
       'AnalyzeKeganConfounds',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       confoundAnalysisSchema
     );
     return result || CONFOUND_FALLBACK;
@@ -505,7 +505,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     const result = await callGrokThenAIJson<{ probeType: ProbeType; question: string; rationale: string }>(
       'GenerateAdaptiveProbe',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       adaptiveProbeSchema
     );
     if (result && availableTypes.includes(result.probeType)) {
@@ -585,7 +585,7 @@ CRITICAL: Respond with ONLY valid JSON:`;
     >(
       'GenerateSecondAdaptiveProbe',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
 
@@ -719,7 +719,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     const result = await callGrokThenAIJson<KeganStructuralCoding>(
       'StructuralCoding',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       structuralCodingSchema
     );
     return result || STRUCTURAL_FALLBACK;
@@ -793,7 +793,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     const result = await callGrokThenAIJson<KeganComparativeRating>(
       'ComparativeExemplarRating',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       comparativeRatingSchema
     );
     return result || COMPARATIVE_FALLBACK;
@@ -855,7 +855,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     const result = await callGrokThenAIJson<KeganAdversarialScoring>(
       'AdversarialScoring',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       adversarialScoringSchema
     );
     return result || ADVERSARIAL_FALLBACK;
@@ -999,7 +999,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     const interpretation = await callGrokThenAIJson<KeganInterpretation>(
       'IntegrateKeganScoring',
       integrationPrompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       finalInterpretationSchema
     );
 

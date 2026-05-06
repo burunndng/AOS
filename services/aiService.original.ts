@@ -61,7 +61,7 @@ async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000):
  * Used for most text generation tasks where Grok is preferred
  */
 async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
-  return callOpenRouterProxy('x-ai/grok-4.1-fast', prompt, maxTokens);
+  return callOpenRouterProxy('openrouter/free', prompt, maxTokens);
 }
 
 /**
@@ -69,7 +69,7 @@ async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 200
  * Used when Grok 4.1 fails
  */
 async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
-  return callOpenRouterProxy('qwen/qwen3-30b-a3b-instruct-2507', prompt, maxTokens);
+  return callOpenRouterProxy('openrouter/free', prompt, maxTokens);
 }
 
 /**
@@ -162,7 +162,7 @@ export async function generateText(prompt: string): Promise<string> {
     async () => {
       return await executeWithFallback(
         'GeminiService',
-        'x-ai/grok-4.1-fast',
+        'openrouter/free',
         async (primaryModel) => {
           // Call Grok 4.1 as primary
           return await callOpenRouterGrokPrimary(prompt);
@@ -223,7 +223,7 @@ export async function populateCustomPractice(practiceName: string): Promise<{ de
     async () => {
       return await executeWithFallback(
         'PopulateCustomPractice',
-        'x-ai/grok-4.1-fast',
+        'openrouter/free',
         async (primaryModel) => {
           try {
             const responseText = await callOpenRouterGrokPrimary(prompt);
@@ -557,7 +557,7 @@ Return ONLY valid JSON.`;
       return await callGrokThenAIJson<AqalReportData>(
         'GenerateAqalReport',
         prompt,
-        'qwen/qwen3-30b-a3b-instruct-2507',
+        'openrouter/free',
         schema
       );
     },
@@ -615,7 +615,7 @@ Your chosen strategy shapes tone, depth, whether you ask a question, whether you
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'x-ai/grok-4.1-fast',
+          model: 'openrouter/free',
           messages: messages,
           temperature: 0.7,
           max_tokens: 2000,
@@ -746,7 +746,7 @@ Consider these patterns when generating your response.`;
       const result = await callGrokThenAIJson<string[]>(
         'SuggestSubjectObjectExperiments',
         prompt,
-        'qwen/qwen3-30b-a3b-instruct-2507',
+        'openrouter/free',
         schema
       );
 
@@ -895,7 +895,7 @@ Return ONLY the JSON array.`;
       return await callGrokThenAIJson<string[]>(
         'GenerateRecommendations',
         prompt,
-        'qwen/qwen3-30b-a3b-instruct-2507',
+        'openrouter/free',
         schema
       );
     },
@@ -943,7 +943,7 @@ Return ONLY the JSON object.`;
   return await callGrokThenAIJson(
     'GeneratePracticeStructure',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
+    'openrouter/free',
     schema as any
   );
 }
@@ -974,7 +974,7 @@ Return ONLY a JSON object with these keys.`;
   return await callGrokThenAIJson(
     'GeneratePracticeResearch',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
+    'openrouter/free',
     schema as any
   );
 }
@@ -995,7 +995,7 @@ Return ONLY the JSON object.`;
   return await callGrokThenAIJson(
     'GenerateShadowPatternInsights',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
+    'openrouter/free',
     schema as any
   );
 }
@@ -1021,7 +1021,7 @@ Return ONLY the JSON object.`;
   return await callGrokThenAIJson(
     'GenerateShadowWorkStructure',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
+    'openrouter/free',
     schema as any
   );
 }
@@ -1042,7 +1042,7 @@ Return ONLY the JSON object.`;
   return await callGrokThenAIJson(
     'GenerateSpiritualContext',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
+    'openrouter/free',
     schema as any
   );
 }
@@ -1068,7 +1068,7 @@ Return ONLY the JSON object.`;
   return await callGrokThenAIJson(
     'GenerateSpiritualPracticeStructure',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
+    'openrouter/free',
     schema as any
   );
 }
@@ -1092,7 +1092,7 @@ Return ONLY the JSON array.`;
   return await callGrokThenAIJson<string[]>(
     'RefinePractice',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507',
+    'openrouter/free',
     schema as any
   );
 }
@@ -1167,7 +1167,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     const result = await callGrokThenAIJson(
       'DetectPatternsAndSuggestShadowWork',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema as any
     );
 
@@ -1354,7 +1354,7 @@ Consider these patterns when generating your response.`;
       return await callGrokThenAIJson(
         'AnalyzeKeganStage',
         prompt,
-        'qwen/qwen3-30b-a3b-instruct-2507',
+        'openrouter/free',
         schema as any
       );
     },
@@ -1617,7 +1617,7 @@ Return a JSON object:
     return await callGrokThenAIJson(
       'AnalyzeProbeResponse',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
   } catch (error) {
@@ -1739,7 +1739,7 @@ Be specific and reference actual content from their responses. The probes should
     return await callGrokThenAIJson(
       'GenerateProbeIntegratedInsights',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
   } catch (error) {
@@ -1853,7 +1853,7 @@ Return JSON:
     return await callGrokThenAIJson(
       'GetRelationalPatternResponse',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
   } catch (error) {
@@ -1956,7 +1956,7 @@ Return ONLY valid JSON (no markdown, no code blocks):
     }>(
       'AnalyzeRelationalPatterns',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema as any
     );
 
@@ -2139,7 +2139,7 @@ Return a JSON object:
     return await callGrokThenAIJson(
       'AnalyzeRoleAlignment',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
   } catch (error) {
@@ -2262,7 +2262,7 @@ Provide an integral analysis:
     return await callGrokThenAIJson(
       'GenerateIntegralReflection',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
   } catch (error) {
@@ -2434,7 +2434,7 @@ Return JSON:
     return await callGrokThenAIJson(
       'GetAttachmentExplorationResponse',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
   } catch (error) {
@@ -2564,7 +2564,7 @@ GUIDELINES:
     return await callGrokThenAIJson(
       'GeneratePolaritySynthesis',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
   } catch (error) {
@@ -2610,7 +2610,7 @@ Example: ["Can you think of a time when someone disagreed with you and you didn'
     return await callGrokThenAIJson(
       'SuggestCounterEvidence',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
   } catch (error) {
@@ -2664,7 +2664,7 @@ Return JSON:
     return await callGrokThenAIJson(
       'ValidatePolarity',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       schema
     );
   } catch (error) {
@@ -2962,7 +2962,7 @@ import {
 export async function probeUltimateConcern(concern: string): Promise<UltimateConcernProbe> {
   const prompt = `${ULTIMATE_CONCERN_PROBE_PROMPT}\n\nUltimate concern: "${concern}"`;
   try {
-    return await callGrokThenAIJson('UltimateConcern', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', ultimateConcernProbeSchema);
+    return await callGrokThenAIJson('UltimateConcern', prompt, 'openrouter/free', ultimateConcernProbeSchema);
   } catch (error) {
     console.error('[UltimateConcern] probeUltimateConcern error:', error);
     return {
@@ -2993,7 +2993,7 @@ ${probeAnswers.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
 
   const prompt = `${ULTIMATE_CONCERN_ANALYSIS_PROMPT}\n\n${userMsg}`;
   try {
-    return await callGrokThenAIJson('UltimateConcern', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', ultimateConcernAnalysisSchema);
+    return await callGrokThenAIJson('UltimateConcern', prompt, 'openrouter/free', ultimateConcernAnalysisSchema);
   } catch (error) {
     console.error('[UltimateConcern] analyzeUltimateConcern error:', error);
     return {
@@ -3073,7 +3073,7 @@ Respond with ONLY valid JSON (no markdown in the JSON values, no explanation):
 { "message": "Your response here", "extractedValues": ["Integrity", "Authenticity"], "shouldOfferAnalysis": false }`;
 
   try {
-    return await callGrokThenAIJson('GetCoherenceAuditResponse', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', schema);
+    return await callGrokThenAIJson('GetCoherenceAuditResponse', prompt, 'openrouter/free', schema);
   } catch (error) {
     console.error('[CoherenceAudit] getCoherenceAuditResponse error:', error);
     return {
@@ -3146,7 +3146,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 }`;
 
   try {
-    return await callGrokThenAIJson('AnalyzeCoherenceAudit', prompt, 'qwen/qwen3-30b-a3b-instruct-2507', schema);
+    return await callGrokThenAIJson('AnalyzeCoherenceAudit', prompt, 'openrouter/free', schema);
   } catch (error) {
     console.error('[CoherenceAudit] analyzeCoherenceAudit error:', error);
     return {

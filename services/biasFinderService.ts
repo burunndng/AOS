@@ -21,7 +21,7 @@ async function callGrokPrimary(prompt: string, maxTokens: number = 2000): Promis
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-      model: 'x-ai/grok-4.1-fast',
+      model: 'openrouter/free',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: maxTokens
@@ -46,7 +46,7 @@ async function callQwenFallback(prompt: string, maxTokens: number = 2000): Promi
       },
       body: JSON.stringify({
 
-      model: 'qwen/qwen3-30b-a3b-instruct-2507',
+      model: 'openrouter/free',
 
       messages: [
 
