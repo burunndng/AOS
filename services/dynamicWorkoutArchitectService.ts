@@ -199,7 +199,7 @@ async function callQwenFallback(prompt: string): Promise<string> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'qwen/qwen3-30b-a3b-instruct-2507',
+        model: 'openrouter/free',
         messages: [
           {
             role: 'user',
@@ -286,7 +286,7 @@ ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
   // Use executeWithFallback for automatic fallback handling
   const responseText = await executeWithFallback(
     'DynamicWorkoutArchitect',
-    'x-ai/grok-4.1-fast',
+    'openrouter/free',
     async (primaryModel) => {
       try {
         const apiPromise = fetch(PROXY_URL, {

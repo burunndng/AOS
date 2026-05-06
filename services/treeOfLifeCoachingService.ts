@@ -81,7 +81,7 @@ export async function callTreeOfLifeCoach(
     ];
 
     const response = await generateOpenRouterResponse(openRouterMessages, undefined, {
-      model: 'x-ai/grok-4.1-fast',
+      model: 'openrouter/free',
       maxTokens: 300,
       temperature: 0.6,
     });
@@ -180,7 +180,7 @@ export async function generateEmergenceResponse(
     ];
 
     const response = await generateOpenRouterResponse(openRouterMessages, undefined, {
-      model: 'x-ai/grok-4.1-fast',
+      model: 'openrouter/free',
       maxTokens: 200,
       temperature: 0.65,
     });

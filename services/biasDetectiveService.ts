@@ -84,7 +84,7 @@ export async function generateBiasedDecisionAnalysis(
 
   return await executeWithFallback(
     'BiasDetective',
-    'x-ai/grok-4.1-fast',
+    'openrouter/free',
     async (primaryModel) => {
       try {
         const response = await fetch(PROXY_URL, {
@@ -153,7 +153,7 @@ export async function generateBiasScenarios(
 
     const responseText = await executeWithFallback(
       'BiasDetective_Scenarios',
-      'x-ai/grok-4.1-fast',
+      'openrouter/free',
       async (primaryModel) => {
         const response = await fetch(PROXY_URL, {
           method: 'POST',
@@ -183,7 +183,7 @@ export async function generateBiasScenarios(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'qwen/qwen3-30b-a3b-instruct-2507',
+            model: 'openrouter/free',
             messages: [{ role: 'user', content: prompt }],
             temperature: 0.7,
             max_tokens: 2000,
