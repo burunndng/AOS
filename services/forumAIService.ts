@@ -51,6 +51,20 @@ const AUTO_RESPOND_CATEGORIES = ['questions', 'insights'];
 
 export const BOT_PERSONA_NAMES = BOT_PERSONAS.map(p => p.name);
 
+export const MODULE_TO_PERSONA: Record<string, string> = {
+  shadow: 'Mara',
+  mind: 'Theo',
+  body: 'Rin',
+  spirit: 'Sola',
+};
+
+export const PERSONA_ACCENT: Record<string, string> = {
+  Mara: 'purple',
+  Theo: 'blue',
+  Rin: 'emerald',
+  Sola: 'golden',
+  Jules: 'sky',
+};
 
 /**
  * Minimum word count in question to trigger AI response
