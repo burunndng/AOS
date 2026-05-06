@@ -26,12 +26,14 @@ const OpenRouterEmbeddingsRequestSchema = z.object({
 
 type OpenRouterEmbeddingsRequest = z.infer<typeof OpenRouterEmbeddingsRequestSchema>;
 
-// CORS helper
-function setCorsHeaders(res: VercelResponse, origin?: string): void {
-  const allowedOrigin = 'https://auraos.space';
-  const corsOrigin = origin === allowedOrigin ? allowedOrigin : allowedOrigin;
+const ALLOWED_ORIGINS = new Set(['https://auraos.space']);
 
-  res.setHeader('Access-Control-Allow-Origin', corsOrigin);
+// CORS helper — mirrors the main proxy: only set Allow-Origin for explicitly allowed origins
+function setCorsHeaders(res: VercelResponse, origin?: string): void {
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }

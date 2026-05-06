@@ -296,7 +296,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
   const result = await callGrokThenAIJson(
     'AXIS-synthesis',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
+    'openrouter/free', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
     axisSynthesisSchema,
     undefined,
     4000  // 8000 caused 400s on MiMo/Qwen — 4000 is within all model limits
@@ -421,7 +421,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
   const result = await callGrokThenAIJson(
     'AXIS-meta-synthesis',
     prompt,
-    'qwen/qwen3-30b-a3b-instruct-2507', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
+    'openrouter/free', // 3rd arg = fallback model (Grok 4.1 Fast is primary)
     z.object({
       emergingPatterns: z.string().max(500),
       stuckPoints: z.string().max(400),

@@ -16,7 +16,7 @@ CRITICAL: Respond with ONLY valid JSON matching the textRefinementSchema:
     const response = await callGrokThenAIJson(
       'Clarify Without Elevating',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       textRefinementSchema
     );
     return response.result || text;
@@ -39,7 +39,7 @@ CRITICAL: Respond with ONLY valid JSON matching the textRefinementSchema:
     const response = await callGrokThenAIJson(
       'Make Clearer Not Nicer',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       textRefinementSchema
     );
     return response.result || text;
@@ -62,7 +62,7 @@ CRITICAL: Respond with ONLY valid JSON matching the textRefinementSchema:
     const response = await callGrokThenAIJson(
       'Remove Blame Keep Truth',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       textRefinementSchema
     );
     return response.result || text;
@@ -85,7 +85,7 @@ CRITICAL: Respond with ONLY valid JSON matching the textRefinementSchema:
     const response = await callGrokThenAIJson(
       'Shorten By 30 Percent',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       textRefinementSchema
     );
     return response.result || text;
