@@ -270,7 +270,7 @@ export async function callDeepseekReport(dataText: string): Promise<string> {
   ];
 
   const response = await generateOpenRouterResponse(messages, undefined, {
-    model: 'x-ai/grok-4.1-fast',
+    model: 'openrouter/free',
     maxTokens: 2000,
     temperature: 0.7
   });

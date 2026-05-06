@@ -217,7 +217,7 @@ async function generateGoogleResponse(
   // 1. Try Grok 4.1 Fast
   try {
     const response = await generateOpenRouterResponse(buildMsgs(), onStreamChunk, {
-      model: 'x-ai/grok-4.1-fast',
+      model: 'openrouter/free',
       maxTokens: 1000,
       temperature: 0.7
     });
@@ -230,7 +230,7 @@ async function generateGoogleResponse(
   // 2. Fallback to Minimax M2.5
   try {
     const response = await generateOpenRouterResponse(buildMsgs(), onStreamChunk, {
-      model: 'minimax/minimax-m2.5',
+      model: 'openrouter/free',
       maxTokens: 1000,
       temperature: 0.7
     });
@@ -243,7 +243,7 @@ async function generateGoogleResponse(
   // 3. Final fallback to Qwen
   try {
     const response = await generateOpenRouterResponse(buildMsgs(), onStreamChunk, {
-      model: 'qwen/qwen3-30b-a3b-instruct-2507',
+      model: 'openrouter/free',
       maxTokens: 1000,
       temperature: 0.7
     });

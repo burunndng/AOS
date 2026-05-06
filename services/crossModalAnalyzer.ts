@@ -309,7 +309,7 @@ Respond in 1-2 sentences (max 500 chars) identifying the main pattern connecting
     ];
 
     const response = await generateOpenRouterResponse(messages, undefined, {
-      model: 'x-ai/grok-4.1-fast',
+      model: 'openrouter/free',
       maxTokens: 200,
       temperature: 0.3,
     });
