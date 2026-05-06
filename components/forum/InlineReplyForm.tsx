@@ -7,7 +7,7 @@
 import React, { useState } from 'react';
 import TiptapEditor from './TiptapEditor';
 import SafetyBanner from '../shared/SafetyBanner';
-import { detectCrisisLevel } from '../../utils/crisisDetection';
+import { detectCrisisLevel, extractPlainText } from '../../utils/crisisDetection';
 
 interface InlineReplyFormProps {
   threadId: string;
@@ -31,8 +31,8 @@ export default function InlineReplyForm({
   const handleContentChange = (html: string) => {
     setContent(html);
 
-    const text = html.replace(/<[^>]*>/g, '');
-    const crisis = detectCrisisLevel(text);
+    const plainText = extractPlainText(html);
+    const crisis = detectCrisisLevel(plainText);
     setCrisisLevel(crisis);
   };
 

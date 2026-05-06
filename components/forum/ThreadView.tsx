@@ -74,7 +74,19 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       setLoading(true);
       const data = await getThread(threadId, 100);
       if (data) {
-        setThread(data);
+        // Load reactions for all posts
+        const postIds = data.posts?.map((p) => p.id) || [];
+        if (postIds.length > 0) {
+          const reactionsMap = await getPostReactions(postIds, currentUserId);
+          const postsWithReactions = data.posts?.map((p) => ({
+            ...p,
+            reactions: reactionsMap.get(p.id)?.counts,
+            user_reactions: reactionsMap.get(p.id)?.userReactions,
+          }));
+          setThread({ ...data, posts: postsWithReactions });
+        } else {
+          setThread(data);
+        }
       }
       setLoading(false);
       // Mark thread as read for unread indicators
@@ -83,7 +95,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
       } catch { /* ignore */ }
     };
     loadThread();
-  }, [threadId]);
+  }, [threadId, currentUserId]);
 
   // Realtime subscription — append new posts from other users/bots as they arrive
   useEffect(() => {

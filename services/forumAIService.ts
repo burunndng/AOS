@@ -66,6 +66,14 @@ export const PERSONA_ACCENT: Record<string, string> = {
   Jules: 'sky',
 };
 
+export const PERSONA_COLOR_CLASS: Record<string, string> = {
+  purple: 'bg-purple-900/40 border-purple-700/50 text-purple-300',
+  blue: 'bg-blue-900/40 border-blue-700/50 text-blue-300',
+  emerald: 'bg-emerald-900/40 border-emerald-700/50 text-emerald-300',
+  golden: 'bg-amber-900/40 border-amber-700/50 text-amber-300',
+  sky: 'bg-sky-900/40 border-sky-700/50 text-sky-300',
+};
+
 /**
  * Minimum word count in question to trigger AI response
  */
