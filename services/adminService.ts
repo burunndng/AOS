@@ -319,3 +319,52 @@ export function fetchBotConfig(): BotConfig {
 export function updateBotConfig(config: BotConfig): void {
   localStorage.setItem(BOT_CONFIG_KEY, JSON.stringify(config));
 }
+
+// ============================================================================
+// STUB: Admin analytics functions (to be implemented)
+// ============================================================================
+
+export interface GlobalInsightRow {
+  id: string;
+  mindToolType: string;
+  mind_tool_type: string;
+  mindToolName: string;
+  userId: string;
+  user_id: string;
+  createdAt: string;
+  created_at: string;
+  confidence_score: number | null;
+  detected_pattern?: string;
+}
+
+export interface WizardBreakdownRow {
+  wizardType: string;
+  wizard_type: string;
+  count: number;
+}
+
+export interface ActivityTimelinePoint {
+  date: string;
+  count: number;
+  sessions: number;
+}
+
+export async function fetchGlobalInsights(limit: number = 50): Promise<GlobalInsightRow[]> {
+  console.warn('[adminService] fetchGlobalInsights not yet implemented');
+  return [];
+}
+
+export async function fetchWizardBreakdown(): Promise<WizardBreakdownRow[]> {
+  console.warn('[adminService] fetchWizardBreakdown not yet implemented');
+  return [];
+}
+
+export async function fetchActivityTimeline(days: number = 30): Promise<ActivityTimelinePoint[]> {
+  console.warn('[adminService] fetchActivityTimeline not yet implemented');
+  return [];
+}
+
+export async function fetchUserSessionCount(userId: string): Promise<number> {
+  console.warn('[adminService] fetchUserSessionCount not yet implemented');
+  return 0;
+}

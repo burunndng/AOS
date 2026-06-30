@@ -642,7 +642,12 @@ export const SpiralDynamicsVisualization: React.FC<
       renderer.dispose()
       renderer.forceContextLoss()
       clearTimeout(hintTimer)
-      if (mountRef.current) mountRef.current.innerHTML = ""
+      // Safe DOM clearing
+      if (mountRef.current) {
+        while (mountRef.current.firstChild) {
+          mountRef.current.removeChild(mountRef.current.firstChild)
+        }
+      }
 
       // Null refs
       clickableObjectsRef.current = []

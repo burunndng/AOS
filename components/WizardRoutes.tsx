@@ -1,4 +1,6 @@
 import React, { lazy, Suspense } from 'react';
+import type { Practice, IntegratedInsight, IFSPart, BaseWizardSession } from '../types';
+import type { WizardSequenceContext } from '../services/wizardSequenceContext';
 import WizardErrorBoundary from './shared/WizardErrorBoundary';
 
 // Wizard components
@@ -77,20 +79,20 @@ interface WizardRoutesProps {
   activeWizard: string | null;
   linkedInsightId?: string;
   navigateBack: () => void;
-  getActiveInsightContext: () => any;
-  getWizardSequenceContext: (name: string, history: any[], insights: any[], linkedId?: string) => any;
-  handlers: { [key: string]: (session: any) => void; };
-  drafts: { [key: string]: any; };
-  history: { [key: string]: any[]; };
-  partsLibrary: any[];
+  getActiveInsightContext: () => IntegratedInsight | null;
+  getWizardSequenceContext: (name: string, history: BaseWizardSession[], insights: IntegratedInsight[], linkedId?: string) => WizardSequenceContext;
+  handlers: { [key: string]: (session: BaseWizardSession) => void | Promise<void>; };
+  drafts: { [key: string]: unknown; };
+  history: { [key: string]: BaseWizardSession[]; };
+  partsLibrary: IFSPart[];
   markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
   userId: string;
-  practiceStack: any[];
+  practiceStack: Practice[];
   completionHistory: Record<string, string[]>;
-  addToStack: (practice: any) => void;
-  integratedInsights: any[];
-  corePractices: Record<string, any[]>;
-  currentPersonalizationSummary: any;
+  addToStack: (practice: Practice) => void;
+  integratedInsights: IntegratedInsight[];
+  corePractices: Record<string, Practice[]>;
+  currentPersonalizationSummary: unknown;
 }
 
 export default React.memo(function WizardRoutes(props: WizardRoutesProps) {

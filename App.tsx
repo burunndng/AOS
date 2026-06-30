@@ -299,8 +299,8 @@ function AuraApp() {
           navigateBack={navigateBack}
           getWizardSequenceContext={getWizardSequenceContext}
           getActiveInsightContext={() => {
-            if (!linkedInsightId) return {};
-            return integratedInsights.find((insight: any) => insight.id === linkedInsightId) || {};
+            if (!linkedInsightId) return null;
+            return integratedInsights.find((insight: any) => insight.id === linkedInsightId) || null;
           }}
 
           // Structured Data

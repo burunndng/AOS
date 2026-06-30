@@ -88,6 +88,7 @@ export default function TabRoutes() {
 
   const {
     integratedInsights,
+    setIntegratedInsights,
     markInsightAsAddressedByPractice,
     markInsightAsAddressed,
   } = useInsightsContext();
@@ -183,27 +184,17 @@ export default function TabRoutes() {
     setActiveWizardAndLink('psychedelic-hub');
   }, [setActiveWizardAndLink]);
 
+  // NOTE: ReturnOfRitual and QuantifiedSelf wizards are not yet implemented in the draft system
+  // These are placeholder handlers for future implementation
   const handleSaveReturnOfRitual = useCallback(async (session: any) => {
-    try {
-      // Save session and trigger insight generation via useWizardSessions
-      const { setIntegratedInsights } = await import('../contexts/InsightsContext');
-      drafts.setDraftReturnOfRitual(null);
-      setActiveWizardAndLink(null);
-    } catch (e) {
-      console.error('[TabRoutes] Error saving Return of Ritual session:', e);
-    }
-  }, [drafts, setActiveWizardAndLink]);
+    console.log('[TabRoutes] Return of Ritual session save not yet implemented');
+    setActiveWizardAndLink(null);
+  }, [setActiveWizardAndLink]);
 
   const handleSaveQuantifiedSelf = useCallback(async (session: any) => {
-    try {
-      // Save session and trigger insight generation via useWizardSessions
-      const { setIntegratedInsights } = await import('../contexts/InsightsContext');
-      drafts.setDraftQuantifiedSelf(null);
-      setActiveWizardAndLink(null);
-    } catch (e) {
-      console.error('[TabRoutes] Error saving Quantified Self session:', e);
-    }
-  }, [drafts, setActiveWizardAndLink]);
+    console.log('[TabRoutes] Quantified Self session save not yet implemented');
+    setActiveWizardAndLink(null);
+  }, [setActiveWizardAndLink]);
 
   // Dummy functions & static variables to match App.tsx's placeholders
   const highlightPracticeId = undefined;
