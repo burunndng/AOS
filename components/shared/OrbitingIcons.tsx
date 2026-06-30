@@ -3,7 +3,7 @@ import { Tool } from '../../data/toolsData';
 
 interface OrbitingIconsProps {
   tools: Tool[];
-  color: 'teal' | 'purple' | 'emerald' | 'amber';
+  color: 'teal' | 'purple' | 'emerald' | 'amber' | 'blue';
   radius?: number;
 }
 
@@ -11,7 +11,8 @@ const colorMap = {
   teal: 'rgb(45, 212, 191)',
   purple: 'rgb(168, 85, 247)',
   emerald: 'rgb(52, 211, 153)',
-  amber: 'rgb(251, 146, 60)'
+  amber: 'rgb(251, 146, 60)',
+  blue: 'rgb(59, 130, 246)'
 };
 
 export default function OrbitingIcons({

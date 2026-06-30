@@ -78,9 +78,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   } catch (err) {
     console.error('[initialize-bot] Unexpected error:', err);
-    return res.status(500).json({
-      error: 'Internal Server Error',
-      details: String(err),
-    });
+    return res.status(500).json({ error: 'Internal Server Error' });
   }
 }

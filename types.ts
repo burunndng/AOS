@@ -22,7 +22,7 @@ export interface Practice {
   aiEnabled?: boolean;           // NEW: Enable AI voice guidance
   aiPrompt?: string;             // NEW: Prompt for Gemini voice generation
   interactiveMode?: string;
-  interactiveConfig?: Record<string, any>;
+  interactiveConfig?: Record<string, unknown>;
   wizardKey?: string;            // wizard ID to launch from practice card
 }
 
@@ -2092,7 +2092,7 @@ export interface WizardSessionSummary {
   type: string;
   date: string;
   keyInsights: string[];
-  sessionData?: any;
+  sessionData?: unknown;
 }
 
 export interface IntelligenceContext {
@@ -2844,7 +2844,7 @@ export interface SchemaTestResult {
   // Metadata
   userId?: string | null;
   linkedInsightId?: string; // For Intelligence Hub integration
-  rawAnalysisData?: any;    // Optional: store raw LLM output for debugging
+  rawAnalysisData?: unknown;    // Optional: store raw LLM output for debugging
 }
 
 /**
@@ -3243,7 +3243,7 @@ export interface BaseWizardSession {
   date: string;
   linkedInsightId?: string;
   aiSummary?: string;
-  [key: string]: any; // Allow wizard-specific fields
+  [key: string]: unknown; // Allow wizard-specific fields
 }
 
 export interface StructuralEdit {
@@ -3476,7 +3476,7 @@ export interface UserPreferences {
     patternFreeText?: string;  // Optional free-text: "what pattern do you keep running into?"
     completedAt: string;       // ISO date — for temporal weighting
   };
-  [key: string]: any; // Allow custom preferences
+  [key: string]: unknown; // Allow custom preferences
 }
 
 /**
@@ -3937,7 +3937,7 @@ export interface CoherenceAuditSession {
   wizardType?: string;
   date: string;
   userId?: string;
-  sessionData?: any;
+  sessionData?: unknown;
   startedAt?: string | Date;
   conversation: CoherenceAuditMessage[];
   espousedValues: string[];
