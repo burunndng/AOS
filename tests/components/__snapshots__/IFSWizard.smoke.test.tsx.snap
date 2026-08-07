@@ -299,6 +299,79 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
           rows="3"
         />
       </div>
+      <div
+        class="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-2xl p-5 sm:p-6 shadow-xl"
+      >
+        <p
+          class="text-sm font-serif font-semibold text-stone-300 mb-1"
+        >
+          How settled do you feel right now?
+        </p>
+        <p
+          class="text-xs text-stone-600 mb-4"
+        >
+          Parts work is easier when you're relatively present. This is just for your awareness.
+        </p>
+        <div
+          class="flex gap-1.5"
+        >
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            1
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Flooded
+            </span>
+          </button>
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            2
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Unsettled
+            </span>
+          </button>
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            3
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Neutral
+            </span>
+          </button>
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            4
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Open
+            </span>
+          </button>
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            5
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Settled
+            </span>
+          </button>
+        </div>
+      </div>
       <button
         class="w-full py-3.5 bg-gradient-to-r from-purple-700 via-purple-600 to-purple-700 hover:from-purple-600 hover:via-purple-500 hover:to-purple-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-purple-900/40 hover:shadow-xl hover:shadow-purple-800/50 min-h-[44px] text-sm sm:text-base transform hover:scale-[1.02] active:scale-[0.98]"
       >
