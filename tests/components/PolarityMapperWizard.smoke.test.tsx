@@ -17,6 +17,10 @@ import PolarityMapperWizard from '@/components/wizards/PolarityMapperWizard';
 // Service mocks — all async AI / RAG calls are stubbed out
 // ---------------------------------------------------------------------------
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+}));
+
 vi.mock('@/services/ragService', () => ({
   generateSessionInsights: vi.fn().mockResolvedValue({ metadata: { insights: [] } }),
   syncUserSession: vi.fn().mockResolvedValue(undefined),
@@ -75,7 +79,7 @@ describe('PolarityMapperWizard', () => {
     const props = buildProps();
     render(<PolarityMapperWizard {...props} />);
     // The modal root element is present in the document
-    expect(screen.getByText('Polarity Mapper')).toBeInTheDocument();
+    expect(screen.getAllByText('Polarity Mapper').length).toBeGreaterThan(0);
   });
 
   it('shows introduction step content on first render', () => {
@@ -117,7 +121,7 @@ describe('PolarityMapperWizard', () => {
   it('shows "Next" button on the introduction step', () => {
     const props = buildProps();
     render(<PolarityMapperWizard {...props} />);
-    expect(screen.getByText(/next/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /next/i }).length).toBeGreaterThan(0);
   });
 
   it('does not show Back button on the introduction step', () => {

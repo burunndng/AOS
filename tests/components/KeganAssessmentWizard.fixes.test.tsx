@@ -227,9 +227,9 @@ describe('KeganAssessmentWizard — Bug Fix Tests', () => {
       fireEvent.click(optionButtons[0]);
 
       // After click, the question text changes (new question loaded)
-      // The progress counter should advance from "1 of 9" to "2 of 9"
+      // The progress counter should advance from "1 of 6" to "2 of 6"
       await waitFor(() => {
-        expect(screen.getByText(/2 of 9/i)).toBeInTheDocument();
+        expect(screen.getByText(/2 of 6/i)).toBeInTheDocument();
       });
     });
 
@@ -241,7 +241,7 @@ describe('KeganAssessmentWizard — Bug Fix Tests', () => {
       fireEvent.click(beginBtn);
 
       // Verify the first forced-choice question is shown (not question 0 silently)
-      expect(screen.getByText(/1 of 9/i)).toBeInTheDocument();
+      expect(screen.getByText(/1 of 6/i)).toBeInTheDocument();
 
       // Click option A to advance
       const optionButtons = screen.getAllByRole('button').filter(b =>
@@ -251,7 +251,7 @@ describe('KeganAssessmentWizard — Bug Fix Tests', () => {
 
       // The index should now be 1 (not silently stayed at 0)
       await waitFor(() => {
-        expect(screen.getByText(/2 of 9/i)).toBeInTheDocument();
+        expect(screen.getByText(/2 of 6/i)).toBeInTheDocument();
       });
     });
   });

@@ -1,7 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
-import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
-import { X, Save, Lightbulb, ChevronDown, ChevronUp, Mic, Volume2, AlertCircle, Loader2 } from 'lucide-react';
+import { IFSSession, WizardPhase, IntegratedInsight } from '../../types.ts';
+import {
+  AOSArrowIcon,
+  AOSRejectIcon,
+  AOSConfirmIcon,
+  ThirdEyeIcon,
+  AegisIcon,
+  AetherBreathIcon,
+  EchoSphereIcon,
+} from '../visualizations/SacredGeometryIcons';
 import { useVoiceIO } from '../../hooks/useVoiceIO';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
@@ -107,7 +115,6 @@ interface IFSWizardProps {
   onClose: (draft: IFSSession | null) => void;
   onSaveSession: (session: IFSSession) => void;
   draft: IFSSession | null;
-  partsLibrary: IFSPart[];
   insightContext?: IntegratedInsight | null;
   markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
   userId: string;
@@ -123,7 +130,7 @@ const PHASE_CONFIG: Record<WizardPhase, { label: string; short: string; descript
   'CLOSING': { label: '6. Closing', short: 'Closing', description: 'Ground, reflect, and plan your practice', color: 'from-slate-600 to-slate-500', glow: 'shadow-slate-500/20' },
 };
 
-const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, partsLibrary, insightContext, markInsightAsAddressed, userId }) => {
+const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSaveSession, draft, insightContext, markInsightAsAddressed, userId }) => {
   // Build insights array from insightContext if available
   const insights: IntegratedInsight[] = insightContext ? [insightContext] : [];
 
@@ -179,16 +186,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     voiceId: 'af_bella',
   });
 
-  // Crisis level detection for transcribed messages
-  const detectAndHandleCrisis = (message: string) => {
-    if (!message?.trim()) return;
-    const level = detectCrisisLevel(message);
-    setCrisisLevel(level);
-    if (level === 'high') {
-      stopVoiceSession();
-    }
-  };
-
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
   // Sync session to localStorage draft whenever it changes
@@ -206,19 +203,23 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
   // Early return AFTER all hooks (React Rules of Hooks compliance)
   if (!isOpen) return null;
 
-  const handleSaveAndClose = async (finalSession: IFSSession) => {
+  const handleSaveAndClose = async (finalSession: IFSSession): Promise<boolean> => {
     setIsSaving(true);
     try {
-      onSaveSession(finalSession);
+      await onSaveSession(finalSession);
+      // Only reach here on successful save — draft cleared, insight marked
       if (finalSession.linkedInsightId) {
         // FIX: Corrected property name from `linkedInsight` to `linkedInsightId`.
         markInsightAsAddressed(finalSession.linkedInsightId, 'Internal Family Systems', finalSession.id);
       }
-
+      clearSavedDraft(); // Clear localStorage draft only on successful save
+      return true;
+    } catch (err) {
+      console.error('[IFS] Failed to save session:', err);
+      setError('The session could not be saved. Your draft has been kept — you can retry.');
+      return false;
     } finally {
       setIsSaving(false);
-      clearSavedDraft(); // Clear localStorage draft on successful save
-      onClose(null); // Clear draft after saving
     }
   };
 
@@ -265,11 +266,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   }, [draft, insightContext]);
 
-  // Reset phase guide dismissed state when phase changes
-  useEffect(() => {
-    setPhaseGuideDismissed(false);
-  }, [currentPhase]);
-
   // Scroll chat to bottom
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -277,20 +273,11 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   }, [session?.transcript]);
 
-  // Auto-close wizard after save completes
-  useEffect(() => {
-    if (isClosing) {
-      const timer = setTimeout(() => onClose(null), 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [isClosing, onClose]);
-
   // Shared phase advancement — deduplicates sidebar, mobile panel, and phaseSuggestion logic
   const advanceToPhase = (nextPhase: WizardPhase) => {
     setCurrentPhase(nextPhase);
     setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
     setPhaseSuggestion(null);
-    setPhaseGuideDismissed(false); // show guide for new phase
     if (currentPhase === 'UNBURDEN' && nextPhase !== 'UNBURDEN') {
       setUnburdenReady(false); // reset gate if re-entering later
     }
@@ -308,49 +295,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     if (nextIdx < phases.length) advanceToPhase(phases[nextIdx]);
   };
 
-  const detectAndProgressPhase = (botText: string, currentPhase: WizardPhase): WizardPhase => {
-    const lowerText = botText.toLowerCase();
-
-    // Detect phase transition signals in bot's response
-    const phaseKeywords: Record<WizardPhase, RegExp[]> = {
-      'IDENTIFY': [],
-      'EXPLORE': [
-        /let'?s (?:explore|start exploring|deepen our exploration)/i,
-        /ready to explore/i,
-        /so let'?s explore/i,
-      ],
-      'DEEPEN': [
-        /let'?s deepen/i,
-        /want to deepen|explore more deeply/i,
-        /dive deeper|let'?s go deeper/i,
-      ],
-      'UNBURDEN': [],
-      'INTEGRATE': [
-        /let'?s integrate|integration now/i,
-        /what did you learn|what'?s the shift|synthesiz/i,
-        /bring this together|grateful|thank/i,
-      ],
-      'CLOSING': [
-        /closing|final thoughts|wrap up|ground yourself/i,
-      ],
-    };
-
-    // Check for explicit phase transition signals
-    const phases: WizardPhase[] = ['IDENTIFY', 'EXPLORE', 'DEEPEN', 'UNBURDEN', 'INTEGRATE', 'CLOSING'];
-    const currentPhaseIndex = phases.indexOf(currentPhase);
-
-    for (let i = currentPhaseIndex + 1; i < phases.length; i++) {
-      const nextPhase = phases[i];
-      for (const keyword of phaseKeywords[nextPhase]) {
-        if (keyword.test(lowerText)) {
-          return nextPhase;
-        }
-      }
-    }
-
-    return currentPhase;
-  };
-
   const parsePhaseSuggestion = (botText: string): WizardPhase | null => {
     const match = botText.match(/\[SUGGEST_PHASE:\s*(\w+)\s*\]/);
     if (match && match[1]) {
@@ -361,27 +305,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       }
     }
     return null;
-  };
-
-  const updateTranscript = (role: 'user' | 'bot', text: string, phase: WizardPhase) => {
-    setSession(prev => {
-      if (!prev) return null;
-
-      let updatedPhase = phase;
-
-      // If this is a bot message, check for phase progression signals
-      if (role === 'bot') {
-        updatedPhase = detectAndProgressPhase(text, phase);
-
-        // Update current phase if it changed
-        if (updatedPhase !== phase) {
-          setCurrentPhase(updatedPhase);
-        }
-      }
-
-      const newTranscript = [...prev.transcript, { role, text, phase: updatedPhase }];
-      return { ...prev, transcript: newTranscript, currentPhase: updatedPhase };
-    });
   };
 
   // Send text message and get AI response (extracted helper)
@@ -450,7 +373,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
       // Speak bot response via integrated TTS (fire-and-forget)
       voiceIO.speakText(cleanBotText).catch((err) => console.error('[IFS] TTS speak error:', err));
 
-      // Add bot response to transcript
+      // Add bot response to transcript — pure updater, no side effects
       setSession(prev => {
         if (!prev) return null;
         const newTranscript = [...prev.transcript, {
@@ -458,22 +381,18 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           text: cleanBotText,
           phase: prev.currentPhase,
         }];
-
-        const currentPhase = prev.currentPhase;
-        const newPhase = detectAndProgressPhase(cleanBotText, currentPhase);
-
-        // Trigger part profile analysis
-        if ((currentPhase === 'DEEPEN' || currentPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
-          setTimeout(() => getPartInfo(), 500);
-        }
-
-        // Trigger summary
-        if (currentPhase === 'CLOSING' && newPhase === 'CLOSING' && !summaryData) {
-          setTimeout(() => summarizeSession(), 500);
-        }
-
-        return { ...prev, transcript: newTranscript, currentPhase: newPhase };
+        return { ...prev, transcript: newTranscript };
       });
+
+      // Trigger part profile analysis (outside updater)
+      if ((currentPhase === 'DEEPEN' || currentPhase === 'UNBURDEN') && !isPartProfileAnalyzed && !isAnalyzingPartProfile) {
+        setTimeout(() => getPartInfo(), 500);
+      }
+
+      // Trigger session summary once CLOSING is reached (outside updater)
+      if (currentPhase === 'CLOSING' && !summaryData) {
+        setTimeout(() => summarizeSession(), 500);
+      }
 
     } catch (err) {
       console.error('[IFS] Error sending message:', err);
@@ -500,10 +419,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     onClose(draftSession);
   };
 
-  const handleCloseAndSave = async (finalSession: IFSSession) => {
-    await handleSaveAndClose(finalSession);
-  };
-
   const handleFinish = () => {
     if (!session) return;
     setShowPostSessionCheck(true);
@@ -519,7 +434,13 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     };
     const finalSession = { ...session, postSessionCheck: check };
     setIsClosing(true);
-    await handleSaveAndClose(finalSession);
+    const saved = await handleSaveAndClose(finalSession);
+    if (!saved) {
+      // Save failed — keep the post-session check open so the user can retry
+      setIsClosing(false);
+      setShowPostSessionCheck(false);
+    }
+    // On success the parent handler navigates back, which unmounts this wizard.
   };
 
   const getPartInfo = async () => {
@@ -844,7 +765,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <span className="text-stone-300 font-medium text-xs">
           {PHASE_CONFIG[currentPhase].label}
         </span>
-        {showMobilePanel ? <ChevronDown size={16} className="text-stone-500" /> : <ChevronUp size={16} className="text-stone-500" />}
+        {showMobilePanel ? <AOSArrowIcon size={16} className="text-stone-500 rotate-180" /> : <AOSArrowIcon size={16} className="text-stone-500" />}
       </button>
 
       {/* Collapsible Content */}
@@ -885,7 +806,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           {insightContext && (
             <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-xl p-3 space-y-1.5">
               <p className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider flex items-center gap-1.5">
-                <Lightbulb size={12} className="text-purple-400" /> Insight Context
+                <ThirdEyeIcon size={12} className="text-purple-400" /> Insight Context
               </p>
               <p className="text-[11px] text-stone-300">{insightContext.detectedPattern}</p>
               <p className="text-[10px] text-stone-600">From: {insightContext.mindToolType}</p>
@@ -1061,13 +982,13 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 }`}
               >
                 {voiceIO.state === 'transcribing' ? (
-                  <Loader2 size={18} className="animate-spin" />
+                  <div className="w-[18px] h-[18px] border-2 border-stone-400 border-t-transparent rounded-full animate-spin" />
                 ) : voiceIO.state === 'speaking' ? (
-                  <Volume2 size={18} />
+                  <EchoSphereIcon size={18} />
                 ) : voiceIO.state === 'error' ? (
-                  <AlertCircle size={18} />
+                  <AegisIcon size={18} />
                 ) : (
-                  <Mic size={18} />
+                  <AetherBreathIcon size={18} />
                 )}
               </button>
               <span className="text-[11px] text-stone-600">
@@ -1158,7 +1079,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             <span className="text-xs font-mono tracking-wide uppercase text-stone-500">
               {priorSessions.length} prior session{priorSessions.length !== 1 ? 's' : ''}
             </span>
-            {showPriorSessions ? <ChevronUp size={14} className="text-stone-600" /> : <ChevronDown size={14} className="text-stone-600" />}
+            {showPriorSessions ? <AOSArrowIcon size={14} className="text-stone-600" /> : <AOSArrowIcon size={14} className="text-stone-600 rotate-180" />}
           </button>
           {showPriorSessions && (
             <div className="border-t border-stone-800/50 divide-y divide-stone-800/30">
@@ -1246,7 +1167,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/60 hover:bg-purple-800 text-purple-400 hover:text-purple-300 transition-colors min-h-[44px] min-w-[44px]"
           aria-label="Close"
         >
-          <X size={20} />
+          <AOSRejectIcon size={20} />
         </button>
         <div className="max-w-xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
           {renderIntroScreen()}
@@ -1278,7 +1199,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                   : 'bg-stone-800/60 border-stone-700/40 text-stone-400 hover:border-purple-500/30 hover:text-purple-300'
               }`}
             >
-              <Mic size={12} />
+              <AetherBreathIcon size={12} />
               {voiceMode === 'voice'
                 ? voiceIO.state === 'speaking' ? 'Speaking…' : 'Listening…'
                 : 'Voice'}
@@ -1289,7 +1210,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               aria-label="Close"
               disabled={isClosing}
             >
-              <X size={20} />
+              <AOSRejectIcon size={20} />
             </button>
           </div>
         </div>
@@ -1416,7 +1337,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           {insightContext && (
             <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-2xl p-4 space-y-2">
               <p className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider flex items-center gap-2">
-                <Lightbulb size={12} className="text-purple-400" /> Insight Context
+                <ThirdEyeIcon size={12} className="text-purple-400" /> Insight Context
               </p>
               <p className="text-xs text-stone-300 leading-relaxed">{insightContext.detectedPattern}</p>
               <p className="text-[10px] text-stone-600">From: {insightContext.mindToolType}</p>
@@ -1485,7 +1406,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               className="px-4 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 disabled:opacity-40 disabled:cursor-wait text-white rounded-xl font-medium text-sm flex items-center gap-2 transition-all shadow-lg shadow-emerald-900/30 min-h-[44px]"
               disabled={isSaving || !summaryData || isClosing}
             >
-              <Save size={16} />
+              <AOSConfirmIcon size={16} />
               {isClosing ? 'Saving...' : 'Complete Session'}
             </button>
           )}

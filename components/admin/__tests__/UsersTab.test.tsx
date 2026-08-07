@@ -129,7 +129,7 @@ describe('UsersTab', () => {
       expect(screen.getByText('Sessions:')).toBeInTheDocument();
       // Values returned from mocked fetch
       expect(screen.getByText('15')).toBeInTheDocument();
-      expect(screen.getByText('insights:')).toBeInTheDocument(); // CSS lowercase in UI? Actually it says "Insights: "
+      expect(screen.getByText('Insights:')).toBeInTheDocument();
     });
   });
 

@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useCallback } from 'react';
 import type { Tier } from '../config/freemiumConfig';
-import { supabase } from '../services/supabaseClient';
 
 interface SubscriptionContextValue {
   showUpgradeModal: () => void;
@@ -32,71 +31,22 @@ const DEFAULT_VALUE: SubscriptionContextValue = {
 };
 
 export function SubscriptionProvider({ children }: { children: React.ReactNode }) {
-  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
-  const [tier, setTier] = useState<Tier>('free');
-  const [isPremium, setIsPremium] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [currentPeriodEnd, setCurrentPeriodEnd] = useState<string | null>(null);
-  const [user, setUser] = useState<{ id: string } | null>(null);
-
-  // Listen for auth changes (avoid circular dependency with useAuth)
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const { data } = await supabase.auth.getSession();
-        if (data?.session?.user?.id) {
-          setUser({ id: data.session.user.id });
-        }
-      } catch (err) {
-        console.error('[SubscriptionContext] Auth check failed:', err);
-      }
-    };
-
-    checkAuth();
-
-    // Also listen for auth state changes
-    const timer = setInterval(checkAuth, 5000); // Recheck every 5 seconds as fallback
-    return () => clearInterval(timer);
-  }, []);
-
-  // Load subscription data when user changes
-  useEffect(() => {
-    const loadSubscriptionData = async () => {
-      if (!user?.id) {
-        setTier('free');
-        setIsPremium(false);
-        setCurrentPeriodEnd(null);
-        setIsLoading(false);
-        return;
-      }
-
-      setIsLoading(true);
-      try {
-        const { getSubscriptionStatus } = await import('../services/stripeService');
-        const status = await getSubscriptionStatus(user.id);
-        setTier(status.tier as Tier);
-        setIsPremium(status.tier === 'premium' && status.status === 'active');
-        setCurrentPeriodEnd(status.currentPeriodEnd);
-      } catch (err) {
-        console.error('[SubscriptionContext] Failed to load subscription:', err);
-        // Gracefully degrade to free tier on error
-        setTier('free');
-        setIsPremium(false);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadSubscriptionData();
-  }, [user?.id]);
+  // FREE LAUNCH: billing is intentionally dormant for v1. All features are
+  // free for every user; no Stripe/session polling required. The webhook,
+  // stripeService, and redeem-code endpoints remain in place but unused —
+  // flip this provider back to the metered version when billing re-launches.
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = React.useState(false);
+  const tier: Tier = 'free';
+  const isPremium = false;
+  const isLoading = false;
+  const currentPeriodEnd: string | null = null;
 
   const showUpgradeModal = useCallback(() => setIsUpgradeModalOpen(true), []);
   const hideUpgradeModal = useCallback(() => setIsUpgradeModalOpen(false), []);
 
-  // Placeholder values - can be implemented per-wizard
-  const remainingWizardSessions = isPremium ? Infinity : 10;
-  const remainingCoachMessages = isPremium ? Infinity : 10;
-  const isTrialing = false; // TODO: implement trial tracking if needed
+  const remainingWizardSessions = Infinity;
+  const remainingCoachMessages = Infinity;
+  const isTrialing = false;
 
   return (
     <SubscriptionContext.Provider value={{
