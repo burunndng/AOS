@@ -1,8 +1,11 @@
-import React, { lazy, useCallback, useState } from 'react';
+import React, { lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { ActiveTab, Practice, AttachmentAssessmentSession, IntegratedInsight } from '../types.ts';
 import { ModuleKey, AllPractice } from '../types.ts';
 import { practices as corePractices } from '../constants.ts';
 import * as aiService from '../services/aiService';
+import { useJourney } from '../hooks/useJourney';
+import { selectDailyAction, buildNextDayPlan, isoToday } from '../services/journeyOrchestrator';
+import type { JourneyInputs, JourneyDecision } from '../services/journeyOrchestrator';
 import {
   usePracticeContext,
   useNavigationContext,
@@ -100,6 +103,54 @@ export default function TabRoutes() {
   } = useWizardContext();
 
   const { addToast } = useToast();
+
+  // --- Today surface: 7-day journey state + deterministic daily action ---
+  const journeyApi = useJourney(userId);
+
+  const journeyInputs = useMemo<JourneyInputs>(() => ({
+    practiceStack,
+    integratedInsights,
+    completionHistory,
+    crisisLevel: 'none',
+    recentAdverseCount: journeyApi.recentAdverseCount,
+    yesterdayActionId: journeyApi.todayDay?.completedActionId ?? null,
+  }), [practiceStack, integratedInsights, completionHistory, journeyApi.recentAdverseCount, journeyApi.todayDay?.completedActionId]);
+
+  const todayAction = useMemo<JourneyDecision | null>(() =>
+    selectDailyAction(journeyInputs),
+  [journeyInputs]);
+
+  // Persist the daily decision + next-day plan for continuity
+  useEffect(() => {
+    if (!todayAction) return;
+    journeyApi.setTodayDecision(todayAction);
+    journeyApi.setNextDayPlan(buildNextDayPlan({
+      ...journeyInputs,
+      yesterdayActionId: todayAction.practiceId,
+    }));
+  }, [todayAction, journeyInputs, journeyApi.setTodayDecision, journeyApi.setNextDayPlan]);
+
+  const handleBeginAction = useCallback((practiceId: string) => {
+    const practice = practiceStack.find(p => p.id === practiceId);
+    if (!practice) {
+      addToast('That practice is no longer in your stack.', 'info');
+      return;
+    }
+    if ('wizardKey' in practice && practice.wizardKey) {
+      setActiveWizardAndLink(practice.wizardKey as any);
+      return;
+    }
+    setActiveTab('stack');
+  }, [practiceStack, setActiveWizardAndLink, setActiveTab, addToast]);
+
+  const handleCompleteAction = useCallback(() => {
+    if (!todayAction?.practiceId) return;
+    const practiceId = todayAction.practiceId;
+    togglePracticeCompletion(practiceId);
+    const todayKey = isoToday();
+    const note = dailyNotes[`${practiceId}-${todayKey}`] || undefined;
+    journeyApi.recordCompletion(practiceId, todayAction.practiceName, todayAction.module, note);
+  }, [todayAction, togglePracticeCompletion, dailyNotes, journeyApi]);
 
   // Journey progress — persisted to localStorage
   const JOURNEY_KEY = 'aura-journey-progress';
@@ -266,7 +317,7 @@ export default function TabRoutes() {
     case 'browse':
       return <BrowseTab practiceStack={practiceStack} addToStack={addToStack} onExplainClick={handleExplainPractice} onPersonalizeClick={setCustomizationModalPractice} highlightPracticeId={highlightPracticeId} linkedInsightId={linkedInsightIdForBrowse} markInsightAsAddressedByPractice={markInsightAsAddressedByPractice} attachmentAssessment={attachmentAssessmentHistory.length > 0 ? attachmentAssessmentHistory[attachmentAssessmentHistory.length - 1] : undefined} onLaunchWizard={setActiveWizardAndLink} />;
     case 'tracker':
-      return <TrackerTab practiceStack={practiceStack} completedPractices={completedToday} togglePracticeCompletion={togglePracticeCompletion} dailyNotes={dailyNotes} updateDailyNote={updateDailyNote} findModuleKey={findModuleKey} />;
+      return <TrackerTab practiceStack={practiceStack} completedPractices={completedToday} togglePracticeCompletion={togglePracticeCompletion} dailyNotes={dailyNotes} updateDailyNote={updateDailyNote} findModuleKey={findModuleKey} todayAction={todayAction} actionCompleted={todayAction?.practiceId ? !!completedToday[todayAction.practiceId] : false} onBeginAction={handleBeginAction} onCompleteAction={handleCompleteAction} />;
     case 'insights-hub':
       return <InsightsHubTab setActiveTab={setActiveTab} />;
     case 'my-insights':

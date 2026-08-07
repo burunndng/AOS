@@ -77,7 +77,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
         // Load reactions for all posts
         const postIds = data.posts?.map((p) => p.id) || [];
         if (postIds.length > 0) {
-          const reactionsMap = await getPostReactions(postIds, currentUserId);
+          const reactionsMap = (await getPostReactions(postIds, currentUserId)) ?? new Map();
           const postsWithReactions = data.posts?.map((p) => ({
             ...p,
             reactions: reactionsMap.get(p.id)?.counts,

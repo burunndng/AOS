@@ -1,14 +1,21 @@
 
 import React, { useState, useEffect } from 'react';
-import { Activity } from 'lucide-react';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { PolarityMap, PolarityMapperStep, PolarityMapDraft, IntegratedInsight, PolaritySynthesis } from '../../types.ts';
-import { X, ArrowLeft, ArrowRight, Lightbulb, Download, GitCompareArrows, Check, Sparkles, Loader, AlertTriangle } from 'lucide-react';
 import { generatePolaritySynthesis, validatePolarity } from '../../services/aiService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
 import { detectCrossModalPatternsWithAI } from '../../services/crossModalAnalyzer';
-import type { PriorInsightSummary } from '../../types';
+import {
+  ThirdEyeIcon,
+  AOSBrainIcon,
+  AegisIcon,
+  PulseMatrixIcon,
+  AOSConfirmIcon,
+  EngramArchiveIcon,
+} from '../visualizations/SacredGeometryIcons';
+import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
+import SafetyBanner from '../shared/SafetyBanner';
 
 interface PolarityMapperWizardProps {
   onClose: (draft: PolarityMapDraft | null) => void;
@@ -19,48 +26,6 @@ interface PolarityMapperWizardProps {
   insightContext?: IntegratedInsight | null;
   markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
-
-const ProgressBar = ({ currentStep }: { currentStep: PolarityMapperStep }) => {
-  const steps: { label: string; wizardSteps: PolarityMapperStep[] }[] = [
-    { label: 'Intro', wizardSteps: ['INTRODUCTION'] },
-    { label: 'Dilemma', wizardSteps: ['DEFINE_DILEMMA'] },
-    { label: 'Pole A', wizardSteps: ['POLE_A_UPSIDE', 'POLE_A_DOWNSIDE'] },
-    { label: 'Pole B', wizardSteps: ['POLE_B_UPSIDE', 'POLE_B_DOWNSIDE'] },
-    { label: 'Review', wizardSteps: ['REVIEW'] },
-    { label: 'Position', wizardSteps: ['SELF_ASSESSMENT'] },
-    { label: 'Insights', wizardSteps: ['SYNTHESIS'] },
-    { label: 'Commit', wizardSteps: ['ACTION_COMMITMENT'] },
-    { label: 'Complete', wizardSteps: ['COMPLETE'] },
-  ];
-
-  const currentStepIndex = steps.findIndex(s => s.wizardSteps.includes(currentStep));
-
-  return (
-    <div className="flex items-center justify-between mt-4 mb-2">
-      {steps.map((step, index) => (
-        <React.Fragment key={step.label}>
-          <div className="flex flex-col items-center flex-1">
-            <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all duration-300 text-xs sm:text-sm ${
-              index < currentStepIndex ? 'bg-green-500 text-white' :
-              index === currentStepIndex ? 'bg-green-600 text-white ring-2 sm:ring-4 ring-green-500/30' :
-              'bg-neutral-700 text-slate-400'
-            }`}>
-              {index < currentStepIndex ? '✓' : index + 1}
-            </div>
-            <p className={`mt-1 sm:mt-2 text-[10px] sm:text-xs text-center max-w-[60px] sm:max-w-[80px] ${
-              index === currentStepIndex ? 'text-green-300 font-bold' : 'text-slate-400'
-            }`}>{step.label}</p>
-          </div>
-          {index < steps.length - 1 && (
-            <div className={`flex-auto h-0.5 transition-all duration-300 ${
-              index < currentStepIndex ? 'bg-green-500' : 'bg-neutral-700'
-            }`} />
-          )}
-        </React.Fragment>
-      ))}
-    </div>
-  );
-};
 
 
 export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft, userId, insightContext, markInsightAsAddressed }: PolarityMapperWizardProps) {
@@ -76,8 +41,12 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
   const [poleB_upside, setPoleB_upside] = useState('');
   const [poleB_downside, setPoleB_downside] = useState('');
   const [synthesis, setSynthesis] = useState<PolaritySynthesis | null>(null);
+  // Cache of the AI synthesis keyed by the 7 text inputs — reusing on back-nav
+  // avoids regenerating insights when nothing about the map changed.
+  const [synthesisCache, setSynthesisCache] = useState<{ key: string; synthesis: PolaritySynthesis } | null>(null);
   const [error, setError] = useState('');
   const [isGeneratingSynthesis, setIsGeneratingSynthesis] = useState(false);
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none'); // Crisis detection
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(draft?.linkedInsightId || insightContext?.id);
   const [polarityValidation, setPolarityValidation] = useState<{isPolarity: boolean; explanation: string; suggestion?: string} | null>(null);
   const [isValidating, setIsValidating] = useState(false);
@@ -163,11 +132,19 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
       case 'INTRODUCTION':
         setCurrentStep('DEFINE_DILEMMA');
         break;
-      case 'DEFINE_DILEMMA':
+      case 'DEFINE_DILEMMA': {
         if (!dilemma.trim()) { setError('Please define the dilemma.'); return; }
         if (!poleA_name.trim() || !poleB_name.trim()) { setError('Please name both poles of the dilemma.'); return; }
+        // Crisis safety check — block before proceeding on high-risk content
+        const level = detectCrisisLevel(`${dilemma} ${poleA_name} ${poleB_name}`);
+        setCrisisLevel(level);
+        if (level === 'high') {
+          setError('What you have described sounds like it may involve serious risk. Please reach out to the 988 Suicide & Crisis Lifeline (call or text 988 in the US) or a trusted person before continuing. This session will be here when you are ready.');
+          return;
+        }
         setCurrentStep('POLE_A_UPSIDE');
         break;
+      }
       case 'POLE_A_UPSIDE':
         if (!poleA_upside.trim()) { setError('Please describe the upside of Pole A.'); return; }
         setCurrentStep('POLE_A_DOWNSIDE');
@@ -187,7 +164,14 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
       case 'REVIEW':
         setCurrentStep('SELF_ASSESSMENT');
         break;
-      case 'SELF_ASSESSMENT':
+      case 'SELF_ASSESSMENT': {
+        // Reuse cached synthesis when the map inputs are unchanged (e.g. back-nav)
+        const cacheKey = JSON.stringify({ dilemma, poleA_name, poleA_upside, poleA_downside, poleB_name, poleB_upside, poleB_downside });
+        if (synthesisCache && synthesisCache.key === cacheKey && synthesisCache.synthesis) {
+          setSynthesis(synthesisCache.synthesis);
+          setCurrentStep('SYNTHESIS');
+          break;
+        }
         // Generate AI synthesis
         setIsGeneratingSynthesis(true);
         try {
@@ -208,6 +192,7 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
             priorContext
           );
           setSynthesis(synthesisResult);
+          setSynthesisCache({ key: cacheKey, synthesis: synthesisResult });
           setCurrentStep('SYNTHESIS');
         } catch (err) {
           console.error('Error generating synthesis:', err);
@@ -218,6 +203,7 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
           setIsGeneratingSynthesis(false);
         }
         break;
+      }
       case 'SYNTHESIS':
         setCurrentStep('ACTION_COMMITMENT');
         break;
@@ -255,6 +241,7 @@ export default function PolarityMapperWizard({ onClose, onSave, draft, setDraft,
     setError('');
     switch (currentStep) {
       case 'DEFINE_DILEMMA':
+        setCrisisLevel('none'); // Banner state resets when revisiting the step
         setCurrentStep('INTRODUCTION');
         break;
       case 'POLE_A_UPSIDE':
@@ -368,7 +355,7 @@ Generated by Aura ILP
               Many challenges aren't problems to be solved, but polarities to be managed. This tool helps you reframe "either/or" dilemmas into "both/and" dynamics, allowing you to leverage tension for growth.
             </p>
             <div className="bg-neutral-900/40 border border-neutral-700 p-3 sm:p-4 rounded-md text-xs sm:text-sm text-slate-300 mt-4">
-              <p className="font-semibold mb-2 flex items-center gap-2"><Lightbulb size={14} className="sm:w-4 sm:h-4"/> What is a Polarity?</p>
+              <p className="font-semibold mb-2 flex items-center gap-2"><ThirdEyeIcon size={14} className="sm:w-4 sm:h-4" /> What is a Polarity?</p>
               <p className="leading-relaxed">A pair of interdependent opposites that need each other over time, like "Activity and Rest" or "Stability and Change." They are like two sides of the same coin: you can't get rid of one without losing the value of the other.</p>
             </div>
           </>
@@ -432,11 +419,11 @@ Generated by Aura ILP
                 >
                   {isValidating ? (
                     <>
-                      <Loader size={14} className="animate-spin" /> Checking...
+                      <div className="w-3.5 h-3.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin" /> Checking...
                     </>
                   ) : (
                     <>
-                      <Sparkles size={14} /> Check if this is a true polarity
+                      <AOSBrainIcon size={14} /> Check if this is a true polarity
                     </>
                   )}
                 </button>
@@ -644,7 +631,7 @@ Generated by Aura ILP
         if (isGeneratingSynthesis) {
           return (
             <div className="flex flex-col items-center justify-center py-12 space-y-4">
-              <Loader size={48} className="animate-spin text-green-400" />
+              <div className="w-12 h-12 border-4 border-green-400 border-t-transparent rounded-full animate-spin" />
               <p className="text-slate-300 text-sm sm:text-base">Generating AI synthesis...</p>
               <p className="text-slate-400 text-xs sm:text-sm max-w-md text-center">Analyzing your polarity map to provide actionable oscillation strategies and warning signs.</p>
             </div>
@@ -654,7 +641,7 @@ Generated by Aura ILP
         if (!synthesis) {
           return (
             <div className="text-center py-12 space-y-4">
-              <AlertTriangle size={48} className="mx-auto text-yellow-400" />
+              <AegisIcon size={48} className="mx-auto text-yellow-400" />
               <h3 className="text-xl font-bold text-slate-100">Synthesis Unavailable</h3>
               <p className="text-slate-400 max-w-md mx-auto text-sm">
                 AI synthesis couldn't be generated, but your polarity map is complete. You can still save and download your results.
@@ -666,7 +653,7 @@ Generated by Aura ILP
         return (
           <div className="space-y-4 sm:space-y-6">
             <div className="flex items-center gap-2 sm:gap-3">
-              <Sparkles size={20} className="text-green-400 flex-shrink-0 sm:w-6 sm:h-6" />
+              <AOSBrainIcon size={20} className="text-green-400 flex-shrink-0 sm:w-6 sm:h-6" />
               <h3 className="text-base sm:text-lg font-semibold text-slate-100">AI-Powered Synthesis</h3>
             </div>
 
@@ -686,7 +673,7 @@ Generated by Aura ILP
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div className="bg-amber-900/20 border border-amber-700/50 rounded-lg p-3 sm:p-4">
                 <h4 className="font-bold text-amber-300 mb-2 text-xs sm:text-sm flex items-center gap-2">
-                  <AlertTriangle size={14} className="sm:w-4 sm:h-4" /> Warning Signs: {poleA_name}
+                  <AegisIcon size={14} className="sm:w-4 sm:h-4" /> Warning Signs: {poleA_name}
                 </h4>
                 <ul className="space-y-1.5 sm:space-y-2">
                   {synthesis.warningSignsA.map((sign, i) => (
@@ -700,7 +687,7 @@ Generated by Aura ILP
 
               <div className="bg-amber-900/20 border border-amber-700/50 rounded-lg p-3 sm:p-4">
                 <h4 className="font-bold text-amber-300 mb-2 text-xs sm:text-sm flex items-center gap-2">
-                  <AlertTriangle size={14} className="sm:w-4 sm:h-4" /> Warning Signs: {poleB_name}
+                  <AegisIcon size={14} className="sm:w-4 sm:h-4" /> Warning Signs: {poleB_name}
                 </h4>
                 <ul className="space-y-1.5 sm:space-y-2">
                   {synthesis.warningSignsB.map((sign, i) => (
@@ -732,7 +719,7 @@ Generated by Aura ILP
             {synthesis.recommendedPractices && synthesis.recommendedPractices.length > 0 && (
               <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-3 sm:p-4">
                 <h4 className="font-bold text-blue-300 mb-3 text-xs sm:text-sm flex items-center gap-2">
-                  <Activity size={14} className="sm:w-4 sm:h-4" /> Recommended Practices
+                  <PulseMatrixIcon size={14} className="sm:w-4 sm:h-4" /> Recommended Practices
                 </h4>
                 <div className="space-y-3">
                   {synthesis.recommendedPractices.map((practice, i) => (
@@ -780,7 +767,7 @@ Generated by Aura ILP
                       <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded border-2 flex items-center justify-center flex-shrink-0 ${
                         isCommitted ? 'bg-green-500 border-green-500' : 'border-neutral-600'
                       }`}>
-                        {isCommitted && <Check size={14} className="text-white sm:w-4 sm:h-4" />}
+                        {isCommitted && <AOSConfirmIcon size={14} className="text-white sm:w-4 sm:h-4" />}
                       </div>
                       <span className="text-xs sm:text-sm text-slate-300 leading-relaxed">{step}</span>
                     </div>
@@ -813,7 +800,7 @@ Generated by Aura ILP
                       <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded border-2 flex items-center justify-center flex-shrink-0 mt-0.5 ${
                         isSelected ? 'bg-blue-500 border-blue-500' : 'border-neutral-600'
                       }`}>
-                        {isSelected && <Check size={14} className="text-white sm:w-4 sm:h-4" />}
+                        {isSelected && <AOSConfirmIcon size={14} className="text-white sm:w-4 sm:h-4" />}
                       </div>
                       <div>
                         <p className="text-xs sm:text-sm text-slate-200 font-semibold uppercase tracking-wider">{practice.practiceId.replace(/-/g, ' ')}</p>
@@ -871,7 +858,7 @@ Generated by Aura ILP
       case 'COMPLETE':
         return (
           <div className="text-center py-8 sm:py-12 space-y-4">
-            <Check size={40} className="mx-auto text-green-400 sm:w-12 sm:h-12" />
+            <AOSConfirmIcon size={40} className="mx-auto text-green-400 sm:w-12 sm:h-12" />
             <h3 className="text-xl sm:text-2xl font-bold text-slate-100">Polarity Map Complete!</h3>
             <p className="text-slate-400 max-w-md mx-auto text-xs sm:text-sm leading-relaxed">
               You've successfully mapped your dilemma with AI-powered insights. This can help you manage tension and make more integral decisions.
@@ -880,7 +867,7 @@ Generated by Aura ILP
               onClick={handleDownload}
               className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition text-sm"
             >
-              <Download size={16} className="sm:w-4 sm:h-4" /> Download Full Report
+              <EngramArchiveIcon size={16} className="sm:w-4 sm:h-4" /> Download Full Report
             </button>
           </div>
         );
@@ -892,7 +879,6 @@ Generated by Aura ILP
   const isFirstStep = currentStep === 'INTRODUCTION';
   const isFinalStep = currentStep === 'COMPLETE';
   const isSelfAssessmentStep = currentStep === 'SELF_ASSESSMENT';
-  const isSynthesisStep = currentStep === 'SYNTHESIS';
   const isActionCommitmentStep = currentStep === 'ACTION_COMMITMENT';
 
   const POLARITY_STEPS: PolarityMapperStep[] = [
@@ -909,85 +895,45 @@ Generated by Aura ILP
       totalSteps={POLARITY_STEPS.length}
       isLoading={isGeneratingSynthesis}
       showBackButton={!isFirstStep && !isFinalStep}
-      onClose={() => onClose(null)}
+      nextButtonText={isSelfAssessmentStep ? 'Generate Insights' : isActionCommitmentStep ? 'Finish & Save' : isFinalStep ? 'Close' : 'Next'}
+      onClose={handleSaveDraft}
       onBack={handleBack}
       onNext={handleNext}
       accentColor="amber"
       errorMessage={error || undefined}
-    >
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in flex justify-center items-center z-50 p-2 sm:p-4">
-      <div className="bg-neutral-800 border border-neutral-700 rounded-lg shadow-2xl w-full max-w-3xl flex flex-col max-h-[95dvh] sm:max-h-[90dvh]">
-        <header className="p-3 sm:p-4 border-b border-neutral-700 flex justify-between items-start">
-          <div className="flex-1 mr-2">
-            <h2 className="text-lg sm:text-2xl font-bold font-mono text-green-300 flex items-center gap-2">
-              <GitCompareArrows size={20} className="sm:w-7 sm:h-7 flex-shrink-0" /> Polarity Mapper
-            </h2>
-            <ProgressBar currentStep={currentStep} />
-          </div>
-          <button onClick={handleSaveDraft} className="text-slate-500 hover:text-slate-300 p-1 flex-shrink-0">
-            <X size={20} className="sm:w-6 sm:h-6" />
-          </button>
-        </header>
-        {insightContext && (
-          <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-3 mx-3 sm:mx-4 mt-3 sm:mt-4">
-            <p className="text-xs sm:text-sm text-teal-200">
-              <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
-            </p>
-          </div>
-        )}
-
-        <main className="p-3 sm:p-6 flex-grow overflow-y-auto space-y-4">
-          {error && (
-            <div className="bg-red-900/30 border border-red-700 rounded-md p-2 sm:p-3">
-              <p className="text-red-400 text-xs sm:text-sm">{error}</p>
-            </div>
+      headerSlot={insightContext ? (
+        <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-3">
+          <p className="text-xs sm:text-sm text-teal-200">
+            <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+          </p>
+        </div>
+      ) : undefined}
+      leftFooterSlot={
+        <div className="flex items-center gap-2">
+          {!isFirstStep && !isFinalStep && (
+            <button
+              onClick={handleBack}
+              disabled={isGeneratingSynthesis}
+              className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Back
+            </button>
           )}
-          {renderStepContent()}
-        </main>
-
-        <footer className="p-3 sm:p-4 border-t border-neutral-700 flex justify-between items-center gap-2 flex-wrap sm:flex-nowrap">
           {!isFinalStep && (
-            <button onClick={handleSaveDraft} className="text-xs sm:text-sm text-slate-400 hover:text-white transition order-2 sm:order-1 w-full sm:w-auto text-center sm:text-left">
+            <button
+              onClick={handleSaveDraft}
+              className="text-xs sm:text-sm text-slate-400 hover:text-white transition"
+            >
               Save Draft & Exit
             </button>
           )}
-          <div className="flex gap-2 sm:gap-3 ml-auto order-1 sm:order-2 w-full sm:w-auto">
-            {!isFirstStep && !isFinalStep && (
-              <button
-                onClick={handleBack}
-                disabled={isGeneratingSynthesis}
-                className="flex-1 sm:flex-initial bg-neutral-600 hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 sm:px-4 py-2 rounded-md font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition"
-              >
-                <ArrowLeft size={14} className="sm:w-4 sm:h-4" /> Back
-              </button>
-            )}
-            <button
-              onClick={handleNext}
-              disabled={isGeneratingSynthesis}
-              className={`flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-md font-medium text-xs sm:text-sm flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed ${
-                isFinalStep ? 'bg-green-600 hover:bg-green-700 text-white' : 'btn-luminous'
-              }`}
-            >
-              {isSelfAssessmentStep ? (
-                isGeneratingSynthesis ? (
-                  <>
-                    <Loader size={14} className="animate-spin sm:w-4 sm:h-4" /> Generating...
-                  </>
-                ) : (
-                  <>Generate Insights <Sparkles size={14} className="sm:w-4 sm:h-4" /></>
-                )
-              ) : isActionCommitmentStep ? (
-                <>Finish & Save <Check size={14} className="sm:w-4 sm:h-4" /></>
-              ) : isFinalStep ? (
-                <>Close <Check size={14} className="sm:w-4 sm:h-4" /></>
-              ) : (
-                <>Next <ArrowRight size={14} className="sm:w-4 sm:h-4" /></>
-              )}
-            </button>
-          </div>
-        </footer>
-      </div>
-    </div>
+        </div>
+      }
+    >
+      {crisisLevel !== 'none' && (
+        <SafetyBanner crisisLevel={crisisLevel} className="mb-3" />
+      )}
+      {renderStepContent()}
     </WizardFrame>
   );
 }
