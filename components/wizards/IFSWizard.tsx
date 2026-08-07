@@ -265,11 +265,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     }
   }, [draft, insightContext]);
 
-  // Reset phase guide dismissed state when phase changes
-  useEffect(() => {
-    setPhaseGuideDismissed(false);
-  }, [currentPhase]);
-
   // Scroll chat to bottom
   useEffect(() => {
     if (chatContainerRef.current) {
@@ -290,7 +285,6 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
     setCurrentPhase(nextPhase);
     setSession(prev => prev ? { ...prev, currentPhase: nextPhase } : prev);
     setPhaseSuggestion(null);
-    setPhaseGuideDismissed(false); // show guide for new phase
     if (currentPhase === 'UNBURDEN' && nextPhase !== 'UNBURDEN') {
       setUnburdenReady(false); // reset gate if re-entering later
     }
