@@ -57,10 +57,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!userToken) return res.status(401).json({ error: 'Unauthorized' });
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
-  if (supabaseUrl && anonKey) {
-    const { data: { user }, error: authErr } = await createClient(supabaseUrl, anonKey).auth.getUser(userToken);
-    if (authErr || !user) return res.status(401).json({ error: 'Unauthorized' });
-  }
+  // Previously: if env vars were missing, the auth check was skipped entirely
+  // and any bearer token was accepted. Fail closed instead.
+  if (!supabaseUrl || !anonKey) return res.status(500).json({ error: 'Server configuration error' });
+  const { data: { user }, error: authErr } = await createClient(supabaseUrl, anonKey).auth.getUser(userToken);
+  if (authErr || !user) return res.status(401).json({ error: 'Unauthorized' });
 
   const apiKey = process.env.DEEPINFRA_API_KEY;
   if (!apiKey) return res.status(500).json({ error: 'Server configuration error: DEEPINFRA_API_KEY not set' });

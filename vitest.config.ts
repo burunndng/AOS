@@ -22,8 +22,13 @@ export default defineConfig({
         'dist/',
       ],
     },
-    // Mock window.matchMedia for components that use media queries
-    mockReset: true,
+    // mockReset (not just clearMocks) was wiping out vi.mock() factory
+    // implementations set via .mockReturnValue()/.mockResolvedValue() at
+    // module scope before the first test ran — e.g. supabase.channel()
+    // mocks resetting to undefined, crashing every test in the file.
+    // clearMocks resets call history between tests without touching
+    // factory-level mock implementations.
+    clearMocks: true,
   },
   resolve: {
     alias: {
