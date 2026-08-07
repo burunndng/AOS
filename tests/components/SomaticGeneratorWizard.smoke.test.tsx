@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent } from '../utils/test-utils';
 import SomaticGeneratorWizard from '@/components/wizards/SomaticGeneratorWizard';
 
 // ---------------------------------------------------------------------------
@@ -29,6 +29,10 @@ Object.defineProperty(window, 'webkitAudioContext', { value: MockAudioContext, w
 // ---------------------------------------------------------------------------
 // Service mocks
 // ---------------------------------------------------------------------------
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+}));
 
 vi.mock('@/services/somaticPracticeService', () => ({
   generateSomaticScript: vi.fn().mockResolvedValue({
