@@ -642,10 +642,8 @@ ${session.aiSummary || ''}`.trim();
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistory321, setDraft321, setIntegratedInsights]);
 
   const handleSaveIFSSession = useCallback(async (session: coreTypes.IFSSession) => {
-    setHistoryIFS(prev => [...prev.filter(s => s.id !== session.id), session]);
-    setDraftIFS(null);
-    navigateBack();
-
+    // 1. Persist to the database FIRST — on failure we re-throw so the wizard
+    //    keeps the draft open and the user can retry (no data loss).
     if (userId) {
       try {
         await wizardSessionService.saveSession({
@@ -660,6 +658,11 @@ ${session.aiSummary || ''}`.trim();
         throw error;
       }
     }
+
+    // 2. Only after a successful save: update history, clear the draft, navigate back
+    setHistoryIFS(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftIFS(null);
+    navigateBack();
 
     if (session.partId && session.partName) {
       setPartsLibrary(prev => {
@@ -702,28 +705,27 @@ ${session.integrationNote || 'No integration note recorded'}`;
 
     const summary = `IFS session with "${session.partName}" - explored ${session.partRole || 'unknown role'}, phase: ${session.currentPhase}`;
 
-    try {
-      const insight = await generateInsightAndRefreshGuidance({
-        wizardType: 'IFS Session',
-        sessionId: session.id,
-        sessionName: 'IFS Session',
-        sessionReport: report,
-        sessionSummary: summary,
-        userId,
-        availablePractices: Object.values(corePractices).flat(),
-        userProfile,
-        dataContext: {
-          totalSessions: historyIFS.length,
-          sessionsInLastWeek: historyIFS.filter(s =>
-            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
-          ).length,
-          existingInsights: integratedInsights.length,
-        }
-      });
-      setIntegratedInsights(prev => [...prev, insight]);
-    } catch (err) {
-      console.error('[IFS Session] Failed to generate insight:', err);
-    }
+    // 3. Insight generation is fire-and-forget so the wizard's save promise
+    //    resolves immediately after navigation (draft cleanup is not blocked).
+    generateInsightAndRefreshGuidance({
+      wizardType: 'IFS Session',
+      sessionId: session.id,
+      sessionName: 'IFS Session',
+      sessionReport: report,
+      sessionSummary: summary,
+      userId,
+      availablePractices: Object.values(corePractices).flat(),
+      userProfile,
+      dataContext: {
+        totalSessions: historyIFS.length,
+        sessionsInLastWeek: historyIFS.filter(s =>
+          Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+        ).length,
+        existingInsights: integratedInsights.length,
+      }
+    })
+      .then(insight => setIntegratedInsights(prev => [...prev, insight]))
+      .catch(err => console.error('[IFS Session] Failed to generate insight:', err));
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryIFS, setDraftIFS, setPartsLibrary, setIntegratedInsights, historyIFS, integratedInsights, recordAdverseFlag]);
 
   const handleSaveSomaticPractice = useCallback(async (session: coreTypes.SomaticPracticeSession) => {
