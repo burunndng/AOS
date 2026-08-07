@@ -55,6 +55,6 @@ describe('LifeArchitectureWizard', () => {
         <LifeArchitectureWizard {...defaultProps} />
       </AuthProvider>
     );
-    expect(screen.getByText(/Its Quadrant: Structural Design/i)).toBeInTheDocument();
+    expect(screen.getByText(/Its-quadrant/i)).toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import * as coreTypes from '../../types';
 import { practices as corePractices } from '../../constants';
 import { wizardSessionService } from '../../services/wizardSessionService';
+import { useJourney } from '../useJourney';
 
 export function useWizardHandlers(
   userId: string,
@@ -75,6 +76,9 @@ export function useWizardHandlers(
     setStructureOfFeelingHistory,
     setDraftStructureOfFeeling,
   } = setters;
+
+  // Journey: consultable adverse-outcome records (e.g. IFS post-session checks)
+  const { recordAdverseFlag } = useJourney(userId);
 
   // --- Session Handlers ---
   const handleSaveBiasSession = useCallback(async (session: coreTypes.BiasDetectiveSession) => {
@@ -665,6 +669,17 @@ ${session.aiSummary || ''}`.trim();
       });
     }
 
+    // Post-session check flagged an adverse outcome (affect <= 2) —
+    // write a consultable record that feeds the journey orchestrator's safety mode.
+    if (session.postSessionCheck?.adverseFlag) {
+      recordAdverseFlag({
+        source: 'IFS Session',
+        note: session.postSessionCheck.partWord || '',
+        affect: session.postSessionCheck.affect,
+        practiceId: session.id,
+      });
+    }
+
     // Build rich report from session data
     const transcriptSummary = session.transcript.slice(-10).map(t => `${t.role}: ${t.text.substring(0, 200)}`).join('\n');
     const partDetails = session.partRole || session.partFears || session.partPositiveIntent
@@ -709,7 +724,7 @@ ${session.integrationNote || 'No integration note recorded'}`;
     } catch (err) {
       console.error('[IFS Session] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryIFS, setDraftIFS, setPartsLibrary, setIntegratedInsights, historyIFS, integratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryIFS, setDraftIFS, setPartsLibrary, setIntegratedInsights, historyIFS, integratedInsights, recordAdverseFlag]);
 
   const handleSaveSomaticPractice = useCallback(async (session: coreTypes.SomaticPracticeSession) => {
     setSomaticPracticeHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
