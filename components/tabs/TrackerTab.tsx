@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { AllPractice, ModuleKey } from '../../types.ts';
 import { modules } from '../../constants.ts';
 import { Check, Edit, ChevronDown, ChevronUp } from 'lucide-react';
+import SacredHexagon from '../icons/SacredHexagon.tsx';
+import type { JourneyDecision } from '../../services/journeyOrchestrator.ts';
 
 interface PracticeTrackerItemProps {
   practice: AllPractice;
@@ -68,7 +70,103 @@ interface TrackerTabProps {
   dailyNotes: Record<string, string>;
   updateDailyNote: (practiceId: string, note: string) => void;
   findModuleKey: (practiceId: string) => ModuleKey;
+  todayAction?: JourneyDecision | null;
+  actionCompleted?: boolean;
+  onBeginAction?: (practiceId: string) => void;
+  onCompleteAction?: () => void;
 }
+
+interface TodayActionCardProps {
+  action: JourneyDecision;
+  completed: boolean;
+  onBeginAction?: (practiceId: string) => void;
+  onCompleteAction?: () => void;
+}
+
+const SOURCE_LABEL: Record<JourneyDecision['source'], string> = {
+  safety: 'Safety First',
+  'unresolved-insight': 'From an Unresolved Pattern',
+  balance: 'Weekly Balance',
+  completion: 'Untouched Today',
+  fallback: 'Guided',
+};
+
+const TodayActionCard: React.FC<TodayActionCardProps> = ({ action, completed, onBeginAction, onCompleteAction }) => {
+  const moduleInfo = modules[action.module];
+  const isRest = action.safetyMode === 'rest' || action.practiceId === null;
+
+  return (
+    <div className={`relative bg-gradient-to-br from-slate-800/60 to-slate-900/40 rounded-xl p-6 border border-slate-700/50 overflow-hidden`}>
+      {!isRest && (
+        <div
+          className="absolute inset-0 opacity-30 pointer-events-none transition-opacity"
+          style={{
+            background: `radial-gradient(circle at 85% 15%, ${action.module === 'shadow' ? 'rgba(168,85,247,0.18)' : action.module === 'mind' ? 'rgba(34,211,238,0.16)' : action.module === 'body' ? 'rgba(16,185,129,0.16)' : 'rgba(250,204,21,0.14)'}, transparent)`,
+            filter: 'blur(20px)',
+          }}
+        ></div>
+      )}
+
+      <div className="flex items-center justify-between mb-4 relative z-10">
+        <div className="flex items-center gap-3">
+          <SacredHexagon size={28} className={moduleInfo.textColor} />
+          <div>
+            <h2 className="text-lg font-bold font-mono text-slate-100 tracking-tight">Today&rsquo;s Action</h2>
+            <p className="text-xs text-slate-400">
+              {isRest ? 'Chosen with care — rest is the practice.' : `Selected for ${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}`}
+            </p>
+          </div>
+        </div>
+        <span className={`px-2.5 py-1 rounded-full border text-xs font-medium ${moduleInfo.borderColor} ${moduleInfo.textColor}`}>
+          {isRest ? 'Rest' : moduleInfo.name}
+        </span>
+      </div>
+
+      {isRest ? (
+        <div className="relative z-10">
+          <p className="text-slate-200 font-medium text-base leading-relaxed">{action.reason}</p>
+          <div className="mt-4 flex items-center gap-2 text-slate-400 text-sm">
+            <span className="w-2 h-2 rounded-full bg-emerald-500/80 animate-pulse"></span>
+            <span className="font-mono text-xs tracking-wider">GROUNDING MODE ACTIVE</span>
+          </div>
+        </div>
+      ) : (
+        <div className="relative z-10">
+          <h3 className="text-xl font-semibold font-mono text-slate-100">{action.practiceName}</h3>
+          <p className="text-sm text-slate-300 mt-2 leading-relaxed">{action.reason}</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 text-xs text-slate-400">
+            <span className="font-mono tracking-wider">{SOURCE_LABEL[action.source]}</span>
+            {action.timeEstimate && <span>{action.timeEstimate}</span>}
+            {action.safetyMode === 'grounding' && (
+              <span className="text-emerald-400 font-mono tracking-wider">GENTLER PACE</span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-3 mt-5">
+            <button
+              onClick={() => onBeginAction?.(action.practiceId!)}
+              className={`px-5 py-2.5 rounded-lg border transition-all duration-300 font-medium text-sm ${moduleInfo.borderColor} ${moduleInfo.textColor} hover:bg-slate-700/40 min-h-[44px]`}
+            >
+              Begin
+            </button>
+            {completed ? (
+              <div className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-green-900/40 to-emerald-900/20 border border-green-500/30 text-green-300 text-sm font-medium">
+                <Check size={16} /> Completed
+              </div>
+            ) : (
+              <button
+                onClick={onCompleteAction}
+                className="px-5 py-2.5 rounded-lg border border-slate-600/60 text-slate-300 hover:border-green-500/50 hover:text-green-300 transition-all duration-300 font-medium text-sm min-h-[44px]"
+              >
+                Mark Complete
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export default function TrackerTab({
   practiceStack,
@@ -77,6 +175,10 @@ export default function TrackerTab({
   dailyNotes,
   updateDailyNote,
   findModuleKey,
+  todayAction,
+  actionCompleted,
+  onBeginAction,
+  onCompleteAction,
 }: TrackerTabProps) {
   const todayKey = new Date().toISOString().split('T')[0];
   const completedCount = Object.values(completedPractices).filter(Boolean).length;
@@ -90,6 +192,15 @@ export default function TrackerTab({
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter">Daily Tracker</h1>
         <p className="text-slate-300 mt-2">Track your practices for {todayFormatted}.</p>
       </header>
+
+      {todayAction && (
+        <TodayActionCard
+          action={todayAction}
+          completed={!!actionCompleted}
+          onBeginAction={onBeginAction}
+          onCompleteAction={onCompleteAction}
+        />
+      )}
 
       {practiceStack.length > 0 ? (
         <>

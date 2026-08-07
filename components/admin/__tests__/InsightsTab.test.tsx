@@ -54,8 +54,8 @@ describe('InsightsTab', () => {
 
     await waitFor(() => {
       // Aggregated counts by type
-      expect(screen.getByText('Shadow Journaling')).toBeInTheDocument();
-      expect(screen.getByText('Contemplative Inquiry')).toBeInTheDocument();
+      expect(screen.getAllByText('Shadow Journaling').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Contemplative Inquiry').length).toBeGreaterThan(0);
     });
 
     // Check count numbers inside the distribution buttons
@@ -72,7 +72,7 @@ describe('InsightsTab', () => {
     render(<InsightsTab />);
 
     await waitFor(() => {
-      expect(screen.getByText('Contemplative Inquiry')).toBeInTheDocument();
+      expect(screen.getAllByText('Contemplative Inquiry').length).toBeGreaterThan(0);
     });
 
     // Both patterns visible initially
@@ -96,7 +96,7 @@ describe('InsightsTab', () => {
     render(<InsightsTab />);
 
     await waitFor(() => {
-      expect(screen.getByText('Shadow Journaling')).toBeInTheDocument();
+      expect(screen.getAllByText('Shadow Journaling').length).toBeGreaterThan(0);
     });
 
     const filterBtn = screen.getByRole('button', { name: /Shadow Journaling/i });

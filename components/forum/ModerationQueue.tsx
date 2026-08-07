@@ -16,6 +16,7 @@ export default function ModerationQueue({ onNavigateToThread }: ModerationQueueP
   const [loading, setLoading] = useState(true);
   const [showResolved, setShowResolved] = useState(false);
   const [resolving, setResolving] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadFlags();
@@ -23,8 +24,14 @@ export default function ModerationQueue({ onNavigateToThread }: ModerationQueueP
 
   const loadFlags = async () => {
     setLoading(true);
-    const data = await getFlags(showResolved ? undefined : false);
-    setFlags(data);
+    setError(null);
+    try {
+      const data = await getFlags(showResolved ? undefined : false);
+      setFlags(data);
+    } catch (err) {
+      console.error('[ModerationQueue] Failed to load flags:', err);
+      setError('Could not load flagged posts. Please try again.');
+    }
     setLoading(false);
   };
 
@@ -65,6 +72,8 @@ export default function ModerationQueue({ onNavigateToThread }: ModerationQueueP
 
       {loading ? (
         <div className="text-center py-8 text-stone-500 text-sm">Loading flags...</div>
+      ) : error ? (
+        <div className="text-center py-8 text-rose-400 text-sm">{error}</div>
       ) : flags.length === 0 ? (
         <div className="text-center py-8 text-stone-600 text-sm">
           No flagged posts to review.

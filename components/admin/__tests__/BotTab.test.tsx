@@ -9,7 +9,11 @@ vi.mock('vite', () => ({
   default: () => ({})
 }));
 
-vi.stubEnv('VITE_BOT_USER_ID', 'test-bot-id-123');
+// Must stub BEFORE imports are evaluated: BotTab.tsx captures
+// import.meta.env.VITE_BOT_USER_ID at module load time.
+vi.hoisted(() => {
+  vi.stubEnv('VITE_BOT_USER_ID', 'test-bot-id-123');
+});
 
 vi.mock('../../../services/adminService', () => ({
   getBotConfigFromDB: vi.fn(),
@@ -102,7 +106,7 @@ describe('BotTab', () => {
     render(<BotTab />);
 
     await waitFor(() => {
-      expect(screen.getByRole('slider', { name: '' })).toBeInTheDocument();
+      expect(screen.getAllByRole('slider').length).toBeGreaterThanOrEqual(2);
     });
 
     const sliders = screen.getAllByRole('slider');
