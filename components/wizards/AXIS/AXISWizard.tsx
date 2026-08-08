@@ -64,6 +64,10 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [previousSynthesis, setPreviousSynthesis] = useState<AXISSynthesisBrief | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const axisInsightRef = useRef<import('../../../types').IntegratedInsight | null>(null);
+  const currentSessionRef = useRef<AXISSession | null>(null);
+  useEffect(() => {
+    currentSessionRef.current = currentSession;
+  });
   const [insightGenerating, setInsightGenerating] = useState(false);
 
   // Data hooks
@@ -238,9 +242,10 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       setInsightGenerating(true);
       generateAXISInsight(brief, sessionSnap, userId, authUserId)
         .then(insight => {
-          // Only adopt the insight if it belongs to this session (guards
-          // against a stale promise resolving after a new session started)
-          if (insight.mindToolSessionId === sessionSnap.id) {
+          // Only adopt the insight if its session is still the live one
+          // (guards against a stale promise resolving after a new session
+          // or closing the wizard started)
+          if (currentSessionRef.current?.id === insight.mindToolSessionId) {
             axisInsightRef.current = insight;
           }
         })
