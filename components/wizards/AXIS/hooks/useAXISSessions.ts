@@ -113,7 +113,7 @@ export function useAXISSessions() {
 
   // Update session data (conversationHistory, preparationHistory, synthesisBrief, refinedIntention, contextData)
   const updateSessionData = useCallback(
-    (sessionId: string, data: Partial<Pick<AXISSession, 'conversationHistory' | 'preparationHistory' | 'synthesisBrief' | 'refinedIntention' | 'contextData'>>) => {
+    (sessionId: string, data: Partial<Pick<AXISSession, 'conversationHistory' | 'preparationHistory' | 'synthesisBrief' | 'refinedIntention' | 'contextData' | 'isOffAxis'>>) => {
       setSessions(prev => {
         const updated = prev.map(s => s.id === sessionId ? { ...s, ...data } : s);
         persistSessions(updated);
