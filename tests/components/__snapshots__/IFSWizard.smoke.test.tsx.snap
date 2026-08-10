@@ -10,23 +10,94 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
     class="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/60 hover:bg-purple-800 text-purple-400 hover:text-purple-300 transition-colors min-h-[44px] min-w-[44px]"
   >
     <svg
-      aria-hidden="true"
-      class="lucide lucide-x"
+      class=""
       fill="none"
       height="20"
       stroke="currentColor"
       stroke-linecap="round"
       stroke-linejoin="round"
-      stroke-width="2"
       viewBox="0 0 24 24"
       width="20"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <path
-        d="M18 6 6 18"
+      <line
+        opacity="1"
+        stroke-width="2"
+        x1="4"
+        x2="20"
+        y1="4"
+        y2="20"
+      />
+      <line
+        opacity="1"
+        stroke-width="2"
+        x1="20"
+        x2="4"
+        y1="4"
+        y2="20"
       />
       <path
-        d="m6 6 12 12"
+        d="M12 6.5 L17.5 12 L12 17.5 L6.5 12 Z"
+        fill="none"
+        opacity="0.4"
+        stroke-width="1"
+      />
+      <line
+        opacity="0.5"
+        stroke-width="1"
+        x1="5.5"
+        x2="4"
+        y1="5.5"
+        y2="4"
+      />
+      <line
+        opacity="0.5"
+        stroke-width="1"
+        x1="18.5"
+        x2="20"
+        y1="5.5"
+        y2="4"
+      />
+      <line
+        opacity="0.5"
+        stroke-width="1"
+        x1="5.5"
+        x2="4"
+        y1="18.5"
+        y2="20"
+      />
+      <line
+        opacity="0.5"
+        stroke-width="1"
+        x1="18.5"
+        x2="20"
+        y1="18.5"
+        y2="20"
+      />
+      <line
+        opacity="0.3"
+        stroke-width="0.5"
+        x1="10"
+        x2="14"
+        y1="12"
+        y2="12"
+      />
+      <line
+        opacity="0.3"
+        stroke-width="0.5"
+        x1="12"
+        x2="12"
+        y1="10"
+        y2="14"
+      />
+      <circle
+        cx="12"
+        cy="12"
+        fill="none"
+        opacity="0.6"
+        r="1.5"
+        stroke="currentColor"
+        stroke-width="1"
       />
     </svg>
   </button>
@@ -298,6 +369,79 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
           placeholder="A feeling, a tension, a part that keeps showing up..."
           rows="3"
         />
+      </div>
+      <div
+        class="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-2xl p-5 sm:p-6 shadow-xl"
+      >
+        <p
+          class="text-sm font-serif font-semibold text-stone-300 mb-1"
+        >
+          How settled do you feel right now?
+        </p>
+        <p
+          class="text-xs text-stone-600 mb-4"
+        >
+          Parts work is easier when you're relatively present. This is just for your awareness.
+        </p>
+        <div
+          class="flex gap-1.5"
+        >
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            1
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Flooded
+            </span>
+          </button>
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            2
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Unsettled
+            </span>
+          </button>
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            3
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Neutral
+            </span>
+          </button>
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            4
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Open
+            </span>
+          </button>
+          <button
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+          >
+            5
+            <br />
+            <span
+              class="text-[10px]"
+            >
+              Settled
+            </span>
+          </button>
+        </div>
       </div>
       <button
         class="w-full py-3.5 bg-gradient-to-r from-purple-700 via-purple-600 to-purple-700 hover:from-purple-600 hover:via-purple-500 hover:to-purple-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-purple-900/40 hover:shadow-xl hover:shadow-purple-800/50 min-h-[44px] text-sm sm:text-base transform hover:scale-[1.02] active:scale-[0.98]"

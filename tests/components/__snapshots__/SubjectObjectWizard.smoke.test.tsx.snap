@@ -2,7 +2,7 @@
 
 exports[`SubjectObjectWizard > matches the snapshot of the initial render 1`] = `
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden"
   style="height: 100dvh;"
 >
   <div
@@ -15,12 +15,12 @@ exports[`SubjectObjectWizard > matches the snapshot of the initial render 1`] = 
         class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1"
       >
         <h2
-          class="text-sm sm:text-xl font-bold text-slate-100 truncate"
+          class="text-sm sm:text-xl font-bold font-serif text-slate-100 truncate"
         >
           Subject-Object Explorer
         </h2>
         <span
-          class="text-[10px] sm:text-xs font-mono text-slate-400 bg-slate-800 px-1 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0"
+          class="text-[10px] sm:text-xs font-mono text-slate-300 bg-slate-800 px-1 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0"
         >
           1
           /
@@ -61,7 +61,7 @@ exports[`SubjectObjectWizard > matches the snapshot of the initial render 1`] = 
         style="width: 9.090909090909092%;"
       />
     </div>
-    <div
+    <main
       class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar relative"
       style="-webkit-overflow-scrolling: touch;"
     >
@@ -191,7 +191,7 @@ exports[`SubjectObjectWizard > matches the snapshot of the initial render 1`] = 
           </aside>
         </div>
       </div>
-    </div>
+    </main>
     <div
       class="flex flex-col sm:flex-row items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-t border-slate-700 bg-slate-800/50"
     >
@@ -206,7 +206,7 @@ exports[`SubjectObjectWizard > matches the snapshot of the initial render 1`] = 
       </div>
       <button
         aria-label="Next"
-        class="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-white/30 bg-amber-600 hover:bg-amber-700 text-white"
+        class="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-white/40 bg-amber-600 hover:bg-amber-700 text-white"
       >
         <span
           class="hidden sm:inline"

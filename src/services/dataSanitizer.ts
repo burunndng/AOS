@@ -139,6 +139,72 @@ export function sanitizeForSharing(
 }
 
 /**
+ * localStorage keys that hold credentials and must never leave the device,
+ * regardless of export format.
+ *
+ * NOTE: this is deliberately key-based, not content-based. Backups must
+ * preserve the user's own journal and session content byte-for-byte so that
+ * re-import works, so we remove whole credential keys rather than scanning
+ * values (see stripCredentials below).
+ */
+const CREDENTIAL_KEY_PATTERNS: RegExp[] = [
+  /^sb-.*-auth-token$/i, // Supabase v2 session (sb-<projectRef>-auth-token)
+  /^supabase\.auth/i, // Supabase legacy session
+  /^mjw-auth-token$/i, // AOS legacy
+  /^token$/i, // STORAGE_KEYS.TOKEN
+  /^email$/i, // STORAGE_KEYS.EMAIL
+  /auth[-_.]?token/i,
+  /access[-_.]?token/i,
+  /refresh[-_.]?token/i,
+  /api[-_.]?key/i,
+  /apikey/i,
+  /secret/i,
+  /password|passwd/i,
+  /credential/i,
+];
+
+/**
+ * True if a localStorage key holds a credential that must not be written into
+ * an exported file.
+ *
+ * Note: `userId` is intentionally NOT treated as a credential. It is not a
+ * secret and removing it would break re-import association.
+ */
+export function isCredentialKey(key: string): boolean {
+  return CREDENTIAL_KEY_PATTERNS.some(pattern => pattern.test(key));
+}
+
+/**
+ * Remove credential keys from a full localStorage dump, leaving all user
+ * content (journals, wizard sessions, drafts, insights) completely untouched.
+ *
+ * This is the correct sanitizer for *backups the user downloads for
+ * themselves*. Do NOT use sanitizeForSharing() for that purpose: it is a
+ * debug-report sanitizer that redacts by content heuristic and will destroy
+ * real journal text (any entry over 40 mixed-case chars becomes
+ * '[TOKEN REDACTED]') and collapse session arrays into a count, which breaks
+ * both the user's data and re-import.
+ *
+ * @returns the cleaned copy plus the list of keys that were removed
+ */
+export function stripCredentials(
+  data: Record<string, any>
+): { data: Record<string, any>; removedKeys: string[] } {
+  const cleaned: Record<string, any> = {};
+  const removedKeys: string[] = [];
+
+  for (const [key, value] of Object.entries(data)) {
+    if (isCredentialKey(key)) {
+      removedKeys.push(key);
+      continue;
+    }
+    cleaned[key] = value;
+  }
+
+  return { data: cleaned, removedKeys };
+}
+
+/**
  * Sanitize localStorage for sharing
  * Also applies AOS-specific redaction for known sensitive keys
  */

@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { MessageSquare, BookOpen, Users, Swords, Flower2, Sparkles } from 'lucide-react';
+import { InquiryVortexIcon, EngramArchiveIcon, RelationalWebIcon, DecisionForkIcon, SeedOfLifeIcon, NeuralConvergenceIcon } from '../../../visualizations/SacredGeometryIcons';
 import type { AXISActivityType } from '../../../../types';
 
 interface AXISActivityPickerProps {
@@ -19,37 +19,37 @@ const ACTIVITIES: Array<{ value: AXISActivityType; label: string; description: s
     value: 'ai-conversation',
     label: 'Have an AI conversation',
     description: 'ChatGPT, Claude, or other AI chat',
-    icon: MessageSquare,
+    icon: InquiryVortexIcon,
   },
   {
     value: 'journal',
     label: 'Journal / write',
     description: 'Free writing or structured journaling',
-    icon: BookOpen,
+    icon: EngramArchiveIcon,
   },
   {
     value: 'therapy',
     label: 'Therapy / coaching session',
     description: 'With a professional or mentor',
-    icon: Users,
+    icon: RelationalWebIcon,
   },
   {
     value: 'difficult-conversation',
     label: 'Difficult conversation',
     description: 'A challenging interpersonal exchange',
-    icon: Swords,
+    icon: DecisionForkIcon,
   },
   {
     value: 'meditation',
     label: 'Meditation / contemplation',
     description: 'Sitting practice or walking meditation',
-    icon: Flower2,
+    icon: SeedOfLifeIcon,
   },
   {
     value: 'other',
     label: 'Something else',
     description: 'Any reflective experience',
-    icon: Sparkles,
+    icon: NeuralConvergenceIcon,
   },
 ];
 

@@ -30,6 +30,10 @@ Object.defineProperty(window, 'webkitAudioContext', { value: MockAudioContext, w
 // Service mocks
 // ---------------------------------------------------------------------------
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+}));
+
 vi.mock('@/services/somaticPracticeService', () => ({
   generateSomaticScript: vi.fn().mockResolvedValue({
     id: 'mock-practice',

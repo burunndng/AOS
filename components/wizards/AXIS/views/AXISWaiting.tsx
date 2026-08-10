@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { Compass, ChevronLeft } from 'lucide-react';
+import { AstralCompassIcon, AOSArrowIcon } from '../../../visualizations/SacredGeometryIcons';
 import type { AXISSession } from '../../../../types';
 
 interface AXISWaitingProps {
@@ -21,7 +21,7 @@ export default function AXISWaiting({ session, onReady, onBack, onCancel }: AXIS
     <div className="space-y-6">
       {/* Chapter heading */}
       <div className="text-center mb-2">
-        <div className="inline-block text-violet-400/60 mb-3"><Compass size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><AstralCompassIcon size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">{session.title}</h2>
         <p className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60">Session Active</p>
       </div>
