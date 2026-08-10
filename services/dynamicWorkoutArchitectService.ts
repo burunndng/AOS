@@ -1,4 +1,6 @@
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
+import { validateWorkoutResponse } from './bodySafety.ts';
+import { DEFAULT_MODELS } from '../config/modelConfig.ts';
 
 const PROXY_URL = '/api/openrouter-proxy';
 
@@ -189,9 +191,10 @@ const WORKOUT_RESPONSE_SCHEMA = {
 };
 
 /**
- * Helper function to call Qwen as fallback via proxy
+ * Retry the proxy call with the same model (transient-failure resilience;
+ * real model fallback pending proxy whitelist — see config/modelConfig.ts)
  */
-async function callQwenFallback(prompt: string): Promise<string> {
+async function callProxyRetry(prompt: string): Promise<string> {
   try {
     const response = await fetch(PROXY_URL, {
       method: 'POST',
@@ -199,7 +202,7 @@ async function callQwenFallback(prompt: string): Promise<string> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'openrouter/free',
+        model: DEFAULT_MODELS.PRIMARY,
         messages: [
           {
             role: 'user',
@@ -286,7 +289,7 @@ ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
   // Use executeWithFallback for automatic fallback handling
   const responseText = await executeWithFallback(
     'DynamicWorkoutArchitect',
-    'openrouter/free',
+    DEFAULT_MODELS.PRIMARY,
     async (primaryModel) => {
       try {
         const apiPromise = fetch(PROXY_URL, {
@@ -330,10 +333,10 @@ ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
     },
     async (fallbackModel) => {
       try {
-        console.log('[DynamicWorkoutArchitect] Attempting fallback to Qwen:', fallbackModel);
-        return await callQwenFallback(prompt);
+        console.log('[DynamicWorkoutArchitect] Attempting proxy retry:', fallbackModel);
+        return await callProxyRetry(prompt);
       } catch (error) {
-        throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+        throw new Error(`Proxy retry failed: ${error instanceof Error ? error.message : String(error)}`);
       }
     }
   );
@@ -344,6 +347,9 @@ ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
   } catch (error) {
     throw new Error('Failed to parse workout response. Please try again.');
   }
+
+  const validationError = validateWorkoutResponse(workoutData);
+  if (validationError) throw new Error(validationError);
 
   const now = new Date();
   const generatedWorkouts: GeneratedWorkout[] = workoutData.workouts.map((w, idx) => ({
