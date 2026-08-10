@@ -803,7 +803,7 @@ ${session.focusArea || 'Not specified'}`;
     } catch (err) {
       console.error('[Somatic Generator] Failed to generate insight:', err);
     }
-    alert(`Practice "${session.title}" saved!`);
+    addToast(`Practice "${session.title}" saved!`, 'success');
     setActiveTab('library');
   }, [userId, userProfile, generateInsightAndRefreshGuidance, setActiveTab, setSomaticPracticeHistory, setIntegratedInsights, somaticPracticeHistory, integratedInsights]);
 
@@ -863,7 +863,7 @@ ${plan.synthesisMetadata ? `- Plan confidence: ${plan.synthesisMetadata.llmConfi
     } catch (err) {
       console.error('[Integral Body Architect] Failed to generate insight:', err);
     }
-    alert(`Your Integral Week has been saved!`);
+    addToast('Your Integral Week has been saved!', 'success');
   }, [userId, userProfile, generateInsightAndRefreshGuidance, setIntegralBodyPlans, setIntegralBodyPlanHistory, setPlanProgressByDay, setIntegratedInsights, integralBodyPlanHistory, integratedInsights]);
 
   const handleSaveBigMindSession = useCallback(async (session: coreTypes.BigMindSession) => {
@@ -1045,7 +1045,7 @@ ${program.progressionRecommendations?.length ? `- Progression: ${program.progres
     } catch (err) {
       console.error('[Dynamic Workout Architect] Failed to generate insight:', err);
     }
-    alert(`Your personalized workout program has been saved!`);
+    addToast('Your personalized workout program has been saved!', 'success');
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setWorkoutPrograms, setIntegratedInsights, workoutPrograms, integratedInsights]);
 
   const handleSaveMemoryReconSession = useCallback(async (session: coreTypes.MemoryReconsolidationSession) => {
@@ -1098,7 +1098,7 @@ ${session.sessionNotes ? `Notes: ${session.sessionNotes}` : ''}`.trim();
     } catch (err) {
       console.error('[Memory Reconsolidation] Failed to generate insight:', err);
     }
-    alert('Memory Reconsolidation session saved!');
+    addToast('Memory Reconsolidation session saved!', 'success');
   }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMemoryReconHistory, setDraftMemoryRecon, setIntegratedInsights, memoryReconHistory, integratedInsights]);
 
   const handleSaveShadowSession = useCallback(async (session: coreTypes.ShadowSessionResult) => {

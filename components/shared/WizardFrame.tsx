@@ -14,7 +14,7 @@ interface WizardFrameProps {
   onClose: () => void;
   onBack: () => void;
   onNext: () => void;
-  accentColor?: 'teal' | 'emerald' | 'amber' | 'rose' | 'purple';
+  accentColor?: 'teal' | 'emerald' | 'amber' | 'rose' | 'purple' | 'blue';
   children: ReactNode;
   /** Optional content to show below the header (e.g., insight context banners) */
   headerSlot?: ReactNode;
@@ -34,6 +34,7 @@ const colorMap = {
   amber: 'bg-amber-600 hover:bg-amber-700 text-white',
   rose: 'bg-rose-600 hover:bg-rose-700 text-white',
   purple: 'bg-purple-600 hover:bg-purple-700 text-white',
+  blue: 'bg-blue-600 hover:bg-blue-700 text-white',
 };
 
 const progressColorMap = {
@@ -42,6 +43,7 @@ const progressColorMap = {
   amber: 'bg-amber-500',
   rose: 'bg-rose-500',
   purple: 'bg-purple-500',
+  blue: 'bg-blue-500',
 };
 
 async function redirectToCheckout(userId: string, userEmail?: string) {

@@ -1,12 +1,12 @@
 /**
  * DynamicWorkoutArchitectWizard Smoke Tests
  *
- * Smoke-level coverage: renders without crash, blueprint step visible,
+ * Smoke-level coverage: renders without crash, INTAKE step visible first,
  * close callback fires on user interaction.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent } from '../utils/test-utils';
 import DynamicWorkoutArchitectWizard from '@/components/wizards/DynamicWorkoutArchitectWizard';
 
 // ---------------------------------------------------------------------------
@@ -26,6 +26,36 @@ vi.mock('@/services/dynamicWorkoutArchitectService', () => ({
 vi.mock('@/services/planExportUtils', () => ({
   formatWorkoutProgramAsText: vi.fn().mockReturnValue(''),
   downloadAsFile: vi.fn(),
+}));
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+vi.mock('@/components/shared/ToastContext', () => ({
+  useToast: () => ({ addToast: vi.fn() }),
+  ToastProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+vi.mock('@/hooks/useWizardDraft', () => ({
+  useWizardDraft: () => [{
+    userGoals: '',
+    intensity: 'moderate',
+    duration: '45',
+    equipment: ['bodyweight', 'dumbbells'],
+    experienceLevel: 'intermediate',
+    focusAreas: ['full-body'],
+    bodyAwareness: '',
+    injuries: '',
+    preferences: '',
+    isWeeklyProgram: false,
+    intakeEnergyLevel: 3,
+    intakeSorenessLevel: 1,
+    intakeBodyReflection: '',
+    reflection: '',
+    reflectionAdjustments: '',
+  }, vi.fn(), vi.fn(), vi.fn()],
 }));
 
 // ---------------------------------------------------------------------------
@@ -64,9 +94,10 @@ describe('DynamicWorkoutArchitectWizard', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the welcome text on the initial blueprint step', () => {
+  it('shows the somatic check-in on the initial intake step', () => {
     render(<DynamicWorkoutArchitectWizard {...defaultProps} />);
 
-    expect(screen.getByText(/Welcome to the Dynamic Workout Architect/i)).toBeInTheDocument();
+    expect(screen.getByText(/How Does Your Body Feel Today/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Begin Blueprint/i })).toBeInTheDocument();
   });
 });
