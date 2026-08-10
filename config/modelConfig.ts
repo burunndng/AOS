@@ -1,46 +1,64 @@
 /**
  * Centralized AI Model Configuration
  * Single source of truth for all model identifiers used across AOS
+ *
+ * NOTE ON MODEL ROUTING (honest as of 2026-08-10):
+ * All AI traffic currently routes through the `/api/openrouter-proxy` endpoint,
+ * which targets the OpenRouter free tier. Every named model alias below resolves
+ * to the same canonical constant because the proxy whitelist does not yet expose
+ * multiple models. "Fallback" calls therefore retry with the same model to
+ * recover from transient failures — they do NOT switch providers or models.
+ *
+ * When the proxy whitelist supports distinct models, update ONLY this file and
+ * `OPENROUTER_FREE`'s consumers will pick up the real hierarchy automatically.
  */
 
 /**
- * Primary models - used for most AI generation tasks
+ * Canonical model identifier — the only model the proxy currently accepts.
+ */
+export const OPENROUTER_FREE = 'openrouter/free';
+
+/**
+ * Primary models - used for most AI generation tasks.
+ * All aliases intentionally resolve to OPENROUTER_FREE (see note above);
+ * kept as distinct names so call sites read clearly and migrate cleanly.
  */
 export const PRIMARY_MODELS = {
   /** OpenRouter Free - Default model for all tasks */
-  FREE: 'openrouter/free',
+  FREE: OPENROUTER_FREE,
 
-  /** Grok 4.1 Fast - Default primary model for most tasks */
-  GROK_4_1_FAST: 'openrouter/free',
+  /** Default primary model for most tasks (named for intent, not for the wire) */
+  GROK_4_1_FAST: OPENROUTER_FREE,
 
-  /** Grok 4.1 Non-Reasoning - For tasks that don't need chain-of-thought */
-  GROK_4_1_NON_REASONING: 'openrouter/free',
+  /** For tasks that don't need chain-of-thought */
+  GROK_4_1_NON_REASONING: OPENROUTER_FREE,
 
-  /** GPT OSS 120B - Used in some specialized services */
-  GPT_OSS_120B: 'openrouter/free',
+  /** Used in some specialized services */
+  GPT_OSS_120B: OPENROUTER_FREE,
 
-  /** GPT OSS 120B Exacto - Used in bias detection */
-  GPT_OSS_120B_EXACTO: 'openrouter/free',
+  /** Used in bias detection */
+  GPT_OSS_120B_EXACTO: OPENROUTER_FREE,
 
-  /** GPT OSS 120B Nitro - Used in Integral Practice Designer (fast) */
-  GPT_OSS_120B_NITRO: 'openrouter/free',
+  /** Used in Integral Practice Designer (fast) */
+  GPT_OSS_120B_NITRO: OPENROUTER_FREE,
 
-  /** DeepSeek V3.2 - Used in DBT Coach */
-  DEEPSEEK_V3_2: 'openrouter/free',
+  /** Used in DBT Coach */
+  DEEPSEEK_V3_2: OPENROUTER_FREE,
 
-  /** Inception Mercury 2 - Used for slow multi-step wizards */
-  INCEPTION_MERCURY_2: 'openrouter/free',
+  /** Used for slow multi-step wizards */
+  INCEPTION_MERCURY_2: OPENROUTER_FREE,
 } as const;
 
 /**
- * Fallback models - used when primary models fail
+ * Fallback models - used when primary model calls fail.
+ * Same-model retry for transient failures; real model fallback pending proxy whitelist.
  */
 export const FALLBACK_MODELS = {
-  /** Qwen 3 30B - Default fallback for most tasks */
-  QWEN_3_30B: 'openrouter/free',
+  /** Default retry model for most tasks */
+  QWEN_3_30B: OPENROUTER_FREE,
 
-  /** MiMo V2 Flash - Fallback for Relational Blueprint wizard */
-  MIMO_V2_FLASH_NITRO: 'openrouter/free',
+  /** Retry model for Relational Blueprint wizard */
+  MIMO_V2_FLASH_NITRO: OPENROUTER_FREE,
 } as const;
 
 /**
@@ -48,10 +66,10 @@ export const FALLBACK_MODELS = {
  */
 export const DEFAULT_MODELS = {
   /** Standard primary model */
-  PRIMARY: 'openrouter/free',
+  PRIMARY: OPENROUTER_FREE,
 
-  /** Standard fallback model */
-  FALLBACK: 'openrouter/free',
+  /** Standard retry model */
+  FALLBACK: OPENROUTER_FREE,
 } as const;
 
 /**

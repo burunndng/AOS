@@ -49,6 +49,11 @@ vi.mock('@/services/crossModalAnalyzer', () => ({
   detectCrossModalPatternsWithAI: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 // ---------------------------------------------------------------------------
 // Shared prop factory — keeps tests DRY while remaining explicit
 // ---------------------------------------------------------------------------

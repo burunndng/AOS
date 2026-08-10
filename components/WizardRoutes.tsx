@@ -306,8 +306,6 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <AdaptiveCycleWizard
                   onClose={() => navigateBack()}
                   onSave={handlers.handleSaveAdaptiveCycleSession}
-                  insightContext={insightContext}
-                  markInsightAsAddressed={markInsightAsAddressed}
                 />
               );
             case 'big-mind':
@@ -555,6 +553,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <InteroceptionWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
+                  userId={userId ?? ''}
                 />
               );
             case 'somatic-cartography':
@@ -641,6 +640,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <ChronobiologyProtocolWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
+                  userId={userId ?? ''}
                 />
               );
             case 'relational':

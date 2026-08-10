@@ -3,7 +3,7 @@ import { SomaticPracticeSession, SomaticPacing, SomaticPreset, SafetyLevel, Vali
 import { generateSomaticScript, validatePracticeContent } from '../../services/somaticPracticeService.ts';
 import { generateAudioWithGemini, arrayBufferToBase64, base64ToArrayBuffer } from '../../services/geminiAudioService.ts';
 import { generateInsightFromSession } from '../../services/insightGenerator.ts';
-import { X, ArrowRight, Play, Pause, Download, ChevronDown, AlertTriangle } from 'lucide-react';
+import { AOSRejectIcon, AOSArrowIcon, AegisIcon } from '../visualizations/SacredGeometryIcons';
 import SomaticPillarIcon from '../visualizations/SacredGeometryIcons/SomaticPillarIcon';
 import PulseMatrixIcon from '../visualizations/SacredGeometryIcons/PulseMatrixIcon';
 import AetherBreathIcon from '../visualizations/SacredGeometryIcons/AetherBreathIcon';
@@ -169,7 +169,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
 
   // Draft persistence
-  const DRAFT_KEY = 'aura-somatic-generator-draft';
+  const DRAFT_KEY = 'aura-draft-somatic-generator';
   const DRAFT_INITIAL: SomaticDraft = { intention: '', practiceType: 'Gentle Movement', duration: 10, focusArea: 'Whole Body', pacing: 'slow' };
   const [draft, updateDraft, , clearDraft] = useWizardDraft<SomaticDraft>(DRAFT_KEY, DRAFT_INITIAL);
 
@@ -396,7 +396,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                     onClick={() => setShowPresets(!showPresets)}
                     className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-3 hover:text-slate-100"
                 >
-                    <ChevronDown size={16} className={`transition ${showPresets ? 'rotate-0' : '-rotate-90'}`} />
+                    <AOSArrowIcon size={16} className={`transition ${showPresets ? 'rotate-90' : 'rotate-0'}`} />
                     Intention Presets
                 </button>
                 {showPresets && (
@@ -423,7 +423,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                     {selectedPreset.evidenceLevel && <SafetyRating level={selectedPreset.evidenceLevel} />}
                     {selectedPreset.contraindications && selectedPreset.contraindications.length > 0 && (
                         <div>
-                            <p className="font-semibold text-red-300 flex items-center gap-1"><AlertTriangle size={14}/> Contraindications:</p>
+                            <p className="font-semibold text-red-300 flex items-center gap-1"><AegisIcon size={14}/> Contraindications:</p>
                             <ul className="list-disc list-inside ml-4">
                                 {selectedPreset.contraindications.map((c, i) => <li key={i}>{c}</li>)}
                             </ul>
@@ -466,7 +466,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                         </button>
                     </div>
                     <button onClick={() => setSuggestedType(null)} className="text-emerald-400 hover:text-emerald-300">
-                        <X size={14} />
+                        <AOSRejectIcon size={14} />
                     </button>
                 </div>
             )}
@@ -628,7 +628,7 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                       role="alert"
                       aria-label="Content warnings detected in generated practice"
                     >
-                        <p className="font-bold text-red-300 flex items-center gap-2"><AlertTriangle size={20}/> Content Warnings Detected!</p>
+                        <p className="font-bold text-red-300 flex items-center gap-2"><AegisIcon size={20}/> Content Warnings Detected!</p>
                         <p className="text-sm text-red-200">Aura found some potentially unscientific or overpromising language. Please review the suggestions before proceeding or regenerating.</p>
                         <ul className="list-disc list-inside ml-4 space-y-1 text-red-100">
                             {validationResult.warnings.map((warning, i) => (
@@ -659,8 +659,8 @@ export default function SomaticGeneratorWizard({ onClose, onSave, insightContext
                   <div className="flex gap-2">
                       <button onClick={handleGenerateAudio} disabled={isLoading} className={`w-full py-2 px-4 rounded-md font-medium flex items-center justify-center gap-2 transition ${audioBase64 ? 'bg-neutral-700 hover:bg-neutral-600' : 'btn-luminous'}`}>{isLoading ? 'Generating Audio...' : audioBase64 ? 'Re-generate Audio' : 'Generate Guided Audio'}</button>
                       {audioBase64 && <>
-                          <button onClick={togglePlayback} className="bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-md">{isPlaying ? <Pause size={20}/> : <Play size={20}/>}</button>
-                          <button onClick={handleDownload} className="bg-neutral-600 hover:bg-neutral-700 text-white p-2 rounded-md"><Download size={20}/></button>
+                          <button onClick={togglePlayback} className="bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-md">{isPlaying ? <AOSRejectIcon size={20}/> : <AOSArrowIcon size={20}/>}</button>
+                          <button onClick={handleDownload} className="bg-neutral-600 hover:bg-neutral-700 text-white p-2 rounded-md"><AOSArrowIcon size={20} className="rotate-90"/></button>
                       </>}
                   </div>
 
