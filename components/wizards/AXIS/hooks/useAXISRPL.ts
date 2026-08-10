@@ -169,13 +169,13 @@ export function useAXISRPL(
     return null;
   }, [sessions, anchorLastUpdatedAt, lastSessionDate]);
 
-  // Apply cooldown in effect, not in memo
+  // Apply cooldown in effect, keyed on trigger type (not the object reference)
   useEffect(() => {
     if (trigger && 'cooldown' in trigger) {
       const cooldownData = (trigger as any).cooldown;
       setCooldown(cooldownData.type, cooldownData.hours);
     }
-  }, [trigger]);
+  }, [trigger?.type]);
 
   // Return trigger without cooldown metadata
   if (!trigger) return null;

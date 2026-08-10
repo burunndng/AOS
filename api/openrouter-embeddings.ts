@@ -28,6 +28,9 @@ type OpenRouterEmbeddingsRequest = z.infer<typeof OpenRouterEmbeddingsRequestSch
 
 const ALLOWED_ORIGINS = new Set(['https://auraos.space']);
 
+// Only models explicitly permitted for embeddings (free-launch unified alias)
+const ALLOWED_EMBEDDING_MODELS = new Set(['openrouter/free']);
+
 // CORS helper — mirrors the main proxy: only set Allow-Origin for explicitly allowed origins
 function setCorsHeaders(res: VercelResponse, origin?: string): void {
   if (origin && ALLOWED_ORIGINS.has(origin)) {
@@ -63,6 +66,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         error: 'Invalid request',
         details: zodErr.issues,
       });
+    }
+
+    // Validate model against whitelist (defense against arbitrary model requests)
+    if (!ALLOWED_EMBEDDING_MODELS.has(parsed.model)) {
+      console.error(`[openrouter-embeddings] Rejected model: ${parsed.model}`);
+      return res.status(400).json({ error: 'Model not allowed' });
     }
 
     // Read server-side API key

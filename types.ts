@@ -250,7 +250,7 @@ export interface AXISSession {
   preparationHistory?: AXISConversationMessage[];
   conversationHistory?: AXISConversationMessage[];
   synthesisBrief?: AXISSynthesisBrief;
-  contextData?: Record<string, unknown>;
+  contextData?: AXISContextData;
   mode?: AXISAnchorMode;
   isOffAxis?: boolean;             // True for side-quest sessions not tied to main anchor
   sessionType?: 'standard' | 'meta';  // 'meta' for Meta-Mirror sessions

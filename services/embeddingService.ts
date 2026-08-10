@@ -1,7 +1,7 @@
 /**
  * Embedding Service
  *
- * Generates vector embeddings for text using Qwen via OpenRouter
+ * Generates vector embeddings for text via OpenRouter
  * Used for RAG (Retrieval-Augmented Generation) with AI Coach
  *
  * Flow:
@@ -12,7 +12,7 @@
  */
 
 const OPENROUTER_PROXY_URL = '/api/openrouter-proxy';
-const EMBEDDING_MODEL = 'qwen/qwen3-embedding-8b'; // High-quality, cost-effective embeddings
+const EMBEDDING_MODEL = 'openrouter/free'; // Free-launch unified model alias
 
 // Chunk configuration
 const CHUNK_SIZE = 1000; // characters per chunk
@@ -38,7 +38,7 @@ export interface ChunkWithEmbedding {
  */
 export async function generateEmbedding(text: string): Promise<EmbeddingResult> {
   try {
-    console.log('[EmbeddingService] 🔄 Calling Qwen embeddings API through proxy...');
+    console.log('[EmbeddingService] Generating embedding via proxy...');
 
     // Call embeddings endpoint through proxy
     // Note: The proxy at /api/openrouter-proxy is designed for chat completions

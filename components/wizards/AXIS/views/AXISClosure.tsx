@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { CheckCircle } from 'lucide-react';
+import { AOSConfirmIcon } from '../../../visualizations/SacredGeometryIcons';
 import type { AXISSession } from '../../../../types';
 
 interface AXISClosureProps {
@@ -20,7 +20,7 @@ export default function AXISClosure({ session, onClose, onKeepOpen }: AXISClosur
     <div className="space-y-6 text-center">
       {/* Success Indicator */}
       <div className="inline-block text-emerald-400 mb-1">
-        <CheckCircle size={48} strokeWidth={1.5} />
+        <AOSConfirmIcon size={48} strokeWidth={1.5} />
       </div>
 
       {/* Message */}

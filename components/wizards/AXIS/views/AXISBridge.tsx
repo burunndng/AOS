@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, ChevronDown, Copy, Check, MessageSquare, FileText } from 'lucide-react';
+import { AOSArrowIcon, AlgorithmIcon, AOSConfirmIcon, InquiryVortexIcon, EngramArchiveIcon } from '../../../visualizations/SacredGeometryIcons';
 import type { AXISSession } from '../../../../types';
 import { useAXISAnchor } from '../hooks/useAXISAnchor';
 
@@ -223,10 +223,10 @@ ${instructions}`;
     <div className="space-y-6">
       {/* Chapter heading */}
       <div className="text-center mb-2">
-        <div className="inline-block text-violet-400/60 mb-3"><FileText size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><EngramArchiveIcon size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">Your Session Package</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
-          Two prompts to guide your AI conversation. Copy and use them in sequence.
+          Two prompts to guide your AI conversation. AlgorithmIcon and use them in sequence.
         </p>
       </div>
 
@@ -235,7 +235,7 @@ ${instructions}`;
         <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">How This Works</p>
         <ol className="space-y-3 text-stone-300">
           {[
-            { step: '1', text: <><strong className="text-violet-300">Copy the Context Package</strong> and paste it to start your AI conversation</> },
+            { step: '1', text: <><strong className="text-violet-300">AlgorithmIcon the Context Package</strong> and paste it to start your AI conversation</> },
             { step: '2', text: <><strong className="text-violet-300">Have your conversation</strong> — take as long as you need</> },
             { step: '3', text: <><strong className="text-violet-300">When finished,</strong> copy the Synthesis Prompt and paste it to generate a continuity brief</> },
             { step: '4', text: <><strong className="text-violet-300">Save the brief</strong> somewhere — you'll paste it next session to continue</> },
@@ -254,7 +254,7 @@ ${instructions}`;
         <div className="bg-stone-900/40 border border-violet-500/20 rounded-xl overflow-hidden">
           <div className="px-5 py-3 bg-gradient-to-r from-violet-950/30 to-stone-900/60 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <MessageSquare size={18} className="text-violet-400" />
+              <InquiryVortexIcon size={18} className="text-violet-400" />
               <div>
                 <h3 className="font-semibold text-sm text-stone-100">1. Context Package</h3>
                 <p className="text-[10px] text-violet-400/70 uppercase tracking-wider">Start your conversation</p>
@@ -266,15 +266,15 @@ ${instructions}`;
                 className="flex items-center gap-1 px-2 py-1.5 text-stone-500 hover:text-stone-300 rounded-lg hover:bg-stone-800/50 transition-all text-xs"
                 aria-label={contextExpanded ? 'Collapse' : 'Preview'}
               >
-                <ChevronDown size={13} style={{ transform: contextExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                <AOSArrowIcon size={13} style={{ transform: contextExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
                 {contextExpanded ? 'Hide' : 'Preview'}
               </button>
               <button
                 onClick={copyContext}
                 className="flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-medium transition-all"
               >
-                {copiedContext ? <Check size={14} /> : <Copy size={14} />}
-                {copiedContext ? 'Copied!' : 'Copy'}
+                {copiedContext ? <AOSConfirmIcon size={14} /> : <AlgorithmIcon size={14} />}
+                {copiedContext ? 'Copied!' : 'AlgorithmIcon'}
               </button>
             </div>
           </div>
@@ -289,7 +289,7 @@ ${instructions}`;
         <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl overflow-hidden">
           <div className="px-5 py-3 bg-stone-900/60 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <FileText size={18} className="text-stone-400" />
+              <EngramArchiveIcon size={18} className="text-stone-400" />
               <div>
                 <h3 className="font-semibold text-sm text-stone-200">2. Synthesis Prompt</h3>
                 <p className="text-[10px] text-stone-500 uppercase tracking-wider">End your conversation</p>
@@ -301,15 +301,15 @@ ${instructions}`;
                 className="flex items-center gap-1 px-2 py-1.5 text-stone-500 hover:text-stone-300 rounded-lg hover:bg-stone-800/50 transition-all text-xs"
                 aria-label={synthExpanded ? 'Collapse' : 'Preview'}
               >
-                <ChevronDown size={13} style={{ transform: synthExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                <AOSArrowIcon size={13} style={{ transform: synthExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
                 {synthExpanded ? 'Hide' : 'Preview'}
               </button>
               <button
                 onClick={copySynthesis}
                 className="flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-medium transition-all"
               >
-                {copiedSynthesis ? <Check size={14} /> : <Copy size={14} />}
-                {copiedSynthesis ? 'Copied!' : 'Copy'}
+                {copiedSynthesis ? <AOSConfirmIcon size={14} /> : <AlgorithmIcon size={14} />}
+                {copiedSynthesis ? 'Copied!' : 'AlgorithmIcon'}
               </button>
             </div>
           </div>
@@ -327,14 +327,14 @@ ${instructions}`;
           onClick={onBack}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all"
         >
-          <ChevronLeft size={16} /> Back
+          <AOSArrowIcon size={16} /> Back
         </button>
         <button
           onClick={onComplete}
           className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white transition-all shadow-lg shadow-amber-900/20"
         >
           I'm Ready → Waiting Room
-          <ChevronRight size={16} />
+          <AOSArrowIcon size={16} />
         </button>
       </div>
     </div>
