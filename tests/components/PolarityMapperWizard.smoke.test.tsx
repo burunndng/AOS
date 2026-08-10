@@ -45,6 +45,11 @@ vi.mock('@/services/crossModalAnalyzer', () => ({
   detectCrossModalPatternsWithAI: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 // ---------------------------------------------------------------------------
 // Shared prop factory — keeps tests DRY while remaining explicit
 // ---------------------------------------------------------------------------
@@ -74,8 +79,8 @@ describe('PolarityMapperWizard', () => {
   it('renders without crashing', () => {
     const props = buildProps();
     render(<PolarityMapperWizard {...props} />);
-    // The modal root element is present in the document
-    expect(screen.getByText('Polarity Mapper')).toBeInTheDocument();
+    // The wizard title appears (frame header + intro heading)
+    expect(screen.getAllByText(/Polarity Mapper/).length).toBeGreaterThan(0);
   });
 
   it('shows introduction step content on first render', () => {
@@ -117,7 +122,7 @@ describe('PolarityMapperWizard', () => {
   it('shows "Next" button on the introduction step', () => {
     const props = buildProps();
     render(<PolarityMapperWizard {...props} />);
-    expect(screen.getByText(/next/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /next/i }).length).toBeGreaterThan(0);
   });
 
   it('does not show Back button on the introduction step', () => {
