@@ -13,6 +13,11 @@ import BioenergeneticsWizard from '@/components/wizards/BioenergeneticsWizard';
 // Service mocks
 // ---------------------------------------------------------------------------
 
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 vi.mock('@/services/bioenergeneticsSessionService', () => ({
   saveBioenergeneticsSession: vi.fn().mockResolvedValue(undefined),
 }));

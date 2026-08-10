@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { SacredLockIcon } from '../shared/SacredNavIcons';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { callScarlettVex } from '../../services/sexologyCoachService';
@@ -342,7 +342,7 @@ export default function SexologyCoachWizard({ onClose, userId }: SexologyCoachWi
                 className="p-2 hover:bg-stone-800/60 rounded-xl transition-all duration-150"
                 title="Close"
               >
-                <X size={18} className="text-stone-600 hover:text-stone-400 transition-colors duration-150" />
+                <AOSRejectIcon size={18} className="text-stone-600 hover:text-stone-400 transition-colors duration-150" />
               </button>
             </div>
           </header>

@@ -8,6 +8,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { ChronobiologyDraft, DailyEnergyLog, BiologicalWindow, ScheduledActivity, MismatchFinding, IntegratedInsight } from '../../types';
+import { wizardSessionService } from '../../services/wizardSessionService';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
@@ -279,9 +280,10 @@ const STEP_LABELS = [
 interface ChronobiologyProtocolWizardProps {
   isOpen: boolean;
   onClose: () => void;
+  userId?: string;
 }
 
-const ChronobiologyProtocolWizard: React.FC<ChronobiologyProtocolWizardProps> = ({ isOpen, onClose }) => {
+const ChronobiologyProtocolWizard: React.FC<ChronobiologyProtocolWizardProps> = ({ isOpen, onClose, userId }) => {
   const [sessionHistory, setSessionHistory] = useState<ChronobiologyHistoryEntry[]>(readHistory);
   const sessionNumber = sessionHistory.length + 1;
 
@@ -620,6 +622,18 @@ Return ONLY valid JSON (no markdown):
       const newHistory = [...sessionHistory, historyEntry];
       setSessionHistory(newHistory);
       writeHistory(newHistory);
+
+      // Supabase sync (fire-and-forget) — chronobiology was localStorage-only
+      if (userId) {
+        wizardSessionService.saveSession({
+          session_id: draft.sessionId,
+          user_id: userId,
+          type: 'Chronobiology Protocol',
+          content: historyEntry,
+        }).catch((err) => {
+          console.error('[ChronobiologyWizard] Supabase sync failed:', err);
+        });
+      }
 
       updateDraft({ step: TOTAL_STEPS - 1, completionDate: new Date().toISOString() });
     } catch (err) {
