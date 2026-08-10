@@ -4,19 +4,26 @@
  */
 
 import React, { useState } from 'react';
-import { RefreshCw, TrendingUp, Shield, Zap } from 'lucide-react';
-import { AdaptiveCycleSession, AdaptiveCycleDiagnosticAnswers, IntegratedInsight } from '../../types.ts';
+import { AdaptiveCycleSession, AdaptiveCycleDiagnosticAnswers } from '../../types.ts';
 import { generateFullAdaptiveCycleLandscape } from '../../services/adaptiveCycleService.ts';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
+import {
+  PhaseWheelIcon,
+  TransformativeArcIcon,
+  StructuralLatticeIcon,
+  VoidEclipseIcon,
+  StackArchitectIcon,
+  DyadBridgeIcon,
+  FocusApertureIcon,
+  AstralCompassIcon,
+} from '../visualizations/SacredGeometryIcons';
 
 type Step = 'ONBOARDING' | 'CONTEXT' | 'SELF_ASSESSMENT' | 'LANDSCAPE' | 'COMPLETE';
 
 interface AdaptiveCycleWizardProps {
   onClose: () => void;
   onSave: (session: AdaptiveCycleSession) => Promise<void> | void;
-  insightContext?: IntegratedInsight | null;
-  markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
 const STEPS: Step[] = ['ONBOARDING', 'CONTEXT', 'SELF_ASSESSMENT', 'LANDSCAPE', 'COMPLETE'];
@@ -24,8 +31,6 @@ const STEPS: Step[] = ['ONBOARDING', 'CONTEXT', 'SELF_ASSESSMENT', 'LANDSCAPE', 
 export default function AdaptiveCycleWizard({
   onClose,
   onSave,
-  insightContext,
-  markInsightAsAddressed,
 }: AdaptiveCycleWizardProps) {
   const [step, setStep] = useState<Step>('ONBOARDING');
 
@@ -115,26 +120,26 @@ export default function AdaptiveCycleWizard({
         return (
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
-              <RefreshCw className="text-emerald-400" size={24} />
+              <PhaseWheelIcon size={24} className="text-blue-400" />
               Adaptive Cycle Analysis
             </h2>
             <div className="space-y-4 text-slate-300">
               <p>
                 Systems thinkers understand that all living systems move through cycles of renewal, growth, and adaptation.
               </p>
-              <div className="bg-emerald-900/20 border border-emerald-700/50 rounded-lg p-4 space-y-3">
-                <p className="font-semibold text-emerald-200">This tool maps:</p>
+              <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-4 space-y-3">
+                <p className="font-semibold text-blue-200">This tool maps:</p>
                 <ul className="space-y-2 text-sm">
                   <li className="flex items-start gap-2">
-                    <TrendingUp size={16} className="text-emerald-400 mt-0.5 flex-shrink-0" />
+                    <TransformativeArcIcon size={16} className="text-blue-400 mt-0.5 flex-shrink-0" />
                     <span><strong>Growth phase:</strong> Where is expansion and emergence happening?</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Shield size={16} className="text-blue-400 mt-0.5 flex-shrink-0" />
+                    <StructuralLatticeIcon size={16} className="text-slate-300 mt-0.5 flex-shrink-0" />
                     <span><strong>Stability phase:</strong> What stabilizes and sustains?</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Zap size={16} className="text-yellow-400 mt-0.5 flex-shrink-0" />
+                    <VoidEclipseIcon size={16} className="text-amber-400 mt-0.5 flex-shrink-0" />
                     <span><strong>Release phase:</strong> What needs to be let go?</span>
                   </li>
                 </ul>
@@ -145,10 +150,10 @@ export default function AdaptiveCycleWizard({
 
       case 'CONTEXT':
         const USE_CASES = [
-          { id: 'work', label: 'Work/Project', example: 'My new product launch', icon: '💼' },
-          { id: 'rel', label: 'Relationship', example: 'Dynamic with my partner', icon: '❤️' },
-          { id: 'life', label: 'Life Phase', example: 'Transitioning to a new career', icon: '🌱' },
-          { id: 'habit', label: 'Habit/Practice', example: 'My morning meditation routine', icon: '🧘' },
+          { id: 'work', label: 'Work/Project', example: 'My new product launch', icon: <StackArchitectIcon size={20} className="text-blue-400" /> },
+          { id: 'rel', label: 'Relationship', example: 'Dynamic with my partner', icon: <DyadBridgeIcon size={20} className="text-blue-400" /> },
+          { id: 'life', label: 'Life Phase', example: 'Transitioning to a new career', icon: <PhaseWheelIcon size={20} className="text-blue-400" /> },
+          { id: 'habit', label: 'Habit/Practice', example: 'My morning meditation routine', icon: <FocusApertureIcon size={20} className="text-blue-400" /> },
         ];
 
         return (
@@ -164,11 +169,11 @@ export default function AdaptiveCycleWizard({
                       updateDraftData({ systemToAnalyze: uc.example });
                     }}
                     className={`p-3 rounded-xl border text-left transition-all ${systemToAnalyze.includes(uc.example)
-                        ? 'border-emerald-500 bg-emerald-900/20'
+                        ? 'border-blue-500 bg-blue-900/20'
                         : 'border-neutral-700 bg-neutral-800 hover:border-neutral-600'
                       }`}
                   >
-                    <div className="text-xl mb-1">{uc.icon}</div>
+                    <div className="mb-1">{uc.icon}</div>
                     <p className="text-sm font-bold text-slate-100">{uc.label}</p>
                     <p className="text-[10px] text-slate-400 truncate">{uc.example}</p>
                   </button>
@@ -196,7 +201,7 @@ export default function AdaptiveCycleWizard({
                   updateDraftData({ systemToAnalyze: e.target.value });
                 }}
                 placeholder="Describe your system here..."
-                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none h-24 sm:h-28"
+                className="w-full bg-neutral-900/50 border border-neutral-700 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none h-24 sm:h-28"
               />
             </div>
           </div>
@@ -291,25 +296,25 @@ export default function AdaptiveCycleWizard({
           r: {
             border: 'border-emerald-700/50',
             bg: 'bg-emerald-900/15',
-            icon: <TrendingUp size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" />,
+            icon: <TransformativeArcIcon size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" />,
             dot: 'bg-emerald-500',
           },
           K: {
             border: 'border-blue-700/50',
             bg: 'bg-blue-900/15',
-            icon: <Shield size={16} className="text-blue-400 flex-shrink-0 mt-0.5" />,
+            icon: <StructuralLatticeIcon size={16} className="text-blue-400 flex-shrink-0 mt-0.5" />,
             dot: 'bg-blue-500',
           },
           Ω: {
             border: 'border-amber-700/50',
             bg: 'bg-amber-900/15',
-            icon: <Zap size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />,
+            icon: <VoidEclipseIcon size={16} className="text-amber-400 flex-shrink-0 mt-0.5" />,
             dot: 'bg-amber-500',
           },
           α: {
             border: 'border-purple-700/50',
             bg: 'bg-purple-900/15',
-            icon: <RefreshCw size={16} className="text-purple-400 flex-shrink-0 mt-0.5" />,
+            icon: <AstralCompassIcon size={16} className="text-purple-400 flex-shrink-0 mt-0.5" />,
             dot: 'bg-purple-500',
           },
         };
@@ -351,7 +356,9 @@ export default function AdaptiveCycleWizard({
       case 'COMPLETE':
         return (
           <div className="space-y-4 text-center">
-            <div className="text-5xl">✨</div>
+            <div className="flex justify-center">
+              <PhaseWheelIcon size={48} className="text-blue-400" />
+            </div>
             <h3 className="text-xl font-semibold text-slate-100">Analysis Complete</h3>
             <p className="text-slate-300">Your adaptive cycle landscape has been saved and is ready for integration into your practice.</p>
           </div>
@@ -377,7 +384,7 @@ export default function AdaptiveCycleWizard({
       onClose={onClose}
       onBack={handleBack}
       onNext={handleNext}
-      accentColor="emerald"
+      accentColor="blue"
       errorMessage={error}
       children={renderContent()}
     />

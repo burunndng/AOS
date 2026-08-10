@@ -307,8 +307,6 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <AdaptiveCycleWizard
                   onClose={() => navigateBack()}
                   onSave={handlers.handleSaveAdaptiveCycleSession}
-                  insightContext={insightContext}
-                  markInsightAsAddressed={markInsightAsAddressed}
                 />
               );
             case 'big-mind':
