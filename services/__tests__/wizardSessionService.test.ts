@@ -3,6 +3,7 @@ import { supabase } from '@/services/supabaseClient';
 import { wizardSessionService } from '@/services/wizardSessionService';
 
 vi.mock('@/services/supabaseClient', () => ({
+  hasSupabaseConfig: true,
   supabase: {
     from: vi.fn(),
   },

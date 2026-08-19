@@ -12,7 +12,7 @@ import { Database } from './database.types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const hasSupabaseConfig = Boolean(supabaseUrl && supabaseAnonKey);
+export const hasSupabaseConfig = Boolean(supabaseUrl && supabaseAnonKey);
 const fallbackSupabaseUrl = 'https://auraos-local-development.supabase.co';
 const fallbackSupabaseKey = 'auraos-local-development-key';
 
