@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { AOSArrowIcon, ChronolithIcon } from '../../../visualizations/SacredGeometryIcons';
+import { ChevronLeft, History as HistoryIcon } from 'lucide-react';
 import type { AXISSession } from '../../../../types';
 import AXISSessionCard from '../components/AXISSessionCard';
 
@@ -45,7 +45,7 @@ export default function AXISHistory({ sessions, onBack, onSelectSession }: AXISH
     <div className="space-y-6">
       {/* Chapter heading */}
       <div className="text-center mb-2">
-        <div className="inline-block text-violet-400/60 mb-3"><ChronolithIcon size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><HistoryIcon size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Session History</h2>
         <p className="text-sm text-stone-400">Review your past reflections and open sessions</p>
       </div>
@@ -55,7 +55,7 @@ export default function AXISHistory({ sessions, onBack, onSelectSession }: AXISH
         onClick={onBack}
         className="flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-all"
       >
-        <AOSArrowIcon size={16} />
+        <ChevronLeft size={16} />
         <span className="text-sm">Back</span>
       </button>
 

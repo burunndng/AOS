@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { AOSArrowIcon, AOSConfirmIcon, AOSClockIcon } from '../../../visualizations/SacredGeometryIcons';
+import { ChevronRight, CheckCircle, Clock } from 'lucide-react';
 import type { AXISSession } from '../../../../types';
 
 const ACTIVITY_LABELS: Record<AXISSession['activityType'], string> = {
@@ -59,10 +59,10 @@ export default function AXISSessionCard({ session, onSelect }: AXISSessionCardPr
           <div className="flex items-center gap-2 mb-2">
             <h3 className="font-serif text-stone-100 text-base truncate">{session.title}</h3>
             {session.status === 'closed' && (
-              <AOSConfirmIcon className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+              <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
             )}
             {session.status === 'active' && (
-              <AOSClockIcon className="w-4 h-4 text-amber-400 flex-shrink-0" />
+              <Clock className="w-4 h-4 text-amber-400 flex-shrink-0" />
             )}
           </div>
 
@@ -91,7 +91,7 @@ export default function AXISSessionCard({ session, onSelect }: AXISSessionCardPr
           <p className="text-sm text-stone-400 line-clamp-2">{session.intention}</p>
         </div>
 
-        <AOSArrowIcon className="w-5 h-5 text-stone-600 flex-shrink-0" />
+        <ChevronRight className="w-5 h-5 text-stone-600 flex-shrink-0" />
       </div>
     </button>
   );

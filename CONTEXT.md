@@ -1,14 +1,24 @@
 # Current Task
-Audit-fix session complete: P0 credential leak, model fallback, embeddings whitelist, and all 62 pre-existing test failures fixed. Full suite green (632 passed, 13 skipped, 0 failed).
+Validated and locked wizard persistence fixes (shared session save, Inner Compass draft retention, AXIS anonymous storage) with 5 test files / 8 regression tests — all passing. Production build clean. Documented full risk assessment and next-sprint decision points.
 
 ## Key Decisions
-- Commits: `d01d5c33` (credential strip), `ee32650e` (model fallback), `842b5d00` (embeddings whitelist), `21e20e31` (23 wizard/insight tests), `1beb09d5` (forum cluster), `6875156c` (admin cluster + ForumTab)
-- Model fallback routes through `PRIMARY_MODELS.DEEPSEEK_V3_2`; embeddings locked to `openrouter/free` with proxy whitelist rejection
-- Test-utils: never add shared Auth/Insights providers — existing tests use `vi.mock` without default export; fix per-test instead
-- user-event v14 `setup()` replaces `navigator.clipboard` unconditionally; `vi.stubEnv` must run in `vi.hoisted` for module-load-time env capture
-- ForumTab `loadThreads` gained error state + retry UI (was stuck on loading forever on failure)
+- `wizardSessionService.saveSession()` already throws on Supabase write errors — confirmed and locked with regression tests
+- `writeLatestSynthesis()` in `AXISStorage.ts` updated to rethrow IndexedDB failures, preventing false completion on anonymous AXIS sessions — verified end-to-end
+- `AXISSynthesis.handleComplete()` correctly catches rejection from both auth and anon paths, keeps session open with `saveStatus: 'failed'`
+- Pre-existing risks (silenced `writeSessions` in `useAXISSessions`, TS errors in `InnerCompassWizard.tsx`, Jest DOM type resolution) are non-blockers and pre-date this work
 
 ## Next Steps
-- 13 skipped tests remain `it.skip`-documented (PostCard Like→ReactionBar, ThreadView TiptapEditor, etc.)
-- Unrelated pre-existing working-tree changes untouched: TabRoutes.tsx, TrackerTab.tsx, useWizardHandlers.ts, database.types.ts, journey* files
-- Earlier IFS wizard follow-ups: surface `adverseFlag` in insights/dashboard; IFS SME review before rollout
+- Ticket `useAXISSessions.persistSessions` to surface IndexedDB write failures to the UI instead of silent logging
+- Unify anonymous vs. authenticated synthesis storage paths through `saveSessionToSupabase` with IndexedDB fallback
+- Fix `toBeInTheDocument` Jest DOM type resolution for clean `tsc` output
+- Consider adding a mirror test for the anonymous `AXISSynthesis` completion path via `writeLatestSynthesis` rejection
+- Flag `useAXISSessions` error handling for next-sprint planning
+
+## Relevant Files
+- `services/wizardSessionService.ts` — saveSession throws on failure
+- `services/AXISStorage.ts` — writeLatestSynthesis now rethrows
+- `services/AXISService.ts` — saveSessionToSupabase / loadPreviousSynthesis
+- `components/wizards/AXIS/views/AXISSynthesis.tsx` — handleComplete catches errors, no onComplete on failure
+- `components/wizards/AXIS/hooks/useAXISSessions.ts` — silent writeSessions error handling (risk)
+- `hooks/wizards/useWizardHandlers.ts` — 4 session writes awaited correctly
+- `docs/wizard-audit-2026-08-12.md` — full audit report with risk matrix

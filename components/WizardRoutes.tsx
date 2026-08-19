@@ -161,6 +161,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   onClose={() => navigateBack()}
                   onSaveSession={handlers.handleSaveIFSSession}
                   draft={drafts.draftIFS}
+                  partsLibrary={partsLibrary}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}
                   userId={userId}

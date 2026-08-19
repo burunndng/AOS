@@ -6,12 +6,13 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { AOSRejectIcon, FocusApertureIcon, AstralCompassIcon, InquiryVortexIcon, EngramArchiveIcon, AOSConfirmIcon, PhaseWheelIcon, ThirdEyeIcon } from '../../visualizations/SacredGeometryIcons';
+import { X, Crosshair, Compass, MessageSquare, BookOpen, CheckCircle, Layers, Eye } from 'lucide-react';
 import { LabyrinthPathIcon } from '../../visualizations/SacredGeometryIcons';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief, AXISContextData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
 import { useAXISRPL } from './hooks/useAXISRPL';
+import { useInsightsContext } from '../../../contexts/InsightsContext';
 import { generateAXISInsight, loadPreviousSynthesis } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
@@ -31,18 +32,18 @@ import AXISMemoryMap from './views/AXISMemoryMap';
 type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis' | 'memory-map';
 
 const STEP_LABELS: Record<Step, { label: string; icon: React.ComponentType<{ size?: number; className?: string }> }> = {
-  'dashboard': { label: 'Dashboard', icon: AstralCompassIcon },
-  'anchor-create': { label: 'Anchor', icon: FocusApertureIcon },
-  'framing': { label: 'Framing', icon: EngramArchiveIcon },
-  'mode-picker': { label: 'Mode', icon: PhaseWheelIcon },
-  'bridge': { label: 'Bridge', icon: InquiryVortexIcon },
-  'live-session': { label: 'Session', icon: InquiryVortexIcon },
-  'synthesis': { label: 'Synthesis', icon: ThirdEyeIcon },
-  'waiting': { label: 'Waiting', icon: AstralCompassIcon },
-  'reflection': { label: 'Reflection', icon: EngramArchiveIcon },
-  'closure': { label: 'Closure', icon: AOSConfirmIcon },
+  'dashboard': { label: 'Dashboard', icon: Compass },
+  'anchor-create': { label: 'Anchor', icon: Crosshair },
+  'framing': { label: 'Framing', icon: BookOpen },
+  'mode-picker': { label: 'Mode', icon: Layers },
+  'bridge': { label: 'Bridge', icon: MessageSquare },
+  'live-session': { label: 'Session', icon: MessageSquare },
+  'synthesis': { label: 'Synthesis', icon: Eye },
+  'waiting': { label: 'Waiting', icon: Compass },
+  'reflection': { label: 'Reflection', icon: BookOpen },
+  'closure': { label: 'Closure', icon: CheckCircle },
   'history': { label: 'History', icon: LabyrinthPathIcon as unknown as React.ComponentType<{ size?: number; className?: string }> },
-  'meta-synthesis': { label: 'Trajectory', icon: ThirdEyeIcon },
+  'meta-synthesis': { label: 'Trajectory', icon: Eye },
   'memory-map': { label: 'Memory Map', icon: LabyrinthPathIcon as unknown as React.ComponentType<{ size?: number; className?: string }> },
 };
 
@@ -64,11 +65,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const [previousSynthesis, setPreviousSynthesis] = useState<AXISSynthesisBrief | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const axisInsightRef = useRef<import('../../../types').IntegratedInsight | null>(null);
-  const currentSessionRef = useRef<AXISSession | null>(null);
-  useEffect(() => {
-    currentSessionRef.current = currentSession;
-  });
   const [insightGenerating, setInsightGenerating] = useState(false);
+  const { setIntegratedInsights } = useInsightsContext();
 
   // Data hooks
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
@@ -109,7 +107,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setCurrentStep('framing');
   };
 
-  const handleFramingComplete = (title: string, intention: string, successCriteria?: string, activityType?: AXISActivityType, contextInfo?: AXISContextData) => {
+  const handleFramingComplete = (title: string, intention: string, successCriteria?: string, activityType?: AXISActivityType, contextInfo?: any) => {
     // Atomic update: close old session and create new one in single operation
     if (currentSession) {
       updateSessionStatus(currentSession.id, 'closed');
@@ -123,14 +121,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
 
     // Use functional update to ensure atomic state transition
     setCurrentSession(sessionWithContext);
-    setContextData(contextInfo ?? null);
+    setContextData(contextInfo);
 
-    // Persist contextData and isOffAxis to IndexedDB, not just in-memory state
-    const sessionUpdate: Partial<Pick<AXISSession, 'contextData' | 'isOffAxis'>> = {};
-    if (contextInfo) sessionUpdate.contextData = contextInfo;
-    if (isOffAxisMode) sessionUpdate.isOffAxis = true;
-    if (Object.keys(sessionUpdate).length > 0) {
-      updateSessionData(session.id, sessionUpdate);
+    // Explicitly persist contextData and session atomically
+    if (contextInfo) {
+      updateSessionData(session.id, { contextData: contextInfo });
     }
 
     if (activityType === 'ai-conversation') {
@@ -169,6 +164,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         insight = await generateAXISInsight(null, currentSession, userId, authUserId, reflection);
       }
       axisInsightRef.current = null;
+      setIntegratedInsights(prev => {
+        const existingIndex = prev.findIndex(item => item.id === insight.id);
+        if (existingIndex === -1) return [insight, ...prev];
+        return prev.map((item, index) => index === existingIndex ? insight : item);
+      });
       linkInsight(currentSession.id, insight.id);
       updateSessionStatus(currentSession.id, 'reflecting');
       setCurrentStep('closure');
@@ -229,10 +229,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     const sessionSnap = currentSession;
 
     if (sessionSnap) {
-      updateSessionStatus(sessionSnap.id, 'closed');
-      // Persist the brief on the session row so Meta-Mirror and history
-      // can render it after reload (IndexedDB round-trip).
       updateSessionData(sessionSnap.id, { synthesisBrief: brief });
+      updateSessionStatus(sessionSnap.id, 'closed');
     }
     setPreviousSynthesis(brief);
 
@@ -242,12 +240,13 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       setInsightGenerating(true);
       generateAXISInsight(brief, sessionSnap, userId, authUserId)
         .then(insight => {
-          // Only adopt the insight if its session is still the live one
-          // (guards against a stale promise resolving after a new session
-          // or closing the wizard started)
-          if (currentSessionRef.current?.id === insight.mindToolSessionId) {
-            axisInsightRef.current = insight;
-          }
+          axisInsightRef.current = insight;
+          setIntegratedInsights(prev => {
+            const existingIndex = prev.findIndex(item => item.id === insight.id);
+            if (existingIndex === -1) return [insight, ...prev];
+            return prev.map((item, index) => index === existingIndex ? insight : item);
+          });
+          linkInsight(sessionSnap.id, insight.id);
         })
         .catch(err => {
           console.error('[AXIS] Pre-generating insight failed:', err);
@@ -262,19 +261,15 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     setPreparationHistory([]);
     setConversationHistory([]);
 
-    // Meta-Mirror: trigger on every 5th closed non-off-axis session.
-    // Count the session being closed here (its status update hasn't
-    // committed yet), so the trigger fires on the 5th, 10th, 15th… close.
-    const baseClosedCount = sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length;
-    const closingCountsTowardMeta = sessionSnap && sessionSnap.status !== 'closed' && !sessionSnap.isOffAxis;
-    const closedCount = baseClosedCount + (closingCountsTowardMeta ? 1 : 0);
+    // Meta-Mirror: trigger after every 5th closed non-off-axis session
+    const closedCount = sessions.filter(s => s.status === 'closed' && !s.isOffAxis).length;
     const isMultipleOfFive = closedCount > 0 && closedCount % 5 === 0;
     if (isMultipleOfFive && !sessionSnap?.isOffAxis) {
       setCurrentStep('meta-synthesis');
     } else {
       setCurrentStep('dashboard');
     }
-  }, [currentSession, sessions, userId, authUserId, updateSessionStatus, updateSessionData, setInsightGenerating]);
+  }, [currentSession, sessions, userId, authUserId, linkInsight, setIntegratedInsights, updateSessionData, updateSessionStatus]);
 
   const sessionCount = sessions.filter(s => !s.isOffAxis).length;
   const stepInfo = STEP_LABELS[currentStep];
@@ -293,7 +288,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         {/* Identity */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-1">
-            <FocusApertureIcon size={20} className="text-violet-400/70" />
+            <Crosshair size={20} className="text-violet-400/70" />
             <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Shadow Tools</span>
           </div>
           <h1 className="text-lg font-serif font-light text-stone-200 leading-tight">
@@ -357,7 +352,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <span className="text-xs text-stone-400 font-serif">{stepInfo.label}</span>
           </div>
           <div className="hidden lg:flex items-center gap-3">
-            <FocusApertureIcon size={16} className="text-violet-400/60" />
+            <Crosshair size={16} className="text-violet-400/60" />
             <span className="text-sm font-serif font-light text-stone-300">AXIS</span>
             <span className="text-stone-700">·</span>
             <span className="text-xs text-stone-500">{stepInfo.label}</span>
@@ -367,7 +362,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             className="p-2 rounded-lg text-stone-500 hover:text-stone-200 hover:bg-stone-800/60 transition-all"
             aria-label="Close AXIS wizard"
           >
-            <AOSRejectIcon size={18} />
+            <X size={18} />
           </button>
         </header>
 

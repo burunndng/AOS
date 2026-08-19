@@ -96,7 +96,10 @@ function parseAXISResponse(raw: string): { userFacing: string; brief: string } {
   }
 }
 
-type ModelId = 'openrouter/free';
+const MODELS = [
+  { id: 'openrouter/free', label: 'Free' },
+] as const;
+type ModelId = typeof MODELS[number]['id'];
 
 interface AXISLiveSessionProps {
   anchor: AXISAnchor;
@@ -668,10 +671,12 @@ export default function AXISLiveSession({
   const [error, setError] = useState<string | null>(null);
   const [userExchangeCount, setUserExchangeCount] = useState(0);
   const [lastBrief, setLastBrief] = useState('');
-  const modelLocked = true; // single-model: always locked to free tier
+  const [selectedModel, setSelectedModel] = useState<ModelId>('openrouter/free');
+  const [modelLocked, setModelLocked] = useState(false);
+  const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const [memoryItems, setMemoryItems] = useState<MemoryItem[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
+  const modelMenuRef = useRef<HTMLDivElement>(null);
 
   // Load memory items on mount
   useEffect(() => {
@@ -732,7 +737,16 @@ export default function AXISLiveSession({
     }
   }, [messages, anchor.id]);
 
-
+  // Close model menu on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (modelMenuRef.current && !modelMenuRef.current.contains(e.target as Node)) {
+        setModelMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
 
   const systemPrompt = buildSystemPrompt(
     anchor, intention, successCriteria, activityType,
@@ -743,7 +757,7 @@ export default function AXISLiveSession({
   const sendMessage = async (userText: string) => {
     if (!userText.trim() || isLoading) return;
 
-
+    if (!modelLocked) setModelLocked(true);
 
     const userMsg: AXISConversationMessage = {
       role: 'user',
@@ -769,7 +783,7 @@ export default function AXISLiveSession({
 
       const orMessages = buildMessagesWithSystem(systemPrompt, truncatedMessages);
       let result = await generateOpenRouterResponse(orMessages, undefined, {
-        model: 'openrouter/free',
+        model: selectedModel,
         maxTokens: 3500,
         temperature: 0.9,
       });
@@ -777,6 +791,7 @@ export default function AXISLiveSession({
       if (!result.text || !result.success) {
         const fallbackChain: ModelId[] = ['openrouter/free'];
         for (const fallbackModel of fallbackChain) {
+          if (fallbackModel === selectedModel) continue;
           console.warn('[AXISLiveSession] Empty/failed response, retrying with', fallbackModel);
           result = await generateOpenRouterResponse(orMessages, undefined, {
             model: fallbackModel,
@@ -822,7 +837,7 @@ export default function AXISLiveSession({
 
   const exchangesRemaining = Math.max(0, MIN_EXCHANGES_TO_END - userExchangeCount);
   const canEnd = userExchangeCount >= MIN_EXCHANGES_TO_END;
-  const currentModelLabel = 'Free';
+  const currentModelLabel = MODELS.find(m => m.id === selectedModel)?.label ?? selectedModel.split('/').pop() ?? '';
 
   return (
     <div className="flex flex-col -my-8 -mx-5" style={{ height: 'calc(100dvh - 64px)' }}>
@@ -843,10 +858,38 @@ export default function AXISLiveSession({
           </span>
         </div>
 
-        {/* Model badge — single free model, no dropdown */}
-        <span className="text-[10px] text-stone-600 border border-stone-800 rounded-lg px-2 py-1 font-medium">
-          {currentModelLabel}
-        </span>
+        {/* Model selector — dropdown before first message, badge after */}
+        <div className="relative" ref={modelMenuRef}>
+          {modelLocked ? (
+            <span className="text-xs text-stone-600 border border-stone-800 rounded-lg px-2 py-1">
+              {currentModelLabel}
+            </span>
+          ) : (
+            <button
+              onClick={() => setModelMenuOpen(o => !o)}
+              className="flex items-center gap-1 text-xs text-stone-400 border border-stone-700/50 hover:border-stone-600 rounded-lg px-2 py-1 transition-all"
+            >
+              {currentModelLabel}
+              <AOSArrow size={10} className="rotate-90" />
+            </button>
+          )}
+          {modelMenuOpen && !modelLocked && (
+            <div className="absolute right-0 top-full mt-1 bg-stone-900 border border-stone-700/50 rounded-xl shadow-xl z-10 min-w-[140px] overflow-hidden">
+              {MODELS.map(m => (
+                <button
+                  key={m.id}
+                  onClick={() => { setSelectedModel(m.id); setModelMenuOpen(false); }}
+                  className={`w-full text-left px-3 py-2 text-xs transition-all ${selectedModel === m.id
+                    ? 'bg-amber-500/15 text-amber-300'
+                    : 'text-stone-300 hover:bg-stone-800'
+                    }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Intention banner — collapsed pill */}

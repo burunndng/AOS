@@ -78,7 +78,6 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
   const [selectedCategory, setSelectedCategory] = useState<ForumCategory | 'all'>('all');
   const [threads, setThreads] = useState<ForumThread[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
   const [stats, setStats] = useState<{
     totalThreads: number;
     totalPosts: number;
@@ -122,35 +121,30 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
     } else {
       setLoadingMore(true);
     }
-    setLoadError(false);
 
-    try {
-      if (sortMode === 'trending') {
-        const cat = selectedCategory === 'all' ? undefined : selectedCategory;
-        const result = await getTrendingThreads(cat, 7);
-        if (result) {
-          setThreads(result);
-          setTotalThreads(result.length);
-        }
-        setLoading(false);
-        setLoadingMore(false);
-        return;
-      }
-
-      const result = await getThreads(
-        selectedCategory === 'all' ? undefined : selectedCategory,
-        { limit: PAGE_SIZE, offset: currentOffset }
-      );
+    if (sortMode === 'trending') {
+      const cat = selectedCategory === 'all' ? undefined : selectedCategory;
+      const result = await getTrendingThreads(cat, 7);
       if (result) {
-        if (resetOffset) {
-          setThreads(result.threads);
-        } else {
-          setThreads((prev) => [...prev, ...result.threads]);
-        }
-        setTotalThreads(result.total);
+        setThreads(result);
+        setTotalThreads(result.length);
       }
-    } catch {
-      setLoadError(true);
+      setLoading(false);
+      setLoadingMore(false);
+      return;
+    }
+
+    const result = await getThreads(
+      selectedCategory === 'all' ? undefined : selectedCategory,
+      { limit: PAGE_SIZE, offset: currentOffset }
+    );
+    if (result) {
+      if (resetOffset) {
+        setThreads(result.threads);
+      } else {
+        setThreads((prev) => [...prev, ...result.threads]);
+      }
+      setTotalThreads(result.total);
     }
     setLoading(false);
     setLoadingMore(false);
@@ -601,16 +595,6 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
         <div className="space-y-3">
           {loading ? (
             <div className="text-center py-12 text-stone-500">Loading discussions...</div>
-          ) : loadError ? (
-            <div className="text-center py-12">
-              <p className="text-stone-500 mb-2">Could not load threads. Please try again.</p>
-              <button
-                onClick={() => loadThreads(true)}
-                className="px-5 py-2 rounded-lg text-sm bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700 transition-colors"
-              >
-                Retry
-              </button>
-            </div>
           ) : displayedThreads.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-stone-500 mb-2">
