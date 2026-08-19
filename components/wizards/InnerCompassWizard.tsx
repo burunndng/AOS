@@ -331,20 +331,19 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       };
 
       await wizardSessionService.saveSession({
-        id: draft.sessionId,
         user_id: userId,
-        wizard_type: 'Inner Compass',
-        session_data: sessionData,
+        session_id: draft.sessionId,
+        type: 'inner_compass',
+        content: sessionData,
         created_at: new Date().toISOString(),
       });
 
-      // Clear draft
       setDraft(makeFreshDraft());
       localStorage.removeItem(DRAFT_KEY);
+      onClose();
     } catch (err) {
       console.error('[InnerCompass] Save failed:', err);
     }
-    onClose();
   }, [draft, userId, onClose, setDraft]);
 
   // -------------------------------------------------------------------------

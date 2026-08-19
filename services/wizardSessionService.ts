@@ -50,15 +50,12 @@ export const wizardSessionService = {
         error = upsertResult.error;
       }
 
-      if (error) {
-        console.error('[wizardSessionService] Error saving session:', error);
-        return false;
-      }
+      if (error) throw error;
 
       return true;
     } catch (err) {
-      console.error('[wizardSessionService] Unexpected error saving session:', err);
-      return false;
+      console.error('[wizardSessionService] Failed to save session:', err);
+      throw err;
     }
   },
 

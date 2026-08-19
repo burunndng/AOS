@@ -93,33 +93,155 @@ describe('ThreadView', () => {
     });
   });
 
-  it.skip('posts a reply', async () => {
-    // SKIPPED: Reply now uses InlineReplyForm with TiptapEditor (contenteditable),
-    // not a standard textarea — requires TiptapEditor-specific test patterns
+  it('posts a reply', async () => {
+    const user = userEvent.setup();
+    render(<ThreadView threadId="thread-1" onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/share your thoughts/i)).toBeInTheDocument();
+    });
+
+    const textarea = screen.getByPlaceholderText(/share your thoughts/i);
+    await user.type(textarea, 'This is my reply');
+
+    const submitButton = screen.getByRole('button', { name: /post reply/i });
+    await user.click(submitButton);
+
+    await waitFor(() => {
+      expect(forumService.createPost).toHaveBeenCalledWith(
+        expect.objectContaining({
+          thread_id: 'thread-1',
+          content: 'This is my reply',
+        })
+      );
+    });
   });
 
-  it.skip('parses @mentions in replies', async () => {
-    // SKIPPED: Reply uses TiptapEditor — see 'posts a reply' note
+  it('parses @mentions in replies', async () => {
+    const user = userEvent.setup();
+    render(<ThreadView threadId="thread-1" onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/share your thoughts/i)).toBeInTheDocument();
+    });
+
+    const textarea = screen.getByPlaceholderText(/share your thoughts/i);
+    await user.type(textarea, '@testuser thanks for the insight');
+
+    const submitButton = screen.getByRole('button', { name: /post reply/i });
+    await user.click(submitButton);
+
+    // Verify createPost was called (mention parsing happens in service)
+    await waitFor(() => {
+      expect(forumService.createPost).toHaveBeenCalled();
+    });
   });
 
-  it.skip('supports markdown preview in replies', async () => {
-    // SKIPPED: Reply uses TiptapEditor — see 'posts a reply' note
+  it('supports markdown preview in replies', async () => {
+    const user = userEvent.setup();
+    render(<ThreadView threadId="thread-1" onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/share your thoughts/i)).toBeInTheDocument();
+    });
+
+    const textarea = screen.getByPlaceholderText(/share your thoughts/i);
+    await user.type(textarea, '**bold** and *italic*');
+
+    // Click preview button
+    const previewButton = screen.getByRole('button', { name: /preview/i });
+    await user.click(previewButton);
+
+    await waitFor(() => {
+      expect(screen.getByText(/bold/)).toBeInTheDocument();
+    });
   });
 
-  it.skip('detects crisis content and blocks submission', async () => {
-    // SKIPPED: Reply uses TiptapEditor — see 'posts a reply' note
+  it('detects crisis content and blocks submission', async () => {
+    (detectCrisisLevel as any).mockReturnValue('high');
+    const user = userEvent.setup();
+    render(<ThreadView threadId="thread-1" onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/share your thoughts/i)).toBeInTheDocument();
+    });
+
+    const textarea = screen.getByPlaceholderText(/share your thoughts/i);
+    await user.type(textarea, 'I want to hurt myself');
+
+    const submitButton = screen.getByRole('button', { name: /post reply/i });
+
+    // Button should be disabled for HIGH crisis
+    await waitFor(() => {
+      expect(submitButton).toBeDisabled();
+      expect(screen.getByRole('banner')).toBeInTheDocument(); // SafetyBanner
+    });
   });
 
-  it.skip('allows crisis submission with confirmation', async () => {
-    // SKIPPED: Reply uses TiptapEditor — see 'posts a reply' note
+  it('allows crisis submission with confirmation', async () => {
+    (detectCrisisLevel as any).mockReturnValue('concern');
+    const user = userEvent.setup();
+    render(<ThreadView threadId="thread-1" onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/share your thoughts/i)).toBeInTheDocument();
+    });
+
+    const textarea = screen.getByPlaceholderText(/share your thoughts/i);
+    await user.type(textarea, 'feeling a bit down today');
+
+    // First submit is blocked with CONCERN level
+    let submitButton = screen.getByRole('button', { name: /post reply/i });
+    await user.click(submitButton);
+
+    // User must confirm
+    const confirmButton = await screen.findByRole('button', { name: /understand.*post anyway/i });
+    await user.click(confirmButton);
+
+    await waitFor(() => {
+      expect(forumService.createPost).toHaveBeenCalled();
+    });
   });
 
-  it.skip('likes a post', async () => {
-    // SKIPPED: PostCard replaced Like button with ReactionBar
+  it('likes a post', async () => {
+    const user = userEvent.setup();
+    (forumService.likePost as any).mockResolvedValue(true);
+
+    render(<ThreadView threadId="thread-1" onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('This is the original post')).toBeInTheDocument();
+    });
+
+    const likeButtons = screen.getAllByRole('button', { name: /like/i });
+    await user.click(likeButtons[0]);
+
+    await waitFor(() => {
+      expect(forumService.likePost).toHaveBeenCalledWith('post-1');
+    });
   });
 
-  it.skip('unlikes a post', async () => {
-    // SKIPPED: PostCard replaced Like button with ReactionBar
+  it('unlikes a post', async () => {
+    const user = userEvent.setup();
+    (forumService.unlikePost as any).mockResolvedValue(true);
+
+    render(<ThreadView threadId="thread-1" onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('This is the original post')).toBeInTheDocument();
+    });
+
+    // Click like first
+    let likeButtons = screen.getAllByRole('button', { name: /like/i });
+    await user.click(likeButtons[0]);
+
+    // Click again to unlike
+    likeButtons = screen.getAllByRole('button', { name: /unlike|liked/i });
+    await user.click(likeButtons[0]);
+
+    await waitFor(() => {
+      expect(forumService.unlikePost).toHaveBeenCalledWith('post-1');
+    });
   });
 
   it('opens flag modal for post flagging', async () => {
@@ -193,8 +315,27 @@ describe('ThreadView', () => {
     });
   });
 
-  it.skip('saves reply as draft in localStorage', async () => {
-    // SKIPPED: Reply uses TiptapEditor — see 'posts a reply' note
+  it('saves reply as draft in localStorage', async () => {
+    const user = userEvent.setup();
+    const localStorageSpy = vi.spyOn(Storage.prototype, 'setItem');
+
+    render(<ThreadView threadId="thread-1" onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/share your thoughts/i)).toBeInTheDocument();
+    });
+
+    const textarea = screen.getByPlaceholderText(/share your thoughts/i);
+    await user.type(textarea, 'Draft reply text');
+
+    await waitFor(() => {
+      expect(localStorageSpy).toHaveBeenCalledWith(
+        expect.stringContaining('aura-forum-reply-draft'),
+        'Draft reply text'
+      );
+    });
+
+    localStorageSpy.mockRestore();
   });
 
   it('closes thread view on back button', async () => {

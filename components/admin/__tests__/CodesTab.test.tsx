@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import CodesTab from '../tabs/CodesTab';
 import * as promoCodeService from '../../../services/promoCodeService';
@@ -10,9 +10,12 @@ vi.mock('../../../services/promoCodeService', () => ({
   revokePromoCode: vi.fn(),
 }));
 
-// NOTE: no module-scope navigator.clipboard mock — user-event v14's setup()
-// unconditionally replaces navigator.clipboard with its own stub, clobbering
-// anything assigned at module scope. The copy test re-installs the spy itself.
+// Mock clipboard
+Object.assign(navigator, {
+  clipboard: {
+    writeText: vi.fn(),
+  },
+});
 
 describe('CodesTab', () => {
   const mockCodes = [
@@ -91,21 +94,12 @@ describe('CodesTab', () => {
 
     // new code should appear in list and top display
     await waitFor(() => {
-      expect(screen.getAllByText('NEW-PROMO-123').length).toBeGreaterThan(0);
+      expect(screen.getByText('NEW-PROMO-123')).toBeInTheDocument();
     });
   });
 
   it('copies generated promo code to clipboard', async () => {
-    // NOTE: fireEvent (not userEvent) — user-event v14's setup() unconditionally
-    // replaces navigator.clipboard with its own stub. Earlier tests in this
-    // file already called setup(), so re-install the clipboard spy here.
-    const writeTextSpy = vi.fn();
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: writeTextSpy },
-      configurable: true,
-      writable: true,
-    });
-
+    const user = userEvent.setup();
     render(<CodesTab />);
 
     await waitFor(() => {
@@ -113,15 +107,13 @@ describe('CodesTab', () => {
     });
 
     const generateBtn = screen.getByRole('button', { name: 'Generate' });
-    fireEvent.click(generateBtn);
+    await user.click(generateBtn);
 
     const copyBtn = await screen.findByRole('button', { name: 'Copy' });
-    fireEvent.click(copyBtn);
+    await user.click(copyBtn);
 
-    expect(writeTextSpy).toHaveBeenCalledWith('NEW-PROMO-123');
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Copied!' })).toBeInTheDocument();
-    });
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('NEW-PROMO-123');
+    expect(screen.getByRole('button', { name: 'Copied!' })).toBeInTheDocument();
   });
 
   it('revokes an active promo code', async () => {

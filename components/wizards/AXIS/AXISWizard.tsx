@@ -12,6 +12,7 @@ import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionDat
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
 import { useAXISRPL } from './hooks/useAXISRPL';
+import { useInsightsContext } from '../../../contexts/InsightsContext';
 import { generateAXISInsight, loadPreviousSynthesis } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
@@ -65,6 +66,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const scrollRef = useRef<HTMLDivElement>(null);
   const axisInsightRef = useRef<import('../../../types').IntegratedInsight | null>(null);
   const [insightGenerating, setInsightGenerating] = useState(false);
+  const { setIntegratedInsights } = useInsightsContext();
 
   // Data hooks
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
@@ -162,6 +164,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         insight = await generateAXISInsight(null, currentSession, userId, authUserId, reflection);
       }
       axisInsightRef.current = null;
+      setIntegratedInsights(prev => {
+        const existingIndex = prev.findIndex(item => item.id === insight.id);
+        if (existingIndex === -1) return [insight, ...prev];
+        return prev.map((item, index) => index === existingIndex ? insight : item);
+      });
       linkInsight(currentSession.id, insight.id);
       updateSessionStatus(currentSession.id, 'reflecting');
       setCurrentStep('closure');
@@ -222,6 +229,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     const sessionSnap = currentSession;
 
     if (sessionSnap) {
+      updateSessionData(sessionSnap.id, { synthesisBrief: brief });
       updateSessionStatus(sessionSnap.id, 'closed');
     }
     setPreviousSynthesis(brief);
@@ -233,6 +241,12 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       generateAXISInsight(brief, sessionSnap, userId, authUserId)
         .then(insight => {
           axisInsightRef.current = insight;
+          setIntegratedInsights(prev => {
+            const existingIndex = prev.findIndex(item => item.id === insight.id);
+            if (existingIndex === -1) return [insight, ...prev];
+            return prev.map((item, index) => index === existingIndex ? insight : item);
+          });
+          linkInsight(sessionSnap.id, insight.id);
         })
         .catch(err => {
           console.error('[AXIS] Pre-generating insight failed:', err);
@@ -255,7 +269,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     } else {
       setCurrentStep('dashboard');
     }
-  }, [currentSession, sessions, userId, authUserId, updateSessionStatus]);
+  }, [currentSession, sessions, userId, authUserId, linkInsight, setIntegratedInsights, updateSessionData, updateSessionStatus]);
 
   const sessionCount = sessions.filter(s => !s.isOffAxis).length;
   const stepInfo = STEP_LABELS[currentStep];

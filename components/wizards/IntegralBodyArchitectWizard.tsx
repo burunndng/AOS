@@ -1,7 +1,24 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useAuth } from '../../contexts/AuthContext.tsx';
-import { X, ArrowRight, Heart, Dumbbell, Wind, CheckCircle, Download, Play, ChevronDown, ChevronUp, Share2, AlertCircle, Plus, Trash2, Clock, FileText, User, Target, Utensils, Sparkles } from 'lucide-react';
+import {
+  AOSRejectIcon,
+  AOSArrowIcon,
+  AOSConfirmIcon,
+  AOSClockIcon,
+  CelestialRoseIcon,
+  SomaticPillarIcon,
+  AetherBreathIcon,
+  EngramArchiveIcon,
+  DyadBridgeIcon,
+  AegisIcon,
+  VectorGateIcon,
+  UmbraFragmentIcon,
+  IdentityPrismIcon,
+  FocusApertureIcon,
+  DescentChaliceIcon,
+  AscensionFlameIcon,
+} from '../visualizations/SacredGeometryIcons';
 import {
   IntegralBodyPlan,
   YangConstraints,
@@ -17,7 +34,9 @@ import {
 } from '../../types.ts';
 import { generateIntegralWeeklyPlan } from '../../services/integralBodyArchitectService.ts';
 import { formatIntegralBodyPlanAsText, downloadAsFile } from '../../services/planExportUtils.ts';
+import GuidedPracticePlayer from '../../components/shared/GuidedPracticePlayer.tsx';
 import { practices } from '../../constants.ts';
+import { validateBodyInputs, validateInjuryRestrictions } from '../../services/bodySafety.ts';
 
 interface PracticeHandoffPayload {
   name: string;
@@ -163,6 +182,8 @@ export default function IntegralBodyArchitectWizard({
   const [step, setStep] = useState<WizardStep>('INTAKE');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [playingYin, setPlayingYin] = useState<PracticeHandoffPayload | null>(null);
+  const [playingYang, setPlayingYang] = useState<WorkoutHandoffPayload | null>(null);
 
   const [draft, updateDraft, , clearDraft] = useWizardDraft<IBADraft>(
     'aura-iba-draft',
@@ -345,6 +366,14 @@ Generated Plan Summary:
   }, [generatedPlan]);
 
   const handleYinLaunch = (practice: YinPracticeDetail, dayName: string) => {
+    setPlayingYin({
+      name: practice.name,
+      intention: practice.intention,
+      instructions: practice.instructions,
+      duration: practice.duration,
+      timeOfDay: practice.timeOfDay,
+      dayName
+    });
     if (!onLaunchYinPractice) return;
     onLaunchYinPractice({
       name: practice.name,
@@ -357,6 +386,13 @@ Generated Plan Summary:
   };
 
   const handleYangLaunch = (workout: WorkoutRoutine, dayName: string) => {
+    setPlayingYang({
+      name: workout.name,
+      exercises: workout.exercises,
+      notes: workout.notes,
+      duration: workout.duration,
+      dayName
+    });
     if (!onLaunchYangPractice) return;
     onLaunchYangPractice({
       name: workout.name,
@@ -458,7 +494,7 @@ Generated Plan Summary:
       case 'SYNTHESIS':
         return (
           <div className="text-center py-12">
-            <Heart size={48} className="mx-auto text-accent animate-pulse" />
+            <CelestialRoseIcon size={48} className="mx-auto text-accent animate-pulse" />
             <h3 className="text-lg font-semibold font-mono mt-4 text-accent">Synthesizing Your Integral Week...</h3>
             <p className="text-slate-400 text-sm mt-2">The Architect is balancing Yang and Yin practices for optimal integration.</p>
           </div>
@@ -485,7 +521,7 @@ Generated Plan Summary:
       case 'HANDOFF':
         return (
           <div className="text-center py-12 space-y-6">
-            <CheckCircle size={64} className="mx-auto text-green-400" />
+            <AOSConfirmIcon size={64} className="mx-auto text-green-400" />
             <div>
               <h3 className="text-2xl font-bold text-slate-100">Your Integral Week is Locked In</h3>
               <p className="text-slate-400 mt-2">Calendar-ready and ready to hand off to specialist coaches.</p>
@@ -495,13 +531,13 @@ Generated Plan Summary:
                 onClick={handleCalendarSync}
                 className="btn-luminous px-6 py-3 rounded-md font-medium flex items-center justify-center gap-2 mx-auto"
               >
-                <Share2 size={20} /> Sync to Calendar
+                <DyadBridgeIcon size={20} /> Sync to Calendar
               </button>
               <button
                 onClick={handleExportShoppingList}
                 className="px-6 py-3 rounded-md font-medium flex items-center justify-center gap-2 mx-auto bg-neutral-700 hover:bg-neutral-600 text-slate-100"
               >
-                <Download size={20} /> Export Shopping List
+                <AOSArrowIcon size={20} className="rotate-90" /> Export Shopping List
               </button>
               <p className="text-xs text-slate-500">Tap practices in your daily briefings to launch specialist agents.</p>
             </div>
@@ -542,7 +578,7 @@ Generated Plan Summary:
             <p className="text-xs sm:text-sm text-slate-400 mt-1">Master planner for Yang & Yin integration</p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-200 transition min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 sm:mr-0" aria-label="Close">
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
 
@@ -559,7 +595,7 @@ Generated Plan Summary:
                 onClick={() => setStep('BLUEPRINT_YANG')}
                 className="btn-luminous px-6 py-2 rounded-md font-medium flex items-center gap-2"
               >
-                Set Up My Week <ArrowRight size={20} />
+                Set Up My Week <AOSArrowIcon size={20} />
               </button>
             </div>
           )}
@@ -577,7 +613,7 @@ Generated Plan Summary:
                 disabled={!goalStatement.trim() || !age || !height || !bodyweight}
                 className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Next: Yin Preferences <ArrowRight size={20} />
+                Next: Yin Preferences <AOSArrowIcon size={20} />
               </button>
             </div>
           )}
@@ -595,7 +631,7 @@ Generated Plan Summary:
                 disabled={isLoading}
                 className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
               >
-                Generate Plan <ArrowRight size={20} />
+                Generate Plan <AOSArrowIcon size={20} />
               </button>
             </div>
           )}
@@ -612,7 +648,7 @@ Generated Plan Summary:
                 onClick={handleSavePlan}
                 className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
               >
-                Save & Continue <ArrowRight size={20} />
+                Save & Continue <AOSArrowIcon size={20} />
               </button>
             </div>
           )}
@@ -633,11 +669,11 @@ Generated Plan Summary:
               >
                 {isGeneratingInsight ? (
                   <>
-                    <Sparkles size={20} className="animate-spin" /> Analyzing...
+                    <AscensionFlameIcon size={20} className="animate-spin" /> Analyzing...
                   </>
                 ) : (
                   <>
-                    Complete <CheckCircle size={20} />
+                    Complete <AOSConfirmIcon size={20} />
                   </>
                 )}
               </button>
@@ -656,7 +692,7 @@ Generated Plan Summary:
                   }}
                   className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors w-full sm:w-auto"
                 >
-                  <FileText size={18} />
+                  <EngramArchiveIcon size={18} />
                   Download as TXT
                 </button>
                 <button
@@ -668,7 +704,7 @@ Generated Plan Summary:
                   }}
                   className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors w-full sm:w-auto"
                 >
-                  <Download size={18} />
+                  <AOSArrowIcon size={18} className="rotate-90" />
                   Download as PDF
                 </button>
               </div>
@@ -684,6 +720,28 @@ Generated Plan Summary:
           )}
         </div>
       </div>
+
+      {playingYin && (
+        <GuidedPracticePlayer
+          title={playingYin.name}
+          intention={playingYin.intention}
+          steps={playingYin.instructions}
+          durationMin={playingYin.duration}
+          contextLabel={playingYin.dayName ? `Yin Practice · ${playingYin.dayName}` : 'Yin Practice'}
+          onClose={() => setPlayingYin(null)}
+        />
+      )}
+
+      {playingYang && (
+        <GuidedPracticePlayer
+          title={playingYang.name}
+          intention={playingYang.notes}
+          steps={playingYang.exercises.map((e) => `${e.name} — ${e.sets}×${e.reps}${e.duration ? ` · ${e.duration} sec` : ''}${e.notes ? ` — ${e.notes}` : ''}`)}
+          durationMin={playingYang.duration}
+          contextLabel={playingYang.dayName ? `Yang Workout · ${playingYang.dayName}` : 'Yang Workout'}
+          onClose={() => setPlayingYang(null)}
+        />
+      )}
     </div>
   );
 }
@@ -814,7 +872,7 @@ function BlueprintYangStep(props: BlueprintYangStepProps) {
       {/* Goals Section */}
       <CollapsibleSection
         title="Your Goals"
-        icon={<Heart size={18} className="text-red-400" />}
+        icon={<CelestialRoseIcon size={18} className="text-red-400" />}
         isExpanded={expandedSections.goals}
         onToggle={() => toggleSection('goals')}
       >
@@ -841,7 +899,7 @@ function BlueprintYangStep(props: BlueprintYangStepProps) {
       {/* Essential Profile Section */}
       <CollapsibleSection
         title="Essential Profile"
-        icon={<User size={18} className="text-teal-400" />}
+        icon={<IdentityPrismIcon size={18} className="text-teal-400" />}
         isExpanded={expandedSections.essentialProfile}
         onToggle={() => toggleSection('essentialProfile')}
       >
@@ -939,7 +997,7 @@ function BlueprintYangStep(props: BlueprintYangStepProps) {
       {/* Training Goals & Experience Section */}
       <CollapsibleSection
         title="Training Goals & Experience"
-        icon={<Target size={18} className="text-purple-400" />}
+        icon={<FocusApertureIcon size={18} className="text-purple-400" />}
         isExpanded={expandedSections.trainingGoals}
         onToggle={() => toggleSection('trainingGoals')}
       >
@@ -1027,7 +1085,7 @@ function BlueprintYangStep(props: BlueprintYangStepProps) {
       {/* Nutrition Preferences Section */}
       <CollapsibleSection
         title="Nutrition Preferences"
-        icon={<Utensils size={18} className="text-green-400" />}
+        icon={<DescentChaliceIcon size={18} className="text-green-400" />}
         isExpanded={expandedSections.nutritionPreferences}
         onToggle={() => toggleSection('nutritionPreferences')}
       >
@@ -1149,7 +1207,7 @@ function BlueprintYangStep(props: BlueprintYangStepProps) {
       {/* Yang Constraints Section */}
       <CollapsibleSection
         title="Yang Constraints (Training & Lifestyle)"
-        icon={<Dumbbell size={18} className="text-teal-400" />}
+        icon={<SomaticPillarIcon size={18} className="text-teal-400" />}
         isExpanded={expandedSections.yangConstraints}
         onToggle={() => toggleSection('yangConstraints')}
       >
@@ -1259,7 +1317,7 @@ function BlueprintYangStep(props: BlueprintYangStepProps) {
       {/* Recovery & Lifestyle Section */}
       <CollapsibleSection
         title="Recovery & Lifestyle"
-        icon={<AlertCircle size={18} className="text-orange-400" />}
+        icon={<AegisIcon size={18} className="text-orange-400" />}
         isExpanded={expandedSections.recoveryLifestyle}
         onToggle={() => toggleSection('recoveryLifestyle')}
       >
@@ -1300,7 +1358,7 @@ function BlueprintYangStep(props: BlueprintYangStepProps) {
       {/* Error Display */}
       {error && (
         <div className="bg-red-900/30 border border-red-700 rounded-md p-3 text-sm text-red-200 flex items-start gap-2">
-          <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
+          <AegisIcon size={16} className="mt-0.5 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -1360,7 +1418,7 @@ function BlueprintYinStep(props: BlueprintYinStepProps) {
       {/* Yin States Section */}
       <CollapsibleSection
         title="Yin States (Practice Preferences)"
-        icon={<Wind size={18} className="text-teal-400" />}
+        icon={<AetherBreathIcon size={18} className="text-teal-400" />}
         isExpanded={expandedSections.yinStates}
         onToggle={() => toggleSection('yinStates')}
       >
@@ -1439,7 +1497,7 @@ function BlueprintYinStep(props: BlueprintYinStepProps) {
       {/* Recovery & Lifestyle Section */}
       <CollapsibleSection
         title="Recovery & Lifestyle"
-        icon={<AlertCircle size={18} className="text-orange-400" />}
+        icon={<AegisIcon size={18} className="text-orange-400" />}
         isExpanded={expandedSections.recoveryLifestyle}
         onToggle={() => toggleSection('recoveryLifestyle')}
       >
@@ -1480,7 +1538,7 @@ function BlueprintYinStep(props: BlueprintYinStepProps) {
       {/* Error Display */}
       {error && (
         <div className="bg-red-900/30 border border-red-700 rounded-md p-3 text-sm text-red-200 flex items-start gap-2">
-          <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
+          <AegisIcon size={16} className="mt-0.5 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -1513,9 +1571,9 @@ function CollapsibleSection({
           <h3 className="text-xs sm:text-sm font-semibold text-slate-200">{title}</h3>
         </div>
         {isExpanded ? (
-          <ChevronUp size={18} className="text-slate-400 flex-shrink-0" />
+          <AOSArrowIcon size={18} className="text-slate-400 flex-shrink-0 -rotate-90" />
         ) : (
-          <ChevronDown size={18} className="text-slate-400 flex-shrink-0" />
+          <AOSArrowIcon size={18} className="text-slate-400 flex-shrink-0 rotate-90" />
         )}
       </button>
       {isExpanded && (
@@ -1576,7 +1634,7 @@ function InjuryRestrictionsEditor({
               className="text-red-400 hover:text-red-300 transition p-1 flex-shrink-0 touch-target"
               title="Remove restriction"
             >
-              <Trash2 size={16} />
+              <UmbraFragmentIcon size={16} />
             </button>
           </div>
         ))}
@@ -1610,7 +1668,7 @@ function InjuryRestrictionsEditor({
           className="w-full bg-accent hover:bg-accent/90 disabled:bg-neutral-700 disabled:text-slate-400 text-slate-900 rounded-md py-2 px-3 font-medium text-sm transition flex items-center justify-center gap-2 touch-target"
           title="Add injury restriction"
         >
-          <Plus size={16} /> Add Restriction
+          <VectorGateIcon size={16} /> Add Restriction
         </button>
       </div>
     </div>
@@ -1656,7 +1714,7 @@ function TimeWindowsEditor({
         {windows.map((window, idx) => (
           <div key={idx} className="bg-neutral-800/50 rounded-md p-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm text-slate-200">
-              <Clock size={14} className="text-slate-400" />
+              <AOSClockIcon size={14} className="text-slate-400" />
               <span className="font-medium">{window.dayOfWeek}</span>
               <span className="text-slate-400">{String(window.startHour).padStart(2, '0')}:00 - {String(window.endHour).padStart(2, '0')}:00</span>
             </div>
@@ -1665,7 +1723,7 @@ function TimeWindowsEditor({
               className="text-red-400 hover:text-red-300 transition p-1 flex-shrink-0 touch-target"
               title="Remove time window"
             >
-              <Trash2 size={16} />
+              <UmbraFragmentIcon size={16} />
             </button>
           </div>
         ))}
@@ -1710,7 +1768,7 @@ function TimeWindowsEditor({
           className="w-full bg-accent hover:bg-accent/90 disabled:bg-neutral-700 disabled:text-slate-400 text-slate-900 rounded-md py-2 px-3 font-medium text-sm transition flex items-center justify-center gap-2 touch-target"
           title="Add time window"
         >
-          <Plus size={16} /> Add Time Window
+          <VectorGateIcon size={16} /> Add Time Window
         </button>
       </div>
     </div>
@@ -1772,7 +1830,7 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
           <h4 className="font-bold text-slate-100">{day.dayName}</h4>
           <p className="text-sm text-slate-400 mt-1">{day.summary}</p>
         </div>
-        {isExpanded ? <ChevronUp size={20} className="text-slate-400" /> : <ChevronDown size={20} className="text-slate-400" />}
+        {isExpanded ? <AOSArrowIcon size={20} className="text-slate-400 -rotate-90" /> : <AOSArrowIcon size={20} className="text-slate-400 rotate-90" />}
       </button>
 
       {isExpanded && (
@@ -1780,7 +1838,7 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
           {day.workout && (
             <div className="bg-teal-900/20 border border-teal-700 rounded-md p-3">
               <h5 className="font-semibold text-teal-300 mb-2 flex items-center gap-2">
-                <Dumbbell size={16} /> {day.workout.name}
+                <SomaticPillarIcon size={16} /> {day.workout.name}
               </h5>
               <div className="space-y-2">
                 {day.workout.exercises.map((ex, idx) => (
@@ -1807,7 +1865,7 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
           {day.yinPractices.length > 0 && (
             <div className="bg-teal-900/20 border border-teal-700 rounded-md p-3">
               <h5 className="font-semibold text-teal-300 mb-2 flex items-center gap-2">
-                <Wind size={16} /> Yin Practices
+                <AetherBreathIcon size={16} /> Yin Practices
               </h5>
               <div className="space-y-3">
                 {day.yinPractices.map((practice, idx) => (
@@ -1823,7 +1881,7 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
                         className="text-teal-400 hover:text-teal-300 transition"
                         title="Launch practice"
                       >
-                        <Play size={16} />
+                        <AOSArrowIcon size={16} />
                       </button>
                     </div>
                     <details className="mt-2">
@@ -1914,11 +1972,11 @@ function DayCard({ day, isExpanded, onToggle, onLaunchYin, onLaunchYang }: {
           {day.notes && (
             <div className="text-xs text-slate-400 italic">Note: {day.notes}</div>
           )}
-          </div>
-          )}
-          </div>
-          );
-          }
+        </div>
+      )}
+    </div>
+  );
+}
 
 function SectionHeading({ icon, title }: { icon: React.ReactNode; title: string; }) {
   return (
@@ -1974,7 +2032,7 @@ function ReflectionStep({ reflection, onReflectionChange, bodyReflection, error 
 
       {error && (
         <div className="bg-red-900/30 border border-red-700 rounded-md p-3 text-sm text-red-200 flex items-start gap-2">
-          <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
+          <AegisIcon size={16} className="mt-0.5 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}

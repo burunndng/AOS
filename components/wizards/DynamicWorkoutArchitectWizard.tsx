@@ -1,8 +1,21 @@
 import React, { useState, useCallback } from 'react';
-import { X, ArrowRight, Dumbbell, Zap, CheckCircle, Download, ChevronDown, ChevronUp, Bookmark, Share2, AlertCircle, FileText } from 'lucide-react';
+import {
+  AOSArrowIcon,
+  AOSConfirmIcon,
+  AOSClockIcon,
+  SomaticPillarIcon,
+  LightningPathIcon,
+  EngramArchiveIcon,
+  DyadBridgeIcon,
+  AegisIcon,
+  RecursionWellIcon,
+} from '../visualizations/SacredGeometryIcons';
 import { generateDynamicWorkout, WorkoutProgram, GeneratedWorkout } from '../../services/dynamicWorkoutArchitectService.ts';
 import { IntegratedInsight } from '../../types.ts';
 import { formatWorkoutProgramAsText, downloadAsFile } from '../../services/planExportUtils.ts';
+import { hasRedFlagInjuryText, validateWorkoutDuration } from '../../services/bodySafety.ts';
+import { useWizardDraft } from '../../hooks/useWizardDraft';
+import { WizardFrame } from '../shared/WizardFrame';
 
 interface DynamicWorkoutArchitectWizardProps {
   onClose: () => void;
@@ -11,7 +24,45 @@ interface DynamicWorkoutArchitectWizardProps {
   markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
 }
 
-type WizardStep = 'BLUEPRINT' | 'SYNTHESIS' | 'DELIVERY' | 'HANDOFF';
+type WizardStep = 'INTAKE' | 'BLUEPRINT' | 'SYNTHESIS' | 'DELIVERY' | 'REFLECTION' | 'HANDOFF';
+
+const STEP_ORDER: WizardStep[] = ['INTAKE', 'BLUEPRINT', 'SYNTHESIS', 'DELIVERY', 'REFLECTION', 'HANDOFF'];
+
+interface DWADraft {
+  userGoals: string;
+  intensity: 'light' | 'moderate' | 'intense';
+  duration: string;
+  equipment: string[];
+  experienceLevel: 'beginner' | 'intermediate' | 'advanced';
+  focusAreas: string[];
+  bodyAwareness: string;
+  injuries: string;
+  preferences: string;
+  isWeeklyProgram: boolean;
+  intakeEnergyLevel: number;
+  intakeSorenessLevel: number;
+  intakeBodyReflection: string;
+  reflection: string;
+  reflectionAdjustments: string;
+}
+
+const DWA_DRAFT_INITIAL: DWADraft = {
+  userGoals: '',
+  intensity: 'moderate',
+  duration: '45',
+  equipment: ['bodyweight', 'dumbbells'],
+  experienceLevel: 'intermediate',
+  focusAreas: ['full-body'],
+  bodyAwareness: '',
+  injuries: '',
+  preferences: '',
+  isWeeklyProgram: false,
+  intakeEnergyLevel: 3,
+  intakeSorenessLevel: 1,
+  intakeBodyReflection: '',
+  reflection: '',
+  reflectionAdjustments: '',
+};
 
 const EXPERIENCE_LEVELS = ['beginner', 'intermediate', 'advanced'];
 const EQUIPMENT_OPTIONS = ['bodyweight', 'dumbbells', 'barbell', 'full-gym', 'resistance-bands', 'kettlebells', 'cables', 'machines'];
@@ -24,32 +75,49 @@ export default function DynamicWorkoutArchitectWizard({
   insightContext,
   markInsightAsAddressed
 }: DynamicWorkoutArchitectWizardProps) {
-  const [step, setStep] = useState<WizardStep>('BLUEPRINT');
+  const [step, setStep] = useState<WizardStep>('INTAKE');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Blueprint inputs
-  const [userGoals, setUserGoals] = useState('');
-  const [intensity, setIntensity] = useState<'light' | 'moderate' | 'intense'>('moderate');
-  const [duration, setDuration] = useState('45');
-  const [equipment, setEquipment] = useState<string[]>(['bodyweight', 'dumbbells']);
-  const [experienceLevel, setExperienceLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
-  const [focusAreas, setFocusAreas] = useState<string[]>(['full-body']);
-  const [bodyAwareness, setBodyAwareness] = useState('');
-  const [injuries, setInjuries] = useState('');
-  const [preferences, setPreferences] = useState('');
-  const [isWeeklyProgram, setIsWeeklyProgram] = useState(false);
+  const [draft, updateDraft, , clearDraft] = useWizardDraft('aura-draft-dynamic-workout', DWA_DRAFT_INITIAL);
+  const {
+    userGoals,
+    intensity,
+    duration,
+    equipment,
+    experienceLevel,
+    focusAreas,
+    bodyAwareness,
+    injuries,
+    preferences,
+    isWeeklyProgram,
+    intakeEnergyLevel,
+    intakeSorenessLevel,
+    intakeBodyReflection,
+    reflection,
+    reflectionAdjustments,
+  } = draft;
 
   const [generatedProgram, setGeneratedProgram] = useState<WorkoutProgram | null>(null);
   const [expandedWorkout, setExpandedWorkout] = useState<string | null>(null);
   const [savedWorkouts, setSavedWorkouts] = useState<string[]>([]);
 
   const toggleEquipment = (item: string) => {
-    setEquipment(prev => (prev.includes(item) ? prev.filter(i => i !== item) : [...prev, item]));
+    updateDraft(prev => ({
+      ...prev,
+      equipment: prev.equipment.includes(item)
+        ? prev.equipment.filter(i => i !== item)
+        : [...prev.equipment, item],
+    }));
   };
 
   const toggleFocusArea = (area: string) => {
-    setFocusAreas(prev => (prev.includes(area) ? prev.filter(a => a !== area) : [...prev, area]));
+    updateDraft(prev => ({
+      ...prev,
+      focusAreas: prev.focusAreas.includes(area)
+        ? prev.focusAreas.filter(a => a !== area)
+        : [...prev.focusAreas, area],
+    }));
   };
 
   const handleGenerate = async () => {
@@ -63,6 +131,17 @@ export default function DynamicWorkoutArchitectWizard({
       return;
     }
 
+    const parsedDuration = validateWorkoutDuration(duration);
+    if (parsedDuration === null) {
+      setError('Duration must be a whole number between 15 and 120 minutes.');
+      return;
+    }
+
+    if (hasRedFlagInjuryText(injuries)) {
+      setError('The symptoms described may need medical evaluation. Please do not generate a workout here; consult a qualified healthcare professional first.');
+      return;
+    }
+
     setError('');
     setIsLoading(true);
     setStep('SYNTHESIS');
@@ -71,11 +150,11 @@ export default function DynamicWorkoutArchitectWizard({
       const program = await generateDynamicWorkout({
         userGoals,
         intensity,
-        duration: parseInt(duration),
+        duration: parsedDuration,
         equipment,
         experienceLevel,
         focusAreas,
-        bodyAwareness: bodyAwareness || undefined,
+        bodyAwareness: [intakeBodyReflection, bodyAwareness].map(s => s.trim()).filter(Boolean).join(' ') || undefined,
         injuries: injuries || undefined,
         preferences: preferences || undefined,
         isWeeklyProgram
@@ -94,6 +173,7 @@ export default function DynamicWorkoutArchitectWizard({
   const handleSaveProgram = () => {
     if (!generatedProgram) return;
     onSave(generatedProgram);
+    clearDraft();
     setStep('HANDOFF');
   };
 
@@ -149,34 +229,45 @@ export default function DynamicWorkoutArchitectWizard({
 
   const renderContent = () => {
     switch (step) {
+      case 'INTAKE':
+        return (
+          <IntakeStep
+            energyLevel={intakeEnergyLevel}
+            onEnergyLevelChange={(v) => updateDraft({ intakeEnergyLevel: v })}
+            sorenessLevel={intakeSorenessLevel}
+            onSorenessLevelChange={(v) => updateDraft({ intakeSorenessLevel: v })}
+            bodyReflection={intakeBodyReflection}
+            onBodyReflectionChange={(v) => updateDraft({ intakeBodyReflection: v })}
+          />
+        );
       case 'BLUEPRINT':
         return <BlueprintStep
           userGoals={userGoals}
-          onUserGoalsChange={setUserGoals}
+          onUserGoalsChange={(v) => updateDraft({ userGoals: v })}
           intensity={intensity}
-          onIntensityChange={setIntensity}
+          onIntensityChange={(v) => updateDraft({ intensity: v })}
           duration={duration}
-          onDurationChange={setDuration}
+          onDurationChange={(v) => updateDraft({ duration: v })}
           equipment={equipment}
           onToggleEquipment={toggleEquipment}
           experienceLevel={experienceLevel}
-          onExperienceLevelChange={setExperienceLevel}
+          onExperienceLevelChange={(v) => updateDraft({ experienceLevel: v })}
           focusAreas={focusAreas}
           onToggleFocusArea={toggleFocusArea}
           bodyAwareness={bodyAwareness}
-          onBodyAwarenessChange={setBodyAwareness}
+          onBodyAwarenessChange={(v) => updateDraft({ bodyAwareness: v })}
           injuries={injuries}
-          onInjuriesChange={setInjuries}
+          onInjuriesChange={(v) => updateDraft({ injuries: v })}
           preferences={preferences}
-          onPreferencesChange={setPreferences}
+          onPreferencesChange={(v) => updateDraft({ preferences: v })}
           isWeeklyProgram={isWeeklyProgram}
-          onWeeklyProgramChange={setIsWeeklyProgram}
+          onWeeklyProgramChange={(v) => updateDraft({ isWeeklyProgram: v })}
           error={error}
         />;
       case 'SYNTHESIS':
         return (
           <div className="text-center py-12">
-            <Dumbbell size={48} className="mx-auto text-accent animate-pulse" />
+            <SomaticPillarIcon size={48} className="mx-auto text-accent animate-pulse" />
             <h3 className="text-lg font-semibold font-mono mt-4 text-accent">Architecting Your Workout...</h3>
             <p className="text-slate-400 text-sm mt-2">Personalizing exercises and structure based on your preferences.</p>
           </div>
@@ -191,23 +282,56 @@ export default function DynamicWorkoutArchitectWizard({
             onToggleSaved={toggleSavedWorkout}
           />
         );
+      case 'REFLECTION':
+        return (
+          <ReflectionStep
+            reflection={reflection}
+            onReflectionChange={(v) => updateDraft({ reflection: v })}
+            adjustments={reflectionAdjustments}
+            onAdjustmentsChange={(v) => updateDraft({ reflectionAdjustments: v })}
+          />
+        );
       case 'HANDOFF':
         return (
           <div className="text-center py-12 space-y-6">
-            <CheckCircle size={64} className="mx-auto text-green-400" />
+            <AOSConfirmIcon size={64} className="mx-auto text-green-400" />
             <div>
               <h3 className="text-2xl font-bold text-slate-100">Your Personalized Workout is Ready</h3>
               <p className="text-slate-400 mt-2">Start with proper form and adjust intensity as needed.</p>
             </div>
-            <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
               <button
                 onClick={handleExportProgram}
-                className="btn-luminous px-6 py-3 rounded-md font-medium flex items-center justify-center gap-2 mx-auto"
+                className="btn-luminous px-6 py-3 rounded-md font-medium flex items-center justify-center gap-2"
               >
-                <Download size={20} /> Export Workout
+                <AOSArrowIcon size={20} className="rotate-90" /> Export Workout
               </button>
-              <p className="text-xs text-slate-500">You can save and customize your workouts as you progress.</p>
+              {generatedProgram && (
+                <>
+                  <button
+                    onClick={() => {
+                      const textContent = formatWorkoutProgramAsText(generatedProgram);
+                      downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'txt');
+                    }}
+                    className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
+                  >
+                    <EngramArchiveIcon size={18} />
+                    Download as TXT
+                  </button>
+                  <button
+                    onClick={() => {
+                      const textContent = formatWorkoutProgramAsText(generatedProgram);
+                      downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'pdf');
+                    }}
+                    className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors"
+                  >
+                    <AOSArrowIcon size={18} className="rotate-90" />
+                    Download as PDF
+                  </button>
+                </>
+              )}
             </div>
+            <p className="text-xs text-slate-500">You can save and customize your workouts as you progress.</p>
           </div>
         );
       default:
@@ -215,104 +339,40 @@ export default function DynamicWorkoutArchitectWizard({
     }
   };
 
+  const currentStepIndex = STEP_ORDER.indexOf(step) + 1;
+
+  const frameNav = {
+    INTAKE: { showBackButton: false, nextButtonText: 'Begin Blueprint', onBack: onClose, onNext: () => setStep('BLUEPRINT'), nextButtonDisabled: false },
+    BLUEPRINT: { showBackButton: true, nextButtonText: 'Generate Workout', onBack: () => setStep('INTAKE'), onNext: handleGenerate, nextButtonDisabled: isLoading },
+    SYNTHESIS: { showBackButton: false, nextButtonText: 'Processing...', onBack: onClose, onNext: () => {}, nextButtonDisabled: true },
+    DELIVERY: { showBackButton: true, nextButtonText: 'Continue to Reflection', onBack: () => setStep('BLUEPRINT'), onNext: () => setStep('REFLECTION'), nextButtonDisabled: false },
+    REFLECTION: { showBackButton: true, nextButtonText: 'Save & Continue', onBack: () => setStep('DELIVERY'), onNext: handleSaveProgram, nextButtonDisabled: !generatedProgram },
+    HANDOFF: { showBackButton: false, nextButtonText: 'Close', onBack: onClose, onNext: onClose, nextButtonDisabled: false },
+  }[step];
+
   return (
-    <div className="fixed inset-0 bg-black/80 animate-fade-in flex items-center justify-center z-50 p-0 sm:p-4 overflow-y-auto">
-      <div className="bg-neutral-800 rounded-none sm:rounded-lg max-w-4xl w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-neutral-800 border-b border-neutral-700 p-3 sm:p-6 flex justify-between items-center z-10">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-100 font-mono">Dynamic Workout Architect</h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">AI-powered personalized workout generation</p>
-          </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-200 transition min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 sm:mr-0" aria-label="Close">
-            <X size={24} />
-          </button>
-        </div>
-
-        <div className="p-3 sm:p-6">
-          <ProgressHeader currentStep={step} />
-          {renderContent()}
-
-          {step === 'BLUEPRINT' && (
-            <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
-              <button
-                onClick={onClose}
-                className="w-full sm:w-auto px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleGenerate}
-                disabled={isLoading}
-                className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
-              >
-                Generate Workout <ArrowRight size={20} />
-              </button>
-            </div>
-          )}
-
-          {step === 'DELIVERY' && (
-            <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 pt-6 border-t border-neutral-700">
-              <button
-                onClick={() => setStep('BLUEPRINT')}
-                className="w-full sm:w-auto px-6 py-2 rounded-md font-medium bg-neutral-700 hover:bg-neutral-600 text-slate-200 transition"
-              >
-                Regenerate
-              </button>
-              <button
-                onClick={handleSaveProgram}
-                className="btn-luminous w-full sm:w-auto px-6 py-2 rounded-md font-medium flex items-center justify-center gap-2"
-              >
-                Save & Continue <ArrowRight size={20} />
-              </button>
-            </div>
-          )}
-
-          {step === 'HANDOFF' && (
-            <div className="flex flex-col gap-3 mt-6 pt-6 border-t border-neutral-700">
-              <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
-                <button
-                  onClick={() => {
-                    if (generatedProgram) {
-                      const textContent = formatWorkoutProgramAsText(generatedProgram);
-                      downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'txt');
-                    }
-                  }}
-                  className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors w-full sm:w-auto"
-                >
-                  <FileText size={18} />
-                  Download as TXT
-                </button>
-                <button
-                  onClick={() => {
-                    if (generatedProgram) {
-                      const textContent = formatWorkoutProgramAsText(generatedProgram);
-                      downloadAsFile(textContent, `Dynamic-Workout-${new Date().toISOString().split('T')[0]}`, 'pdf');
-                    }
-                  }}
-                  className="flex items-center justify-center gap-2 px-6 py-3 bg-neutral-700 hover:bg-neutral-600 rounded-md font-medium transition-colors w-full sm:w-auto"
-                >
-                  <Download size={18} />
-                  Download as PDF
-                </button>
-              </div>
-              <div className="flex justify-center">
-                <button
-                  onClick={onClose}
-                  className="btn-luminous px-8 py-3 rounded-md font-medium w-full sm:w-auto"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+    <WizardFrame
+      title="Dynamic Workout Architect"
+      currentStep={currentStepIndex}
+      totalSteps={STEP_ORDER.length}
+      isLoading={step === 'SYNTHESIS'}
+      showBackButton={frameNav.showBackButton}
+      nextButtonText={frameNav.nextButtonText}
+      nextButtonDisabled={frameNav.nextButtonDisabled}
+      onClose={onClose}
+      onBack={frameNav.onBack}
+      onNext={frameNav.onNext}
+      accentColor="teal"
+      errorMessage={error || null}
+    >
+      <ProgressHeader currentStep={step} />
+      {renderContent()}
+    </WizardFrame>
   );
 }
 
 function ProgressHeader({ currentStep }: { currentStep: WizardStep }) {
-  const steps = ['BLUEPRINT', 'SYNTHESIS', 'DELIVERY', 'HANDOFF'];
+  const steps = ['INTAKE', 'BLUEPRINT', 'SYNTHESIS', 'DELIVERY', 'REFLECTION', 'HANDOFF'];
   const currentIndex = steps.indexOf(currentStep);
 
   return (
@@ -409,7 +469,7 @@ function BlueprintStep(props: BlueprintStepProps) {
 
       {error && (
         <div className="bg-purple-900/30 border border-purple-700/50 p-3 sm:p-4 rounded-md text-purple-300 flex gap-2 sm:gap-3 text-xs sm:text-sm">
-          <AlertCircle size={18} className="flex-shrink-0 mt-0.5" />
+          <AegisIcon size={18} className="flex-shrink-0 mt-0.5" />
           <p>{error}</p>
         </div>
       )}
@@ -417,7 +477,7 @@ function BlueprintStep(props: BlueprintStepProps) {
       {/* Goals Section */}
       <CollapsibleSection
         title="Your Fitness Goals"
-        icon={<Zap size={18} className="text-amber-400" />}
+        icon={<LightningPathIcon size={18} className="text-amber-400" />}
         isExpanded={expandedSections.goals}
         onToggle={() => toggleSection('goals')}
       >
@@ -444,7 +504,7 @@ function BlueprintStep(props: BlueprintStepProps) {
       {/* Workout Structure Section */}
       <CollapsibleSection
         title="Workout Structure"
-        icon={<Dumbbell size={18} className="text-emerald-400" />}
+        icon={<SomaticPillarIcon size={18} className="text-emerald-400" />}
         isExpanded={expandedSections.structure}
         onToggle={() => toggleSection('structure')}
       >
@@ -507,7 +567,7 @@ function BlueprintStep(props: BlueprintStepProps) {
       {/* Equipment Section */}
       <CollapsibleSection
         title="Equipment & Focus"
-        icon={<Dumbbell size={18} className="text-teal-400" />}
+        icon={<SomaticPillarIcon size={18} className="text-teal-400" />}
         isExpanded={expandedSections.equipment}
         onToggle={() => toggleSection('equipment')}
       >
@@ -577,7 +637,7 @@ function BlueprintStep(props: BlueprintStepProps) {
       {/* Body & Mind Integration Section */}
       <CollapsibleSection
         title="Body Awareness & Considerations"
-        icon={<Zap size={18} className="text-purple-400" />}
+        icon={<LightningPathIcon size={18} className="text-purple-400" />}
         isExpanded={expandedSections.bodyMind}
         onToggle={() => toggleSection('bodyMind')}
       >
@@ -734,13 +794,13 @@ function WorkoutCard({
                 : 'bg-neutral-700/50 text-slate-400 hover:bg-neutral-600/50'
             }`}
           >
-            <Bookmark size={18} fill={isSaved ? 'currentColor' : 'none'} />
+            <RecursionWellIcon size={18} className={isSaved ? 'text-accent' : 'text-slate-500'} />
           </button>
           <button
             onClick={onToggle}
             className="p-2 rounded-md bg-neutral-700/50 text-slate-400 hover:bg-neutral-600/50 transition"
           >
-            {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+            {isExpanded ? <AOSArrowIcon size={18} className="-rotate-90" /> : <AOSArrowIcon size={18} className="rotate-90" />}
           </button>
         </div>
       </div>
@@ -812,7 +872,7 @@ function ExerciseDetail({ exercise }: ExerciseDetailProps) {
               {exercise.duration && ` / ${exercise.duration}min`}
             </p>
           </div>
-          {showDetails ? <ChevronUp size={16} className="text-slate-400 mt-0.5" /> : <ChevronDown size={16} className="text-slate-400 mt-0.5" />}
+          {showDetails ? <AOSArrowIcon size={16} className="text-slate-400 mt-0.5 -rotate-90" /> : <AOSArrowIcon size={16} className="text-slate-400 mt-0.5 rotate-90" />}
         </div>
       </div>
 
@@ -868,7 +928,7 @@ function CollapsibleSection({
           {icon}
           <h3 className="font-semibold text-slate-200 text-sm sm:text-base">{title}</h3>
         </div>
-        {isExpanded ? <ChevronUp size={18} className="sm:w-5 sm:h-5" /> : <ChevronDown size={18} className="sm:w-5 sm:h-5" />}
+        {isExpanded ? <AOSArrowIcon size={18} className="sm:w-5 sm:h-5 -rotate-90" /> : <AOSArrowIcon size={18} className="sm:w-5 sm:h-5 rotate-90" />}
       </button>
       {isExpanded && (
         <div className="px-3 py-3 sm:px-4 sm:py-4 space-y-3">
@@ -889,4 +949,157 @@ function downloadFile(filename: string, content: string, mimeType: string) {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+interface IntakeStepProps {
+  energyLevel: number;
+  onEnergyLevelChange: (value: number) => void;
+  sorenessLevel: number;
+  onSorenessLevelChange: (value: number) => void;
+  bodyReflection: string;
+  onBodyReflectionChange: (value: string) => void;
+}
+
+const ENERGY_LABELS = ['Very Low', 'Low', 'Moderate', 'High', 'Very High'];
+const SORENESS_LABELS = ['None', 'Mild', 'Moderate', 'Significant', 'Severe'];
+
+function IntakeStep({
+  energyLevel,
+  onEnergyLevelChange,
+  sorenessLevel,
+  onSorenessLevelChange,
+  bodyReflection,
+  onBodyReflectionChange,
+}: IntakeStepProps) {
+  return (
+    <div className="space-y-8">
+      <div>
+        <h3 className="text-lg font-semibold font-mono text-slate-100">How Does Your Body Feel Today?</h3>
+        <p className="text-sm text-slate-400 mt-1">
+          A quick somatic check-in before we architect your workout. Your answers shape the program.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <AOSClockIcon size={18} className="text-accent" />
+          <label htmlFor="dwa-energy" className="text-sm font-semibold text-slate-200">Energy Level</label>
+          <span className="text-xs text-slate-500 ml-auto">{ENERGY_LABELS[energyLevel - 1]}</span>
+        </div>
+        <input
+          id="dwa-energy"
+          type="range"
+          min={1}
+          max={5}
+          step={1}
+          value={energyLevel}
+          onChange={(e) => onEnergyLevelChange(Number(e.target.value))}
+          className="w-full accent-[#14b8a6]"
+          aria-label="Energy level"
+        />
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <AegisIcon size={18} className="text-accent" />
+          <label htmlFor="dwa-soreness" className="text-sm font-semibold text-slate-200">Soreness / Sensitivity</label>
+          <span className="text-xs text-slate-500 ml-auto">{SORENESS_LABELS[sorenessLevel - 1]}</span>
+        </div>
+        <input
+          id="dwa-soreness"
+          type="range"
+          min={1}
+          max={5}
+          step={1}
+          value={sorenessLevel}
+          onChange={(e) => onSorenessLevelChange(Number(e.target.value))}
+          className="w-full accent-[#14b8a6]"
+          aria-label="Soreness level"
+        />
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <SomaticPillarIcon size={18} className="text-accent" />
+          <label htmlFor="dwa-reflection" className="text-sm font-semibold text-slate-200">
+            Body Reflection <span className="text-slate-500 font-normal">(optional)</span>
+          </label>
+        </div>
+        <textarea
+          id="dwa-reflection"
+          value={bodyReflection}
+          onChange={(e) => onBodyReflectionChange(e.target.value)}
+          rows={4}
+          placeholder="Surface any lingering tension, fatigue, or sensations you want this program to respect..."
+          className="w-full bg-neutral-800 border border-neutral-700 rounded-md px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-accent resize-none"
+        />
+        <p className="text-xs text-slate-500">
+          This check-in is combined with your blueprint below to personalize intensity and recovery.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+interface ReflectionStepProps {
+  reflection: string;
+  onReflectionChange: (value: string) => void;
+  adjustments: string;
+  onAdjustmentsChange: (value: string) => void;
+}
+
+function ReflectionStep({
+  reflection,
+  onReflectionChange,
+  adjustments,
+  onAdjustmentsChange,
+}: ReflectionStepProps) {
+  return (
+    <div className="space-y-8">
+      <div>
+        <h3 className="text-lg font-semibold font-mono text-slate-100">Reflect Before You Save</h3>
+        <p className="text-sm text-slate-400 mt-1">
+          The program is generated and saved with your journal when you continue.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <DyadBridgeIcon size={18} className="text-accent" />
+          <label htmlFor="dwa-refl-aligned" className="text-sm font-semibold text-slate-200">
+            What felt aligned in this program?
+          </label>
+        </div>
+        <textarea
+          id="dwa-refl-aligned"
+          value={reflection}
+          onChange={(e) => onReflectionChange(e.target.value)}
+          rows={3}
+          placeholder="e.g. The full-body structure matches my goals, and the tempo guidance is clear..."
+          className="w-full bg-neutral-800 border border-neutral-700 rounded-md px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-accent resize-none"
+        />
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <LightningPathIcon size={18} className="text-accent" />
+          <label htmlFor="dwa-refl-adjust" className="text-sm font-semibold text-slate-200">
+            What would you adjust?
+          </label>
+        </div>
+        <textarea
+          id="dwa-refl-adjust"
+          value={adjustments}
+          onChange={(e) => onAdjustmentsChange(e.target.value)}
+          rows={3}
+          placeholder="e.g. More time on mobility, or a gentler final workout..."
+          className="w-full bg-neutral-800 border border-neutral-700 rounded-md px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-accent resize-none"
+        />
+      </div>
+
+      <p className="text-xs text-slate-500">
+        Saving will finalize this program in your collection. You can regenerate at any time.
+      </p>
+    </div>
+  );
 }

@@ -49,6 +49,7 @@ const ALLOWED_MODELS = new Set([
   'openrouter/free',
   'deepseek/deepseek-v4-pro', // AI Intelligence Hub
   'inception/mercury-2', // AI Coach primary model
+  'grok/grok-4.1-fast',
   'deepseek/deepseek-v3.2-exp',
   'qwen/qwen3-30b-a3b-instruct-2507',
   'deepseek/deepseek-v3.2',
