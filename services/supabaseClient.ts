@@ -12,11 +12,14 @@ import { Database } from './database.types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const hasSupabaseConfig = Boolean(supabaseUrl && supabaseAnonKey);
+const fallbackSupabaseUrl = 'https://auraos-local-development.supabase.co';
+const fallbackSupabaseKey = 'auraos-local-development-key';
 
 // Validate environment variables
-if (!supabaseUrl || !supabaseAnonKey) {
+if (!hasSupabaseConfig) {
   console.error(
-    'Supabase configuration missing. Ensure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in .env'
+    'Supabase configuration missing. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local. Supabase-backed features are disabled for this local session.'
   );
 }
 
@@ -24,7 +27,12 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * Supabase client instance
  * Available globally for database queries and auth operations
  */
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
+// Keep the client contract available to existing callers so the app can render
+// locally without credentials; requests against this fallback are not real data.
+export const supabase = createClient<Database>(
+  supabaseUrl || fallbackSupabaseUrl,
+  supabaseAnonKey || fallbackSupabaseKey,
+);
 
 /**
  * Get the current authenticated user
