@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { AOSArrowIcon, CrucibleIcon, StackArchitectIcon, FocusApertureIcon, AstralCompassIcon, LightningPathIcon, ChronolithIcon } from '../../../visualizations/SacredGeometryIcons';
+import { ChevronRight, Edit2, Download, Upload, Crosshair, Compass, Zap, History as HistoryIcon } from 'lucide-react';
 import type { AXISAnchor, AXISActivityType, AXISSynthesisBrief } from '../../../../types';
 import AXISAnchorEditor from '../components/AXISAnchorEditor';
 import AXISActivityPicker from '../components/AXISActivityPicker';
@@ -92,7 +92,7 @@ export default function AXISDashboard({
     <div className="space-y-8">
       {/* Chapter heading */}
       <div className="text-center mb-2">
-        <div className="inline-block text-violet-400/60 mb-3"><FocusApertureIcon size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><Crosshair size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">AXIS Dashboard</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
           A longitudinal practice container — integrates Mind, Shadow, and Spirit dimensions across your sessions.
@@ -108,7 +108,7 @@ export default function AXISDashboard({
               onClick={() => setIsEditingAnchor(true)}
               className="p-1.5 hover:bg-stone-800/60 rounded-lg transition-all text-stone-500 hover:text-stone-300"
             >
-              <CrucibleIcon size={14} />
+              <Edit2 size={14} />
             </button>
           )}
         </div>
@@ -189,7 +189,7 @@ export default function AXISDashboard({
             onClick={onStartOffAxis}
             className="flex items-center gap-2 px-3 py-1.5 text-xs text-stone-400 hover:text-stone-200 bg-stone-950/60 hover:bg-stone-800/60 rounded-lg border border-stone-700/40 hover:border-stone-600 transition-all"
           >
-            <LightningPathIcon size={12} />
+            <Zap size={12} />
             Start Off-Axis Session
           </button>
         </div>
@@ -211,7 +211,7 @@ export default function AXISDashboard({
                 onClick={onViewHistory}
                 className="flex items-center gap-2 px-4 py-2.5 text-sm bg-stone-900/60 hover:bg-stone-800/60 text-stone-300 rounded-xl border border-stone-700/30 hover:border-stone-600 transition-all"
               >
-                <ChronolithIcon size={14} />
+                <HistoryIcon size={14} />
                 View History
               </button>
               {onViewMemoryMap && (
@@ -234,14 +234,14 @@ export default function AXISDashboard({
           onClick={handleExport}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-stone-500 hover:text-stone-300 bg-stone-900/40 hover:bg-stone-800/60 rounded-lg border border-stone-700/30 transition-all"
         >
-          <StackArchitectIcon size={12} />
+          <Download size={12} />
           Export data
         </button>
         <button
           onClick={() => fileInputRef.current?.click()}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-stone-500 hover:text-stone-300 bg-stone-900/40 hover:bg-stone-800/60 rounded-lg border border-stone-700/30 transition-all"
         >
-          <StackArchitectIcon size={12} />
+          <Upload size={12} />
           Import
         </button>
         <input

@@ -13,7 +13,6 @@ import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 import { ToastProvider } from './components/shared/ToastContext.tsx';
 import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
 import { StorageManager } from './.claude/lib/storageManager';
-import { stripCredentials } from './src/services/dataSanitizer';
 import AuthCallback from './components/AuthCallback.tsx';
 import GateScreen from './components/GateScreen.tsx';
 import AppOnboarding from './components/shared/AppOnboarding.tsx';
@@ -143,15 +142,7 @@ function AuraApp() {
     // ... (keep implementation)
     console.log('Exporting data...');
     try {
-      // StorageManager.exportAll() dumps every localStorage key verbatim, which
-      // includes the live Supabase session (sb-<ref>-auth-token: access_token +
-      // refresh_token) and legacy token/email keys. Strip credential keys before
-      // anything is written to disk. User content is left byte-for-byte intact
-      // so that handleImport can restore it.
-      const { data, removedKeys } = stripCredentials(StorageManager.exportAll());
-      if (removedKeys.length > 0) {
-        console.log(`[Export] Withheld ${removedKeys.length} credential key(s) from backup`);
-      }
+      const data = StorageManager.exportAll();
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

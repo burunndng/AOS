@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { FocusApertureIcon } from '../../../visualizations/SacredGeometryIcons';
+import { Crosshair } from 'lucide-react';
 import type { AXISAnchorMode } from '../../../../types';
 
 const MAX_ANCHOR_LENGTH = 500;
@@ -57,7 +57,7 @@ export default function AXISAnchorEditor({
       {/* Chapter heading for initial creation */}
       {isCreating && (
         <div className="text-center mb-4">
-          <div className="inline-block text-violet-400/60 mb-3"><FocusApertureIcon size={44} /></div>
+          <div className="inline-block text-violet-400/60 mb-3"><Crosshair size={44} /></div>
           <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">Create Your Anchor</h2>
           <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
             Your anchor is a free-text description of who you are. It grounds every AXIS session in your identity.

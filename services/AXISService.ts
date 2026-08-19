@@ -322,21 +322,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     }
   }
 
-  // Write new AI-observed truths to the memory store (skip duplicates)
-  const existingItems = await readMemoryItems();
-  const existingTexts = new Set(
-    existingItems.map(item => item.text.toLowerCase().trim())
-  );
-
+  // Write new AI-observed truths to the memory store
   for (const truth of (result.proposedNewTruths ?? [])) {
-    const normalized = truth.toLowerCase().trim();
-    // Skip if exact match or if an existing item contains this truth (or vice versa)
-    const isDuplicate = existingTexts.has(normalized) ||
-      [...existingTexts].some(
-        existing => existing.includes(normalized) || normalized.includes(existing)
-      );
-    if (isDuplicate) continue;
-
     await writeMemoryItem({
       id: crypto.randomUUID(),
       text: truth,
@@ -348,7 +335,6 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
       createdAt: now,
       updatedAt: now,
     });
-    existingTexts.add(normalized);
   }
 
   return {

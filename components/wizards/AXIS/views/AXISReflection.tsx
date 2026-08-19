@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { AOSArrowIcon, EngramArchiveIcon } from '../../../visualizations/SacredGeometryIcons';
+import { ChevronLeft, BookOpen } from 'lucide-react';
 import type { AXISSession, AXISReflection, AXISAnchorMode } from '../../../../types';
 
 
@@ -150,7 +150,7 @@ export default function AXISReflection({ session, anchorMode, insightGenerating,
 
       {/* Chapter heading */}
       <div className="text-center mb-2">
-        <div className="inline-block text-violet-400/60 mb-3"><EngramArchiveIcon size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><BookOpen size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">{session.title}</h2>
         <p className="text-sm text-stone-400">Capture what mattered</p>
       </div>
@@ -201,7 +201,7 @@ export default function AXISReflection({ session, anchorMode, insightGenerating,
           onClick={onBack}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all"
         >
-          <AOSArrowIcon size={16} /> Back
+          <ChevronLeft size={16} /> Back
         </button>
         <div className="flex items-center gap-2">
           {onSkip && (

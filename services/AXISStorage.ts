@@ -77,6 +77,7 @@ export async function writeLatestSynthesis(brief: AXISSynthesisBrief): Promise<v
     await axisStore.setItem(KEYS.LATEST_SYNTHESIS, brief);
   } catch (e) {
     console.error('[AXISStorage] writeLatestSynthesis failed:', e);
+    throw e;
   }
 }
 
