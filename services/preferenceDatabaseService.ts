@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient';
+import { supabase, hasSupabaseConfig } from './supabaseClient';
 
 export interface UserPreferences {
   user_id: string;
@@ -16,6 +16,7 @@ export const preferenceDatabaseService = {
    * Fetch preferences for a specific user
    */
   async getPreferences(userId: string): Promise<UserPreferences | null> {
+    if (!hasSupabaseConfig) return null;
     try {
       const { data, error } = await (supabase
         .from('user_preferences') as any)
@@ -39,6 +40,7 @@ export const preferenceDatabaseService = {
    * Save or update user preferences
    */
   async savePreferences(prefs: UserPreferences): Promise<boolean> {
+    if (!hasSupabaseConfig) return true;
     try {
       const { error } = await (supabase
         .from('user_preferences') as any)
@@ -63,6 +65,7 @@ export const preferenceDatabaseService = {
    * Update specifically the active stack
    */
   async updateStack(userId: string, stack: any[]): Promise<boolean> {
+    if (!hasSupabaseConfig) return true;
     try {
       const { error } = await (supabase
         .from('user_preferences') as any)
