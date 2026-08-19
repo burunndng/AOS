@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient';
+import { supabase, hasSupabaseConfig } from './supabaseClient';
 import { PostgrestError } from '@supabase/supabase-js';
 import { Database } from './database.types';
 
@@ -20,6 +20,7 @@ export const wizardSessionService = {
    * Save a single wizard session to Supabase
    */
   async saveSession(session: WizardSessionDTO): Promise<boolean> {
+    if (!hasSupabaseConfig) return true;
     try {
       // Sanitize content: JSON round-trip strips `undefined` values which Supabase rejects with 400
       const sanitizedContent = JSON.parse(JSON.stringify(session.content ?? {}));
@@ -63,6 +64,7 @@ export const wizardSessionService = {
    * Fetch all sessions of a specific type for a user
    */
   async getSessionsByType(userId: string, type: string): Promise<any[]> {
+    if (!hasSupabaseConfig) return [];
     try {
       const { data, error } = await (supabase
         .from('wizard_sessions') as any)
@@ -93,6 +95,7 @@ export const wizardSessionService = {
    * Delete a session
    */
   async getUserStats(userId: string): Promise<{ sessionCount: number; insightCount: number }> {
+    if (!hasSupabaseConfig) return { sessionCount: 0, insightCount: 0 };
     try {
       const [{ count: sessions }, { count: insights }] = await Promise.all([
         supabase.from('wizard_sessions').select('*', { count: 'exact', head: true }).eq('user_id', userId),
@@ -105,6 +108,7 @@ export const wizardSessionService = {
   },
 
   async getTopPractices(userId: string, limit = 5): Promise<{ wizardType: string; count: number }[]> {
+    if (!hasSupabaseConfig) return [];
     try {
       const { data, error } = await supabase
         .from('wizard_sessions')
@@ -131,6 +135,7 @@ export const wizardSessionService = {
   },
 
   async deleteSession(sessionId: string): Promise<boolean> {
+    if (!hasSupabaseConfig) return true;
     try {
       const { error } = await supabase
         .from('wizard_sessions')

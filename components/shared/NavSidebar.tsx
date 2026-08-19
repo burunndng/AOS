@@ -284,7 +284,7 @@ const NavGroup: React.FC<NavGroupProps> = ({ group, items, isCollapsed, onToggle
             <div
                 id={groupId}
                 aria-hidden={!isExpanded}
-                {...(!isExpanded ? { inert: '' as unknown as boolean } : {})}
+                inert={!isExpanded}
                 style={{
                     height: isExpanded ? contentHeight : 0,
                     overflow: 'hidden',
