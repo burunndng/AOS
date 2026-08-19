@@ -69,18 +69,37 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
     if (reducedMotion) return;
     const canvas = canvasRef.current!;
     const isMobile = window.innerWidth < 640;
+    let disposed = false;
+    let renderer: Renderer | null = null;
+    let program: Program | null = null;
+    let rafId = 0;
+    let lastT = 0;
+    let slowCount = 0;
 
-    const renderer = new Renderer({
-      canvas,
-      alpha: true,
-      premultipliedAlpha: false,
-      dpr: isMobile ? 1.5 : Math.min(window.devicePixelRatio || 1, 3),
-    });
+    const onResize = () => {
+      if (!renderer || !program) return;
+      renderer.dpr = window.innerWidth < 640 ? 1.5 : Math.min(window.devicePixelRatio || 1, 3);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      program.uniforms.uResolution.value = [window.innerWidth, window.innerHeight];
+    };
+    window.addEventListener('resize', onResize);
+
+    try {
+      renderer = new Renderer({
+        canvas,
+        alpha: true,
+        premultipliedAlpha: false,
+        dpr: isMobile ? 1.5 : Math.min(window.devicePixelRatio || 1, 3),
+      });
+    } catch (err) {
+      console.error('[GateSeedOfLife3D] WebGL context could not be created:', err);
+      window.removeEventListener('resize', onResize);
+      return;
+    }
     renderer.setSize(window.innerWidth, window.innerHeight);
 
     const geometry = new Triangle(renderer.gl);
-
-    const program = new Program(renderer.gl, {
+    program = new Program(renderer.gl, {
       vertex: VERT_SRC,
       fragment: FRAG_SRC,
       uniforms: {
@@ -94,17 +113,19 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
 
     const mesh = new Mesh(renderer.gl, { geometry, program });
 
-    let rafId: number;
-    let lastT = 0;
-    let slowCount = 0;
-
     function frame(t: number) {
+      if (disposed || !renderer || !program) return;
       const delta = t - lastT;
       lastT = t;
       if (delta > 50) {
         if (++slowCount > 10) renderer.dpr = 1;
       } else {
         slowCount = Math.max(0, slowCount - 1);
+      }
+
+      if (renderer.gl.isContextLost()) {
+        cancelAnimationFrame(rafId);
+        return;
       }
 
       program.uniforms.uTime.value = (t / 1000) % 2000;
@@ -114,17 +135,10 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
     }
     rafId = requestAnimationFrame(frame);
 
-    const onResize = () => {
-      renderer.dpr = window.innerWidth < 640 ? 1.5 : Math.min(window.devicePixelRatio || 1, 3);
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      program.uniforms.uResolution.value = [window.innerWidth, window.innerHeight];
-    };
-    window.addEventListener('resize', onResize);
-
     return () => {
+      disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
-      renderer.gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, []); // dissolveSignal is a stable ref — no dep needed
 
