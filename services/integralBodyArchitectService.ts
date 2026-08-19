@@ -7,9 +7,13 @@ import {
   PersonalizationSummary
 } from '../types.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage } from './openRouterService.ts';
+import { validateIntegralPlanResponse } from './bodySafety.ts';
+import { DEFAULT_MODELS } from '../config/modelConfig.ts';
 
-const PRIMARY_MODEL = 'openrouter/free';
-const MIMO_FALLBACK_MODEL = 'openrouter/free';
+// Primary and retry models — both resolve to the OpenRouter free tier via the
+// proxy (see config/modelConfig.ts); the retry recovers from transient failures.
+const PRIMARY_MODEL = DEFAULT_MODELS.PRIMARY;
+const MIMO_FALLBACK_MODEL = DEFAULT_MODELS.PRIMARY;
 
 interface GeneratePlanInput {
   goalStatement: string;
@@ -26,9 +30,9 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
   const prompt = buildPrompt(input);
   let jsonText = '';
 
-  // Try Grok 4.1 Fast via OpenRouter first (per user requirement)
+  // Primary attempt via OpenRouter proxy
   try {
-    console.log('[IntegralArchitect] Trying Grok 4.1 Fast (primary):', PRIMARY_MODEL);
+    console.log('[IntegralArchitect] Primary attempt:', PRIMARY_MODEL);
 
     const messages: OpenRouterMessage[] = buildMessagesWithSystem(
       'You are an expert weekly planner. Return ONLY valid JSON with no markdown.',
@@ -42,18 +46,18 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
     });
 
     if (!response.success) {
-      throw new Error(response.error || 'Grok 4.1 Fast API call failed');
+      throw new Error(response.error || 'Primary API call failed');
     }
 
     jsonText = response.text.trim();
-    console.log('[IntegralArchitect] ✅ Grok 4.1 Fast response received, length:', jsonText.length);
+    console.log('[IntegralArchitect] ✅ Primary response received, length:', jsonText.length);
 
   } catch (primaryError) {
-    console.warn('[IntegralArchitect] ⚠️ Grok 4.1 Fast failed, falling back to MiMo:', primaryError instanceof Error ? primaryError.message : primaryError);
+    console.warn('[IntegralArchitect] ⚠️ Primary attempt failed, retrying:', primaryError instanceof Error ? primaryError.message : primaryError);
 
-    // Fallback to MiMo V2 Flash
+    // Retry via proxy (same model — real model fallback pending proxy whitelist)
     try {
-      console.log('[IntegralArchitect] Trying MiMo fallback model:', MIMO_FALLBACK_MODEL);
+      console.log('[IntegralArchitect] Retry attempt:', MIMO_FALLBACK_MODEL);
 
       const messages: OpenRouterMessage[] = buildMessagesWithSystem(
         'You are an expert weekly planner. Return ONLY valid JSON with no markdown.',
@@ -67,15 +71,15 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
       });
 
       if (!response.success) {
-        throw new Error(response.error || 'MiMo API call failed');
+        throw new Error(response.error || 'Retry API call failed');
       }
 
       jsonText = response.text.trim();
-      console.log('[IntegralArchitect] ✅ MiMo fallback response received, length:', jsonText.length);
+      console.log('[IntegralArchitect] ✅ Retry response received, length:', jsonText.length);
 
     } catch (mimoError) {
-      console.error('[IntegralArchitect] ❌ Both Grok 4.1 Fast and MiMo failed');
-      throw new Error(`Failed to generate plan with both models: Primary error: ${primaryError instanceof Error ? primaryError.message : primaryError}, MiMo error: ${mimoError instanceof Error ? mimoError.message : mimoError}`);
+      console.error('[IntegralArchitect] ❌ Both attempts failed');
+      throw new Error(`Failed to generate plan: Primary error: ${primaryError instanceof Error ? primaryError.message : primaryError}, Retry error: ${mimoError instanceof Error ? mimoError.message : mimoError}`);
     }
   }
 
@@ -87,6 +91,8 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
 
     const data = JSON.parse(jsonText);
     console.log('[IntegralArchitect] Parsed JSON successfully');
+    const validationError = validateIntegralPlanResponse(data);
+    if (validationError) throw new Error(validationError);
 
     // Build the plan
     return buildPlan(data, input);

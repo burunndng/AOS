@@ -1,8 +1,7 @@
 /**
  * Bioenergetics Practice Chatbot Service
- * Uses OpenRouter API for real-time Q&A about specific practices
- * Primary Model: Qwen 3 Next 80B (fast, efficient responses)
- * Fallback Model: DeepSeek v3.2
+ * Uses OpenRouter proxy for real-time Q&A about specific practices
+ * Model routing: OpenRouter free tier via proxy (see config/modelConfig.ts)
  */
 
 import {
@@ -10,6 +9,7 @@ import {
   buildMessagesWithSystem,
 } from './openRouterService';
 import { getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
+import { DEFAULT_MODELS } from '../config/modelConfig';
 import { BioenergeneticsPractice, ChatbotMessage } from '../types.ts';
 
 interface ChatResponse {
@@ -101,10 +101,10 @@ export async function generateBioenergeneticsChatbotResponse(
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
     // Primary model for fast, efficient responses
-    const primaryModel = 'openrouter/free';
-    const fallbackModel = 'openrouter/free';
+    const primaryModel = DEFAULT_MODELS.PRIMARY;
+    const fallbackModel = DEFAULT_MODELS.PRIMARY;
 
-    // Try primary model (Qwen 3 Next for fast somatic responses)
+    // Try primary model
     try {
       const response = await generateOpenRouterResponse(fullMessages, onStreamChunk, {
         model: primaryModel,
@@ -115,7 +115,7 @@ export async function generateBioenergeneticsChatbotResponse(
     } catch (primaryError) {
       logFallbackAttempt('BioenergeneticsChatbot', primaryModel, fallbackModel, primaryError);
 
-      // Try fallback model
+      // Retry with the same model (transient-failure resilience)
       try {
         const fallbackResponse = await generateOpenRouterResponse(fullMessages, onStreamChunk, {
           model: fallbackModel,
@@ -124,9 +124,9 @@ export async function generateBioenergeneticsChatbotResponse(
         });
         return fallbackResponse;
       } catch (fallbackError) {
-        console.error('[BioenergeneticsChatbot] Fallback model also failed:', fallbackError);
+        console.error('[BioenergeneticsChatbot] Retry also failed:', fallbackError);
         throw new Error(
-          `Both models failed. Primary (Qwen): ${String(primaryError).substring(0, 100)}. Fallback (DeepSeek): ${String(fallbackError).substring(0, 100)}`
+          `Both attempts failed. Primary: ${String(primaryError).substring(0, 100)}. Retry: ${String(fallbackError).substring(0, 100)}`
         );
       }
     }

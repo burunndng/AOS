@@ -2,12 +2,14 @@
  * Model Fallback Utility
  * Manages fallback models for wizards and key features
  *
- * After the openrouter/free migration (free launch, see modelConfig.ts), all
- * PRIMARY_MODELS and FALLBACK_MODELS constants resolve to 'openrouter/free'.
- * The branching below is retained for callers that still pass legacy model
- * strings (e.g. 'x-ai/grok-4.1-fast' in direct proxy calls), but every branch
- * now routes its fallback through the config so it always lands on a
- * whitelisted model.
+ * Updated Model Hierarchy:
+ * PRIMARY: Grok 4.1 (x-ai/grok-4.1-fast) via OpenRouter
+ * FALLBACK: DeepSeek Chat (deepseek/deepseek-chat) via OpenRouter
+ *
+ * Fallback Rules:
+ * - Grok 4.1 --> Fallback to: DeepSeek Chat (OpenRouter)
+ * - DeepSeek --> Fallback to: Grok 4.1 (as before)
+ * - Gemini Model --> Fallback to: Grok 4.1 (reversed from original)
  */
 
 import { PRIMARY_MODELS } from '../config/modelConfig';
@@ -47,19 +49,21 @@ export function isGeminiModel(model: string): boolean {
 /**
  * Get the fallback model for a given primary model
  *
- * All branches route through PRIMARY_MODELS / FALLBACK_MODELS, which resolve to
- * 'openrouter/free' after the free-launch migration. This guarantees every
- * fallback target is in the proxy's ALLOWED_MODELS whitelist.
+ * Updated Rules:
+ * - Grok 4.1 (x-ai/grok-4.1-fast) --> deepseek/deepseek-chat (OpenRouter)
+ * - DeepSeek / Grok (other) --> xai/grok-4.1-fast (OpenRouter)
+ * - Gemini --> xai/grok-4.1-fast (OpenRouter) [reversed from original]
+ * - Other --> returns the original model
  */
 export function getFallbackModel(primaryModel: string): FallbackConfig {
   const lowerModel = primaryModel.toLowerCase();
 
-  // Grok 4.1 as primary --> fallback to DeepSeek V3.2 (via config constant)
+  // Grok 4.1 as primary --> fallback to DeepSeek (OpenRouter)
   if (lowerModel.includes('grok-4.1') || lowerModel.includes('grok-4')) {
     return {
       model: primaryModel,
       provider: 'openrouter',
-      fallbackModel: PRIMARY_MODELS.DEEPSEEK_V3_2,
+      fallbackModel: 'deepseek/deepseek-chat',
       fallbackProvider: 'openrouter',
     };
   }

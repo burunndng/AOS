@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { ErrorHandler } from '../../.claude/lib/errorHandler';
 import { safeJsonParse } from '../../.claude/lib/safeJson';
 import { executeWithFallback } from '../../utils/modelFallback';
-import { PRIMARY_MODELS, FALLBACK_MODELS } from '../../config/modelConfig';
+import { PRIMARY_MODELS, FALLBACK_MODELS, DEFAULT_MODELS } from '../../config/modelConfig';
 
 const PROXY_URL = '/api/openrouter-proxy';
 const AI_TIMEOUT_MS = 30_000;
@@ -274,7 +274,7 @@ export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number =
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'openrouter/free',
+        model: DEFAULT_MODELS.PRIMARY,
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.8,
         max_tokens: maxTokens,
@@ -455,14 +455,14 @@ export async function callGrokThenAIJson<T>(
 }
 
 // Helper function to generate text
-// PRIMARY: Grok 4.1 via proxy
-// FALLBACK: Qwen 2.5 72B Instruct via proxy
+// Model routing: OpenRouter free tier via proxy (see config/modelConfig.ts).
+// Primary call + same-model retry; real model hierarchy pending proxy whitelist.
 export async function generateText(prompt: string): Promise<string> {
   const { data, error } = await ErrorHandler.wrapAsync(
     async () => {
       return await executeWithFallback(
         'GeminiService',
-        'openrouter/free',
+        DEFAULT_MODELS.PRIMARY,
         async (primaryModel) => {
           // Call Grok 4.1 as primary
           return await callOpenRouterGrokPrimary(prompt);

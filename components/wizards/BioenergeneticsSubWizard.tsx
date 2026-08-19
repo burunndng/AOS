@@ -1,9 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  X, ChevronRight, ChevronLeft, Clock, AlertTriangle, Check,
-  MessageCircle, Loader, Maximize2, Minimize2, ArrowLeft,
-  RotateCcw, Save, Shield, Activity, Send
-} from 'lucide-react';
+  AOSRejectIcon,
+  AOSArrowIcon,
+  AOSClockIcon,
+  AOSConfirmIcon,
+  AegisIcon,
+  PulseMatrixIcon,
+  SushumnaIcon,
+  AscensionFlameIcon,
+  VectorGateIcon,
+  EchoSphereIcon,
+} from '../visualizations/SacredGeometryIcons';
 import { BioenergeneticsPractice, BioenergeneticsSession, ChatbotMessage } from '../../types.ts';
 import { universalChatbotQueries, bioenergeneticsPractices } from '../../data/bioenergeneticsLibrary.ts';
 import { generateBioenergeneticsChatbotResponse } from '../../services/bioenergeneticsChatbotService.ts';
@@ -246,7 +253,7 @@ export default function BioenergeneticsSubWizard({
               className="text-stone-500 hover:text-stone-100 transition-colors p-2 hover:bg-stone-800 rounded-full -ml-2"
               aria-label="Back"
             >
-              <ArrowLeft size={24} />
+              <AOSArrowIcon size={24} className="rotate-180" />
             </button>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-stone-100 font-serif italic">{practice.name}</h2>
@@ -268,7 +275,7 @@ export default function BioenergeneticsSubWizard({
                 onClick={() => setIsFocusMode(!isFocusMode)}
                 className="hidden sm:flex items-center gap-2 px-4 py-2 text-[10px] uppercase tracking-widest font-bold bg-stone-800 text-stone-300 rounded-xl hover:bg-stone-700 transition-all border border-stone-700"
               >
-                {isFocusMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                {isFocusMode ? <VectorGateIcon size={14} /> : <AscensionFlameIcon size={14} />}
                 {isFocusMode ? 'Exit Focus' : 'Focus Mode'}
               </button>
             )}
@@ -278,7 +285,7 @@ export default function BioenergeneticsSubWizard({
               onClick={() => setIsMobileChatOpen(!isMobileChatOpen)}
               className="sm:hidden p-2 text-stone-400 hover:text-stone-100 hover:bg-stone-800 rounded-full relative"
             >
-              <MessageCircle size={24} />
+              <EchoSphereIcon size={24} />
               {chatMessages.length > 1 && (
                 <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border-2 border-stone-900" />
               )}
@@ -289,7 +296,7 @@ export default function BioenergeneticsSubWizard({
               className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-100 transition-colors hover:bg-stone-800 rounded-full"
               aria-label="Close"
             >
-              <X size={24} />
+              <AOSRejectIcon size={24} />
             </button>
           </div>
         </div>
@@ -340,7 +347,7 @@ export default function BioenergeneticsSubWizard({
                       <div className="flex flex-wrap gap-2 pt-2">
                         {practice.explanation.benefits.slice(0, 3).map((benefit, idx) => (
                           <span key={idx} className="bg-stone-800/40 border border-stone-700/30 rounded-full px-4 py-1.5 text-[10px] uppercase tracking-widest font-bold text-stone-400 flex items-center gap-2">
-                            <Check size={12} className="text-amber-500" /> {benefit}
+                            <AOSConfirmIcon size={12} className="text-amber-500" /> {benefit}
                           </span>
                         ))}
                       </div>
@@ -356,7 +363,7 @@ export default function BioenergeneticsSubWizard({
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="bg-stone-950/40 border border-stone-800 rounded-2xl p-6 hover:bg-stone-800/40 transition-colors">
                       <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-500 mb-4 flex items-center gap-2">
-                        <Clock size={14} className="text-sky-500" /> 
+                        <AOSClockIcon size={14} className="text-sky-500" /> 
                         Mechanism
                       </h4>
                       <p className="text-stone-400 text-sm leading-relaxed italic">
@@ -365,7 +372,7 @@ export default function BioenergeneticsSubWizard({
                     </div>
                     <div className="bg-stone-950/40 border border-stone-800 rounded-2xl p-6 hover:bg-stone-800/40 transition-colors">
                       <h4 className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-500 mb-4 flex items-center gap-2">
-                        <Activity size={14} className="text-amber-500" /> 
+                        <PulseMatrixIcon size={14} className="text-amber-500" /> 
                         When to Use
                       </h4>
                       <p className="text-stone-400 text-sm leading-relaxed italic">
@@ -379,7 +386,7 @@ export default function BioenergeneticsSubWizard({
                       onClick={() => setActiveTab('before')}
                       className="group flex items-center gap-3 bg-stone-800 hover:bg-stone-700 text-stone-100 font-bold py-4 px-10 rounded-2xl transition-all border border-stone-700 uppercase tracking-widest text-xs shadow-lg"
                     >
-                      Next: Safety Check <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                      Next: Safety Check <AOSArrowIcon size={18} className="group-hover:translate-x-1 transition-transform" />
                     </button>
                   </div>
                 </div>
@@ -390,7 +397,7 @@ export default function BioenergeneticsSubWizard({
                 <div className="space-y-10 max-w-2xl mx-auto animate-fade-in">
                   <div className="bg-rose-950/10 border border-rose-500/20 rounded-2xl p-8 border-l-4 border-l-rose-500/40">
                     <h3 className="text-[10px] uppercase tracking-[0.2em] font-bold text-rose-400 mb-6 flex items-center gap-2">
-                      <AlertTriangle size={16} />
+                      <AegisIcon size={16} />
                       Contraindications
                     </h3>
                     <ul className="space-y-3">
@@ -405,7 +412,7 @@ export default function BioenergeneticsSubWizard({
 
                   <div>
                     <h3 className="text-[10px] uppercase tracking-[0.2em] font-bold text-emerald-500 mb-6 flex items-center gap-2">
-                      <Shield size={16} /> Safety Checklist
+                      <AegisIcon size={16} /> Safety Checklist
                     </h3>
                     <div className="space-y-4 bg-stone-950/40 p-8 rounded-3xl border border-stone-800">
                       {[
@@ -462,7 +469,7 @@ export default function BioenergeneticsSubWizard({
                             Process Step {currentPracticeStep + 1} of {practice.steps.length}
                           </span>
                           <div className="flex items-center gap-3 text-amber-500 font-mono font-bold bg-amber-500/10 border border-amber-500/20 px-4 py-1.5 rounded-xl text-sm">
-                            <Clock size={16} />
+                            <AOSClockIcon size={16} />
                             {formatTime(elapsedSeconds)}
                           </div>
                         </div>
@@ -491,7 +498,7 @@ export default function BioenergeneticsSubWizard({
                                 
                                 <div className="bg-stone-950/40 border border-stone-800 rounded-2xl p-6 mb-8 border-l-4 border-l-amber-500/30">
                                   <h5 className="text-[10px] uppercase tracking-[0.2em] font-bold text-stone-500 mb-4 flex items-center gap-2">
-                                    <Activity size={16} className="text-amber-500" /> Body Cues
+                                    <PulseMatrixIcon size={16} className="text-amber-500" /> Body Cues
                                   </h5>
                                   <ul className="space-y-3">
                                     {practice.steps[currentPracticeStep].cues.map((cue, idx) => (
@@ -542,7 +549,7 @@ export default function BioenergeneticsSubWizard({
                           disabled={currentPracticeStep === 0}
                           className="px-6 py-3 rounded-xl text-[10px] uppercase tracking-widest font-bold transition-all disabled:opacity-20 text-stone-500 hover:bg-stone-800 hover:text-stone-100 flex items-center gap-2"
                         >
-                          <ChevronLeft size={16} /> Back
+                          <AOSArrowIcon size={16} className="rotate-180" /> Back
                         </button>
                         
                         {currentPracticeStep < practice.steps.length - 1 ? (
@@ -550,14 +557,14 @@ export default function BioenergeneticsSubWizard({
                             onClick={handleNextStep}
                             className="bg-stone-100 hover:bg-white text-stone-950 font-bold py-3.5 px-10 rounded-2xl transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5 flex items-center gap-2 uppercase tracking-widest text-[10px]"
                           >
-                            Next Step <ChevronRight size={16} />
+                            Next Step <AOSArrowIcon size={16} />
                           </button>
                         ) : (
                           <button
                             onClick={handleCompletePractice}
                             className="bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold py-3.5 px-10 rounded-2xl transition-all shadow-xl shadow-amber-900/20 hover:shadow-amber-900/40 hover:-translate-y-0.5 flex items-center gap-2 uppercase tracking-widest text-[10px]"
                           >
-                            Complete Practice <Check size={16} />
+                            Complete Practice <AOSConfirmIcon size={16} />
                           </button>
                         )}
                       </div>
@@ -571,7 +578,7 @@ export default function BioenergeneticsSubWizard({
                 <div className="max-w-2xl mx-auto space-y-10 animate-fade-in py-6">
                   <div className="text-center space-y-4">
                     <div className="w-24 h-24 bg-amber-500/10 border border-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_30px_rgba(245,158,11,0.1)]">
-                      <Check size={40} className="text-amber-500" />
+                      <AOSConfirmIcon size={40} className="text-amber-500" />
                     </div>
                     <h3 className={`${typography.h2} text-stone-100 font-serif italic`}>Session Integrated</h3>
                     <p className="text-stone-500 text-[10px] uppercase tracking-[0.2em] font-bold">
@@ -662,7 +669,7 @@ export default function BioenergeneticsSubWizard({
                       onClick={handleSaveSession}
                       className="flex-1 bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold py-4 px-10 rounded-2xl transition-all duration-300 shadow-xl shadow-amber-900/20 flex items-center justify-center gap-3 uppercase tracking-widest text-[10px]"
                     >
-                      <Save size={18} /> Save Session
+                      <AOSConfirmIcon size={18} /> Save Session
                     </button>
                   </div>
                 </div>
@@ -682,7 +689,7 @@ export default function BioenergeneticsSubWizard({
               <div className="sm:hidden flex items-center justify-between p-5 border-b border-stone-800 bg-stone-900/90 backdrop-blur-md">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">
-                    <MessageCircle size={18} className="text-amber-500" />
+                    <EchoSphereIcon size={18} className="text-amber-500" />
                   </div>
                   <h3 className="font-serif italic text-stone-100">AI Body Guide</h3>
                 </div>
@@ -690,7 +697,7 @@ export default function BioenergeneticsSubWizard({
                   onClick={() => setIsMobileChatOpen(false)}
                   className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-100 rounded-full bg-stone-800"
                 >
-                  <X size={20} />
+                  <AOSRejectIcon size={20} />
                 </button>
               </div>
             )}
@@ -700,7 +707,7 @@ export default function BioenergeneticsSubWizard({
               {isChatOpen ? (
                 <>
                   <div className="p-2.5 bg-amber-500/10 rounded-xl border border-amber-500/20 flex-shrink-0">
-                    <MessageCircle size={20} className="text-amber-500" />
+                    <EchoSphereIcon size={20} className="text-amber-500" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="font-serif italic text-stone-100 text-lg leading-tight">AI Body Guide</h4>
@@ -711,7 +718,7 @@ export default function BioenergeneticsSubWizard({
                     className="flex-shrink-0 p-2 text-stone-500 hover:text-stone-200 hover:bg-stone-800 rounded-lg transition-all"
                     title="Collapse chat"
                   >
-                    <ChevronRight size={16} />
+                    <AOSArrowIcon size={16} />
                   </button>
                 </>
               ) : (
@@ -721,13 +728,13 @@ export default function BioenergeneticsSubWizard({
                     className="p-2 text-amber-500/70 hover:text-amber-400 hover:bg-stone-800 rounded-lg transition-all"
                     title="Expand AI Guide"
                   >
-                    <MessageCircle size={18} />
+                    <EchoSphereIcon size={18} />
                   </button>
                   <button
                     onClick={() => setIsChatOpen(true)}
                     className="p-1 text-stone-600 hover:text-stone-300 rounded transition-all"
                   >
-                    <ChevronLeft size={14} />
+                    <AOSArrowIcon size={14} className="rotate-180" />
                   </button>
                 </>
               )}
@@ -804,9 +811,9 @@ export default function BioenergeneticsSubWizard({
                       className="absolute right-2 top-2 bottom-2 aspect-square bg-stone-800 hover:bg-amber-600 hover:text-stone-950 disabled:bg-stone-900 disabled:text-stone-800 text-stone-400 rounded-xl transition-all flex items-center justify-center shadow-lg"
                     >
                       {isChatLoading ? (
-                        <Loader size={18} className="animate-spin" />
+                        <AscensionFlameIcon size={18} className="animate-spin" />
                       ) : (
-                        <Send size={18} />
+                        <AOSArrowIcon size={18} />
                       )}
                     </button>
                   </div>

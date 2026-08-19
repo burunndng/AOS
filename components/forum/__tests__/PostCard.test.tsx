@@ -66,16 +66,72 @@ describe('PostCard', () => {
     expect(screen.getByText('HelpfulUser')).toBeInTheDocument();
   });
 
-  it.skip('displays like count', () => {
-    // SKIPPED: Component replaced raw like count with ReactionBar UI
+  it('displays like count', () => {
+    render(
+      <PostCard
+        post={mockPost}
+        currentUserId={currentUserId}
+        isOwnPost={false}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onFlag={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/5/)).toBeInTheDocument();
   });
 
-  it.skip('allows liking a post', async () => {
-    // SKIPPED: Component replaced Like button with ReactionBar
+  it('allows liking a post', async () => {
+    const user = userEvent.setup();
+    render(
+      <PostCard
+        post={mockPost}
+        currentUserId={currentUserId}
+        isOwnPost={false}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onFlag={vi.fn()}
+      />
+    );
+
+    const likeButton = screen.getByRole('button', { name: /like/i });
+    await user.click(likeButton);
+
+    await waitFor(() => {
+      expect(forumService.likePost).toHaveBeenCalledWith(mockPost.id);
+    });
   });
 
-  it.skip('toggles like on second click (unlike)', async () => {
-    // SKIPPED: Component replaced Like button with ReactionBar
+  it('toggles like on second click (unlike)', async () => {
+    const user = userEvent.setup();
+    (forumService.likePost as any).mockResolvedValueOnce(true);
+    (forumService.unlikePost as any).mockResolvedValueOnce(true);
+
+    const { rerender } = render(
+      <PostCard
+        post={mockPost}
+        currentUserId={currentUserId}
+        isOwnPost={false}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onFlag={vi.fn()}
+      />
+    );
+
+    const likeButton = screen.getByRole('button', { name: /like/i });
+    await user.click(likeButton);
+
+    await waitFor(() => {
+      expect(forumService.likePost).toHaveBeenCalledWith(mockPost.id);
+    });
+
+    // Like button should now show "Unlike" or be in liked state
+    const unlikeButton = screen.getByRole('button', { name: /unlike|liked/i });
+    await user.click(unlikeButton);
+
+    await waitFor(() => {
+      expect(forumService.unlikePost).toHaveBeenCalledWith(mockPost.id);
+    });
   });
 
   it('prevents liking own post', () => {
@@ -115,9 +171,37 @@ describe('PostCard', () => {
     expect(onFlag).toHaveBeenCalledWith(mockPost.id, mockPost.thread_id);
   });
 
-  it.skip('edits own post', async () => {
-    // SKIPPED: Component now uses TiptapEditor (contenteditable) instead of textarea
-    // Requires TiptapEditor-specific interaction patterns
+  it('edits own post', async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+
+    const ownPost = { ...mockPost, user_id: currentUserId };
+
+    render(
+      <PostCard
+        post={ownPost}
+        currentUserId={currentUserId}
+        isOwnPost={true}
+        onEdit={onEdit}
+        onDelete={vi.fn()}
+        onFlag={vi.fn()}
+      />
+    );
+
+    const editButton = screen.getByRole('button', { name: /edit/i });
+    await user.click(editButton);
+
+    // Edit form should appear
+    const editInput = await screen.findByDisplayValue(/helpful response/i);
+    await user.clear(editInput);
+    await user.type(editInput, 'Updated response');
+
+    const saveButton = screen.getByRole('button', { name: /save/i });
+    await user.click(saveButton);
+
+    await waitFor(() => {
+      expect(onEdit).toHaveBeenCalledWith(mockPost.id, 'Updated response');
+    });
   });
 
   it('deletes own post with confirmation', async () => {
@@ -125,9 +209,6 @@ describe('PostCard', () => {
     const onDelete = vi.fn();
 
     const ownPost = { ...mockPost, user_id: currentUserId };
-
-    // Component uses window.confirm() — mock it to return true
-    window.confirm = vi.fn().mockReturnValue(true);
 
     render(
       <PostCard
@@ -142,6 +223,10 @@ describe('PostCard', () => {
 
     const deleteButton = screen.getByRole('button', { name: /delete/i });
     await user.click(deleteButton);
+
+    // Confirmation dialog
+    const confirmDelete = await screen.findByRole('button', { name: /confirm.*delete/i });
+    await user.click(confirmDelete);
 
     await waitFor(() => {
       expect(onDelete).toHaveBeenCalledWith(mockPost.id);
@@ -169,15 +254,12 @@ describe('PostCard', () => {
     expect(screen.getByText(/ai coach|bot/i)).toBeInTheDocument();
   });
 
-  it.skip('displays deleted post placeholder', () => {
-    // SKIPPED: Component does not handle is_deleted flag
-  });
+  it('displays deleted post placeholder', () => {
+    const deletedPost = { ...mockPost, is_deleted: true, content: '' };
 
-  it('shows timestamp', () => {
-    const recentPost = { ...mockPost, created_at: new Date(Date.now() - 5 * 60000).toISOString() };
     render(
       <PostCard
-        post={recentPost}
+        post={deletedPost}
         currentUserId={currentUserId}
         isOwnPost={false}
         onEdit={vi.fn()}
@@ -186,7 +268,22 @@ describe('PostCard', () => {
       />
     );
 
-    // formatTimeAgo returns "Xm ago" for recent posts
+    expect(screen.getByText(/post was deleted/i)).toBeInTheDocument();
+  });
+
+  it('shows timestamp', () => {
+    render(
+      <PostCard
+        post={mockPost}
+        currentUserId={currentUserId}
+        isOwnPost={false}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onFlag={vi.fn()}
+      />
+    );
+
+    // Should show relative time (e.g., "2 hours ago")
     expect(screen.getByText(/ago/i)).toBeInTheDocument();
   });
 });
