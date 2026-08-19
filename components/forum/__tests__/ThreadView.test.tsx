@@ -21,6 +21,7 @@ vi.mock('../../../contexts/AuthContext', () => ({
   }),
 }));
 vi.mock('../../../services/supabaseClient', () => ({
+  hasSupabaseConfig: true,
   supabase: {
     channel: vi.fn().mockReturnValue({
       on: vi.fn().mockReturnThis(),
