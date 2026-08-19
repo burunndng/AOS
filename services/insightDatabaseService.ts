@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient';
+import { supabase, hasSupabaseConfig } from './supabaseClient';
 import { IntegratedInsight } from '../types';
 import { Database } from './database.types';
 
@@ -10,6 +10,7 @@ export const insightDatabaseService = {
    * Fetch all integrated insights for the current user
    */
   async getInsights(userId: string): Promise<IntegratedInsight[]> {
+    if (!hasSupabaseConfig) return [];
     try {
       const { data, error } = await supabase
         .from('integrated_insights')
@@ -54,6 +55,7 @@ export const insightDatabaseService = {
    * Save a single integrated insight to Supabase
    */
   async saveInsight(userId: string, insight: IntegratedInsight): Promise<boolean> {
+    if (!hasSupabaseConfig) return true;
     try {
       const dbRow: Database['public']['Tables']['integrated_insights']['Insert'] = {
         id: insight.id,
@@ -98,6 +100,7 @@ export const insightDatabaseService = {
    * Bulk save multiple insights (useful for initial migration)
    */
   async saveInsights(userId: string, insights: IntegratedInsight[]): Promise<boolean> {
+    if (!hasSupabaseConfig) return true;
     try {
       const dbRows: Database['public']['Tables']['integrated_insights']['Insert'][] = insights.map(insight => ({
         id: insight.id,
@@ -142,6 +145,7 @@ export const insightDatabaseService = {
    * Delete an insight from Supabase
    */
   async deleteInsight(insightId: string): Promise<boolean> {
+    if (!hasSupabaseConfig) return true;
     try {
       const { error } = await supabase
         .from('integrated_insights')
