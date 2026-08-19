@@ -1,0 +1,310 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`IFSWizard > matches intro screen snapshot 1`] = `
+<div
+  class="fixed inset-0 z-50 bg-stone-950 text-stone-100 overflow-y-auto"
+  style="height: 100dvh;"
+>
+  <button
+    aria-label="Close"
+    class="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/60 hover:bg-purple-800 text-purple-400 hover:text-purple-300 transition-colors min-h-[44px] min-w-[44px]"
+  >
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-x"
+      fill="none"
+      height="20"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      width="20"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M18 6 6 18"
+      />
+      <path
+        d="m6 6 12 12"
+      />
+    </svg>
+  </button>
+  <div
+    class="max-w-xl mx-auto px-4 sm:px-6 py-10 sm:py-16"
+  >
+    <div
+      class="space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700"
+    >
+      <div
+        class="text-center"
+      >
+        <div
+          class="relative mb-5 flex justify-center"
+        >
+          <div
+            class="absolute inset-0 bg-purple-500/20 blur-3xl rounded-full animate-pulse"
+          />
+          <svg
+            class="relative text-purple-400 drop-shadow-[0_0_20px_rgba(168,85,247,0.4)]"
+            fill="none"
+            height="72"
+            stroke="currentColor"
+            stroke-linecap="butt"
+            stroke-linejoin="miter"
+            viewBox="0 0 100 100"
+            width="72"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <filter
+                height="140%"
+                id="_r_e_"
+                width="140%"
+                x="-20%"
+                y="-20%"
+              >
+                <fegaussianblur
+                  result="blur"
+                  stdDeviation="1.5"
+                />
+                <femerge>
+                  <femergenode
+                    in="blur"
+                  />
+                  <femergenode
+                    in="SourceGraphic"
+                  />
+                </femerge>
+              </filter>
+            </defs>
+            <g
+              filter="url(#_r_e_)"
+            >
+              <polygon
+                points="50,8 92,78 8,78"
+                stroke-width="1"
+              />
+              <polygon
+                points="50,92 8,22 92,22"
+                stroke-width="1"
+              />
+              <ellipse
+                cx="50"
+                cy="50"
+                opacity="0.6"
+                rx="42"
+                ry="11"
+                stroke-width="0.6"
+              />
+              <line
+                opacity="0.4"
+                stroke-width="0.5"
+                x1="50"
+                x2="50"
+                y1="8"
+                y2="92"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                fill="currentColor"
+                r="2.5"
+                stroke="none"
+              />
+            </g>
+          </svg>
+        </div>
+        <h2
+          class="font-serif text-3xl sm:text-4xl text-stone-100 mb-2 drop-shadow-[0_0_12px_rgba(168,85,247,0.3)]"
+        >
+          Internal Family Systems
+        </h2>
+        <p
+          class="text-sm sm:text-base text-stone-400 max-w-md mx-auto leading-relaxed"
+        >
+          A sacred dialogue with the voices within
+        </p>
+        <p
+          class="text-[11px] sm:text-xs text-stone-600 mt-2"
+        >
+          ~15–30 minutes · best without interruption
+        </p>
+      </div>
+      <div
+        class="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-purple-900/30 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl shadow-purple-950/10"
+      >
+        <div>
+          <h3
+            class="text-sm sm:text-base font-serif font-semibold text-purple-300 mb-2 flex items-center gap-2"
+          >
+            <span
+              class="text-purple-500"
+            >
+              ✦
+            </span>
+             What to Expect
+          </h3>
+          <p
+            class="text-stone-300 text-xs sm:text-sm leading-relaxed"
+          >
+            Through guided dialogue, you'll explore one part of yourself across 6 phases. Aura will help you understand what this part is protecting you from, what it fears, and how to integrate it with compassion.
+          </p>
+        </div>
+        <div>
+          <h3
+            class="text-sm sm:text-base font-serif font-semibold text-purple-300 mb-3 flex items-center gap-2"
+          >
+            <span
+              class="text-purple-500"
+            >
+              ✦
+            </span>
+             The Journey
+          </h3>
+          <div
+            class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"
+          >
+            <div
+              class="bg-stone-950/60 border border-stone-800/50 rounded-xl p-3 text-center hover:border-purple-700/40 transition-all duration-300"
+              style="animation-delay: 0ms;"
+            >
+              <span
+                class="text-purple-400 font-bold text-xs"
+              >
+                1
+              </span>
+              <p
+                class="text-xs text-stone-300 mt-0.5 font-medium"
+              >
+                Identify
+              </p>
+            </div>
+            <div
+              class="bg-stone-950/60 border border-stone-800/50 rounded-xl p-3 text-center hover:border-purple-700/40 transition-all duration-300"
+              style="animation-delay: 80ms;"
+            >
+              <span
+                class="text-purple-400 font-bold text-xs"
+              >
+                2
+              </span>
+              <p
+                class="text-xs text-stone-300 mt-0.5 font-medium"
+              >
+                Explore
+              </p>
+            </div>
+            <div
+              class="bg-stone-950/60 border border-stone-800/50 rounded-xl p-3 text-center hover:border-purple-700/40 transition-all duration-300"
+              style="animation-delay: 160ms;"
+            >
+              <span
+                class="text-purple-400 font-bold text-xs"
+              >
+                3
+              </span>
+              <p
+                class="text-xs text-stone-300 mt-0.5 font-medium"
+              >
+                Deepen
+              </p>
+            </div>
+            <div
+              class="bg-stone-950/60 border border-stone-800/50 rounded-xl p-3 text-center hover:border-purple-700/40 transition-all duration-300"
+              style="animation-delay: 240ms;"
+            >
+              <span
+                class="text-purple-400 font-bold text-xs"
+              >
+                4
+              </span>
+              <p
+                class="text-xs text-stone-300 mt-0.5 font-medium"
+              >
+                Unburden
+              </p>
+            </div>
+            <div
+              class="bg-stone-950/60 border border-stone-800/50 rounded-xl p-3 text-center hover:border-purple-700/40 transition-all duration-300"
+              style="animation-delay: 320ms;"
+            >
+              <span
+                class="text-purple-400 font-bold text-xs"
+              >
+                5
+              </span>
+              <p
+                class="text-xs text-stone-300 mt-0.5 font-medium"
+              >
+                Integrate
+              </p>
+            </div>
+            <div
+              class="bg-stone-950/60 border border-stone-800/50 rounded-xl p-3 text-center hover:border-purple-700/40 transition-all duration-300"
+              style="animation-delay: 400ms;"
+            >
+              <span
+                class="text-purple-400 font-bold text-xs"
+              >
+                6
+              </span>
+              <p
+                class="text-xs text-stone-300 mt-0.5 font-medium"
+              >
+                Closing
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        class="relative bg-rose-950/40 border border-rose-800/50 rounded-lg p-3 mb-4 overflow-hidden"
+        style="opacity: 0; transform: translateY(8px);"
+      >
+        <div
+          class="absolute inset-0 rounded-lg pointer-events-none"
+          style="box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0);"
+        />
+        <p
+          class="text-xs text-rose-300 leading-relaxed relative z-10"
+        >
+          <strong>
+            Disclaimer:
+          </strong>
+           This tool is for self-exploration and personal development, not therapy or medical treatment. If you are in crisis, contact the
+           
+          <strong>
+            988 Suicide & Crisis Lifeline
+          </strong>
+           (call or text 988) or your local emergency services immediately.
+        </p>
+      </div>
+      <div
+        class="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-2xl p-5 sm:p-6 shadow-xl"
+      >
+        <label
+          class="block text-sm font-serif font-semibold text-stone-300 mb-3"
+        >
+          What's alive in you right now?
+          <span
+            class="text-stone-600 font-normal text-xs ml-2"
+          >
+            (optional — skip to begin)
+          </span>
+        </label>
+        <textarea
+          class="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl p-3.5 text-stone-100 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500/40 resize-none text-sm transition-all"
+          placeholder="A feeling, a tension, a part that keeps showing up..."
+          rows="3"
+        />
+      </div>
+      <button
+        class="w-full py-3.5 bg-gradient-to-r from-purple-700 via-purple-600 to-purple-700 hover:from-purple-600 hover:via-purple-500 hover:to-purple-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-purple-900/40 hover:shadow-xl hover:shadow-purple-800/50 min-h-[44px] text-sm sm:text-base transform hover:scale-[1.02] active:scale-[0.98]"
+      >
+        Begin Session
+      </button>
+    </div>
+  </div>
+</div>
+`;

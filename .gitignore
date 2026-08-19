@@ -1,0 +1,68 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+dev-dist
+*.local
+.worktrees
+
+# Environment variables (never commit - use Vercel secrets for production)
+.env
+.env.local
+.env.*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.backup
+.claude/plugins/cache/temp_git_1767696634352_tota4j
+
+# oh-my-claudecode session/state files
+.omc/
+# Scratch / temp files (never commit these)
+test-latency*
+test_save*
+.env.temp
+.git-push-log
+*.jsonl
+datalab-output*
+
+# Internal docs / AI work artifacts (local only, not for GitHub)
+docs/archive/
+
+# OS / system files
+Thumbs.db
+*.DS_Store
+Desktop.ini
+
+# Build artifacts & caches
+.cache/
+*.tsbuildinfo
+coverage/
+.nyc_output/
+
+# Editor state
+*.swp
+*.swo
+.history/
+*.orig
+
+# Large media files
+*.flac
+Qobuz Downloads/
+.dual-graph/

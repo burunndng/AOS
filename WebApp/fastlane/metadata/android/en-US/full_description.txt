@@ -1,0 +1,29 @@
+Aura OS is an AI-guided Integral Life Practice (ILP) platform for serious inner work across four domains: Body, Mind, Spirit, and Shadow.
+
+The app provides access to 36+ guided practice wizards, AI-assisted reflection tools, and structured development frameworks rooted in Ken Wilber's Integral Theory and contemporary contemplative traditions.
+
+WHAT'S INSIDE
+
+• Shadow Work — guided inquiry tools for encountering and integrating disowned aspects of self
+• Mind — cognitive and awareness practices for clarity and discernment
+• Body — somatic and vitality practices grounded in physical intelligence
+• Spirit — contemplative and transcendent practices across traditions
+
+NATIVE FEATURES
+
+• Pull-to-refresh for instant content updates
+• Offline page when no connection is available
+• Native Android share integration
+• Seamless back-button navigation through practice sessions
+• Dark, distraction-free interface matching the system aesthetic
+
+PRIVACY
+
+This app loads content from auraos.space. It sends no analytics, installs no trackers, and contains no advertising. Your practice data is stored in your account on the Aura OS platform.
+
+PERMISSIONS
+
+• Internet — required to load the practice platform
+• Network State — used to detect offline conditions and show the retry page
+
+This app is free software, licensed under GPL-3.0-or-later. Source code is available at the link below.

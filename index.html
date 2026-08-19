@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-black dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description"
+    content="AI-guided Integral Life Practice: Body, Mind, Spirit, Shadow development through guided wizards, assessments, and coaching." />
+  <meta property="og:title" content="Aura OS — Integral Life Practice">
+  <meta property="og:description" content="36+ AI-guided practice tools for Body, Mind, Spirit & Shadow development">
+  <meta property="og:image" content="https://auraos.space/og-image.png">
+  <meta property="og:url" content="https://auraos.space">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0c0a09" />
+
+  <!-- PWA Support for iOS -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aura OS" />
+  <!-- We'll keep the pwa icons as is for now until requested to swap -->
+  <link rel="icon" type="image/png" href="/pwa-64x64.png" />
+  <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+
+  <!-- Permissions Policy for security and browser compatibility -->
+  <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=(), payment=()" />
+
+  <!-- Resource Hints for Performance -->
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+  <!-- PWA Styles for Mobile -->
+  <style>
+    /* Mobile-optimized layout without fixed positioning (prevents freeze) */
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    #root {
+      height: 100%;
+      overflow: hidden;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+
+    html {
+      /* Prevent browser auto-zoom on mobile */
+      -webkit-text-size-adjust: 100%;
+      -moz-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
+
+    /* Ensure modals/forms don't hide behind keyboard */
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      min-height: 44px;
+      font-size: 16px;
+      padding: 12px;
+    }
+
+    /* Safe area for iOS notches */
+    @supports (padding: max(0px)) {
+      .safe-area-inset-bottom {
+        padding-bottom: max(1rem, env(safe-area-inset-bottom));
+      }
+
+      .safe-area-inset-top {
+        padding-top: max(1rem, env(safe-area-inset-top));
+      }
+    }
+
+    /* Minimal loading spinner */
+    .initial-loader {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+  </style>
+
+  <title>Aura OS — Integral Life Practice</title>
+  <!-- Self-hosted typography (Cormorant Garamond, IBM Plex Sans, JetBrains Mono) -->
+  <link rel="stylesheet" href="/fonts/fonts.css">
+</head>
+
+<body class="h-full font-sans bg-cosmic bg-noise" style="background-attachment: fixed;">
+  <div id="root" class="h-full">
+    <div class="initial-loader"></div>
+  </div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+
+</html>
