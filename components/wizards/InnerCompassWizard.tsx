@@ -330,7 +330,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         completedAt: new Date().toISOString(),
       };
 
-      await wizardSessionService.saveSession({
+      const saved = await wizardSessionService.saveSession({
         user_id: userId,
         session_id: draft.sessionId,
         type: 'inner_compass',
@@ -338,11 +338,17 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         created_at: new Date().toISOString(),
       });
 
+      if (!saved) {
+        throw new Error('Session could not be saved to local storage');
+      }
+
       setDraft(makeFreshDraft());
       localStorage.removeItem(DRAFT_KEY);
       onClose();
     } catch (err) {
       console.error('[InnerCompass] Save failed:', err);
+      // Draft is intentionally retained so no work is lost.
+      return;
     }
   }, [draft, userId, onClose, setDraft]);
 
