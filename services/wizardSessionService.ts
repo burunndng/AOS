@@ -1,6 +1,11 @@
 import { supabase, hasSupabaseConfig } from './supabaseClient';
 import { PostgrestError } from '@supabase/supabase-js';
 import { Database } from './database.types';
+import {
+  readSessionsForUser,
+  upsertSession,
+  deleteLocalSession,
+} from './wizardSessionLocalStore';
 
 export interface WizardSessionDTO {
   user_id: string;
@@ -13,14 +18,24 @@ export interface WizardSessionDTO {
 }
 
 /**
- * Service for managing Wizard Sessions in Supabase PostgreSQL
+ * Service for managing Wizard Sessions.
+ *
+ * LOCAL-FIRST: every write is persisted to the local IndexedDB store first
+ * (durable even when Supabase is unconfigured or offline). Cloud sync on top
+ * is best-effort — when unconfigured or the sync fails, data is not lost.
  */
 export const wizardSessionService = {
   /**
-   * Save a single wizard session to Supabase
+   * Save a single wizard session. Always durable locally; syncs to Supabase
+   * when configured.
    */
   async saveSession(session: WizardSessionDTO): Promise<boolean> {
-    if (!hasSupabaseConfig) return true;
+    // 1. Durable local write (source of truth)
+    const localSaved = await upsertSession(session);
+
+    // No Supabase configured → local storage is authoritative.
+    if (!hasSupabaseConfig) return localSaved;
+
     try {
       // Sanitize content: JSON round-trip strips `undefined` values which Supabase rejects with 400
       const sanitizedContent = JSON.parse(JSON.stringify(session.content ?? {}));
@@ -53,18 +68,38 @@ export const wizardSessionService = {
 
       if (error) throw error;
 
+      // Cloud write succeeded — believe the local store too.
       return true;
     } catch (err) {
-      console.error('[wizardSessionService] Failed to save session:', err);
-      throw err;
+      // Cloud failure must not lose data — the session is already saved locally.
+      // But if the local write ALSO failed, report the failure so callers retain
+      // drafts/navigation instead of silently dropping the session.
+      console.warn('[wizardSessionService] Cloud sync failed; session kept locally:', err);
+      return localSaved;
     }
   },
 
   /**
-   * Fetch all sessions of a specific type for a user
+   * Fetch all sessions of a specific type for a user.
+   * Reads local store; merges with Supabase when configured. Local-only
+   * sessions are always included (they are the offline source of truth).
    */
   async getSessionsByType(userId: string, type: string): Promise<any[]> {
-    if (!hasSupabaseConfig) return [];
+    const localSessions = await readSessionsForUser(userId);
+
+    const mapRecord = (row: WizardSessionDTO): any => ({
+      ...row.content,
+      id: row.session_id, // Ensure ID consistency
+      date: row.created_at,
+      // We preserve other fields from content, but row metadata (created_at) is authoritative
+    });
+
+    const localMapped = localSessions
+      .filter(s => s.type === type)
+      .map(mapRecord);
+
+    if (!hasSupabaseConfig) return localMapped;
+
     try {
       const { data, error } = await (supabase
         .from('wizard_sessions') as any)
@@ -75,67 +110,91 @@ export const wizardSessionService = {
 
       if (error) {
         console.error('[wizardSessionService] Error fetching sessions:', error);
-        return [];
+        return localMapped;
       }
 
-      // Map back to application format (extract content and merge metadata)
-      return (data || []).map((row: any) => ({
-        ...row.content,
-        id: row.session_id, // Ensure ID consistency
-        date: row.created_at,
-        // We preserve other fields from content, but row metadata (created_at) is authoritative
-      }));
+      const cloudMapped = (data || []).map(mapRecord);
+
+      // Merge: cloud rows win by id when present, local-only sessions preserved.
+      const merged = new Map<string, any>();
+      for (const s of localMapped) merged.set(s.id, s);
+      for (const s of cloudMapped) merged.set(s.id, s);
+      return [...merged.values()]
+        .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
     } catch (err) {
       console.error('[wizardSessionService] Unexpected error fetching sessions:', err);
-      return [];
+      return localMapped;
     }
   },
 
   /**
-   * Delete a session
+   * Get aggregate stats. Local-first when unconfigured.
    */
   async getUserStats(userId: string): Promise<{ sessionCount: number; insightCount: number }> {
-    if (!hasSupabaseConfig) return { sessionCount: 0, insightCount: 0 };
+    const localSessions = await readSessionsForUser(userId);
+    const localStats = {
+      sessionCount: localSessions.length,
+      insightCount: localSessions.reduce((sum, s) => sum + (s.insights?.length || 0), 0),
+    };
+
+    if (!hasSupabaseConfig) return localStats;
+
     try {
       const [{ count: sessions }, { count: insights }] = await Promise.all([
         supabase.from('wizard_sessions').select('*', { count: 'exact', head: true }).eq('user_id', userId),
         supabase.from('integrated_insights').select('*', { count: 'exact', head: true }).eq('user_id', userId),
       ]);
-      return { sessionCount: sessions ?? 0, insightCount: insights ?? 0 };
+      // Report the larger of local/cloud so we never undercount offline work.
+      return {
+        sessionCount: Math.max(localStats.sessionCount, sessions ?? 0),
+        insightCount: Math.max(localStats.insightCount, insights ?? 0),
+      };
     } catch {
-      return { sessionCount: 0, insightCount: 0 };
+      return localStats;
     }
   },
 
   async getTopPractices(userId: string, limit = 5): Promise<{ wizardType: string; count: number }[]> {
-    if (!hasSupabaseConfig) return [];
+    const localSessions = await readSessionsForUser(userId);
+    const localCounts: Record<string, number> = {};
+    for (const s of localSessions) {
+      if (s.type) localCounts[s.type] = (localCounts[s.type] || 0) + 1;
+    }
+
+    const combineCounts = (cloudRows: { type?: string }[]): { wizardType: string; count: number }[] => {
+      const counts = { ...localCounts };
+      for (const row of cloudRows) {
+        if (row.type) counts[row.type] = (counts[row.type] || 0) + 1;
+      }
+      return Object.entries(counts)
+        .map(([wizardType, count]) => ({ wizardType, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, limit);
+    };
+
+    if (!hasSupabaseConfig) {
+      return Object.entries(localCounts)
+        .map(([wizardType, count]) => ({ wizardType, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, limit);
+    }
+
     try {
       const { data, error } = await supabase
         .from('wizard_sessions')
         .select('type')
         .eq('user_id', userId);
 
-      if (error || !data) return [];
-
-      // Count by type
-      const counts: Record<string, number> = {};
-      for (const row of data) {
-        if ((row as any).type) {
-          counts[(row as any).type] = (counts[(row as any).type] || 0) + 1;
-        }
-      }
-
-      return Object.entries(counts)
-        .map(([wizardType, count]) => ({ wizardType, count }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, limit);
+      if (error || !data) return combineCounts([]);
+      return combineCounts(data as { type?: string }[]);
     } catch {
-      return [];
+      return combineCounts([]);
     }
   },
 
-  async deleteSession(sessionId: string): Promise<boolean> {
-    if (!hasSupabaseConfig) return true;
+  async deleteSession(userId: string, sessionId: string): Promise<boolean> {
+    const localDeleted = await deleteLocalSession(userId, sessionId);
+    if (!hasSupabaseConfig) return localDeleted;
     try {
       const { error } = await supabase
         .from('wizard_sessions')
@@ -144,13 +203,13 @@ export const wizardSessionService = {
 
       if (error) {
         console.error('[wizardSessionService] Error deleting session:', error);
-        return false;
+        return localDeleted;
       }
 
-      return true;
+      return localDeleted;
     } catch (err) {
       console.error('[wizardSessionService] Unexpected error deleting session:', err);
-      return false;
+      return localDeleted;
     }
   }
 };

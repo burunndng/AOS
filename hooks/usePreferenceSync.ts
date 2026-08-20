@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { preferenceDatabaseService } from '../services/preferenceDatabaseService';
+import { hasSupabaseConfig } from '../services/supabaseClient';
 import { AllPractice } from '../types';
 
 /**
@@ -18,6 +19,11 @@ export function usePreferenceSync(
   useEffect(() => {
     const loadFromSupabase = async () => {
       if (!userId) return;
+      if (!hasSupabaseConfig) {
+        isInitialLoad.current = false;
+        lastSyncedStack.current = JSON.stringify(practiceStack);
+        return;
+      }
       
       console.log('[PreferenceSync] Checking cloud for stack...');
       const cloudPrefs = await preferenceDatabaseService.getPreferences(userId);
@@ -42,6 +48,7 @@ export function usePreferenceSync(
   // 2. Background Sync: Push to Supabase when local stack changes
   useEffect(() => {
     if (isInitialLoad.current) return;
+    if (!hasSupabaseConfig) return;
 
     const currentStackJson = JSON.stringify(practiceStack);
     
