@@ -3,6 +3,7 @@ import { StorageManager } from '../.claude/lib/storageManager';
 import { STORAGE_KEYS } from '../.claude/lib/storageSchemas';
 import { IntegratedInsight } from '../types';
 import { insightDatabaseService } from '../services/insightDatabaseService';
+import { hasSupabaseConfig } from '../services/supabaseClient';
 import { useUserContext } from './UserContext';
 
 interface InsightsContextValue {
@@ -37,8 +38,8 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
       const localInsights = StorageManager.get(STORAGE_KEYS.INTEGRATED_INSIGHTS) || [];
       setIntegratedInsightsState(localInsights);
 
-      // 2. If we have a userId, sync with Supabase
-      if (userId) {
+      // 2. If we have a userId, sync with Supabase (only when configured)
+      if (userId && hasSupabaseConfig) {
         const dbInsights = await insightDatabaseService.getInsights(userId);
 
         if (dbInsights.length > 0) {
