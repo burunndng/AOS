@@ -1,24 +1,19 @@
 # Current Task
-Validated and locked wizard persistence fixes (shared session save, Inner Compass draft retention, AXIS anonymous storage) with 5 test files / 8 regression tests — all passing. Production build clean. Documented full risk assessment and next-sprint decision points.
+Surfaced AXIS IndexedDB write failures to the UI (ticket from last session): `useAXISSessions` now exposes `saveError` + `clearSaveError`, AXISWizard renders a dismissible amber warning banner (EngramArchiveIcon) on all steps, and the mount-time stale-recovery write routes through the same error path. 5 new tests (4 hook + 1 anon synthesis mirror) — all passing. Build clean. Forum/admin test failures confirmed pre-existing via clean-tree stash run.
 
 ## Key Decisions
-- `wizardSessionService.saveSession()` already throws on Supabase write errors — confirmed and locked with regression tests
-- `writeLatestSynthesis()` in `AXISStorage.ts` updated to rethrow IndexedDB failures, preventing false completion on anonymous AXIS sessions — verified end-to-end
-- `AXISSynthesis.handleComplete()` correctly catches rejection from both auth and anon paths, keeps session open with `saveStatus: 'failed'`
-- Pre-existing risks (silenced `writeSessions` in `useAXISSessions`, TS errors in `InnerCompassWizard.tsx`, Jest DOM type resolution) are non-blockers and pre-date this work
+- `persistSessions` clears `saveError` on success — safe because every write persists the full session array, so a later success supersedes a failed snapshot
+- Stale-recovery write (`writeSessions(recovered)`) reuses `persistSessions` instead of a silent `.catch(() => {})`
+- Banner uses the wizard family's amber warning language (matches AXISSynthesis save-failure + AXISRPLBanner), sacred geometry icon, no new Lucide imports
 
 ## Next Steps
-- Ticket `useAXISSessions.persistSessions` to surface IndexedDB write failures to the UI instead of silent logging
 - Unify anonymous vs. authenticated synthesis storage paths through `saveSessionToSupabase` with IndexedDB fallback
 - Fix `toBeInTheDocument` Jest DOM type resolution for clean `tsc` output
-- Consider adding a mirror test for the anonymous `AXISSynthesis` completion path via `writeLatestSynthesis` rejection
-- Flag `useAXISSessions` error handling for next-sprint planning
+- Pre-existing red suites (forum, admin, PolyvagalWizard, smoke tests) need triage — 49 failures, none AXIS-related
 
 ## Relevant Files
-- `services/wizardSessionService.ts` — saveSession throws on failure
-- `services/AXISStorage.ts` — writeLatestSynthesis now rethrows
-- `services/AXISService.ts` — saveSessionToSupabase / loadPreviousSynthesis
-- `components/wizards/AXIS/views/AXISSynthesis.tsx` — handleComplete catches errors, no onComplete on failure
-- `components/wizards/AXIS/hooks/useAXISSessions.ts` — silent writeSessions error handling (risk)
-- `hooks/wizards/useWizardHandlers.ts` — 4 session writes awaited correctly
-- `docs/wizard-audit-2026-08-12.md` — full audit report with risk matrix
+- `components/wizards/AXIS/hooks/useAXISSessions.ts` — saveError state, SESSION_SAVE_ERROR export
+- `components/wizards/AXIS/hooks/useAXISSessions.test.tsx` — new: error surfacing, recovery, dismiss, stale-write
+- `components/wizards/AXIS/AXISWizard.tsx` — storage warning banner
+- `components/wizards/AXIS/views/AXISSynthesis.test.tsx` — new anon-path failure mirror test
+- `components/wizards/AXIS/AXISWizard.test.tsx` — mock updated with new hook fields

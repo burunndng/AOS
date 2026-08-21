@@ -60,6 +60,8 @@ vi.mock('./hooks/useAXISAnchor', () => ({
 vi.mock('./hooks/useAXISSessions', () => ({
   useAXISSessions: () => ({
     sessions: [],
+    saveError: null,
+    clearSaveError: vi.fn(),
     createSession: vi.fn(() => session),
     updateSessionStatus: mocks.updateSessionStatus,
     updateRefinedIntention: vi.fn(),

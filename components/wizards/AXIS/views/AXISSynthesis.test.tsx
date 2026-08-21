@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AXISSynthesis from './AXISSynthesis';
 import { generateSynthesisBrief, saveSessionToSupabase } from '../../../../services/AXISService';
+import { writeLatestSynthesis, writeMemoryItem } from '../../../../services/AXISStorage';
 
 vi.mock('../../../../services/AXISService', () => ({
   UUID_RE: /^[0-9a-f-]{36}$/i,
@@ -105,5 +106,32 @@ describe('AXISSynthesis', () => {
     expect(await screen.findByText(/Couldn't save/)).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Complete Session' })).toBeInTheDocument();
+  });
+
+  it('keeps the synthesis open when the anonymous final write fails', async () => {
+    const onComplete = vi.fn();
+    // First call: generation-time persist (succeeds). Second call: final write (fails).
+    vi.mocked(writeLatestSynthesis)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('IndexedDB quota exceeded'));
+
+    render(
+      <AXISSynthesis
+        session={session as never}
+        anchor={anchor as never}
+        conversationHistory={[]}
+        userId="local-user"
+        onComplete={onComplete}
+      />,
+    );
+
+    await screen.findByText('Session Brief');
+    fireEvent.click(screen.getByRole('button', { name: 'Complete Session' }));
+
+    expect(await screen.findByText(/Couldn't save/)).toBeInTheDocument();
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Complete Session' })).toBeInTheDocument();
+    // Anonymous path must never touch Supabase
+    expect(saveSessionToSupabase).not.toHaveBeenCalled();
   });
 });

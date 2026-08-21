@@ -13,9 +13,29 @@ const generateId = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).substring(2, 11);
 
+/** Shown to the user when an IndexedDB write fails — their data only lives in memory until a write succeeds. */
+export const SESSION_SAVE_ERROR =
+  'Session storage is failing — changes are not being saved. Keep this tab open and export anything important.';
+
 export function useAXISSessions() {
   const [sessions, setSessions] = useState<AXISSession[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Persist to IndexedDB (no strip limit — IndexedDB handles large data).
+  // Writes always persist the full session array, so a later success supersedes
+  // any earlier failed snapshot — failures surface via `saveError` until then.
+  const persistSessions = useCallback((updatedSessions: AXISSession[]) => {
+    writeSessions(updatedSessions)
+      .then(() => setSaveError(null))
+      .catch(e => {
+        console.error('[AXIS] Failed to save sessions:', e);
+        setSaveError(SESSION_SAVE_ERROR);
+      });
+  }, []);
+
+  // Let the UI dismiss the warning; it re-appears on the next failed write
+  const clearSaveError = useCallback(() => setSaveError(null), []);
 
   // Load from IndexedDB on mount; auto-close stale active sessions (orphaned from prior browser sessions)
   useEffect(() => {
@@ -29,20 +49,15 @@ export function useAXISSessions() {
         return s;
       });
       const hadStale = recovered.some((s, i) => s !== data[i]);
-      if (hadStale) writeSessions(recovered).catch(() => {});
+      // Recovery write routes through persistSessions so its failure also surfaces to the UI
+      if (hadStale) persistSessions(recovered);
       setSessions(recovered);
       setLoading(false);
     }).catch(e => {
       console.error('[AXIS] Failed to load sessions:', e);
       setLoading(false);
     });
-  }, []);
-
-  // Persist to IndexedDB (no strip limit — IndexedDB handles large data)
-  const persistSessions = useCallback((updatedSessions: AXISSession[]) => {
-    writeSessions(updatedSessions).catch(e =>
-      console.error('[AXIS] Failed to save sessions:', e)
-    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Create new session
@@ -126,6 +141,8 @@ export function useAXISSessions() {
   return {
     sessions: sessions || [], // Guarantee an array
     loading,
+    saveError,
+    clearSaveError,
     openSessions: (sessions || []).filter(s => s.status !== 'closed'),
     createSession,
     updateSessionStatus,

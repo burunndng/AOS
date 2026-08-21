@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Crosshair, Compass, MessageSquare, BookOpen, CheckCircle, Layers, Eye } from 'lucide-react';
-import { LabyrinthPathIcon } from '../../visualizations/SacredGeometryIcons';
+import { LabyrinthPathIcon, EngramArchiveIcon } from '../../visualizations/SacredGeometryIcons';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief, AXISContextData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
@@ -72,6 +72,8 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
   const {
     sessions = [],
+    saveError,
+    clearSaveError,
     createSession,
     updateSessionStatus,
     updateRefinedIntention,
@@ -372,6 +374,25 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         {/* View Container */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
           <div className="max-w-2xl mx-auto px-5 py-8">
+            {/* Storage failure warning — IndexedDB writes failing; changes only live in memory */}
+            {saveError && (
+              <div className="mb-6 border rounded-xl p-4 bg-amber-950/30 border-amber-500/20">
+                <div className="flex gap-3">
+                  <EngramArchiveIcon size={18} className="flex-shrink-0 mt-0.5 text-amber-300" />
+                  <p className="flex-1 text-sm font-semibold text-amber-300">
+                    {saveError}
+                  </p>
+                  <button
+                    onClick={clearSaveError}
+                    aria-label="Dismiss storage warning"
+                    className="flex-shrink-0 text-amber-300 opacity-60 hover:opacity-100 transition-all"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Real-time Practice Lever (RPL) Banner */}
             {currentStep === 'dashboard' && rplTrigger && dismissedRPL !== rplTrigger && (
               <div className="mb-6">
