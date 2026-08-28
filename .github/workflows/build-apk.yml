@@ -20,6 +20,11 @@ on:
         description: 'Version name (e.g. 1.0.0). Leave empty to use the tag.'
         required: false
 
+# Required for softprops/action-gh-release to create the Release and upload assets.
+# Without this, repos with default read-only workflow tokens get a 403 on publish.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
