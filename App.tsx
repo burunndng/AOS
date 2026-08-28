@@ -55,6 +55,7 @@ import {
 } from './contexts';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SubscriptionProvider } from './contexts/SubscriptionContext';
+import { useCapacitorBootstrap, useCapacitorBackButton } from './hooks/useCapacitor';
 
 function AuraApp() {
   // Check if we're handling an auth callback
@@ -67,6 +68,7 @@ function AuraApp() {
   }
 
   useVirtualKeyboard();
+  useCapacitorBootstrap();
 
   // 1. Practice Management (only what App-level JSX needs directly)
   const practiceStore = usePracticeContext();
@@ -82,6 +84,13 @@ function AuraApp() {
     navigationStack, linkedInsightId,
     navigateBack, handleTabChange
   } = nav;
+
+  // Android hardware back button (Capacitor)
+  useCapacitorBackButton(() => {
+    if (activeWizard) { setActiveWizard(null); return true; }
+    if (navigationStack.length > 0) { navigateBack(); return true; }
+    return false;
+  });
 
   // Command Palette
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
