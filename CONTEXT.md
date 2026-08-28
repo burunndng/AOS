@@ -1,19 +1,12 @@
 # Current Task
-Surfaced AXIS IndexedDB write failures to the UI (ticket from last session): `useAXISSessions` now exposes `saveError` + `clearSaveError`, AXISWizard renders a dismissible amber warning banner (EngramArchiveIcon) on all steps, and the mount-time stale-recovery write routes through the same error path. 5 new tests (4 hook + 1 anon synthesis mirror) — all passing. Build clean. Forum/admin test failures confirmed pre-existing via clean-tree stash run.
+OpenAPK publishing ready: `package.json 1.0.0`, `docs/ANDROID_APK.md` rewritten for https://www.openapk.net/submitapp/ (App Title: Aura OS, Repo: https://github.com/burunndng/AOS), WebApp CI (`build-apk.yml` → GitHub Release `*.apk`) confirmed as OpenAPK source. Build 23s clean.
 
 ## Key Decisions
-- `persistSessions` clears `saveError` on success — safe because every write persists the full session array, so a later success supersedes a failed snapshot
-- Stale-recovery write (`writeSessions(recovered)`) reuses `persistSessions` instead of a silent `.catch(() => {})`
-- Banner uses the wizard family's amber warning language (matches AXISSynthesis save-failure + AXISRPLBanner), sacred geometry icon, no new Lucide imports
+- WebApp/ is canonical for OpenAPK/F-Droid — Capacitor/TWA kept as local-only alternatives, not CI
+- `strings.xml` app_name Aura OS matches OpenAPK App Title; version from `v*` tag → VERSION_NAME/CODE
+- Debug fallback signing okay for first OpenAPK release; real SHA256 + assetlinks.json for signed stable
 
 ## Next Steps
-- Unify anonymous vs. authenticated synthesis storage paths through `saveSessionToSupabase` with IndexedDB fallback
-- Fix `toBeInTheDocument` Jest DOM type resolution for clean `tsc` output
-- Pre-existing red suites (forum, admin, PolyvagalWizard, smoke tests) need triage — 49 failures, none AXIS-related
-
-## Relevant Files
-- `components/wizards/AXIS/hooks/useAXISSessions.ts` — saveError state, SESSION_SAVE_ERROR export
-- `components/wizards/AXIS/hooks/useAXISSessions.test.tsx` — new: error surfacing, recovery, dismiss, stale-write
-- `components/wizards/AXIS/AXISWizard.tsx` — storage warning banner
-- `components/wizards/AXIS/views/AXISSynthesis.test.tsx` — new anon-path failure mirror test
-- `components/wizards/AXIS/AXISWizard.test.tsx` — mock updated with new hook fields
+- Tag `v1.0.0` → push → verify `auraos-1.0.0.apk` under https://github.com/burunndng/AOS/releases → submit at https://www.openapk.net/submitapp/
+- If keeping long-term signing: generate keystore, add KEYSTORE_BASE64 secrets, update assetlinks.json SHA256
+- Commit docs + version bump (`package.json`, `docs/ANDROID_APK.md`, `CONTEXT.md`, `.dual-graph/context-store.json`)
