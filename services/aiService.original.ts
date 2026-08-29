@@ -57,16 +57,17 @@ async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000):
 }
 
 /**
- * Helper function to call OpenRouter Grok 4.1 as PRIMARY model
- * Used for most text generation tasks where Grok is preferred
+ * Call OpenRouter free model for text generation
+ * Routes to available free models via openrouter/free endpoint
+ * Used for most text generation tasks
  */
 async function callOpenRouterGrokPrimary(prompt: string, maxTokens: number = 2000): Promise<string> {
   return callOpenRouterProxy('openrouter/free', prompt, maxTokens);
 }
 
 /**
- * Helper function to call OpenRouter Qwen as FALLBACK model
- * Used when Grok 4.1 fails
+ * Call OpenRouter free model for fallback requests
+ * Routes to available free models via openrouter/free endpoint
  */
 async function callOpenRouterQwenFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
   return callOpenRouterProxy('openrouter/free', prompt, maxTokens);

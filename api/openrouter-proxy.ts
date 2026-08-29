@@ -255,9 +255,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           if (done) break;
           res.write(decoder.decode(value, { stream: true }));
         }
+      } catch (streamErr) {
+        // Handle stream errors locally — headers already sent, can't return JSON error
+        console.error('[openrouter-proxy] Stream error:', streamErr);
       } finally {
         reader.releaseLock();
-        res.end();
+        if (!res.writableEnded) res.end();
       }
       return;
     }

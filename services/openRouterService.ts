@@ -272,8 +272,9 @@ export async function callDeepseekReport(dataText: string): Promise<string> {
     }
   ];
 
+  // Intelligence Hub reports require quality output — use DeepSeek v4 Pro
   const response = await generateOpenRouterResponse(messages, undefined, {
-    model: 'openrouter/free',
+    model: 'deepseek/deepseek-v4-pro',
     maxTokens: 2000,
     temperature: 0.7
   });
