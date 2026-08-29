@@ -83,6 +83,9 @@ docs/Claude Code Insights.pdf
 /.github/workflows/nextjs.yml
 /.git.worktree-broken
 
+# Supabase CLI local state
+supabase/.temp/
+
 # OS / system files
 Thumbs.db
 *.DS_Store
