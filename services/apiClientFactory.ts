@@ -21,16 +21,16 @@ let groqClient: OpenAI | null = null;
  */
 export function getOpenRouterClient(): OpenAI {
   if (!openRouterClient) {
-    const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY;
+    const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key in .env.local as VITE_OPENROUTER_API_KEY.');
+      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
     }
     openRouterClient = new OpenAI({
       apiKey,
       baseURL: 'https://openrouter.ai/api/v1',
       dangerouslyAllowBrowser: true,
       defaultHeaders: {
-        "HTTP-Referer": import.meta.env.VITE_SITE_URL || process.env.SITE_URL || "https://auraos.app",
+        "HTTP-Referer": process.env.SITE_URL || "https://auraos.app",
         "X-Title": "Aura OS - Integral Life Practice"
       }
     });
@@ -43,9 +43,9 @@ export function getOpenRouterClient(): OpenAI {
  */
 export function getGeminiClient(): GoogleGenAI {
   if (!geminiClient) {
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY || process.env.API_KEY || process.env.GEMINI_API_KEY;
+    const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      throw new Error('GEMINI_API_KEY is not set. Please configure your API key in .env.local as VITE_GEMINI_API_KEY.');
+      throw new Error('GEMINI_API_KEY or API_KEY is not set. Please configure your Gemini API key.');
     }
     geminiClient = new GoogleGenAI({ apiKey });
   }

@@ -140,12 +140,8 @@ export default defineConfig(({ mode }) => {
                 return 'wizards-shadow';
               }
 
-              if (id.includes('/components/SchemaDetectiveWizard')) {
-                return 'wizards-schema';
-              }
-
               if (id.includes('/components/SomaticGeneratorWizard') || id.includes('/components/MeditationWizard') || id.includes('/components/RoleAlignmentWizard') ||
-                   id.includes('/components/KeganAssessmentWizard') || id.includes('/components/RelationalPatternChatbot') || id.includes('/components/JhanaTracker')) {
+                  id.includes('/components/KeganAssessmentWizard') || id.includes('/components/RelationalPatternChatbot') || id.includes('/components/JhanaTracker')) {
                 return 'wizards-practice';
               }
 

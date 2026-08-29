@@ -1,6 +1,6 @@
 /**
- * Backend API Server
- * Express.js server for API endpoints
+ * RAG Backend API Server
+ * Express.js server for RAG endpoints
  * Run with: npx ts-node api/server.ts
  * Or: node build/api/server.js (after compilation)
  */
@@ -8,11 +8,11 @@
 import express, { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import { initializeDatabase, getDatabase } from '../lib/db.js';
+import { initializeDatabase, getDatabase } from './lib/db.js';
 
 // Import endpoint handlers
-// Note: RAG endpoints (recommendations, insights) use local in-memory vector storage
-// for semantic search. No external vector database dependencies.
+// Note: RAG endpoints (recommendations, insights) have been disabled as they depend on
+// Upstash Vector which is no longer being used. The coach API works independently.
 
 import {
   getSuggestedCustomizations,
