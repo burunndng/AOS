@@ -90,13 +90,14 @@ export default function AXISSynthesis({
       closedAt: new Date().toISOString(),
     };
 
-    setSaveStatus('saving');
-    try {
-      if (UUID_RE.test(userId)) {
-        await saveSessionToSupabase(completedSession, userId);
-      } else {
-        await writeLatestSynthesis(finalBrief);
-      }
+      setSaveStatus('saving');
+      try {
+        if (UUID_RE.test(userId)) {
+          const result = await saveSessionToSupabase(completedSession, userId);
+          if (result.ok === false) throw new Error(result.message);
+        } else {
+          await writeLatestSynthesis(finalBrief);
+        }
       setSaveStatus('saved');
       onComplete(finalBrief);
     } catch (err) {
@@ -132,7 +133,7 @@ export default function AXISSynthesis({
           // Synthesis is saved to Supabase via saveSessionToSupabase (includes synthesisBrief field)
           const saved = await saveSessionToSupabase(updatedSession, userId);
           if (cancelled) return;
-          setSaveStatus(saved ? 'saved' : 'failed');
+          setSaveStatus(saved.ok ? 'saved' : 'failed');
         } else {
           // Anon user — persist to IndexedDB so loadPreviousSynthesis can find it
           await writeLatestSynthesis(generated);

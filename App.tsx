@@ -16,6 +16,7 @@ import { StorageManager } from './.claude/lib/storageManager';
 import AuthCallback from './components/AuthCallback.tsx';
 import GateScreen from './components/GateScreen.tsx';
 import AppOnboarding from './components/shared/AppOnboarding.tsx';
+import GoogleTranslateLoader from './components/shared/GoogleTranslateLoader';
 import { useToast } from './components/shared/ToastContext.tsx';
 
 // Lazy-loaded Core Enhancements
@@ -417,17 +418,21 @@ export default function App() {
 
   if (!gateCleared) {
     return (
-      <GateScreen
-        onAccessGranted={() => {
-          sessionStorage.setItem('aura-gate', '1');
-          setGateCleared(true);
-        }}
-      />
+      <>
+        <GoogleTranslateLoader />
+        <GateScreen
+          onAccessGranted={() => {
+            sessionStorage.setItem('aura-gate', '1');
+            setGateCleared(true);
+          }}
+        />
+      </>
     );
   }
 
   return (
     <ToastProvider>
+      <GoogleTranslateLoader />
       <ErrorBoundary>
         <StorageQuotaWarning />
         <AuthProvider>

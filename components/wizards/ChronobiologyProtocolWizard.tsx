@@ -623,19 +623,23 @@ Return ONLY valid JSON (no markdown):
       setSessionHistory(newHistory);
       writeHistory(newHistory);
 
-      // Supabase sync (fire-and-forget) — chronobiology was localStorage-only
-      if (userId) {
-        wizardSessionService.saveSession({
-          session_id: draft.sessionId,
-          user_id: userId,
-          type: 'Chronobiology Protocol',
-          content: historyEntry,
-        }).catch((err) => {
-          console.error('[ChronobiologyWizard] Supabase sync failed:', err);
-        });
+      const saveResult = await wizardSessionService.saveSession({
+        session_id: draft.sessionId,
+        user_id: userId || 'anonymous',
+        type: 'Chronobiology Protocol',
+        content: historyEntry,
+      });
+      if (saveResult.ok === false) {
+        setError(saveResult.message);
+        return;
       }
 
-      updateDraft({ step: TOTAL_STEPS - 1, completionDate: new Date().toISOString() });
+      updateDraft({
+        step: TOTAL_STEPS - 1,
+        completionDate: new Date().toISOString(),
+        chronobiologySummary: result.chronobiologySummary,
+        architectureType: result.architectureType,
+      });
     } catch (err) {
       console.error('[ChronobiologyWizard] Completion failed:', err);
       setError('Failed to generate summary. Your session data has been saved.');

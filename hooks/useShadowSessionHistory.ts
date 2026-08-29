@@ -1,31 +1,14 @@
 import { useState, useEffect } from 'react';
 import { wizardSessionService } from '../services/wizardSessionService';
+import { getWizardSessionTypes, WIZARD_REGISTRY } from '../data/wizardRegistry';
 
 export interface WizardSessionSummary {
   lastPracticed: string | null;  // ISO date string
   sessionCount: number;
 }
 
-/** All wizard IDs that belong to the Shadow module */
-const SHADOW_WIZARD_IDS = [
-  'shadow-journaling',
-  '321',
-  'ifs',
-  'memory-recon',
-  'golden-shadow',
-  'schema-detective',
-  'schema-reflection',
-  'attachment-assessment',
-  'attachment-practice',
-  'relational',
-  'relational-blueprint',
-  'cultural-shadow',
-  'mourning-field',
-  'axis',
-  'psychedelic',
-  'dbt-coach',
-  'therapy-style',
-] as const;
+/** Shadow definitions are derived from the same registry used by routing. */
+const SHADOW_WIZARD_DEFINITIONS = WIZARD_REGISTRY.filter((definition) => definition.module === 'shadow');
 
 const LS_KEY = 'aura-shadow-session-history';
 
@@ -46,12 +29,19 @@ export function useShadowSessionHistory(userId?: string): Map<string, WizardSess
         // Authenticated: fetch from Supabase
         try {
           const results = await Promise.all(
-            SHADOW_WIZARD_IDS.map(async (wizardId) => {
-              const sessions = await wizardSessionService.getSessionsByType(userId, wizardId);
+            SHADOW_WIZARD_DEFINITIONS.map(async (definition) => {
+              const sessionsByType = await Promise.all(
+                getWizardSessionTypes(definition.id).map((type) =>
+                  wizardSessionService.getSessionsByType(userId, type)
+                )
+              );
+              const sessions = new Map(sessionsByType.flat().map((session) => [session.id, session]));
               return {
-                wizardId,
-                sessionCount: sessions.length,
-                lastPracticed: sessions.length > 0 ? sessions[0].date || null : null,
+                wizardId: definition.id,
+                sessionCount: sessions.size,
+                lastPracticed: sessions.size > 0
+                  ? [...sessions.values()].sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())[0]?.date || null
+                  : null,
               };
             })
           );
@@ -87,18 +77,21 @@ export function useShadowSessionHistory(userId?: string): Map<string, WizardSess
 
 function loadFromLocalStorage(result: Map<string, WizardSessionSummary>): void {
   try {
-    for (const wizardId of SHADOW_WIZARD_IDS) {
-      const key = `aura-${wizardId}-history`;
-      const raw = localStorage.getItem(key);
-      if (raw) {
-        const sessions = JSON.parse(raw);
-        if (Array.isArray(sessions) && sessions.length > 0) {
-          // Newest first (most localStorage arrays are ordered newest-first)
-          const newest = sessions[0]?.date || sessions[0]?.created_at || null;
-          result.set(wizardId, {
-            lastPracticed: newest,
-            sessionCount: sessions.length,
-          });
+    for (const definition of SHADOW_WIZARD_DEFINITIONS) {
+      const historyKeys = [definition.id, ...definition.aliases].map((id) => `aura-${id}-history`);
+      for (const key of historyKeys) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const sessions = JSON.parse(raw);
+          if (Array.isArray(sessions) && sessions.length > 0) {
+            // Newest first (most localStorage arrays are ordered newest-first)
+            const newest = sessions[0]?.date || sessions[0]?.created_at || null;
+            result.set(definition.id, {
+              lastPracticed: newest,
+              sessionCount: sessions.length,
+            });
+            break;
+          }
         }
       }
     }

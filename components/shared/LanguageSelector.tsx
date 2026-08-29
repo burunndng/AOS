@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import AstralCompassIcon from '../visualizations/SacredGeometryIcons/AstralCompassIcon';
+import { waitForGoogleCombo, GOOGLE_TRANSLATE_READY_EVENT } from './GoogleTranslateLoader';
 
 const LANGUAGES = [
   { code: '', label: 'English' },
@@ -14,30 +15,51 @@ const LANGUAGES = [
 ];
 
 const LS_KEY = 'aura-language';
+// Guards against reload loops when the translate widget can't load
+// (blocked, offline, unsupported webview).
+const RELOAD_FLAG = 'gt-reload-attempt';
 
 function getCurrentLang(): string {
-  // Check googtrans cookie
+  // Check googtrans cookie; normalize /en/en back to '' (English)
   const match = document.cookie.match(/googtrans=\/en\/([^;]+)/);
-  return match ? match[1] : '';
+  if (!match) return '';
+  try {
+    const code = decodeURIComponent(match[1]);
+    return code === 'en' ? '' : code;
+  } catch {
+    return '';
+  }
 }
 
-function applyLanguage(code: string) {
+/**
+ * Applies a language. Sets the googtrans cookie first (so the choice
+ * survives reloads), then waits for the Google Translate combo to exist
+ * and drives it. If the widget never materializes, falls back to a single
+ * reload — the cookie alone is enough for element.js to translate on load.
+ */
+async function applyLanguage(code: string): Promise<void> {
+  // Cookie first — works even if the widget is unavailable
   if (code === '') {
-    // Reset: remove cookie and reload
+    // Reset to English: clear any active translation cookie, then pin to /en/en
     document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-    document.cookie = `googtrans=/en/en; path=/`;
-    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement | null;
-    if (select) {
-      select.value = 'en';
-      select.dispatchEvent(new Event('change'));
-    }
+    document.cookie = 'googtrans=/en/en; path=/';
+  } else {
+    document.cookie = `googtrans=/en/${code}; path=/`;
+  }
+
+  const combo = await waitForGoogleCombo();
+  if (combo) {
+    combo.value = code === '' ? 'en' : code;
+    combo.dispatchEvent(new Event('change'));
     return;
   }
-  document.cookie = `googtrans=/en/${code}; path=/`;
-  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement | null;
-  if (select) {
-    select.value = code;
-    select.dispatchEvent(new Event('change'));
+
+  // Widget unavailable — one reload attempt max, then give up gracefully.
+  if (!sessionStorage.getItem(RELOAD_FLAG)) {
+    sessionStorage.setItem(RELOAD_FLAG, '1');
+    window.location.reload();
+  } else {
+    console.warn('[Translate] widget unavailable; language will apply once it loads.');
   }
 }
 
@@ -46,12 +68,26 @@ export default function LanguageSelector() {
   const [current, setCurrent] = useState<string>(() => localStorage.getItem(LS_KEY) ?? '');
   const ref = useRef<HTMLDivElement>(null);
 
-  // On mount, restore saved preference
+  // On mount: clear the one-shot reload flag, and restore the saved
+  // preference if the cookie drifted out of sync.
   useEffect(() => {
+    sessionStorage.removeItem(RELOAD_FLAG);
+
     const saved = localStorage.getItem(LS_KEY) ?? '';
     if (saved && saved !== getCurrentLang()) {
-      applyLanguage(saved);
+      void applyLanguage(saved);
     }
+
+    // If the widget arrives after mount (slow network), re-sync in case
+    // the restore above raced the script load.
+    const onReady = () => {
+      const lang = localStorage.getItem(LS_KEY) ?? '';
+      if (lang && lang !== getCurrentLang()) {
+        void applyLanguage(lang);
+      }
+    };
+    window.addEventListener(GOOGLE_TRANSLATE_READY_EVENT, onReady);
+    return () => window.removeEventListener(GOOGLE_TRANSLATE_READY_EVENT, onReady);
   }, []);
 
   // Close on outside click
@@ -66,7 +102,7 @@ export default function LanguageSelector() {
   function select(code: string) {
     setCurrent(code);
     localStorage.setItem(LS_KEY, code);
-    applyLanguage(code);
+    void applyLanguage(code);
     setOpen(false);
   }
 

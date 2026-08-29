@@ -30,10 +30,7 @@ dev-dist
 *.sln
 *.sw?
 *.backup
-.claude/plugins/cache/temp_git_1767696634352_tota4j
 
-# oh-my-claudecode session/state files
-.omc/
 # Scratch / temp files (never commit these)
 test-latency*
 test_save*
@@ -42,8 +39,49 @@ test_save*
 *.jsonl
 datalab-output*
 
-# Internal docs / AI work artifacts (local only, not for GitHub)
+# AI tool internals (local only, never share)
+.claude/*
+!.claude/lib/
+.agents/
+.beads/
+.superpowers/
+.qwen/
+memory/
+.github/agents/
+docs/superpowers/
 docs/archive/
+frontend-design/
+Drafts/
+
+# Security / private artifacts (local only)
+/SECURITY_AUDIT.md
+/GEMINI_API_SETUP.md
+data/aura-export*.json
+.claude/lib/aura-export*
+
+# Session transcripts & personal exports
+/2026-*-this-session*.txt
+/ts_errors*.txt
+/audit_results.json
+/tasks.json
+/STRUCTURE.json
+/metadata.json
+/skills-lock.json
+/LEARNINGS*
+/test-supabase-integration.ts
+/1773198238099-*.png
+/AuraOS-Introduction.pptx
+/aos.pdf
+docs/Claude Code Insights.pdf
+.claude/plugins/cache/temp_git_*
+.omc/
+
+# Root-level one-off scripts (local only)
+/update_lens.py
+/update_banner.cjs
+/chuncker.js
+/.github/workflows/nextjs.yml
+/.git.worktree-broken
 
 # OS / system files
 Thumbs.db
@@ -66,3 +104,5 @@ coverage/
 *.flac
 Qobuz Downloads/
 .dual-graph/
+*.jks
+auraos-release.jks.b64

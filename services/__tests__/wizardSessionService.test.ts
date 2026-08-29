@@ -30,40 +30,58 @@ describe('wizardSessionService.saveSession', () => {
     vi.mocked(upsertSession).mockResolvedValue(true);
   });
 
-  it('returns true after a successful local write and cloud upsert', async () => {
+  it('reports a durable local and cloud write', async () => {
     const upsert = vi.fn().mockResolvedValue({ error: null });
     vi.mocked(supabase.from).mockReturnValue({ upsert } as never);
 
-    await expect(wizardSessionService.saveSession(session)).resolves.toBe(true);
+    await expect(wizardSessionService.saveSession(session)).resolves.toMatchObject({
+      ok: true,
+      sessionId: 'session-1',
+      persistedTo: 'both',
+    });
     expect(upsert).toHaveBeenCalledOnce();
     expect(upsertSession).toHaveBeenCalledWith(session);
   });
 
-  it('returns true (local copy kept) when Supabase reports a write error', async () => {
+  it('reports a local copy and a cloud-sync warning when Supabase fails', async () => {
     const error = { code: '42501', message: 'permission denied' };
     const upsert = vi.fn().mockResolvedValue({ error });
     vi.mocked(supabase.from).mockReturnValue({ upsert } as never);
 
-    await expect(wizardSessionService.saveSession(session)).resolves.toBe(true);
+    await expect(wizardSessionService.saveSession(session)).resolves.toMatchObject({
+      ok: true,
+      sessionId: 'session-1',
+      persistedTo: 'local',
+      warning: expect.stringContaining('cloud'),
+    });
     expect(upsertSession).toHaveBeenCalledWith(session);
   });
 
-  it('returns true when the cloud upsert succeeds even if the local write failed', async () => {
+  it('reports a cloud write when the local write failed', async () => {
     vi.mocked(upsertSession).mockResolvedValue(false);
     const upsert = vi.fn().mockResolvedValue({ error: null });
     vi.mocked(supabase.from).mockReturnValue({ upsert } as never);
 
-    await expect(wizardSessionService.saveSession(session)).resolves.toBe(true);
+    await expect(wizardSessionService.saveSession(session)).resolves.toMatchObject({
+      ok: true,
+      sessionId: 'session-1',
+      persistedTo: 'supabase',
+      warning: expect.stringContaining('local'),
+    });
     expect(upsert).toHaveBeenCalledOnce();
   });
 
-  it('returns false only when both local and cloud writes fail', async () => {
+  it('reports a failure only when both local and cloud writes fail', async () => {
     vi.mocked(upsertSession).mockResolvedValue(false);
     const error = { code: '42501', message: 'permission denied' };
     const upsert = vi.fn().mockResolvedValue({ error });
     vi.mocked(supabase.from).mockReturnValue({ upsert } as never);
 
-    await expect(wizardSessionService.saveSession(session)).resolves.toBe(false);
+    await expect(wizardSessionService.saveSession(session)).resolves.toMatchObject({
+      ok: false,
+      reason: 'storage',
+      retryable: true,
+    });
   });
 });
 

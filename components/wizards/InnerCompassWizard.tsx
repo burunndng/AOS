@@ -77,7 +77,7 @@ interface InnerCompassWizardProps {
 // Component
 // ---------------------------------------------------------------------------
 export default function InnerCompassWizard({ onClose, userId }: InnerCompassWizardProps) {
-  const [draft, setDraft] = useWizardDraft<InnerCompassDraft>(DRAFT_KEY, makeFreshDraft);
+  const [draft, setDraft] = useWizardDraft<InnerCompassDraft>(DRAFT_KEY, makeFreshDraft());
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -338,8 +338,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         created_at: new Date().toISOString(),
       });
 
-      if (!saved) {
-        throw new Error('Session could not be saved to local storage');
+      if (saved.ok === false) {
+        throw new Error(saved.message);
       }
 
       setDraft(makeFreshDraft());

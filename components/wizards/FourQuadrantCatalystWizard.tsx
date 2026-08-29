@@ -82,6 +82,7 @@ export default function FourQuadrantCatalystWizard({ isOpen, onClose, userId }: 
   const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
   const [isRefining, setIsRefining] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Helper arrays for chips
   const somaticCueOptions = ["tight chest", "jaw clench", "heat in face", "shoulders rise", "shallow breath", "stomach knot", "speed up", "go numb", "freeze", "buzzing"];
@@ -162,6 +163,7 @@ export default function FourQuadrantCatalystWizard({ isOpen, onClose, userId }: 
 
   const handleComplete = async () => {
     setIsGenerating(true);
+    setSaveError(null);
     try {
       const sessionData: FourQuadrantCatalystSession = {
         id: uuidv4(),
@@ -222,14 +224,16 @@ Reflection: ${draft.finalReflection}
       sessionData.linkedInsightId = insight.id;
       setIntegratedInsights(prev => [...prev, insight]);
 
-      if (userId) {
-        await wizardSessionService.saveSession({
-          user_id: userId,
-          session_id: sessionData.id,
-          type: '4-Quadrant Catalyst',
-          content: sessionData,
-          created_at: sessionData.date
-        });
+      const saveResult = await wizardSessionService.saveSession({
+        user_id: userId || 'anonymous',
+        session_id: sessionData.id,
+        type: '4-Quadrant Catalyst',
+        content: sessionData,
+        created_at: sessionData.date
+      });
+      if (saveResult.ok === false) {
+        setSaveError(saveResult.message);
+        return;
       }
 
       clearDraft();
@@ -692,6 +696,7 @@ Reflection: ${draft.finalReflection}
       onBack={currentStepIndex > 0 && !isCompleteStep ? handleBack : undefined}
       nextButtonDisabled={(!canAdvance() || isGenerating) && !isCompleteStep}
       nextButtonText={isCompleteStep ? 'Finish' : isGenerating ? 'Generating...' : currentStepIndex === STAGE_ORDER.length - 1 ? 'Save to Insights' : 'Continue'}
+      errorMessage={saveError}
     >
       <div className="max-w-2xl mx-auto py-4">
         {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} />}

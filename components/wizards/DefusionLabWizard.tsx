@@ -179,6 +179,7 @@ export default function DefusionLabWizard({ onClose, onSave, userId }: DefusionL
 
     // UI state
     const [loading, setLoading] = useState(false);
+    const [saveError, setSaveError] = useState<string | null>(null);
     const [showOrientation, setShowOrientation] = useState(false);
     const [crisisLevel, setCrisisLevel] = useState<CrisisLevel | null>(null);
 
@@ -350,6 +351,7 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                 setStep('SUMMARY');
                 break;
             case 'SUMMARY': {
+                setSaveError(null);
                 const toSave: DefusionSession = {
                     id: session?.id || uuidv4(),
                     date: session?.date || new Date().toISOString(),
@@ -364,15 +366,20 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                     crisisLevel: crisisLevel || undefined,
                 };
                 
-                if (userId) {
-                    try {
-                        await wizardSessionService.saveSession({
-                            user_id: userId,
-                            session_id: toSave.id,
-                            type: 'Defusion Lab',
-                            content: toSave,
-                            created_at: toSave.date
-                        });
+                try {
+                    const saveResult = await wizardSessionService.saveSession({
+                        user_id: userId || 'anonymous',
+                        session_id: toSave.id,
+                        type: 'Defusion Lab',
+                        content: toSave,
+                        created_at: toSave.date
+                    });
+                    if (saveResult.ok === false) {
+                        setSaveError(saveResult.message);
+                        break;
+                    }
+
+                    if (userId) {
                         const insight = await generateInsightFromSession({
                             wizardType: 'Defusion Lab',
                             sessionId: toSave.id,
@@ -393,9 +400,11 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                         if (insight) {
                             setIntegratedInsights(prev => [insight, ...prev]);
                         }
-                    } catch (err) {
-                        console.error('[DefusionLab] save/insight error:', err);
                     }
+                } catch (err) {
+                    console.error('[DefusionLab] save/insight error:', err);
+                    setSaveError('This session could not be saved. Your draft is still here; please try again.');
+                    break;
                 }
                 
                 onSave?.(toSave);
@@ -976,6 +985,11 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
 
                 {/* Main content */}
                 <main className="flex-1 overflow-y-auto px-4 sm:px-8 lg:px-12 py-8 lg:py-12 mt-6 lg:mt-0">
+                    {saveError && (
+                        <p role="alert" className="mb-4 rounded-lg border border-amber-700/60 bg-amber-950/40 px-3 py-2 text-sm text-amber-300">
+                            {saveError}
+                        </p>
+                    )}
                     {step === 'ORIENTATION' && renderOrientation()}
                     {step === 'CATCH' && renderCatch()}
                     {step === 'EXPERIMENTS' && renderExperimentHub()}
