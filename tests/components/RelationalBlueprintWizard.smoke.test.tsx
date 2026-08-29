@@ -73,15 +73,15 @@ describe('RelationalBlueprintWizard', () => {
     // We test the static text that was added as the UI hint
     render(<RelationalBlueprintWizard isOpen={true} onClose={vi.fn()} />);
 
-    // Type enough context to advance, then click Continue
+    // Type enough context to advance, then click Next
     const textarea = screen.getByPlaceholderText(/A recent relationship wound/i);
     fireEvent.change(textarea, { target: { value: 'I notice a repeating dynamic with closeness and distance in my relationships.' } });
     fireEvent.blur(textarea);
 
-    const nextBtn = screen.getByRole('button', { name: /continue/i });
+    const nextBtn = screen.getByRole('button', { name: /continue|done|synthesize/i });
     fireEvent.click(nextBtn);
 
-    expect(screen.getByText(/2.3 relationships.*enough to begin/i)).toBeInTheDocument();
+    expect(screen.getByText(/2–3 relationships/i)).toBeInTheDocument();
   });
 
   it('renders close button and calls onClose when clicked', () => {
@@ -92,13 +92,13 @@ describe('RelationalBlueprintWizard', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('blocks Continue when ENTRY context is too short', () => {
+  it('blocks Next when ENTRY context is too short', () => {
     render(<RelationalBlueprintWizard isOpen={true} onClose={vi.fn()} />);
     const textarea = screen.getByPlaceholderText(/A recent relationship wound/i);
     fireEvent.change(textarea, { target: { value: 'short' } });
     fireEvent.blur(textarea);
 
-    const nextBtn = screen.getByRole('button', { name: /continue/i });
+    const nextBtn = screen.getByRole('button', { name: /continue|done|synthesize/i });
     expect(nextBtn).toBeDisabled();
   });
 });

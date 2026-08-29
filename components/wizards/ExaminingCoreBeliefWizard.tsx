@@ -246,20 +246,28 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
 
       if (userId) {
         try {
-          await wizardSessionService.saveSession({
+          const saveResult = await wizardSessionService.saveSession({
             user_id: userId,
             session_id: session.id,
             type: 'Examining Core Belief',
             content: completedSession,
             created_at: new Date().toISOString(),
           });
+          if (saveResult.ok === false) {
+            throw new Error(saveResult.message);
+          }
         } catch (err) {
           console.warn('[ExaminingCoreBelief] Failed to save session:', err);
+          throw err;
         }
         try {
-          await insightDatabaseService.saveInsight(userId, insight);
+          const insightSaved = await insightDatabaseService.saveInsight(userId, insight);
+          if (!insightSaved) {
+            throw new Error('The core-belief insight could not be saved.');
+          }
         } catch (err) {
           console.warn('[ExaminingCoreBelief] Failed to save insight:', err);
+          throw err;
         }
         if (markInsightAsAddressed && insightContext?.id) {
           markInsightAsAddressed(insightContext.id, 'Examining Core Belief', session.id);

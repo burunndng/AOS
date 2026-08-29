@@ -6,7 +6,7 @@
 import type { IntegratedInsight, AXISSession, AXISActivityType, AXISReflection, AXISConversationMessage, AXISSynthesisBrief, AXISAnchor, AXISMetaSynthesis, MemoryItem } from '../types';
 import { callGrokThenAIJson } from './ai/aiCore';
 import { axisSynthesisSchema, axisInsightSchema } from './ai/wizardSchemas';
-import { wizardSessionService } from './wizardSessionService';
+import { wizardSessionService, type SaveSessionResult } from './wizardSessionService';
 import { z } from 'zod';
 import { readLatestSynthesis, writeLatestSynthesis, readMemoryItems, writeMemoryItem } from './AXISStorage';
 
@@ -322,21 +322,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     }
   }
 
-  // Write new AI-observed truths to the memory store (skip duplicates)
-  const existingItems = await readMemoryItems();
-  const existingTexts = new Set(
-    existingItems.map(item => item.text.toLowerCase().trim())
-  );
-
+  // Write new AI-observed truths to the memory store
   for (const truth of (result.proposedNewTruths ?? [])) {
-    const normalized = truth.toLowerCase().trim();
-    // Skip if exact match or if an existing item contains this truth (or vice versa)
-    const isDuplicate = existingTexts.has(normalized) ||
-      [...existingTexts].some(
-        existing => existing.includes(normalized) || normalized.includes(existing)
-      );
-    if (isDuplicate) continue;
-
     await writeMemoryItem({
       id: crypto.randomUUID(),
       text: truth,
@@ -348,7 +335,6 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
       createdAt: now,
       updatedAt: now,
     });
-    existingTexts.add(normalized);
   }
 
   return {
@@ -368,8 +354,16 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 export async function saveSessionToSupabase(
   session: AXISSession,
   userId: string
-): Promise<boolean> {
-  if (!UUID_RE.test(userId)) return false;
+): Promise<SaveSessionResult> {
+  if (!UUID_RE.test(userId)) {
+    return {
+      ok: false,
+      sessionId: session.id,
+      reason: 'validation',
+      message: 'A valid account is required for cloud session storage.',
+      retryable: false,
+    };
+  }
   return wizardSessionService.saveSession({
     user_id: userId,
     session_id: session.id,

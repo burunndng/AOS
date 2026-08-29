@@ -4,19 +4,28 @@
  * Initializes the Supabase client for database and authentication access.
  * Environment variables required:
  * - VITE_SUPABASE_URL: Supabase project URL
- * - VITE_SUPABASE_ANON_KEY: Supabase anonymous key
+ * - VITE_SUPABASE_ANON_KEY: Supabase anonymous (publishable) key
+ *
+ * When either variable is missing, `hasSupabaseConfig` is false and callers
+ * are expected to skip network operations (search for usages). The client
+ * instance still exists so imports don't crash local/offline sessions —
+ * requests against the fallback host fail fast via DNS.
  */
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { Capacitor } from '@capacitor/core';
 import { Database } from './database.types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+export const hasSupabaseConfig = Boolean(supabaseUrl && supabaseAnonKey);
+const fallbackSupabaseUrl = 'https://auraos-local-development.supabase.co';
+const fallbackSupabaseKey = 'auraos-local-development-key';
 
 // Validate environment variables
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error(
-    'Supabase configuration missing. Ensure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in .env'
+if (!hasSupabaseConfig) {
+  console.warn(
+    '[Supabase] Configuration missing. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local. Supabase-backed features are disabled for this local session.'
   );
 }
 
@@ -24,7 +33,34 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * Supabase client instance
  * Available globally for database queries and auth operations
  */
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient<Database>(
+  supabaseUrl || fallbackSupabaseUrl,
+  supabaseAnonKey || fallbackSupabaseKey,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true, // parses hash tokens from email links (AuthCallback)
+    },
+  },
+);
+
+/**
+ * URL used for auth email redirects (confirmation / password recovery links).
+ *
+ * Inside the Capacitor Android/iOS webview the app origin is https://localhost,
+ * which would dead-end email links on the user's device. On native platforms
+ * we redirect to the deployed site (VITE_SITE_URL) instead; on web we use the
+ * current origin so local dev still round-trips correctly.
+ */
+export function getAuthRedirectURL(): string {
+  const siteURL = import.meta.env.VITE_SITE_URL;
+  if (Capacitor.isNativePlatform()) {
+    // Fallback to origin if no site URL is configured — same behavior as before
+    return siteURL || window.location.origin;
+  }
+  return window.location.origin;
+}
 
 /**
  * Get the current authenticated user
@@ -72,17 +108,32 @@ export const onAuthStateChange = (
 };
 
 /**
- * Health check: Test connection to Supabase
+ * Health check: test that the Supabase REST API responds.
+ *
+ * Queries user_profiles with head:true + count — PostgREST responds even
+ * under RLS (count is 0 for anon), so this verifies the project is awake,
+ * reachable, and the credentials are accepted.
+ *
+ * Note: _supabase_migrations lives in the supabase_migrations schema and is
+ * NOT exposed over PostgREST — querying it always fails. Don't use it here.
  */
-export const testSupabaseConnection = async () => {
+export const testSupabaseConnection = async (): Promise<boolean> => {
+  if (!hasSupabaseConfig) {
+    console.warn('[Supabase] Health check skipped: not configured.');
+    return false;
+  }
   try {
-    const { data, error } = await supabase
-      .from('_supabase_migrations')
-      .select('*', { count: 'exact' })
-      .limit(1);
+    const { error } = await supabase
+      .from('user_profiles')
+      .select('id', { count: 'exact', head: true });
 
     if (error) {
-      console.warn('Supabase health check failed:', error);
+      // A permission error still proves the API is reachable and auth works
+      if (error.code === '42501') {
+        console.log('✓ Supabase connection OK (RLS active)');
+        return true;
+      }
+      console.warn('Supabase health check failed:', error.message);
       return false;
     }
     console.log('✓ Supabase connection OK');

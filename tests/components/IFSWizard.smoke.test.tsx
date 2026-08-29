@@ -8,7 +8,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '../utils/test-utils';
 import IFSWizard from '@/components/wizards/IFSWizard';
-import type { IFSSession } from '@/types';
+import type { IFSSession, IFSPart } from '@/types';
 
 // ---------------------------------------------------------------------------
 // Service mocks — must be hoisted above imports via vi.mock factory
@@ -54,6 +54,7 @@ const defaultProps = {
   onClose: vi.fn(),
   onSaveSession: vi.fn(),
   draft: null as IFSSession | null,
+  partsLibrary: [] as IFSPart[],
   markInsightAsAddressed: vi.fn(),
   userId: 'test-user-123',
   insightContext: null,

@@ -46,7 +46,9 @@
     "node_modules",
     "**/__tests__",
     "**/*.test.ts",
-    "**/*.spec.ts"
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx"
   ],
   "ts-node": {
     "esm": true,

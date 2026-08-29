@@ -371,15 +371,19 @@ ${session.analysis?.shadowHypothesis || 'Not generated'}`;
 
       // Persist session to Supabase
       try {
-        await wizardSessionService.saveSession({
+        const saveResult = await wizardSessionService.saveSession({
           user_id: userId,
           session_id: session.id,
           type: 'relational_field_mapper',
           content: session,
           created_at: session.date,
         });
+        if (saveResult.ok === false) {
+          throw new Error(saveResult.message);
+        }
       } catch (sessionErr) {
         console.warn('[RelationalFieldMapper] Failed to save session:', sessionErr);
+        throw sessionErr;
       }
 
       setIntegratedInsights(prev => [insight, ...prev]);

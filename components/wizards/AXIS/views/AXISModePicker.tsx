@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { AOSArrowIcon, InquiryVortexIcon, VectorGateIcon, PhaseWheelIcon } from '../../../visualizations/SacredGeometryIcons';
+import { ChevronLeft, MessageSquare, ExternalLink, Layers } from 'lucide-react';
 import type { AXISSynthesisBrief } from '../../../../types';
 
 interface Props {
@@ -26,7 +26,7 @@ export default function AXISModePicker({
     <div className="space-y-6">
       {/* Chapter heading */}
       <div className="text-center mb-4">
-        <div className="inline-block text-violet-400/60 mb-3"><PhaseWheelIcon size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><Layers size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">Choose Your Mode</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
           How would you like to work with AXIS today?
@@ -41,7 +41,7 @@ export default function AXISModePicker({
         >
           <div className="flex items-start gap-4">
             <div className="shrink-0 mt-0.5 text-violet-400/80 group-hover:text-violet-400 transition-colors">
-              <InquiryVortexIcon size={20} />
+              <MessageSquare size={20} />
             </div>
             <div>
               <p className="text-sm font-semibold text-stone-100 mb-1">Chat in AXIS</p>
@@ -56,11 +56,11 @@ export default function AXISModePicker({
         >
           <div className="flex items-start gap-4">
             <div className="shrink-0 mt-0.5 text-stone-500 group-hover:text-stone-300 transition-colors">
-              <VectorGateIcon size={20} />
+              <ExternalLink size={20} />
             </div>
             <div>
               <p className="text-sm font-semibold text-stone-200 mb-1">Bridge to External AI</p>
-              <p className="text-xs text-stone-400 leading-relaxed">AlgorithmIcon formatted prompts to Claude, ChatGPT, or any other AI. Full context package and synthesis prompt included.</p>
+              <p className="text-xs text-stone-400 leading-relaxed">Copy formatted prompts to Claude, ChatGPT, or any other AI. Full context package and synthesis prompt included.</p>
             </div>
           </div>
         </button>
@@ -83,7 +83,7 @@ export default function AXISModePicker({
           onClick={onBack}
           className="flex items-center gap-2 text-xs text-stone-500 hover:text-stone-300 transition-all"
         >
-          <AOSArrowIcon size={14} /> Back to framing
+          <ChevronLeft size={14} /> Back to framing
         </button>
       </div>
     </div>

@@ -57,10 +57,10 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
  * Get embedding from OpenRouter using embedding model
  */
 async function embed(text: string): Promise<number[]> {
-  const apiKey = process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY;
 
   if (!apiKey) {
-    throw new Error('Missing OPENROUTER_API_KEY or VITE_OPENROUTER_API_KEY');
+    throw new Error('Missing OPENROUTER_API_KEY');
   }
 
   try {

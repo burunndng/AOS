@@ -520,15 +520,20 @@ function ContemplativeInquiryWizardInner({
       // Save session to Supabase for history tracking
       if (userId) {
         try {
-          await wizardSessionService.saveSession({
+          const saveResult = await wizardSessionService.saveSession({
             user_id: userId,
             session_id: sessionId,
             type: 'contemplative_inquiry',
             content: { rounds, concern: draft.concern || concern, integrationReflection: draft.integrationReflection },
             created_at: new Date().toISOString(),
           });
+          if (saveResult.ok === false) {
+            throw new Error(saveResult.message);
+          }
         } catch (err) {
           console.warn('[ContemplativeInquiry] Failed to save session:', err);
+          setError(err instanceof Error ? err.message : 'This session could not be saved. Your draft is still here; please try again.');
+          return;
         }
       }
 

@@ -163,6 +163,7 @@ export default function ReturnOfRitualWizard({ onClose, userId }: Props) {
   const [openQuestion, setOpenQuestion] = useState(draft?.openQuestion ?? '');
 
   const [isLoading, setIsLoading] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [whyWorksSubStep, setWhyWorksSubStep] = useState(0);
   const [expandedExampleCard, setExpandedExampleCard] = useState<string | null>(null);
@@ -248,6 +249,7 @@ Return ONLY valid JSON, no markdown, no explanation.`;
   }, [stepIndex]);
 
   const handleComplete = useCallback(async () => {
+    setSaveError(null);
     saveDraftLocal();
     const sessionId = `return-of-ritual-${Date.now()}`;
     const sessionDraft = {
@@ -273,16 +275,21 @@ Return ONLY valid JSON, no markdown, no explanation.`;
       draft: sessionDraft,
     };
     
-    if (userId) {
-      try {
-        await wizardSessionService.saveSession({
-          user_id: userId,
-          session_id: sessionId,
-          type: 'Return of Ritual',
-          content: session,
-          created_at: new Date(session.createdAt).toISOString(),
-        });
+    try {
+      const saveResult = await wizardSessionService.saveSession({
+        user_id: userId || 'anonymous',
+        session_id: sessionId,
+        type: 'Return of Ritual',
+        content: session,
+        created_at: new Date(session.createdAt).toISOString(),
+      });
+      if (saveResult.ok === false) {
+        setSaveError(saveResult.message);
+        return;
+      }
 
+      if (userId) {
+        try {
         const insight = await generateInsightFromSession({
           wizardType: 'Return of Ritual',
           sessionId: sessionId,
@@ -298,12 +305,14 @@ Return ONLY valid JSON, no markdown, no explanation.`;
         if (insight) {
           setIntegratedInsights(prev => [insight, ...prev]);
         }
-      } catch (err) {
-        console.error('[ReturnOfRitual] save/insight error:', err);
-        alert('Warning: Session may not have been saved. Check console for details.');
+        } catch (err) {
+          console.error('[ReturnOfRitual] insight generation failed:', err);
+        }
       }
-    } else {
-      console.warn('[ReturnOfRitual] No userId, not saving to Supabase');
+    } catch (err) {
+      console.error('[ReturnOfRitual] session save error:', err);
+      setSaveError('This session could not be saved. Your draft is still here; please try again.');
+      return;
     }
 
     clearDraft();
@@ -322,6 +331,7 @@ Return ONLY valid JSON, no markdown, no explanation.`;
       onBack={handleBack}
       isLoading={isLoading}
       accentColor="teal"
+      errorMessage={saveError}
     >
       {currentStep === 'RITUAL_CHECK' && (
         <div className="space-y-6">

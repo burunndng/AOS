@@ -72,6 +72,40 @@ export default function AXISSynthesis({
     setRetryCount(c => c + 1);
   };
 
+  const handleComplete = async () => {
+    if (!brief) return;
+
+    const enactmentMap = (enactment.ul || enactment.ur || enactment.ll || enactment.lr)
+      ? enactment
+      : undefined;
+    const finalBrief = {
+      ...brief,
+      userAnnotation: userAnnotation.trim() || undefined,
+      enactmentMap,
+    };
+    const completedSession: AXISSession = {
+      ...session,
+      synthesisBrief: finalBrief,
+      status: 'closed',
+      closedAt: new Date().toISOString(),
+    };
+
+      setSaveStatus('saving');
+      try {
+        if (UUID_RE.test(userId)) {
+          const result = await saveSessionToSupabase(completedSession, userId);
+          if (result.ok === false) throw new Error(result.message);
+        } else {
+          await writeLatestSynthesis(finalBrief);
+        }
+      setSaveStatus('saved');
+      onComplete(finalBrief);
+    } catch (err) {
+      console.error('[AXISSynthesis] Error saving final synthesis:', err);
+      setSaveStatus('failed');
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
 
@@ -99,7 +133,7 @@ export default function AXISSynthesis({
           // Synthesis is saved to Supabase via saveSessionToSupabase (includes synthesisBrief field)
           const saved = await saveSessionToSupabase(updatedSession, userId);
           if (cancelled) return;
-          setSaveStatus(saved ? 'saved' : 'failed');
+          setSaveStatus(saved.ok ? 'saved' : 'failed');
         } else {
           // Anon user — persist to IndexedDB so loadPreviousSynthesis can find it
           await writeLatestSynthesis(generated);
@@ -434,14 +468,11 @@ ${userAnnotation.trim() ? `## User Note\n${userAnnotation.trim()}\n` : ''}
             Download .md
           </button>
           <button
-            onClick={() => {
-              const enactmentMap = (enactment.ul || enactment.ur || enactment.ll || enactment.lr)
-                ? enactment : undefined;
-              onComplete({ ...brief, userAnnotation: userAnnotation.trim() || undefined, enactmentMap });
-            }}
+            onClick={handleComplete}
+            disabled={saveStatus === 'saving'}
             className="flex-1 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium transition-all shadow-lg shadow-amber-900/20"
           >
-            Complete Session
+            {saveStatus === 'saving' ? 'Saving…' : 'Complete Session'}
           </button>
         </div>
       </div>

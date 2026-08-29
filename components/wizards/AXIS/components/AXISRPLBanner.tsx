@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { AegisIcon, AOSRejectIcon } from '../../../visualizations/SacredGeometryIcons';
+import { AlertCircle, X } from 'lucide-react';
 import type { RPLTrigger } from '../hooks/useAXISRPL';
 import { setRPLCooldown } from '../hooks/useAXISRPL';
 
@@ -59,7 +59,7 @@ export default function AXISRPLBanner({ trigger, onDismiss }: AXISRPLBannerProps
   return (
     <div className={`border rounded-xl p-4 ${getBgColor(trigger.type)}`}>
       <div className="flex gap-3">
-        <AegisIcon className={`w-5 h-5 flex-shrink-0 mt-0.5 ${getTextColor(trigger.type)}`} />
+        <AlertCircle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${getTextColor(trigger.type)}`} />
         <div className="flex-1">
           <p className={`text-sm font-semibold ${getTextColor(trigger.type)} mb-1`}>
             {trigger.message}
@@ -72,7 +72,7 @@ export default function AXISRPLBanner({ trigger, onDismiss }: AXISRPLBannerProps
           onClick={handleDismiss}
           className={`flex-shrink-0 ${getTextColor(trigger.type)} opacity-60 hover:opacity-100 transition-all`}
         >
-          <AOSRejectIcon size={18} />
+          <X size={18} />
         </button>
       </div>
     </div>

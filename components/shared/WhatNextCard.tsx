@@ -1,5 +1,6 @@
 import React from 'react';
 import { type ModuleKey, WIZARD_PROGRESSION_MAP } from '../../data/wizardProgressionMap';
+import { resolveWizardId } from '../../data/wizardRegistry';
 import {
   UmbraFragmentIcon,
   InquiryVortexIcon,
@@ -32,8 +33,10 @@ interface WhatNextCardProps {
 }
 
 export default function WhatNextCard({ fromWizardId, moduleKey, onDismiss, onBegin }: WhatNextCardProps) {
-  const progression = WIZARD_PROGRESSION_MAP[fromWizardId];
-  if (!progression) return null;
+  const canonicalFromId = resolveWizardId(fromWizardId) ?? fromWizardId;
+  const progression = WIZARD_PROGRESSION_MAP[fromWizardId] ?? WIZARD_PROGRESSION_MAP[canonicalFromId];
+  const nextWizardId = progression ? resolveWizardId(progression.nextWizardId) : null;
+  if (!progression || !nextWizardId) return null;
 
   const accent = MODULE_ACCENT[moduleKey];
 
@@ -63,7 +66,7 @@ export default function WhatNextCard({ fromWizardId, moduleKey, onDismiss, onBeg
 
       <div className="flex items-center gap-2 shrink-0">
         <button
-          onClick={() => onBegin(progression.nextWizardId)}
+          onClick={() => onBegin(nextWizardId)}
           className="min-h-[44px] px-4 rounded-lg font-mono text-xs uppercase tracking-[0.15em] transition-all duration-200 flex items-center gap-2 bg-transparent hover:bg-neutral-900/80"
           style={{ color: accent, border: `1px solid color-mix(in oklch, ${accent} 30%, transparent)` }}
         >

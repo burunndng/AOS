@@ -9,7 +9,7 @@ export interface WizardProgression {
 
 export const WIZARD_PROGRESSION_MAP: Record<string, WizardProgression> = {
   'shadow-journaling':      { nextWizardId: 'three-two-one',            nextTitle: '3-2-1 Shadow',       rationale: 'Transform the pattern you just named',                moduleKey: 'shadow' },
-  'three-two-one':          { nextWizardId: 'ifs',                      nextTitle: 'IFS',                 rationale: 'Meet the part behind the shadow',                      moduleKey: 'shadow' },
+  '321':                    { nextWizardId: 'ifs',                      nextTitle: 'IFS',                 rationale: 'Meet the part behind the shadow',                      moduleKey: 'shadow' },
   'meditation':             { nextWizardId: 'polyvagal-trainer',        nextTitle: 'Polyvagal Trainer',   rationale: 'Anchor the stillness in your nervous system',          moduleKey: 'body'   },
   'polyvagal-trainer':      { nextWizardId: 'somatic',                  nextTitle: 'Somatic Generator',   rationale: 'Build on your regulated state',                        moduleKey: 'body'   },
   'integral-body-architect': { nextWizardId: 'dynamic-workout-architect', nextTitle: 'Dynamic Workout Architect', rationale: 'Operationalize your weekly plan into a concrete workout program', moduleKey: 'body' },

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { typography, getButtonClass } from '../../../../theme';
-import { getIconComponent } from '../../../../.claude/lib/iconMap';
+import { getIconComponent, type IconName } from '../../../../.claude/lib/iconMap';
 
 export interface TimelineEvent {
   year: number;
@@ -18,7 +18,7 @@ interface TimelineProps {
 }
 
 const getEventIcon = (type: 'publication' | 'institution' | 'media' | 'event' | 'milestone' | 'essay' | 'movement') => {
-  const iconMap: Record<'publication' | 'institution' | 'media' | 'event' | 'milestone' | 'essay' | 'movement', string> = {
+  const iconMap: Record<'publication' | 'institution' | 'media' | 'event' | 'milestone' | 'essay' | 'movement', IconName> = {
     publication: 'EngramArchive',
     institution: 'RosaCrucis',
     media: 'AscensionFlame',

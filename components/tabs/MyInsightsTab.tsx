@@ -204,9 +204,9 @@ export default function MyInsightsTab({
                       }}
                       className="bg-stone-700 hover:bg-stone-600 text-stone-200 text-sm px-3 py-1 rounded transition whitespace-nowrap flex items-center gap-1"
                       aria-label={`${isAddressed ? 'Delete' : 'Hide'} ${insight.detectedPattern}`}
-                    >
-                      <Archive size={14} />
-                      {isAddressed ? 'Delete' : 'Hide'}
+                      >
+                        <Archive size={14} />
+                        {isAddressed ? 'Delete' : 'Hide'}
                     </button>
                   </div>
                 </div>

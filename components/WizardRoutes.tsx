@@ -81,9 +81,9 @@ interface WizardRoutesProps {
   navigateBack: () => void;
   getActiveInsightContext: () => IntegratedInsight | null;
   getWizardSequenceContext: (name: string, history: BaseWizardSession[], insights: IntegratedInsight[], linkedId?: string) => WizardSequenceContext;
-  handlers: { [key: string]: (session: BaseWizardSession) => void | Promise<void>; };
-  drafts: { [key: string]: unknown; };
-  history: { [key: string]: BaseWizardSession[]; };
+  handlers: Record<string, (session: any) => void | Promise<void>>;
+  drafts: Record<string, any>;
+  history: Record<string, any>;
   partsLibrary: IFSPart[];
   markInsightAsAddressed: (insightId: string, shadowToolType: string, shadowSessionId: string) => void;
   userId: string;
@@ -93,6 +93,25 @@ interface WizardRoutesProps {
   integratedInsights: IntegratedInsight[];
   corePractices: Record<string, Practice[]>;
   currentPersonalizationSummary: unknown;
+}
+
+function UnknownWizardRoute({ wizardId, onBack }: { wizardId: string; onBack: () => void }) {
+  return (
+    <div className="mx-auto flex min-h-[320px] max-w-xl flex-col items-center justify-center gap-4 rounded-2xl border border-amber-900/40 bg-stone-950/80 p-8 text-center">
+      <p className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400/80">Practice unavailable</p>
+      <h2 className="font-serif text-2xl text-stone-100">This path needs a new map</h2>
+      <p className="max-w-md text-sm leading-relaxed text-stone-400">
+        The practice “{wizardId}” could not be opened. Your saved work is untouched.
+      </p>
+      <button
+        type="button"
+        onClick={onBack}
+        className="min-h-[44px] rounded-xl border border-amber-700/50 px-5 py-2.5 text-sm font-medium text-amber-200 transition-colors hover:bg-amber-950/40 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+      >
+        Return to practices
+      </button>
+    </div>
+  );
 }
 
 export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
@@ -161,6 +180,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   onClose={() => navigateBack()}
                   onSaveSession={handlers.handleSaveIFSSession}
                   draft={drafts.draftIFS}
+                  partsLibrary={partsLibrary}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}
                   userId={userId}
@@ -355,7 +375,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   onSave={handlers.handleSaveIntegralBodyPlan}
                   onLaunchYangPractice={handlers.handleLaunchYangPractice}
                   onLaunchYinPractice={handlers.handleLaunchYinPractice}
-                  personalizationSummary={currentPersonalizationSummary}
+                  personalizationSummary={currentPersonalizationSummary as any}
                   insightContext={insightContext}
                   markInsightAsAddressed={markInsightAsAddressed}
                 />
@@ -532,8 +552,6 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <IntegralCivicPracticeWizard
                   onClose={() => navigateBack()}
                   userId={userId}
-                  insightContext={insightContext}
-                  markInsightAsAddressed={markInsightAsAddressed}
                 />
               );
             case 'ultimate-concern':
@@ -762,11 +780,10 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 />
               );
             default:
-              return null;
+              return <UnknownWizardRoute wizardId={activeWizard} onBack={navigateBack} />;
           }
         })()}
       </Suspense>
     </WizardErrorBoundary>
   );
 });
-

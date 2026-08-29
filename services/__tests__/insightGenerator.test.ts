@@ -198,12 +198,12 @@ describe('generateInsightFromSession', () => {
     // Must NOT throw — returns a minimal valid fallback
     expect(result).toBeDefined();
     expect(result.confidenceScore).toBe(0);
-     expect(result.detectedPattern).toMatch(/Pattern analysis unavailable/i);
-     expect(result.suggestedShadowWork).toEqual([]);
-     expect(result.suggestedNextSteps).toEqual([]);
-     expect(result.mindToolType).toBe(BASE_INPUT.wizardType);
-     expect(result.mindToolSessionId).toBe(BASE_INPUT.sessionId);
-   });
+    expect(result.detectedPattern).toMatch(/pattern analysis unavailable/i);
+    expect(result.suggestedShadowWork).toEqual([]);
+    expect(result.suggestedNextSteps).toEqual([]);
+    expect(result.mindToolType).toBe(BASE_INPUT.wizardType);
+    expect(result.mindToolSessionId).toBe(BASE_INPUT.sessionId);
+  });
 
   it('falls back to Qwen when Grok returns unsuccessful response', async () => {
     vi.mocked(generateOpenRouterResponse)
@@ -227,10 +227,10 @@ describe('generateInsightFromSession', () => {
 
     expect(result).toBeDefined();
     expect(result.confidenceScore).toBe(0);
-     expect(result.detectedPattern).toMatch(/Pattern analysis unavailable/i);
-     expect(result.suggestedShadowWork).toEqual([]);
-     expect(result.suggestedNextSteps).toEqual([]);
-   });
+    expect(result.detectedPattern).toMatch(/pattern analysis unavailable/i);
+    expect(result.suggestedShadowWork).toEqual([]);
+    expect(result.suggestedNextSteps).toEqual([]);
+  });
 
   // 4. Policy filtering
   it('throws POLICY_SKIP error when wizardType is a utility wizard', async () => {
