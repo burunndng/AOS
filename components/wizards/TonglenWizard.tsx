@@ -483,30 +483,33 @@ Generate:
       ].filter(Boolean).join('\n');
 
       // Save session to Supabase
-      if (userId) {
-        try {
-          await wizardSessionService.saveSession({
-            user_id: userId,
-            session_id: sessionId,
-            type: 'tonglen',
-            content: {
-              checkInResponse: draft.checkInResponse,
-              readinessLevel: draft.readinessLevel,
-              developmentalFrame: draft.developmentalFrame,
-              focusType: draft.focusType,
-              focusTarget: draft.focusTarget,
-              shadow321Completed: draft.shadow321Completed,
-              circlesReached: draft.circlesReached,
-              practiceNotes: draft.practiceNotes,
-              integrationReflection: draft.integrationReflection,
-              microCommitment: draft.microCommitment,
-              sessionInsight: draft.sessionInsight,
-            },
-            created_at: new Date().toISOString(),
-          });
-        } catch (err) {
-          console.warn('[Tonglen] Failed to save session:', err);
+      try {
+        const saveResult = await wizardSessionService.saveSession({
+          user_id: userId || 'anonymous',
+          session_id: sessionId,
+          type: 'tonglen',
+          content: {
+            checkInResponse: draft.checkInResponse,
+            readinessLevel: draft.readinessLevel,
+            developmentalFrame: draft.developmentalFrame,
+            focusType: draft.focusType,
+            focusTarget: draft.focusTarget,
+            shadow321Completed: draft.shadow321Completed,
+            circlesReached: draft.circlesReached,
+            practiceNotes: draft.practiceNotes,
+            integrationReflection: draft.integrationReflection,
+            microCommitment: draft.microCommitment,
+            sessionInsight: draft.sessionInsight,
+          },
+          created_at: new Date().toISOString(),
+        });
+        if (saveResult.ok === false) {
+          throw new Error(saveResult.message);
         }
+      } catch (err) {
+        console.warn('[Tonglen] Failed to save session:', err);
+        setError(err instanceof Error ? err.message : 'This session could not be saved. Your draft is still here; please try again.');
+        return;
       }
 
       const availablePractices = Object.values(practices).flatMap((category) =>

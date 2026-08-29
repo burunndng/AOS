@@ -17,6 +17,49 @@ export interface WizardSessionDTO {
   completed_at?: string;
 }
 
+export type SaveSessionFailureReason =
+  | 'validation'
+  | 'storage'
+  | 'network'
+  | 'permission'
+  | 'unknown';
+
+export type SaveSessionResult =
+  | {
+      ok: true;
+      sessionId: string;
+      persistedTo: 'supabase' | 'local' | 'both';
+      warning?: string;
+    }
+  | {
+      ok: false;
+      sessionId: string;
+      reason: SaveSessionFailureReason;
+      message: string;
+      retryable: boolean;
+    };
+
+function cloudFailureReason(error: unknown): SaveSessionFailureReason {
+  const code = typeof error === 'object' && error !== null && 'code' in error
+    ? String((error as { code?: unknown }).code ?? '')
+    : '';
+
+  if (code.startsWith('22') || code.startsWith('23')) return 'validation';
+  if (code === '401' || code === '403' || code === '42501') return 'permission';
+  return 'network';
+}
+
+function cloudFailureMessage(error: unknown): string {
+  const reason = cloudFailureReason(error);
+  if (reason === 'permission') {
+    return 'Your session is safe on this device, but cloud sync is not authorized.';
+  }
+  if (reason === 'validation') {
+    return 'Your session is safe on this device, but cloud sync rejected its format.';
+  }
+  return 'Your session is safe on this device, but cloud sync is pending.';
+}
+
 /**
  * Service for managing Wizard Sessions.
  *
@@ -29,12 +72,27 @@ export const wizardSessionService = {
    * Save a single wizard session. Always durable locally; syncs to Supabase
    * when configured.
    */
-  async saveSession(session: WizardSessionDTO): Promise<boolean> {
+  async saveSession(session: WizardSessionDTO): Promise<SaveSessionResult> {
     // 1. Durable local write (source of truth)
-    const localSaved = await upsertSession(session);
+    let localSaved = false;
+    try {
+      localSaved = await upsertSession(session);
+    } catch (err) {
+      console.error('[wizardSessionService] Local write failed:', err);
+    }
 
     // No Supabase configured → local storage is authoritative.
-    if (!hasSupabaseConfig) return localSaved;
+    if (!hasSupabaseConfig) {
+      return localSaved
+        ? { ok: true, sessionId: session.session_id, persistedTo: 'local' }
+        : {
+            ok: false,
+            sessionId: session.session_id,
+            reason: 'storage',
+            message: 'The session could not be saved on this device.',
+            retryable: true,
+          };
+    }
 
     try {
       // Sanitize content: JSON round-trip strips `undefined` values which Supabase rejects with 400
@@ -68,14 +126,34 @@ export const wizardSessionService = {
 
       if (error) throw error;
 
-      // Cloud write succeeded — believe the local store too.
-      return true;
+       // Cloud write succeeded. Report whether the local durable copy also exists.
+       return localSaved
+         ? { ok: true, sessionId: session.session_id, persistedTo: 'both' }
+         : {
+             ok: true,
+             sessionId: session.session_id,
+             persistedTo: 'supabase',
+             warning: 'Cloud saved this session, but the local backup could not be written.',
+           };
     } catch (err) {
       // Cloud failure must not lose data — the session is already saved locally.
-      // But if the local write ALSO failed, report the failure so callers retain
-      // drafts/navigation instead of silently dropping the session.
       console.warn('[wizardSessionService] Cloud sync failed; session kept locally:', err);
-      return localSaved;
+      if (localSaved) {
+        return {
+          ok: true,
+          sessionId: session.session_id,
+          persistedTo: 'local',
+          warning: cloudFailureMessage(err),
+        };
+      }
+
+      return {
+        ok: false,
+        sessionId: session.session_id,
+        reason: 'storage',
+        message: 'The session could not be saved locally or synced to the cloud.',
+        retryable: true,
+      };
     }
   },
 
@@ -213,3 +291,17 @@ export const wizardSessionService = {
     }
   }
 };
+
+export type SuccessfulSaveSessionResult = Extract<SaveSessionResult, { ok: true }>;
+
+/**
+ * Compatibility helper for completion flows that must stop on a failed write.
+ * The raw result remains available for flows that can continue with a local copy.
+ */
+export async function saveSessionOrThrow(
+  session: WizardSessionDTO,
+): Promise<SuccessfulSaveSessionResult> {
+  const result = await wizardSessionService.saveSession(session);
+  if (result.ok === false) throw new Error(result.message);
+  return result;
+}

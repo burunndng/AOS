@@ -79,6 +79,7 @@ export default function PolyvagalWizard({ isOpen, onClose, userId, handoffWizard
   const [draft, updateDraft, , clearDraft] = useWizardDraft<PolyvagalDraft>('aura-draft-polyvagal', INITIAL_DRAFT);
   const [aiScript, setAiScript] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [crisisLevel, setCrisisLevel] = useState<'none' | 'concern' | 'high'>('none');
   const [traversalLevel, setTraversalLevel] = useState<'dorsal' | 'sympathetic' | 'ventral'>('ventral');
   const [proceededAnyway, setProceededAnyway] = useState(false);
@@ -158,6 +159,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
   }, [traversalLevel]);
 
   const onSaveAndPause = useCallback(async () => {
+    setSaveError(null);
     const session: PolyvagalSession = {
       id: uuidv4(),
       userId,
@@ -174,14 +176,19 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       regulatedAt: null,
       handoffWizard: handoffWizard ?? null,
     };
-    if (userId) {
-      try {
-        await wizardSessionService.saveSession({
-          session_id: session.id,
-          user_id: userId,
-          type: 'Polyvagal Trainer',
-          content: session,
-        });
+    try {
+      const saveResult = await wizardSessionService.saveSession({
+        session_id: session.id,
+        user_id: userId || 'anonymous',
+        type: 'Polyvagal Trainer',
+        content: session,
+      });
+      if (saveResult.ok === false) {
+        setSaveError(saveResult.message);
+        return;
+      }
+
+      if (userId) {
         const insight = await generateInsightFromSession({
           wizardType: 'Polyvagal Trainer',
           sessionId: session.id,
@@ -202,9 +209,11 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         if (insight) {
           setIntegratedInsights(prev => [insight, ...prev]);
         }
-      } catch (err) {
-        console.error('[PolyvagalWizard] save/insight error:', err);
       }
+    } catch (err) {
+      console.error('[PolyvagalWizard] save/insight error:', err);
+      setSaveError('This session could not be saved. Your draft is still here; please try again.');
+      return;
     }
     clearDraft();
     onClose();
@@ -510,6 +519,11 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           <button onClick={onSaveAndPause} className={primaryBtn}>
             {handoffWizard ? 'Continue to Practice' : 'Complete Session'}
           </button>
+          {saveError && (
+            <p role="alert" className="text-sm text-amber-300 text-center" data-testid="polyvagal-save-error">
+              {saveError}
+            </p>
+          )}
         </div>
       )}
     </WizardFrame>

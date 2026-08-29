@@ -568,15 +568,19 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
 
           // Persist session to Supabase
           try {
-            await wizardSessionService.saveSession({
+            const saveResult = await wizardSessionService.saveSession({
               user_id: user.id,
               session_id: `relational-blueprint-${Date.now()}`,
               type: 'relational_blueprint',
               content: artifact,
               created_at: artifact.completionDate,
             });
+            if (saveResult.ok === false) {
+              throw new Error(saveResult.message);
+            }
           } catch (sessionErr) {
             console.warn('[RelationalBlueprintWizard] Failed to save session:', sessionErr);
+            throw sessionErr;
           }
 
           insightSaved = true;

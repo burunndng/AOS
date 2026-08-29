@@ -51,7 +51,11 @@ describe('AXISSynthesis', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(generateSynthesisBrief).mockResolvedValue(brief as never);
-    vi.mocked(saveSessionToSupabase).mockResolvedValue(true);
+    vi.mocked(saveSessionToSupabase).mockResolvedValue({
+      ok: true,
+      sessionId: 'session-1',
+      persistedTo: 'both',
+    });
   });
 
   it('persists final annotations before completing the session', async () => {
@@ -87,7 +91,11 @@ describe('AXISSynthesis', () => {
   it('keeps the synthesis open when the final write fails', async () => {
     const onComplete = vi.fn();
     vi.mocked(saveSessionToSupabase)
-      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce({
+        ok: true,
+        sessionId: 'session-1',
+        persistedTo: 'both',
+      })
       .mockRejectedValueOnce(new Error('write failed'));
 
     render(

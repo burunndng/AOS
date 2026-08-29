@@ -736,7 +736,10 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         practiceOutcome: [],
       };
       if (userId && userId !== 'anonymous') {
-        await insightDatabaseService.saveInsight(userId, insight);
+        const insightSaved = await insightDatabaseService.saveInsight(userId, insight);
+        if (!insightSaved) {
+          throw new Error('The Enneagram insight could not be saved.');
+        }
       }
 
       // Write 2: User preferences
@@ -752,13 +755,16 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 
       // Write session
       if (userId && userId !== 'anonymous') {
-        await wizardSessionService.saveSession({
+        const sessionSaved = await wizardSessionService.saveSession({
           user_id: userId,
           session_id: sessionId,
           type: 'Enneagram Compass',
           content: sessionData,
           created_at: sessionData.date,
         });
+        if (sessionSaved.ok === false) {
+          throw new Error(sessionSaved.message);
+        }
       }
 
       clearDraft();

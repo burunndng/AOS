@@ -603,16 +603,17 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
       setSessionHistory(newHistory);
       writeHistory(newHistory);
 
-      // Supabase sync (fire-and-forget) — interoception was localStorage-only
-      if (userId) {
-        wizardSessionService.saveSession({
-          session_id: draft.sessionId,
-          user_id: userId,
-          type: 'Interoception',
-          content: historyEntry,
-        }).catch((err) => {
-          console.error('[InteroceptionWizard] Supabase sync failed:', err);
-        });
+      // Persist the completed session before advancing. The local-first service
+      // keeps the session durable even when cloud sync is unavailable.
+      const saveResult = await wizardSessionService.saveSession({
+        session_id: draft.sessionId,
+        user_id: userId || 'anonymous',
+        type: 'Interoception',
+        content: historyEntry,
+      });
+      if (saveResult.ok === false) {
+        setError(saveResult.message);
+        return;
       }
 
       updateDraft({ step: 5 });
