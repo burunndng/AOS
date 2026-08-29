@@ -16,7 +16,7 @@
  * - Progressive auth: browse anonymously, auth required for saving
  */
 
-import { supabase } from './supabaseClient';
+import { supabase, getAuthRedirectURL } from './supabaseClient';
 import type {
   AuthResult,
   AuthUser,
@@ -85,7 +85,9 @@ export const signUp = async (
         data: {
           display_name: displayName || email.split('@')[0], // Default to email prefix
         },
-        emailRedirectTo: window.location.origin, // Redirect to home, AuthCallback handles hash
+        // Native apps must redirect to the deployed site — localhost is
+        // unreachable on a phone (see getAuthRedirectURL).
+        emailRedirectTo: getAuthRedirectURL(),
       },
     });
 
@@ -249,7 +251,7 @@ export const getSession = async (): Promise<AuthSession | null> => {
 export const resetPassword = async (email: string): Promise<AuthResult> => {
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin, // Redirect to home, AuthCallback handles hash
+      redirectTo: getAuthRedirectURL(),
     });
 
     if (error) {
@@ -508,23 +510,25 @@ export const updatePreferences = async (updates: Partial<UserPreferences>): Prom
 /**
  * Subscribe to auth state changes
  *
- * @param callback - Called with user when auth state changes (login, logout, session refresh)
+ * @param callback - Called with (user, event) when auth state changes
  * @returns Unsubscribe function
  *
  * Events:
+ * - INITIAL_SESSION: Session restored on app boot
  * - SIGNED_IN: User signed in
  * - SIGNED_OUT: User signed out
- * - TOKEN_REFRESHED: Session token refreshed (happens automatically every ~1 hour)
+ * - TOKEN_REFRESHED: Session token refreshed (fires automatically ~every hour)
  * - USER_UPDATED: User metadata updated
+ * - PASSWORD_RECOVERY: User arrived via password reset email
  */
 export const onAuthStateChange = (
-  callback: (user: AuthUser | null) => void
+  callback: (user: AuthUser | null, event?: string) => void
 ): (() => void) => {
   const {
     data: { subscription },
   } = supabase.auth.onAuthStateChange((event, session) => {
     console.log('Auth state change:', event, session?.user?.email);
-    callback(convertToAuthUser(session?.user || null));
+    callback(convertToAuthUser(session?.user || null), event);
   });
 
   // Return unsubscribe function

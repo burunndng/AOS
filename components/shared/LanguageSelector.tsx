@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import AstralCompassIcon from '../visualizations/SacredGeometryIcons/AstralCompassIcon';
-import { waitForGoogleCombo, GOOGLE_TRANSLATE_READY_EVENT } from './GoogleTranslateLoader';
+import { setLanguage, LANG_STORAGE_KEY } from '../../services/translateService';
 
 const LANGUAGES = [
   { code: '', label: 'English' },
@@ -14,81 +14,13 @@ const LANGUAGES = [
   { code: 'ar', label: 'العربية' },
 ];
 
-const LS_KEY = 'aura-language';
-// Guards against reload loops when the translate widget can't load
-// (blocked, offline, unsupported webview).
-const RELOAD_FLAG = 'gt-reload-attempt';
-
-function getCurrentLang(): string {
-  // Check googtrans cookie; normalize /en/en back to '' (English)
-  const match = document.cookie.match(/googtrans=\/en\/([^;]+)/);
-  if (!match) return '';
-  try {
-    const code = decodeURIComponent(match[1]);
-    return code === 'en' ? '' : code;
-  } catch {
-    return '';
-  }
-}
-
-/**
- * Applies a language. Sets the googtrans cookie first (so the choice
- * survives reloads), then waits for the Google Translate combo to exist
- * and drives it. If the widget never materializes, falls back to a single
- * reload — the cookie alone is enough for element.js to translate on load.
- */
-async function applyLanguage(code: string): Promise<void> {
-  // Cookie first — works even if the widget is unavailable
-  if (code === '') {
-    // Reset to English: clear any active translation cookie, then pin to /en/en
-    document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-    document.cookie = 'googtrans=/en/en; path=/';
-  } else {
-    document.cookie = `googtrans=/en/${code}; path=/`;
-  }
-
-  const combo = await waitForGoogleCombo();
-  if (combo) {
-    combo.value = code === '' ? 'en' : code;
-    combo.dispatchEvent(new Event('change'));
-    return;
-  }
-
-  // Widget unavailable — one reload attempt max, then give up gracefully.
-  if (!sessionStorage.getItem(RELOAD_FLAG)) {
-    sessionStorage.setItem(RELOAD_FLAG, '1');
-    window.location.reload();
-  } else {
-    console.warn('[Translate] widget unavailable; language will apply once it loads.');
-  }
-}
-
 export default function LanguageSelector() {
   const [open, setOpen] = useState(false);
-  const [current, setCurrent] = useState<string>(() => localStorage.getItem(LS_KEY) ?? '');
+  const [current, setCurrent] = useState<string>(() => localStorage.getItem(LANG_STORAGE_KEY) ?? '');
   const ref = useRef<HTMLDivElement>(null);
 
-  // On mount: clear the one-shot reload flag, and restore the saved
-  // preference if the cookie drifted out of sync.
-  useEffect(() => {
-    sessionStorage.removeItem(RELOAD_FLAG);
-
-    const saved = localStorage.getItem(LS_KEY) ?? '';
-    if (saved && saved !== getCurrentLang()) {
-      void applyLanguage(saved);
-    }
-
-    // If the widget arrives after mount (slow network), re-sync in case
-    // the restore above raced the script load.
-    const onReady = () => {
-      const lang = localStorage.getItem(LS_KEY) ?? '';
-      if (lang && lang !== getCurrentLang()) {
-        void applyLanguage(lang);
-      }
-    };
-    window.addEventListener(GOOGLE_TRANSLATE_READY_EVENT, onReady);
-    return () => window.removeEventListener(GOOGLE_TRANSLATE_READY_EVENT, onReady);
-  }, []);
+  // Language restoration on boot is handled by initTranslation() in App —
+  // this component only reflects and updates the choice.
 
   // Close on outside click
   useEffect(() => {
@@ -101,8 +33,8 @@ export default function LanguageSelector() {
 
   function select(code: string) {
     setCurrent(code);
-    localStorage.setItem(LS_KEY, code);
-    void applyLanguage(code);
+    localStorage.setItem(LANG_STORAGE_KEY, code);
+    void setLanguage(code);
     setOpen(false);
   }
 

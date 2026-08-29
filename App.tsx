@@ -16,7 +16,7 @@ import { StorageManager } from './.claude/lib/storageManager';
 import AuthCallback from './components/AuthCallback.tsx';
 import GateScreen from './components/GateScreen.tsx';
 import AppOnboarding from './components/shared/AppOnboarding.tsx';
-import GoogleTranslateLoader from './components/shared/GoogleTranslateLoader';
+import { initTranslation } from './services/translateService';
 import { useToast } from './components/shared/ToastContext.tsx';
 
 // Lazy-loaded Core Enhancements
@@ -416,23 +416,23 @@ export default function App() {
     sessionStorage.getItem('aura-gate') === '1'
   );
 
+  // Restore saved UI language (DOM translation engine) once on boot.
+  // Runs in the outer component so it applies regardless of gate/auth state.
+  useEffect(() => { initTranslation(); }, []);
+
   if (!gateCleared) {
     return (
-      <>
-        <GoogleTranslateLoader />
-        <GateScreen
-          onAccessGranted={() => {
-            sessionStorage.setItem('aura-gate', '1');
-            setGateCleared(true);
-          }}
-        />
-      </>
+      <GateScreen
+        onAccessGranted={() => {
+          sessionStorage.setItem('aura-gate', '1');
+          setGateCleared(true);
+        }}
+      />
     );
   }
 
   return (
     <ToastProvider>
-      <GoogleTranslateLoader />
       <ErrorBoundary>
         <StorageQuotaWarning />
         <AuthProvider>

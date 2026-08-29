@@ -85,7 +85,7 @@ function analyzeCrossPracticeConnections(insights: IntegratedInsight[]): string[
   // Only analyze if we have multiple wizard types
   if (wizardTypeGroups.size < 2) return [];
 
-  // Deep pass: Look for thematic overlaps by analyzing full report text
+  // Deep pass: Look for thematic overlaps by comparing concise pattern labels and summaries
   const allInsights = Array.from(wizardTypeGroups.values()).flat();
 
   for (let i = 0; i < allInsights.length; i++) {
@@ -96,13 +96,13 @@ function analyzeCrossPracticeConnections(insights: IntegratedInsight[]): string[
       // Skip if same wizard type
       if (insightA.mindToolType === insightB.mindToolType) continue;
 
-      // Look for keyword overlap in patterns and reports
-      const keywordsA = extractKeywords(insightA.detectedPattern + ' ' + insightA.mindToolReport);
-      const keywordsB = extractKeywords(insightB.detectedPattern + ' ' + insightB.mindToolReport);
+      // Look for keyword overlap in concise pattern labels and summaries (not verbose free-text reports)
+      const keywordsA = extractKeywords(insightA.detectedPattern + ' ' + insightA.mindToolShortSummary);
+      const keywordsB = extractKeywords(insightB.detectedPattern + ' ' + insightB.mindToolShortSummary);
 
       const overlap = keywordsA.filter(k => keywordsB.includes(k));
 
-      if (overlap.length >= 2) {
+      if (overlap.length >= 3) {
         const wizardTypes = [insightA.mindToolType, insightB.mindToolType];
         connections.push(
           `Connection detected: Your ${insightA.mindToolType} work relates to ${insightB.mindToolType} - ` +
@@ -134,7 +134,7 @@ function extractKeywords(text: string): string[] {
   }
 
   return Array.from(freq.entries())
-    .filter(([_, count]) => count >= 2)
+    .filter(([_, count]) => count >= 3)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 10)
     .map(([word]) => word);

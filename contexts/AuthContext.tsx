@@ -108,8 +108,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (import.meta.env.DEV) console.log('[AuthContext] Setting up auth state listener');
 
-    const unsubscribe = authService.onAuthStateChange(async (authUser) => {
-      if (import.meta.env.DEV) console.log('[AuthContext] Auth state changed:', authUser?.email || 'signed out');
+    const unsubscribe = authService.onAuthStateChange(async (authUser, event) => {
+      if (import.meta.env.DEV) console.log('[AuthContext] Auth state changed:', event, authUser?.email || 'signed out');
+
+      // TOKEN_REFRESHED fires ~hourly — skip the profile query + upsert
+      // churn; the SDK has already refreshed the session internally.
+      if (event === 'TOKEN_REFRESHED') {
+        if (authUser) {
+          setUser(prev => (prev?.id === authUser.id && prev.isAdmin ? prev : authUser));
+        } else {
+          setUser(null);
+          setSession(null);
+        }
+        return;
+      }
 
       if (authUser) {
         // Fetch is_admin flag
@@ -118,26 +130,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .select('is_admin')
           .eq('id', authUser.id)
           .maybeSingle();
-        authUser = { ...authUser, isAdmin: (profile as { is_admin?: boolean })?.is_admin === true };
-      }
+        const enrichedUser = {
+          ...authUser,
+          isAdmin: (profile as { is_admin?: boolean })?.is_admin === true,
+        };
+        setUser(enrichedUser);
 
-      setUser(authUser);
+        // Seed user_profiles.preferences.display_name so forum author names resolve.
+        // Only on fresh sign-ins — not on every token refresh.
+        if (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY' || event === undefined) {
+          authService.ensureUserProfile(
+            enrichedUser.id,
+            { display_name: enrichedUser.displayName },
+            enrichedUser.email
+          );
+        }
 
-      // Seed user_profiles.preferences.display_name so forum author names resolve
-      if (authUser) {
-        authService.ensureUserProfile(
-          authUser.id,
-          { display_name: authUser.displayName },
-          authUser.email
-        );
-      }
-
-      // Fetch fresh session when user changes
-      if (authUser) {
+        // Fetch fresh session when user changes
         authService.getSession().then((freshSession) => {
           setSession(freshSession);
         });
       } else {
+        setUser(null);
         setSession(null);
       }
     });
