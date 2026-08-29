@@ -187,7 +187,7 @@ export const getThread = async (
 
     if (postsError || !postsData) {
       console.error('Error fetching posts:', postsError);
-      return threadData;
+      return threadData as ForumThreadWithPosts;
     }
 
     // Type guard for posts and thread

@@ -1745,7 +1745,7 @@ Be specific and reference actual content from their responses. The probes should
   } catch (error) {
     console.error('Error generating integrated insights:', error);
     return {
-      confirmedStage: assessmentSession.overallInterpretation?.centerOfGravity || 'The Self-Authored Mind',
+      confirmedStage: (assessmentSession.overallInterpretation?.centerOfGravity || 'The Self-Authored Mind') as KeganStage,
       refinedAnalysis: 'The interactive probes provided additional context for understanding your developmental structure.',
       edgeOfDevelopment: assessmentSession.overallInterpretation?.developmentalEdge || 'Continue exploring the boundaries of your current meaning-making system.',
       bigAssumptions: ['Unable to determine at this time'],
