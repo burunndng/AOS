@@ -22,8 +22,17 @@ export interface Practice {
   aiEnabled?: boolean;           // NEW: Enable AI voice guidance
   aiPrompt?: string;             // NEW: Prompt for Gemini voice generation
   interactiveMode?: string;
-  interactiveConfig?: Record<string, unknown>;
+  interactiveConfig?: PracticeInteractiveConfig;
   wizardKey?: string;            // wizard ID to launch from practice card
+}
+
+export interface PracticeInteractiveConfig {
+  phases?: { label: string; duration: number }[];
+  minDuration?: number;
+  maxDuration?: number;
+  defaultDuration?: number;
+  cues?: { pct: number; text: string }[];
+  steps?: { text: string; duration?: number }[];
 }
 
 export interface CustomPractice extends Omit<Practice, 'how'> {
@@ -1516,6 +1525,7 @@ export interface WorkoutRoutine {
     name: string;
     sets: number;
     reps: string;
+    duration?: number;
     notes?: string;
   }[];
   duration: number; // minutes

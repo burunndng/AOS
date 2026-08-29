@@ -10,7 +10,7 @@ import {
 } from '../../services/archetypalResonanceGenerator';
 import type { ResonanceResponse, ClosingResponse } from '../../services/archetypalResonanceGenerator';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
-import { detectCrisisLevel } from '../../utils/crisisDetection';
+import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
@@ -230,10 +230,8 @@ function GatewayScreen({
               transition: 'transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease 0.55s',
               transform: phase === 'cards'
                 ? 'rotate(-8deg) translateY(0px)'
-                : phase === 'flipping'
-                ? 'rotate(-8deg) rotateY(180deg) scale(0.85)'
                 : 'rotate(-8deg) rotateY(180deg) scale(0.85)',
-              opacity: phase === 'revealed' ? 0 : 1,
+              opacity: 1,
             }}
           >
             <img
@@ -261,10 +259,8 @@ function GatewayScreen({
               transition: 'transform 0.75s cubic-bezier(0.4, 0, 0.2, 1) 0.08s, opacity 0.4s ease 0.6s',
               transform: phase === 'cards'
                 ? 'rotate(8deg) translateY(0px)'
-                : phase === 'flipping'
-                ? 'rotate(8deg) rotateY(-180deg) scale(0.85)'
                 : 'rotate(8deg) rotateY(-180deg) scale(0.85)',
-              opacity: phase === 'revealed' ? 0 : 1,
+              opacity: 1,
             }}
           >
             <img
@@ -343,7 +339,7 @@ export default function ArchetypalContemplationWizard({
     getContemplatedCardIds, startGaze, stopGaze, clearSession,
   } = useContemplationSession();
 
-  const [crisisLevel, setCrisisLevel] = useState<string>('none');
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
   const [resonanceLoading, setResonanceLoading] = useState(false);
   const [resonanceError, setResonanceError] = useState(false);
   const [closingLoading, setClosingLoading] = useState(false);
@@ -469,8 +465,7 @@ export default function ArchetypalContemplationWizard({
   // Crisis detection for face screens
   const handleTextChange = useCallback((field: 'firstFaceResponse' | 'secondFaceResponse' | 'thirdFaceResponse', value: string) => {
     updateState({ [field]: value });
-    const result = detectCrisisLevel(value);
-    setCrisisLevel(typeof result === 'string' ? result : (result as any)?.level ?? 'none');
+    setCrisisLevel(detectCrisisLevel(value));
   }, [updateState]);
 
   // ── Navigation ──────────────────────────────────────────────────────────────
