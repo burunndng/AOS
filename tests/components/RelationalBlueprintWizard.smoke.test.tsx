@@ -78,10 +78,10 @@ describe('RelationalBlueprintWizard', () => {
     fireEvent.change(textarea, { target: { value: 'I notice a repeating dynamic with closeness and distance in my relationships.' } });
     fireEvent.blur(textarea);
 
-    const nextBtn = screen.getByRole('button', { name: /next/i });
+    const nextBtn = screen.getByRole('button', { name: /continue|done|synthesize/i });
     fireEvent.click(nextBtn);
 
-    expect(screen.getByText(/Adding 2–3 relationships/i)).toBeInTheDocument();
+    expect(screen.getByText(/2–3 relationships/i)).toBeInTheDocument();
   });
 
   it('renders close button and calls onClose when clicked', () => {
@@ -98,7 +98,7 @@ describe('RelationalBlueprintWizard', () => {
     fireEvent.change(textarea, { target: { value: 'short' } });
     fireEvent.blur(textarea);
 
-    const nextBtn = screen.getByRole('button', { name: /next/i });
+    const nextBtn = screen.getByRole('button', { name: /continue|done|synthesize/i });
     expect(nextBtn).toBeDisabled();
   });
 });

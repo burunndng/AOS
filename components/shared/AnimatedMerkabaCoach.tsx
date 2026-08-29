@@ -493,7 +493,7 @@ const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], i
 
   return (
     <>
-      {messages.map((msg, idx) => (
+      {messages.filter(m => m.role === 'user').map((msg, idx) => (
         <motion.div
           initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

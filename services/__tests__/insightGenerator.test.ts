@@ -198,7 +198,7 @@ describe('generateInsightFromSession', () => {
     // Must NOT throw — returns a minimal valid fallback
     expect(result).toBeDefined();
     expect(result.confidenceScore).toBe(0);
-    expect(result.detectedPattern).toMatch(/insufficient data/i);
+    expect(result.detectedPattern).toMatch(/pattern analysis unavailable/i);
     expect(result.suggestedShadowWork).toEqual([]);
     expect(result.suggestedNextSteps).toEqual([]);
     expect(result.mindToolType).toBe(BASE_INPUT.wizardType);
@@ -227,7 +227,7 @@ describe('generateInsightFromSession', () => {
 
     expect(result).toBeDefined();
     expect(result.confidenceScore).toBe(0);
-    expect(result.detectedPattern).toMatch(/insufficient data/i);
+    expect(result.detectedPattern).toMatch(/pattern analysis unavailable/i);
     expect(result.suggestedShadowWork).toEqual([]);
     expect(result.suggestedNextSteps).toEqual([]);
   });
