@@ -1,8 +1,18 @@
 
-import { GoogleGenAI } from "@google/genai";
 import { Perspective } from '../types.ts';
+import { callOpenRouterGrokPrimary, callOpenRouterMimoFallback, callOpenRouterQwenFallback } from './ai/aiCore.ts';
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
+async function callWithThreeTierFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    return await callOpenRouterGrokPrimary(prompt, maxTokens);
+  } catch (e1) {
+    try {
+      return await callOpenRouterMimoFallback(prompt, maxTokens);
+    } catch (e2) {
+      return await callOpenRouterQwenFallback(prompt, maxTokens);
+    }
+  }
+}
 
 /**
  * Generate a reflective summary for a specific perspective
@@ -25,8 +35,7 @@ Generate a brief, empathetic reflection (1-2 sentences) that:
 
 Be warm and non-judgmental. Help them go deeper. Return only the reflection as a string.`;
 
-  const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
-  return response.text;
+  return await callWithThreeTierFallback(prompt);
 }
 
 /**
@@ -55,8 +64,7 @@ Generate a brief integration (3-4 sentences) that shows:
 
 This is the core insight moment. Make it simple, wise, and practical. Return only the synthesis as a string.`;
 
-  const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
-  return response.text;
+  return await callWithThreeTierFallback(prompt);
 }
 
 
@@ -84,6 +92,5 @@ Format as a direct statement the user could make or action they could take. Make
 
 Write 3-4 sentences that they could actually say or do. Return only the action plan as a string.`;
 
-  const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
-  return response.text;
+  return await callWithThreeTierFallback(prompt);
 }

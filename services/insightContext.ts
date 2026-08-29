@@ -11,7 +11,7 @@
  */
 
 import type { IntegratedInsight, AllPractice } from '../types.ts';
-import { enrichInsightWithAIGuidance } from './geminiRecommendationService.ts';
+import { enrichInsightWithAIGuidance } from './aiRecommendationService.ts';
 
 /**
  * Find insights relevant to a specific practice

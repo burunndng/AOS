@@ -3,226 +3,351 @@ import { JourneyRegion } from '../types.ts';
 export const journeyRegions: JourneyRegion[] = [
   {
     id: 'core',
-    name: 'The Trailhead',
-    emoji: '🥾',
-    description: 'Start your journey into Integral Life Practice',
+    name: 'The Core Map',
+    emoji: '✦',
+    description: 'The essential coordinates of Integral Theory—orienting yourself within the territory of all perspectives.',
     cards: [
       {
-        id: 'core-1',
-        title: 'What is ILP?',
-        description: 'Integral Life Practice is a cross-training approach to human development that integrates four dimensions: body awareness and vitality, mental clarity and growth, spiritual connection and meaning, and shadow work—the integration of disowned parts of ourselves. Think of it as cross-training for your entire being.',
-        imageUrl: 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=800&h=400&fit=crop',
-        audioUrl: 'https://files.catbox.moe/qh40b7.m4a',
-        interactionType: 'text',
-      },
-      {
-        id: 'core-2',
-        title: 'Waking Up vs Growing Up',
-        description: 'Waking up refers to experiences of non-dual consciousness and peak states where the sense of separate self dissolves. Growing up refers to stages of development—how your personality and perspective mature over time. Both are essential and complement each other.',
-        imageUrl: 'https://images.unsplash.com/photo-1545389336-cf090694435e?w=800&h=400&fit=crop',
-        interactionType: 'poll',
-        interactionData: {
-          question: 'Have you experienced a moment of profound peace or insight?',
-          options: ['Yes', 'No', 'Not sure'],
+        id: 'core-aqal',
+        title: 'What is "Integral"?',
+        keyIdea: 'Integral is a meta-framework for organizing perspectives, not a belief system or ideology.',
+        explain: [
+          'Reality is irreducibly perspectival—no single viewpoint captures the whole. "Integral" is the attempt to include all valid perspectives without reducing any to the others.',
+          'The AQAL map (All Quadrants, All Levels, All Lines, All States, All Types) provides coordinates for navigating this territory.',
+          'The orienting question is not "Which view is true?" but "What is each perspective revealing that others miss?"',
+        ],
+        example:
+          'Treating anxiety integrally: Interior practice (meditation), Exterior intervention (exercise/medication), Cultural support (community/therapy), Systemic conditions (financial security, safety). Any single-quadrant approach is partial.',
+        tryIt:
+          'Take a persistent problem in your life. Map it across quadrants: What is happening internally? Behaviorally? Culturally? Systemically? Notice which dimension you habitually ignore.',
+        check: {
+          question: 'The integral orientation fundamentally shifts from asking "Which perspective is correct?" to asking...',
+          answers: [
+            'Which tradition has the best spiritual technology?',
+            'What is each perspective revealing that others cannot see?',
+            'How can we synthesize all views into one unified theory?',
+          ],
+          correctIndex: 1,
         },
       },
       {
-        id: 'core-3',
-        title: 'The Four Dimensions',
-        description: 'The four dimensions work together as an integrated whole. Your body grounds you in presence. Your mind clarifies understanding. Your spirit connects you to meaning. Your shadow integrates what you have denied. Together they create wholeness.',
-        imageUrl: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=800&h=400&fit=crop',
-        interactionType: 'drag-drop',
-        interactionData: {
-          question: 'Match each dimension to its practice:',
-          pairs: [
-            { item: 'Body', practice: 'Yoga, Breathing' },
-            { item: 'Mind', practice: 'Meditation, Study' },
-            { item: 'Spirit', practice: 'Prayer, Contemplation' },
-            { item: 'Shadow', practice: 'Journaling, Therapy' },
+        id: 'core-quadrants',
+        title: 'The 4 Quadrants',
+        keyIdea: 'Interior and Exterior, Individual and Collective—four irreducible dimensions of every occasion.',
+        explain: [
+          'Upper-Left (I): The interior of the individual—thoughts, feelings, intentions, phenomenal experience.',
+          'Upper-Right (It): The exterior of the individual—brain states, behavior, physiology, observable action.',
+          'Lower-Left (We): The interior of the collective—culture, shared meaning, intersubjective understanding.',
+          'Lower-Right (Its): The exterior of the collective—systems, institutions, environments, techno-economic structures.',
+        ],
+        example:
+          'A moment of insight: There is the felt sense of understanding (UL), the neural correlates firing (UR), the cultural context that made the idea intelligible (LL), and the books/technology that transmitted it (LR). All four are real; none reduces to another.',
+        tryIt:
+          'Observe your hand as an object (UR). Now feel the interior aliveness within it (UL). Notice how your cultural conditioning shapes what "hand" even means (LL). Consider the evolutionary/biological systems that produced it (LR).',
+        check: {
+          question: 'The claim that "consciousness is just neurons firing" represents which methodological error?',
+          answers: [
+            'Reducing Upper-Left (subjective experience) to Upper-Right (objective correlates)',
+            'Confusing Lower-Left (culture) with Lower-Right (systems)',
+            'Elevating individual perspectives over collective ones',
           ],
+          correctIndex: 0,
+        },
+      },
+      {
+        id: 'core-pretrans',
+        title: 'The Pre/Trans Fallacy',
+        keyIdea: 'Non-rational is not one thing—it encompasses both pre-rational (not yet rational) and trans-rational (having included and transcended rationality).',
+        explain: [
+          'Development moves from Pre-Rational (magical, impulsive, egocentric) → Rational (logical, rule-governed, perspectival) → Trans-Rational (integral, holistic, including rationality).',
+          'The Pre/Trans Fallacy: Confusing Pre and Trans because both are non-rational. This takes two forms:',
+          'Reductionism (wtf-1): Reducing Trans to Pre—dismissing genuine spiritual insight as infantile regression or wishful fantasy.',
+          'Elevationism (wtf-2): Elevating Pre to Trans—calling narcissistic impulses "authentic spontaneity" or magical thinking "higher wisdom."',
+        ],
+        example:
+          'An infant has no ego boundaries (pre-personal). A sage has fluid boundaries (trans-personal). The surface similarity masks radically different structures: one has not yet differentiated; the other has differentiated and integrated.',
+        tryIt:
+          'Examine a "spiritual" behavior you admire. Ask honestly: Is this transcending reason because it includes and goes beyond logic? Or is it avoiding reason because rationality is difficult or uncomfortable?',
+        check: {
+          question: 'Someone claiming they don\'t need boundaries because they are "beyond such limitations" may be exhibiting...',
+          answers: [
+            'Genuine trans-rational wisdom',
+            'Pre-rational regression mislabeled as trans-rational attainment',
+            'A valid critique of conventional morality',
+          ],
+          correctIndex: 1,
+        },
+      },
+    ],
+  },
+  {
+    id: 'mind',
+    name: 'Mind & Development',
+    emoji: '◇',
+    description: 'The vertical dimension of consciousness—how structures of meaning-making evolve through increasingly inclusive perspectives.',
+    cards: [
+      {
+        id: 'mind-levels',
+        title: 'Levels (Structures) of Consciousness',
+        keyIdea: 'Development expands the circle of identity and care: from self, to tribe, to all humanity, to all sentient beings.',
+        explain: [
+          'Egocentric (Archaic/Magic/Red): The world revolves around immediate needs. Power, survival, impulsivity.',
+          'Ethnocentric (Mythic/Amber): Identity expands to one\'s group. Loyalty, order, tradition, conformity.',
+          'Worldcentric (Rational/Orange, Pluralistic/Green): Identity expands to include all humans. Universal rights, scientific inquiry, multicultural sensitivity.',
+          'Kosmocentric (Integral/Teal+): Identity expands to include the entire Kosmos. Systemic thinking, developmental empathy, capacity to hold multiple perspectives.',
+        ],
+        example:
+          'The same behavior (not stealing) can arise from different altitudes: "I\'ll get punished" (egocentric), "It\'s against God\'s law" (ethnocentric), "It violates human rights" (worldcentric), "I understand the conditions that lead to theft while maintaining appropriate boundaries" (integral).',
+        tryIt:
+          'Take a political position you hold strongly. Can you identify the egocentric, ethnocentric, and worldcentric versions of that position? Notice how each level has partial truths.',
+        check: {
+          question: 'The transition from ethnocentric to worldcentric primarily involves...',
+          answers: [
+            'Replacing religious beliefs with scientific facts',
+            'Extending moral consideration beyond one\'s in-group to all humans regardless of tribe',
+            'Rejecting all traditional values as outdated',
+          ],
+          correctIndex: 1,
+        },
+      },
+      {
+        id: 'mind-lines',
+        title: 'Lines (Multiple Intelligences)',
+        keyIdea: 'Development is radically uneven—we can be at different altitudes in different capacities.',
+        explain: [
+          'Lines are relatively independent streams of development: cognitive, emotional, moral, interpersonal, kinesthetic, spiritual, aesthetic, and more.',
+          'Your "psychograph" shows peaks and valleys. You might be cognitively sophisticated (high cognitive line) while emotionally reactive (low emotional line).',
+          'Shadow often lives in the gap between our advanced lines and our lagging lines. We use our strengths to avoid our weaknesses.',
+        ],
+        example:
+          'A renowned spiritual teacher with profound meditative attainment (high spiritual line) who exploits students sexually (low moral/psychosexual line). The scandal reveals the independence of lines, not the failure of spirituality itself.',
+        tryIt:
+          'Map your own psychograph. Where are you most developed (your "gifts")? Where are you lagging (your "growing edges")? Notice any defensiveness about the lagging lines.',
+        check: {
+          question: 'The existence of multiple developmental lines explains phenomena like...',
+          answers: [
+            'Why IQ tests perfectly predict life success',
+            'Why brilliant intellectuals can behave like emotional toddlers',
+            'Why development is fundamentally linear and predictable',
+          ],
+          correctIndex: 1,
         },
       },
     ],
   },
   {
     id: 'body',
-    name: 'The Living Temple',
-    emoji: '🏃',
-    description: 'Awaken your physical presence and embodied awareness',
+    name: 'Body & Energy',
+    emoji: '◈',
+    description: 'Integral Somatics: The body as ground, vehicle, and temple—across gross, subtle, and causal dimensions.',
     cards: [
       {
-        id: 'body-1',
+        id: 'body-3bodies',
         title: 'The Three Bodies',
-        description: 'The gross body is your physical form—skin, bones, organs. The subtle body is the energetic dimension—felt as aliveness, breath, circulation, and sensation. The causal body is the transcendent dimension, the source of all manifestation, pure consciousness expressing itself.',
-        imageUrl: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'body-2',
-        title: 'Somatics: The Felt Sense',
-        description: 'Somatics is the art of feeling. Your body holds all your life experience. Through somatic awareness, you develop sensitivity to subtle sensations—tension, warmth, vibration—that reveal your deepest patterns and possibilities.',
-        imageUrl: 'https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=800&h=400&fit=crop',
-        interactionType: 'reflection',
-        interactionData: {
-          prompt: 'Right now, scan your body from head to toe. Where do you feel the most tension or constriction?',
+        keyIdea: 'You inhabit three interpenetrating bodies: physical, energetic, and causal.',
+        explain: [
+          'Gross Body (Physical): Flesh, bone, organ systems. Domain of exercise, nutrition, sleep, physical health.',
+          'Subtle Body (Energetic): Prana/Chi/Ki, energy channels (nadis/meridians), chakras, felt sense. Domain of breathwork, qigong, energetic attunement.',
+          'Causal Body (Formless): The body of deep dreamless sleep, the ground of infinite openness. Accessed through formless meditation and radical rest.',
+        ],
+        example:
+          'After intense exercise, notice: the physical fatigue (gross), the energetic "buzz" or flow sensation (subtle), and the spacious stillness beneath both (causal). All three are present when you attend to them.',
+        tryIt:
+          'Inhale deeply. Feel the physical expansion of lungs (gross). Sense the energy spreading through your body (subtle). Rest in the open awareness that contains both (causal).',
+        check: {
+          question: 'Pranayama, breathwork, and qigong primarily operate on which body?',
+          answers: [
+            'The gross body through muscular conditioning',
+            'The subtle body through energetic cultivation',
+            'The causal body through formless awareness',
+          ],
+          correctIndex: 1,
         },
       },
       {
-        id: 'body-3',
-        title: 'The Breath Connection',
-        description: 'Your breath is always available as an anchor to the present moment. Simple breathing practices like box breathing or coherent breathing can calm your nervous system, increase oxygen flow, and prepare you for deeper meditative and psychological work.',
-        imageUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-    ],
-  },
-  {
-    id: 'mind',
-    name: 'The Vista Point',
-    emoji: '🧠',
-    description: 'Expand your mental flexibility and perspective-taking capacity',
-    cards: [
-      {
-        id: 'mind-1',
-        title: 'The Mind Module',
-        description: 'The Mind module develops your mental clarity, cognitive flexibility, and capacity to understand complexity. Your mind is the tool for comprehending reality—for seeing patterns, integrating knowledge, and developing wisdom. Through perspective-taking, studying stages of development, and integrating both logical and intuitive thinking, you cultivate a more complete and mature intelligence. A developed mind is clear, discerning, and capable of holding multiple truths simultaneously.',
-        imageUrl: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800&h=400&fit=crop',
-        audioUrl: 'https://files.catbox.moe/er3g5i.m4a',
-        interactionType: 'text',
-      },
-      {
-        id: 'mind-2',
-        title: 'Stages of Development',
-        description: 'Developmental stages describe how humans evolve in their capacity to understand reality. Each stage is more inclusive, more complex, more aware. Common models include Kegan stages, spiral dynamics, and Cook-Greuter stages. Understanding your stage helps you recognize where you are and what you might grow into.',
-        imageUrl: 'https://images.unsplash.com/photo-1426024120108-99cc76989c71?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'mind-3',
-        title: 'Cognitive Integration',
-        description: 'True intelligence integrates both hemispheres. Your left brain analyzes, breaks apart, creates distinction. Your right brain intuits, connects, creates meaning. The mature mind uses both.',
-        imageUrl: 'https://images.unsplash.com/photo-1559757175-5700dde675bc?w=800&h=400&fit=crop',
-        interactionType: 'reflection',
-        interactionData: {
-          prompt: 'Take a challenge you\'re facing. Describe it through pure logic, then through gut feeling and intuition.',
+        id: 'body-trauma',
+        title: 'The Body Keeps the Score',
+        keyIdea: 'Psychological material is stored somatically—insight alone cannot release what is locked in tissue and nervous system.',
+        explain: [
+          'Trauma, shadow, and emotional conditioning are encoded in the body: chronic tension, postural patterns, breath holding, defensive armoring.',
+          'Cognitive understanding ("I know why I\'m anxious") rarely liberates somatic holding. The body needs body-level intervention.',
+          'Descending practices (grounding, feeling, allowing, releasing) are as essential as ascending practices (transcending, witnessing).',
+        ],
+        example:
+          'You\'ve done years of talk therapy and understand your patterns intellectually. Yet the same tension arises in your chest, the same collapse in your posture. The body hasn\'t received the memo.',
+        tryIt:
+          'Scan your body for one area of chronic tension. Rather than analyzing or trying to fix it, simply breathe into it and allow whatever sensation arises. Let the body speak.',
+        check: {
+          question: 'The phrase "top-down approaches are insufficient" in trauma work suggests...',
+          answers: [
+            'Hierarchy should be eliminated from all therapeutic relationships',
+            'Cognitive and insight-based methods need to be complemented by somatic and body-based approaches',
+            'Trauma is ultimately a delusion that can be reasoned away',
+          ],
+          correctIndex: 1,
         },
       },
     ],
   },
   {
     id: 'spirit',
-    name: 'The Inner Sanctum',
-    emoji: '✨',
-    description: 'Access deeper states of consciousness and spiritual insight',
+    name: 'Spirit & States',
+    emoji: '✡',
+    description: 'The territory of Waking Up: States of consciousness and the stabilization of awakening.',
     cards: [
       {
-        id: 'spirit-1',
-        title: 'The Spirit Module',
-        description: 'The Spirit module awakens your connection to the sacred, the transcendent, and the infinite dimensions of consciousness. Spirit is not belief—it is direct experience. Through contemplative practice, meditation, and states of expanded consciousness, you develop sensitivity to dimensions of existence beyond thought and emotion. Your spirit is your access to meaning, purpose, and the profound interconnection of all things. A developed spirit brings grace, wisdom, and authentic power to every area of life.',
-        imageUrl: 'https://images.unsplash.com/photo-1508672019048-805c876b67e2?w=800&h=400&fit=crop',
-        audioUrl: 'https://files.catbox.moe/v4ajsy.m4a',
-        interactionType: 'text',
+        id: 'spirit-states',
+        title: 'States vs. Stages',
+        keyIdea: 'States are temporary experiences; stages are permanent structures. The goal is state-stage integration.',
+        explain: [
+          'States (temporary): Peak experiences, flow, mystical openings, altered states. They come and go, require no development to access, and are "free" in that sense.',
+          'Stages (permanent): Structures of consciousness that develop over time, create new baselines of functioning, and define how you interpret experience.',
+          'The Wilber-Combs Lattice: Any state can be experienced from any stage. A person at an egocentric stage can have a unity experience—but will interpret it egocentrically.',
+        ],
+        example:
+          'Psychedelic mystical experiences (state) are widely available. But integrating them into stable wisdom (stage) requires ongoing practice. The flash is not the same as the flame.',
+        tryIt:
+          'Recall a peak experience you\'ve had. How did you interpret it at the time? How do you interpret it now? Has your structural perspective (stage) changed?',
+        check: {
+          question: 'The Wilber-Combs Lattice reveals that a powerful spiritual state experienced by someone at an ethnocentric stage will likely be interpreted...',
+          answers: [
+            'In universal and inclusive terms since the state transcends development',
+            'Through the ethnocentric lens that filters all their experience',
+            'As evidence that stages don\'t actually exist',
+          ],
+          correctIndex: 1,
+        },
       },
       {
-        id: 'spirit-2',
-        title: 'States of Consciousness',
-        description: 'The gross state is waking consciousness—solid, linear, material. The subtle state is dreaming and imagination—fluid, symbolic, poetic. The causal state is formless awareness, witnessed in deep sleep or meditation. Non-dual is the source of all states—pure consciousness expressing itself infinitely.',
-        imageUrl: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'spirit-3',
-        title: 'Contemplative Practice',
-        description: 'Contemplative practice is not about belief. It is direct experience. Through sustained attention, meditation, and prayer, you develop sensitivity to dimensions of existence beyond thought. The sacred becomes real, not as belief, but as lived experience.',
-        imageUrl: 'https://images.unsplash.com/photo-1447452001602-7090c7ab2db3?w=800&h=400&fit=crop',
-        interactionType: 'reflection',
-        interactionData: {
-          prompt: 'What does spiritual connection mean to you? Describe a moment when you felt truly connected to something larger.',
+        id: 'spirit-3faces',
+        title: 'The Three Faces of Spirit',
+        keyIdea: 'Spirit can be approached as 1st-person (I AM), 2nd-person (Thou), or 3rd-person (It/Web of Life).',
+        explain: [
+          '1st Person (Spirit as I): The Self, Pure Witness, Big Mind, I AM. Cultivated through meditation, self-inquiry, nondual pointing-out instructions.',
+          '2nd Person (Spirit as Thou): The Beloved, God, the Great Other. Cultivated through prayer, devotion, relationship with the sacred.',
+          '3rd Person (Spirit as It): Nature, the Web of Life, the Kosmos, the Great Mystery. Cultivated through nature immersion, awe, scientific wonder.',
+          'All three are faces of one Spirit. An integral spirituality honors and practices all three.',
+        ],
+        example:
+          'Resting as Awareness (1st-person). Praying to the Divine (2nd-person). Marveling at the cosmos (3rd-person). Same Ground, different faces.',
+        tryIt:
+          'Which face of spirit is most natural for you? Which do you avoid? Spend 60 seconds genuinely engaging the one you avoid.',
+        check: {
+          question: 'A spiritual practitioner who only meditates (1st-person) and never engages devotion (2nd-person) or nature (3rd-person) is...',
+          answers: [
+            'Practicing the purest form of spirituality',
+            'Cultivating an unnecessarily narrow spiritual life',
+            'Following the traditional path correctly',
+          ],
+          correctIndex: 1,
         },
       },
     ],
   },
   {
     id: 'shadow',
-    name: 'The Cave of Mirrors',
-    emoji: '🪞',
-    description: 'Integrate disowned parts and transform reactivity',
+    name: 'Shadow & Integration',
+    emoji: '◆',
+    description: 'Cleaning Up: Re-owning the disowned, integrating the split-off, reclaiming the projected.',
     cards: [
       {
-        id: 'shadow-1',
-        title: 'The Shadow Module',
-        description: 'The Shadow module teaches you to face, accept, and integrate the disowned parts of yourself—the qualities you judge, deny, and project onto others. Shadow is not darkness to fear; it is wholeness to embrace. Through courageous self-inquiry and emotional healing, you reclaim your full humanity. Shadow work transforms reactivity into wisdom, shame into compassion, and fragmentation into integration. A developed shadow practice brings authenticity, emotional freedom, and genuine self-acceptance.',
-        imageUrl: 'https://images.unsplash.com/photo-1533158326339-7f3cf2404354?w=800&h=400&fit=crop',
-        audioUrl: 'https://files.catbox.moe/r59ebt.m4a',
-        interactionType: 'text',
-      },
-      {
-        id: 'shadow-2',
-        title: 'The 3-2-1 Process',
-        description: 'The 3-2-1 process is a transformative technique. First, you face the trigger or person who provokes you. Second, you dialogue with them as if they are within you. Third, you become them—embodying that quality. Fourth, you integrate what you discovered.',
-        imageUrl: 'https://images.unsplash.com/photo-1523821741446-edb2b68bb7a0?w=800&h=400&fit=crop',
-        interactionType: 'quiz',
-        quizQuestion: {
-          question: 'What is the first step of 3-2-1?',
-          options: [
-            'Embody the disowned part',
-            'Face and observe the trigger',
-            'Dialogue with the projection',
-            'Integrate the shadow',
+        id: 'shadow-proj',
+        title: 'Projection & the Mirror',
+        keyIdea: 'What irritates you in others often points to what you\'ve disowned in yourself—and what you idealize may be your unlived potential.',
+        explain: [
+          'Repression: We push unacceptable parts of ourselves (or too-good-to-claim parts) out of awareness.',
+          'Projection: What\'s repressed doesn\'t disappear—it gets projected onto others and perceived "out there."',
+          'Recognition: Disproportionate emotional charge (fascination or revulsion) is the telltale sign that you\'re looking in a mirror.',
+        ],
+        example:
+          'Intense irritation with someone\'s "arrogance" may reveal your own repressed sense of superiority. Fascination with someone\'s "wild freedom" may reveal your own caged vitality.',
+        tryIt:
+          'Think of someone who triggers you. Name the quality you react to. Now ask: "Where does this quality live in me?" Let the discomfort of the question be instructive.',
+        check: {
+          question: 'The phrase "If you spot it, you got it" in shadow work means...',
+          answers: [
+            'You should immediately confront others about their flaws',
+            'Your strong emotional reaction to a quality in others often indicates that quality exists (disowned) in you',
+            'You are always responsible for other people\'s behavior',
           ],
-          correct: 1,
+          correctIndex: 1,
         },
       },
       {
-        id: 'shadow-3',
-        title: 'Projection Detection',
-        description: 'What irritates you in others is usually what you have disowned in yourself. Your harsh judgment of someone else\'s greed, arrogance, or weakness often points to your own disowned power, need, or vulnerability. This is the mirror.',
-        imageUrl: 'https://images.unsplash.com/photo-1509233725247-49e657c54213?w=800&h=400&fit=crop',
-        interactionType: 'reflection',
-        interactionData: {
-          prompt: 'Think of someone who really irritates you. What quality do they have that bothers you most? Be specific.',
+        id: 'shadow-321',
+        title: 'The 3-2-1 Process',
+        keyIdea: 'Re-own projections by moving from 3rd-person (It) to 2nd-person (You) to 1st-person (I).',
+        explain: [
+          '3rd Person (Face It): Describe the disturbance in third-person. "He is controlling." Observe it as an object.',
+          '2nd Person (Talk to It): Address the disturbance directly as "You." "What do you want? What are you protecting?"',
+          '1st Person (Be It): Become the disturbance, speaking as "I." "I am the controlling one. I need..." This re-owns the projected energy.',
+        ],
+        example:
+          'A "critical voice" that seems to attack you from the outside. By becoming it ("I am the critic. I am trying to protect you from failure..."), the energy transforms from persecutor to ally.',
+        tryIt:
+          'Choose a minor irritation. Move through the three steps: describe it (It), speak to it (You), become it (I). Notice any shift in your relationship to it.',
+        check: {
+          question: 'The 3-2-1 process is complete when...',
+          answers: [
+            'The disturbance has been eliminated entirely',
+            'The projected energy has been re-owned and integrated as part of your first-person perspective',
+            'You have successfully analyzed the other person\'s psychology',
+          ],
+          correctIndex: 1,
         },
       },
     ],
   },
   {
     id: 'integral',
-    name: 'The Architect\'s Office',
-    emoji: '🏗️',
-    description: 'Integrate all dimensions into a holistic framework',
+    name: 'Integration',
+    emoji: '⬡',
+    description: 'Weaving it together: Designing a sustainable Integral Life Practice.',
     cards: [
       {
-        id: 'integral-1',
-        title: 'The Four Quadrants',
-        description: 'The four quadrants map all of reality. Upper-Left is subjective experience—your inner world of feelings and thoughts. Upper-Right is objective behavior—what you do, measurable and external. Lower-Left is intersubjective culture—shared meaning, values, relationships. Lower-Right is interobjective systems—institutions, ecology, technology. All four are essential for integral understanding.',
-        imageUrl: 'https://images.unsplash.com/photo-1503437313881-503a91226402?w=800&h=400&fit=crop',
-        interactionType: 'text',
-      },
-      {
-        id: 'integral-2',
-        title: 'AQAL (All Quadrants, All Levels)',
-        description: 'AQAL means All Quadrants, All Levels. It is a comprehensive framework that includes every perspective, every dimension, and every stage of development. It is the most complete map we have for understanding consciousness and reality.',
-        imageUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&h=400&fit=crop',
-        interactionType: 'quiz',
-        quizQuestion: {
-          question: 'AQAL stands for:',
-          options: [
-            'All Questions, All Lessons',
-            'All Quadrants, All Levels',
-            'Awareness, Quality, Action, Learning',
-            'Authentic, Quality, Aligned, Living',
+        id: 'integral-goldstar',
+        title: 'Gold Star Practices',
+        keyIdea: 'The most effective practices engage multiple modules simultaneously—maximum depth per minute invested.',
+        explain: [
+          'Time is finite. The integral practitioner looks for high-leverage practices that hit multiple targets.',
+          '"Gold Star" practices are those that efficiently engage Body + Mind + Spirit, or combine Shadow work with relationship, or integrate ethics with action.',
+          'The goal is not more practice, but more integral practice: cross-training the entire being.',
+        ],
+        example:
+          'Mindful running: Body (aerobic), Mind (present-moment attention), Spirit (contact with ground and breath). Conscious dialogue: Mind (perspective-taking), Shadow (projection awareness), Relations (connection).',
+        tryIt:
+          'Take an activity you already do. How might you "upgrade" it to include an additional module? What small tweak would make it more integral?',
+        check: {
+          question: 'The principle behind "Gold Star" practices is...',
+          answers: [
+            'That the most time-consuming practices are always the most effective',
+            'That practices engaging multiple dimensions of being provide higher return on time invested',
+            'That spiritual practice should replace physical practice',
           ],
-          correct: 1,
+          correctIndex: 1,
         },
       },
       {
-        id: 'integral-3',
-        title: 'Integration Practice',
-        description: 'True integration means acting from all dimensions simultaneously. Your body is present and embodied. Your mind is clear and discerning. Your spirit is connected to purpose. Your shadow is acknowledged and integrated. This is wholeness in action.',
-        imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=400&fit=crop',
-        interactionType: 'reflection',
-        interactionData: {
-          prompt: 'Take one action you want to improve. How do body, mind, spirit, and shadow show up in that situation? What would an integrated response look like?',
+        id: 'integral-ethics',
+        title: 'Integral Ethics',
+        keyIdea: 'The greatest depth for the greatest span—honoring both the quality and the quantity of consciousness.',
+        explain: [
+          'Depth: The degree of consciousness, care, and complexity a being can embody.',
+          'Span: The number of beings and the extent of the system considered.',
+          'Integral Ethics: Not a utilitarian calculus (span only) nor an elitist ranking (depth only), but a dynamic balancing of both.',
+        ],
+        example:
+          'Protecting biodiversity isn\'t just about "number of species" (span). It\'s about maintaining the conditions for consciousness to continue evolving (depth). Both matter.',
+        tryIt:
+          'Consider a difficult ethical choice you face. What would depth-only logic suggest? What would span-only logic suggest? How might you honor both?',
+        check: {
+          question: 'The formula "greatest depth for the greatest span" suggests that integral ethics must hold tension between...',
+          answers: [
+            'Tradition and innovation',
+            'Qualitative development of consciousness and quantitative inclusivity of beings',
+            'Eastern and Western philosophies',
+          ],
+          correctIndex: 1,
         },
       },
     ],
@@ -231,33 +356,33 @@ export const journeyRegions: JourneyRegion[] = [
 
 export const journeyBadges = {
   'core-complete': {
-    name: 'Trailhead Navigator',
-    description: 'You understand the foundations of ILP',
-    emoji: '🥾',
-  },
-  'body-complete': {
-    name: 'Body Awakened',
-    description: 'You\'ve explored embodied awareness',
-    emoji: '🏃',
+    name: 'Cartographer',
+    description: 'You have oriented to the Integral Map.',
+    emoji: '✦',
   },
   'mind-complete': {
-    name: 'Mind Expander',
-    description: 'You\'ve expanded your perspective',
-    emoji: '🧠',
+    name: 'Developmentalist',
+    description: 'You see the vertical dimension of consciousness.',
+    emoji: '◇',
+  },
+  'body-complete': {
+    name: 'Soma Adept',
+    description: 'You inhabit all three bodies consciously.',
+    emoji: '◈',
   },
   'spirit-complete': {
-    name: 'Spirit Seeker',
-    description: 'You\'ve accessed deeper consciousness',
-    emoji: '✨',
+    name: 'Awakener',
+    description: 'You understand the territory of Waking Up.',
+    emoji: '✡',
   },
   'shadow-complete': {
-    name: 'Shadow Integrator',
-    description: 'You\'ve begun shadow work',
-    emoji: '🪞',
+    name: 'Shadow Worker',
+    description: 'You are reclaiming what was disowned.',
+    emoji: '◆',
   },
   'integral-complete': {
-    name: 'Integral Master',
-    description: 'You\'ve mastered the integral framework',
-    emoji: '🏗️',
+    name: 'Weaver',
+    description: 'You are integrating all dimensions of practice.',
+    emoji: '⬡',
   },
 };

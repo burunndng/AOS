@@ -27,7 +27,8 @@ import {
 function calculateTimeDecayFactor(planDate: string, currentDate: Date = new Date()): number {
   const planTime = new Date(planDate).getTime();
   const currentTime = currentDate.getTime();
-  const daysDiff = (currentTime - planTime) / (1000 * 60 * 60 * 24);
+  // Round to whole days to ensure deterministic results across calls made within the same day
+  const daysDiff = Math.floor((currentTime - planTime) / (1000 * 60 * 60 * 24));
 
   // Linear decay: 100% at 0 days, 50% at 14 days, 0% at 28 days
   // For older plans: clamp to 0
@@ -188,7 +189,7 @@ function generateAdjustmentDirectives(
   }
 
   // High intensity reported - suggest moderation
-  if (timeWeightedAvg.averageIntensity > 8) {
+  if (timeWeightedAvg.averageIntensity > 6) {
     directives.push({
       type: 'intensity-nudge',
       description: 'Moderate intensity levels to sustainable range',
@@ -396,7 +397,7 @@ export function analyzeHistoryAndPersonalize(
   const recommendedYinDuration = recommendYinDuration(timeWeightedAvg);
 
   // Calculate analysis period in days
-  const oldestPlan = recentHistory[recentHistory.length - 1];
+  const oldestPlan = recentHistory.length > 0 ? recentHistory[recentHistory.length - 1] : null;
   const analysisPeriodDays = oldestPlan
     ? Math.ceil(
         (currentDate.getTime() - new Date(oldestPlan.planDate).getTime()) /

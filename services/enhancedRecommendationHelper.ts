@@ -1,12 +1,12 @@
 /**
  * Enhanced Recommendation Helper for RecommendationsTab
- * Converts geminiRecommendationService output to UI-ready format
+ * Converts aiRecommendationService output to UI-ready format
  * Integrates with App.tsx state management
  */
 
 import { v4 as uuidv4 } from 'uuid';
 import type { EnhancedRecommendationSet, EnhancedRecommendation, AllPractice, IntegratedInsight } from '../types';
-import { generateGeminiRecommendations } from './geminiRecommendationService';
+import { generateGeminiRecommendations } from './aiRecommendationService';
 
 /**
  * Generate enhanced recommendations for the App
@@ -21,9 +21,10 @@ export async function generateEnhancedRecommendationsForApp(
 ): Promise<EnhancedRecommendationSet> {
   try {
     // Determine primary wizard type and context from recent insights
-    const recentInsight = integratedInsights
-      .filter(i => i.status === 'pending')
-      .sort((a, b) => new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime())[0];
+    const filteredInsights = integratedInsights.filter(i => i.status === 'pending');
+    const recentInsight = filteredInsights.length > 0
+      ? filteredInsights.sort((a, b) => new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime())[0]
+      : undefined;
 
     const wizardType = recentInsight?.mindToolType || 'bias_detective';
     const detectedPattern = recentInsight?.detectedPattern || 'General pattern development';
@@ -36,15 +37,15 @@ export async function generateEnhancedRecommendationsForApp(
       completedToday
     );
 
-    // Generate recommendations using Gemini
-    const geminiRecs = await generateGeminiRecommendations(
+    // Generate recommendations using AI
+    const aiRecs = await generateGeminiRecommendations(
       wizardType,
       sessionData,
       detectedPattern
     );
 
     // Convert to EnhancedRecommendationSet format
-    const recommendations: EnhancedRecommendation[] = geminiRecs.selectedPractices
+    const recommendations: EnhancedRecommendation[] = aiRecs.selectedPractices
       .map((rec: any, index: number) => {
         // Find the practice object
         const practice = allPractices.find(p => p.name === rec.name);
@@ -68,10 +69,10 @@ export async function generateEnhancedRecommendationsForApp(
 
     return {
       recommendations,
-      overallGuidance: geminiRecs.integratedGuidance,
-      practiceSequence: geminiRecs.practiceSequence,
+      overallGuidance: aiRecs.integratedGuidance,
+      practiceSequence: aiRecs.practiceSequence,
       estimatedTimeToNoticeBenefit: '2-3 weeks of consistent practice',
-      confidence: geminiRecs.confidence,
+      confidence: aiRecs.confidence,
       generatedAt: new Date()
     };
   } catch (error) {

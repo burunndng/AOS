@@ -1,42 +1,12 @@
 // services/bigMindService.ts
-import { GoogleGenAI, Type } from "@google/genai";
-import OpenAI from 'openai';
 import { BigMindSession, BigMindMessage, BigMindVoice, BigMindInsightSummary, IntegratedInsight, ModuleKey } from '../types.ts';
 import { practices as corePractices } from '../constants.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem, DEEPSEEK_MODEL } from './openRouterService';
-
-// Lazy initialization to avoid crashes when API keys are not set
-let googleAI: GoogleGenAI | null = null;
-let groq: OpenAI | null = null;
-
-function getGoogleAIClient(): GoogleGenAI {
-  if (!googleAI) {
-    const apiKey = process.env.API_KEY || process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      throw new Error('GEMINI_API_KEY is not set. Please configure your API key.');
-    }
-    googleAI = new GoogleGenAI({ apiKey });
-  }
-  return googleAI;
-}
-
-function getGroqClient(): OpenAI {
-  if (!groq) {
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) {
-      throw new Error('GROQ_API_KEY is not set. Please configure your API key.');
-    }
-    groq = new OpenAI({
-      apiKey,
-      baseURL: 'https://api.groq.com/openai/v1',
-      dangerouslyAllowBrowser: true // Allow usage in browser for Vercel deployment
-    });
-  }
-  return groq;
-}
+import { callGrokThenAIJson } from './ai/aiCore';
+import { bigMindSummarySchema } from './ai/wizardSchemas';
 
 // Provider types
-export type BigMindProvider = 'google' | 'groq' | 'openrouter';
+export type BigMindProvider = 'google' | 'openrouter';
 
 // Provider configuration
 interface ProviderConfig {
@@ -49,20 +19,14 @@ interface ProviderConfig {
 // Default provider configurations
 const PROVIDER_CONFIGS: Record<BigMindProvider, ProviderConfig> = {
   google: {
-    provider: 'google',
-    model: 'gemini-2.5-flash-lite',
-    maxTokens: 1000,
-    temperature: 0.7
-  },
-  groq: {
-    provider: 'groq',
-    model: 'openai/gpt-oss-120b',
+    provider: 'openrouter',
+    model: 'openrouter/free',
     maxTokens: 1000,
     temperature: 0.7
   },
   openrouter: {
     provider: 'openrouter',
-    model: DEEPSEEK_MODEL,
+    model: 'openrouter/free',
     maxTokens: 1000,
     temperature: 0.7
   }
@@ -160,7 +124,7 @@ interface BigMindResponseResult {
  * @param options.activeVoice - Name of the currently speaking voice
  * @param options.voices - All identified voices in the session
  * @param options.onStreamChunk - Callback for streaming chunks
- * @param options.provider - AI provider to use ('google' or 'groq')
+ * @param options.provider - AI provider to use ('google' or 'openrouter')
  */
 export async function generateBigMindResponse(options: {
   conversation: BigMindMessage[];
@@ -169,9 +133,10 @@ export async function generateBigMindResponse(options: {
   voices: BigMindVoice[];
   onStreamChunk?: (chunk: string) => void;
   provider?: BigMindProvider;
+  insightContext?: IntegratedInsight | null;
 }): Promise<BigMindResponseResult> {
   try {
-    const { conversation, stage, activeVoice, voices, onStreamChunk, provider = 'google' } = options;
+    const { conversation, stage, activeVoice, voices, onStreamChunk, provider = 'google', insightContext } = options;
 
     // Build stage-specific instructions
     const stageInstructions = getStageInstructions(stage, voices, activeVoice);
@@ -187,7 +152,30 @@ export async function generateBigMindResponse(options: {
       })
       .join('\n\n');
 
+    // Build context-aware section
+    let contextSection = '';
+    if (insightContext) {
+      contextSection = `
+---
+SESSION CONTEXT (from Intelligence Hub):
+The user is starting this session based on a pattern detected in a previous tool.
+- Originating Tool: ${insightContext.mindToolType}
+- Detected Pattern: "${insightContext.detectedPattern}"
+- Context: ${insightContext.mindToolShortSummary}
+
+Help them explore this pattern through the Big Mind™ lens. Ask which voice might be connected to this pattern.
+---`;
+    } else if (conversation.length === 0) {
+      // Fresh session - explicit instruction
+      contextSection = `
+---
+FRESH SESSION:
+This is a standalone Big Mind™ session with no prior context. Do NOT reference any patterns, insights, or previous sessions the user may have done. Start fresh with: "What's alive for you right now?"
+---`;
+    }
+
     const userPrompt = `${stageInstructions}
+${contextSection}
 
 Current conversation:
 ${conversationText}
@@ -199,9 +187,7 @@ Respond as the Guide. Keep your response to 1-3 sentences, focused on the curren
     const config = PROVIDER_CONFIGS[provider];
 
     // Use the selected provider
-    if (provider === 'groq') {
-      return await generateGroqResponse(userPrompt, onStreamChunk);
-    } else if (provider === 'openrouter') {
+    if (provider === 'openrouter') {
       return await generateOpenRouterBigMindResponse(userPrompt, onStreamChunk);
     } else {
       return await generateGoogleResponse(userPrompt, onStreamChunk);
@@ -217,105 +203,55 @@ Respond as the Guide. Keep your response to 1-3 sentences, focused on the curren
 }
 
 /**
- * Generate response using Google's Gemini API
+ * Generate response using Grok → Minimax → Qwen fallback chain (no Gemini)
  */
 async function generateGoogleResponse(
   userPrompt: string,
   onStreamChunk?: (chunk: string) => void
 ): Promise<BigMindResponseResult> {
-  try {
-    // Use streaming if callback provided
-    if (onStreamChunk) {
-      const stream = await getGoogleAIClient().models.generateContentStream({
-        model: 'gemini-2.5-flash-lite',
-        systemInstruction: BIG_MIND_SYSTEM_PROMPT,
-        contents: userPrompt,
-      });
+  const buildMsgs = () => buildMessagesWithSystem(
+    BIG_MIND_SYSTEM_PROMPT,
+    [{ role: 'user' as const, content: userPrompt }]
+  );
 
-      let fullText = '';
-      for await (const chunk of stream) {
-        const text = chunk.text || '';
-        fullText += text;
-        onStreamChunk(text);
-      }
-      return { success: true, text: fullText };
-    } else {
-      // Fallback to non-streaming if no callback
-      const response = await getGoogleAIClient().models.generateContent({
-        model: 'gemini-2.5-flash-lite',
-        systemInstruction: BIG_MIND_SYSTEM_PROMPT,
-        contents: userPrompt,
-      });
-      return { success: true, text: response.text };
-    }
+  // 1. Try Grok 4.1 Fast
+  try {
+    const response = await generateOpenRouterResponse(buildMsgs(), onStreamChunk, {
+      model: 'openrouter/free',
+      maxTokens: 1000,
+      temperature: 0.7
+    });
+    if (response.success) return { success: true, text: response.text };
+    console.warn('[BigMind] Grok failed, trying Minimax:', response.error);
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return {
-      success: false,
-      text: '',
-      error: `Google API error: ${errorMessage}`
-    };
+    console.warn('[BigMind] Grok error, trying Minimax:', error);
   }
-}
 
-/**
- * Generate response using Groq API (OpenAI-compatible)
- */
-async function generateGroqResponse(
-  userPrompt: string,
-  onStreamChunk?: (chunk: string) => void
-): Promise<BigMindResponseResult> {
+  // 2. Fallback to Minimax M2.5
   try {
-    // Prepare messages for OpenAI format
-    const messages = [
-      {
-        role: 'system' as const,
-        content: BIG_MIND_SYSTEM_PROMPT
-      },
-      {
-        role: 'user' as const,
-        content: userPrompt
-      }
-    ];
-
-    // Use streaming if callback provided
-    if (onStreamChunk) {
-      const stream = await getGroqClient().chat.completions.create({
-        model: 'openai/gpt-oss-120b',
-        messages,
-        max_tokens: 1000,
-        temperature: 0.7,
-        stream: true,
-      });
-
-      let fullText = '';
-      for await (const chunk of stream) {
-        const text = chunk.choices[0]?.delta?.content || '';
-        fullText += text;
-        if (text) {
-          onStreamChunk(text);
-        }
-      }
-      return { success: true, text: fullText };
-    } else {
-      // Fallback to non-streaming if no callback
-      const response = await getGroqClient().chat.completions.create({
-        model: 'openai/gpt-oss-120b',
-        messages,
-        max_tokens: 1000,
-        temperature: 0.7,
-      });
-
-      const text = response.choices[0]?.message?.content || '';
-      return { success: true, text };
-    }
+    const response = await generateOpenRouterResponse(buildMsgs(), onStreamChunk, {
+      model: 'openrouter/free',
+      maxTokens: 1000,
+      temperature: 0.7
+    });
+    if (response.success) return { success: true, text: response.text };
+    console.warn('[BigMind] Minimax failed, trying Qwen:', response.error);
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return {
-      success: false,
-      text: '',
-      error: `Groq API error: ${errorMessage}`
-    };
+    console.warn('[BigMind] Minimax error, trying Qwen:', error);
+  }
+
+  // 3. Final fallback to Qwen
+  try {
+    const response = await generateOpenRouterResponse(buildMsgs(), onStreamChunk, {
+      model: 'openrouter/free',
+      maxTokens: 1000,
+      temperature: 0.7
+    });
+    if (response.success) return { success: true, text: response.text };
+    return { success: false, text: '', error: `All models failed: ${response.error}` };
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    return { success: false, text: '', error: `All models failed: ${msg}` };
   }
 }
 
@@ -400,115 +336,73 @@ export async function summarizeBigMindSession(
   session: BigMindSession,
   practiceStack: string[],
   completionHistory: Record<string, string[]>,
-  provider: BigMindProvider = 'google'
+  provider: BigMindProvider = 'google',
+  userReflection?: string
 ): Promise<BigMindInsightSummary> {
-  try {
-    // Extract voice names
-    const voiceNames = session.voices.map(v => v.name);
+  // Extract voice names
+  const voiceNames = session.voices.map(v => v.name);
 
-    // Build conversation context for summarization
-    const conversationText = session.messages
-      .map(msg => {
-        if (msg.role === 'user') {
-          return `${msg.voiceName || 'User'}: ${msg.text}`;
-        } else {
-          return `Guide: ${msg.text}`;
-        }
-      })
-      .join('\n\n');
+  // Build conversation context for summarization
+  const conversationText = session.messages
+    .map(msg => {
+      if (msg.role === 'user') {
+        return `${msg.voiceName || 'User'}: ${msg.text}`;
+      } else {
+        return `Guide: ${msg.text}`;
+      }
+    })
+    .join('\n\n');
 
-    const summarizationPrompt = `Analyze this Big Mind Process session and extract key insights.
+  // Include user's reflection if provided
+  const reflectionSection = userReflection
+    ? `\n\nUser's Reflection (what shifted for them):\n"${userReflection}"\n`
+    : '';
+
+  const summarizationPrompt = `Analyze this Big Mind Process session and extract key insights. Use the user's exact words when describing integrationCommitments — do not translate to clinical or spiritual vocabulary. DESCRIPTIVE labels only.
 
 Voices discussed: ${voiceNames.join(', ')}
 
 Full conversation:
-${conversationText}
+${conversationText}${reflectionSection}
 
-Please provide a JSON response with:
-1. "primaryVoices": array of 2-3 most significant voices discussed
-2. "witnessPerspective": 1-2 sentence insight from the witness/observer perspective
-3. "integrationCommitments": array of 2-3 concrete insights or commitments the user expressed
-4. "recommendedPractices": array of objects with {practiceName: string, rationale: string} for shadow work practices that could support integration
+Provide JSON with:
+1. "primaryVoices": array of 2-3 most significant voices discussed (example: ["The Protector", "The Vulnerable Self"])
+2. "witnessPerspective": 1-2 sentence insight from observer perspective (example: "From Big Mind, all these parts have valid needs")
+3. "integrationCommitments": array of 2-3 concrete insights the user expressed (example: ["I see how the Protector keeps me safe", "The Critic has been trying to help"])
+4. "recommendedPractices": array of {practiceName: "Shadow Journaling", rationale: "explore this further"}
 
-Return ONLY valid JSON.`;
+CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 
-    let responseText: string;
-    
-    if (provider === 'groq') {
-      // Use Groq for summarization
-      const groqResponse = await getGroqClient().chat.completions.create({
-        model: 'openai/gpt-oss-120b',
-        messages: [
-          {
-            role: 'system',
-            content: 'You are a helpful assistant that analyzes Big Mind Process sessions and returns structured JSON insights.'
-          },
-          {
-            role: 'user',
-            content: summarizationPrompt
-          }
-        ],
-        max_tokens: 1500,
-        temperature: 0.3,
-      });
-      responseText = groqResponse.choices[0]?.message?.content || '{}';
-    } else {
-      // Use Google for summarization
-      const googleResponse = await getGoogleAIClient().models.generateContent({
-        model: 'gemini-2.5-flash-lite',
-        contents: summarizationPrompt,
-        config: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              primaryVoices: { type: Type.ARRAY, items: { type: Type.STRING } },
-              witnessPerspective: { type: Type.STRING },
-              integrationCommitments: { type: Type.ARRAY, items: { type: Type.STRING } },
-              recommendedPractices: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    practiceName: { type: Type.STRING },
-                    rationale: { type: Type.STRING }
-                  },
-                  required: ['practiceName', 'rationale']
-                }
-              }
-            },
-            required: ['primaryVoices', 'witnessPerspective', 'integrationCommitments', 'recommendedPractices']
-          }
-        }
-      });
-      responseText = googleResponse.text;
-    }
+  // Safe fallback object
+  const fallbackSummary = {
+    primaryVoices: session.voices.map(v => v.name),
+    witnessPerspective: 'Integration of inner voices in progress.',
+    integrationCommitments: ['Continue observing inner voices with compassion.'],
+    recommendedPractices: []
+  };
 
-    const parsed = JSON.parse(responseText);
+  // Use callGrokThenAIJson for validated response
+  const parsed = await callGrokThenAIJson(
+    'BigMindProcess',
+    summarizationPrompt,
+    undefined,
+    bigMindSummarySchema
+  ) ?? fallbackSummary;
 
-    // Map practice names to IDs and check if they're in the stack
-    const recommendedWithIds = parsed.recommendedPractices.map((rec: any) => ({
-      practiceId: findPracticeIdByName(rec.practiceName),
-      practiceName: rec.practiceName,
-      rationale: rec.rationale,
-      alreadyInStack: practiceStack.includes(findPracticeIdByName(rec.practiceName))
-    }));
+  // Map practice names to IDs and check if they're in the stack
+  const recommendedWithIds = parsed.recommendedPractices.map((rec) => ({
+    practiceId: findPracticeIdByName(rec.practiceName),
+    practiceName: rec.practiceName,
+    rationale: rec.rationale,
+    alreadyInStack: practiceStack.includes(findPracticeIdByName(rec.practiceName))
+  }));
 
-    return {
-      primaryVoices: parsed.primaryVoices,
-      witnessPerspective: parsed.witnessPerspective,
-      integrationCommitments: parsed.integrationCommitments,
-      recommendedPractices: recommendedWithIds
-    };
-  } catch (error) {
-    // Return safe defaults if summarization fails
-    return {
-      primaryVoices: session.voices.map(v => v.name),
-      witnessPerspective: 'Integration of inner voices in progress.',
-      integrationCommitments: ['Continue observing inner voices with compassion.'],
-      recommendedPractices: []
-    };
-  }
+  return {
+    primaryVoices: parsed.primaryVoices,
+    witnessPerspective: parsed.witnessPerspective,
+    integrationCommitments: parsed.integrationCommitments,
+    recommendedPractices: recommendedWithIds
+  };
 }
 
 /**
@@ -565,38 +459,25 @@ export function createBigMindIntegratedInsight(
  */
 export function getAvailableProviders(): { provider: BigMindProvider; available: boolean; error?: string }[] {
   const providers: { provider: BigMindProvider; available: boolean; error?: string }[] = [];
-  
-  // Check Google provider
-  if (process.env.API_KEY) {
-    providers.push({ provider: 'google', available: true });
-  } else {
-    providers.push({ provider: 'google', available: false, error: 'API_KEY environment variable not set' });
-  }
-  
-  // Check Groq provider
-  if (process.env.GROQ_API_KEY) {
-    providers.push({ provider: 'groq', available: true });
-  } else {
-    providers.push({ provider: 'groq', available: false, error: 'GROQ_API_KEY environment variable not set' });
-  }
-  
+
+  // Google/Gemini provider — calls routed through server-side proxy
+  providers.push({ provider: 'google', available: true });
+
   return providers;
 }
 
 /**
- * Get the best available provider (prefers Groq for speed)
+ * Get the best available provider
  */
 export function getBestProvider(): BigMindProvider {
   const providers = getAvailableProviders();
   const available = providers.filter(p => p.available);
-  
-  // Prefer Groq if available (faster), otherwise use Google
-  if (available.some(p => p.provider === 'groq')) {
-    return 'groq';
-  } else if (available.some(p => p.provider === 'google')) {
+
+  // Prefer Google if available, otherwise fall through to default
+  if (available.some(p => p.provider === 'google')) {
     return 'google';
   }
-  
+
   // Fallback to Google even if API key might be missing
   return 'google';
 }

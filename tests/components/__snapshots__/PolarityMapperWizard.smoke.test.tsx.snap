@@ -1,0 +1,359 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`PolarityMapperWizard > matches snapshot of initial introduction state 1`] = `
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden"
+  style="height: 100dvh;"
+>
+  <div
+    class="w-full sm:max-w-2xl lg:max-w-4xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden"
+  >
+    <div
+      class="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md sticky top-0 z-20"
+    >
+      <div
+        class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1"
+      >
+        <h2
+          class="text-sm sm:text-xl font-bold font-serif text-slate-100 truncate"
+        >
+          Polarity Mapper
+        </h2>
+        <span
+          class="text-[10px] sm:text-xs font-mono text-slate-300 bg-slate-800 px-1 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0"
+        >
+          1
+          /
+          11
+        </span>
+      </div>
+      <button
+        aria-label="Close wizard"
+        class="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition-colors shrink-0 -mr-1 sm:mr-0"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-x w-5 sm:w-5 h-5 sm:h-5"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M18 6 6 18"
+          />
+          <path
+            d="m6 6 12 12"
+          />
+        </svg>
+      </button>
+    </div>
+    <div
+      class="h-1 w-full bg-slate-800"
+    >
+      <div
+        class="h-full transition-all duration-500 ease-out bg-amber-500"
+        style="width: 9.090909090909092%;"
+      />
+    </div>
+    <main
+      class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar relative"
+      style="-webkit-overflow-scrolling: touch;"
+    >
+      <div>
+        <h3
+          class="text-base sm:text-lg font-semibold text-slate-100"
+        >
+          Welcome to Polarity Mapper
+        </h3>
+        <p
+          class="text-slate-400 text-xs sm:text-sm mt-2 leading-relaxed"
+        >
+          Many challenges aren't problems to be solved, but polarities to be managed. This tool helps you reframe "either/or" dilemmas into "both/and" dynamics, allowing you to leverage tension for growth.
+        </p>
+        <div
+          class="bg-neutral-900/40 border border-neutral-700 p-3 sm:p-4 rounded-md text-xs sm:text-sm text-slate-300 mt-4"
+        >
+          <p
+            class="font-semibold mb-2 flex items-center gap-2"
+          >
+            <svg
+              class="sm:w-4 sm:h-4"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1"
+              viewBox="0 0 100 100"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <g
+                opacity="0.6"
+                stroke-width="0.4"
+              >
+                <line
+                  x1="50"
+                  x2="50"
+                  y1="2"
+                  y2="20"
+                />
+                <line
+                  x1="35"
+                  x2="40"
+                  y1="5"
+                  y2="22"
+                />
+                <line
+                  x1="20"
+                  x2="30"
+                  y1="12"
+                  y2="26"
+                />
+                <line
+                  x1="65"
+                  x2="60"
+                  y1="5"
+                  y2="22"
+                />
+                <line
+                  x1="80"
+                  x2="70"
+                  y1="12"
+                  y2="26"
+                />
+              </g>
+              <g
+                opacity="0.6"
+                stroke-width="0.4"
+              >
+                <line
+                  x1="50"
+                  x2="50"
+                  y1="98"
+                  y2="80"
+                />
+                <line
+                  x1="35"
+                  x2="40"
+                  y1="95"
+                  y2="78"
+                />
+                <line
+                  x1="20"
+                  x2="30"
+                  y1="88"
+                  y2="74"
+                />
+                <line
+                  x1="65"
+                  x2="60"
+                  y1="95"
+                  y2="78"
+                />
+                <line
+                  x1="80"
+                  x2="70"
+                  y1="88"
+                  y2="74"
+                />
+              </g>
+              <path
+                d="M 3 50 Q 50 12 97 50 Q 50 88 3 50"
+                opacity="0.9"
+                stroke-width="1.4"
+              />
+              <path
+                d="M 10 50 Q 50 20 90 50 Q 50 80 10 50"
+                opacity="0.7"
+                stroke-width="0.9"
+              />
+              <path
+                d="M 18 50 Q 50 28 82 50 Q 50 72 18 50"
+                opacity="0.5"
+                stroke-width="0.6"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                opacity="0.8"
+                r="20"
+                stroke-width="1"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                opacity="0.6"
+                r="15"
+                stroke-width="0.5"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                opacity="0.5"
+                r="11"
+                stroke-width="0.3"
+              />
+              <g
+                opacity="0.5"
+                stroke-width="0.3"
+              >
+                <line
+                  x1="50"
+                  x2="50"
+                  y1="30"
+                  y2="38"
+                />
+                <line
+                  x1="50"
+                  x2="50"
+                  y1="70"
+                  y2="62"
+                />
+                <line
+                  x1="30"
+                  x2="38"
+                  y1="50"
+                  y2="50"
+                />
+                <line
+                  x1="70"
+                  x2="62"
+                  y1="50"
+                  y2="50"
+                />
+                <line
+                  x1="35.9"
+                  x2="41.3"
+                  y1="35.9"
+                  y2="41.3"
+                />
+                <line
+                  x1="64.1"
+                  x2="58.7"
+                  y1="35.9"
+                  y2="41.3"
+                />
+                <line
+                  x1="35.9"
+                  x2="41.3"
+                  y1="64.1"
+                  y2="58.7"
+                />
+                <line
+                  x1="64.1"
+                  x2="58.7"
+                  y1="64.1"
+                  y2="58.7"
+                />
+              </g>
+              <circle
+                cx="50"
+                cy="50"
+                opacity="0.7"
+                r="8"
+                stroke-width="1"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                fill="currentColor"
+                opacity="0.4"
+                r="5"
+              />
+              <circle
+                cx="46"
+                cy="46"
+                fill="currentColor"
+                opacity="0.9"
+                r="1.6"
+              />
+              <path
+                d="M 3 50 Q 30 40 50 38 Q 70 40 97 50"
+                opacity="0.4"
+                stroke-width="0.4"
+              />
+              <path
+                d="M 3 50 Q 30 60 50 62 Q 70 60 97 50"
+                opacity="0.4"
+                stroke-width="0.4"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                opacity="0.25"
+                r="25"
+                stroke-width="0.2"
+              />
+            </svg>
+             What is a Polarity?
+          </p>
+          <p
+            class="leading-relaxed"
+          >
+            A pair of interdependent opposites that need each other over time, like "Activity and Rest" or "Stability and Change." They are like two sides of the same coin: you can't get rid of one without losing the value of the other.
+          </p>
+        </div>
+      </div>
+    </main>
+    <div
+      class="flex flex-col sm:flex-row items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-t border-slate-700 bg-slate-800/50"
+    >
+      <div
+        class="w-full sm:w-auto"
+      >
+        <div
+          class="flex items-center gap-2"
+        >
+          <button
+            class="text-xs sm:text-sm text-slate-400 hover:text-white transition"
+          >
+            Save Draft & Exit
+          </button>
+        </div>
+      </div>
+      <button
+        aria-label="Next"
+        class="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-white/40 bg-amber-600 hover:bg-amber-700 text-white"
+      >
+        <span
+          class="hidden sm:inline"
+        >
+          Next
+        </span>
+        <span
+          class="sm:hidden"
+        >
+          →
+        </span>
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-arrow-right hidden sm:inline w-4 h-4"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M5 12h14"
+          />
+          <path
+            d="m12 5 7 7-7 7"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+`;

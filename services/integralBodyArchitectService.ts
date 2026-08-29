@@ -6,24 +6,14 @@ import {
   HistoricalComplianceSummary,
   PersonalizationSummary
 } from '../types.ts';
-import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage, QWEN_FAST_MODEL } from './openRouterService.ts';
-import { GoogleGenAI } from "@google/genai";
+import { generateOpenRouterResponse, buildMessagesWithSystem, OpenRouterMessage } from './openRouterService.ts';
+import { validateIntegralPlanResponse } from './bodySafety.ts';
+import { DEFAULT_MODELS } from '../config/modelConfig.ts';
 
-// Gemini Robotics model (primary)
-const GEMINI_ROBOTICS_MODEL = 'models/gemini-robotics-er-1.5-preview';
-
-// Initialize Gemini client
-let geminiClient: GoogleGenAI | null = null;
-function getGeminiClient(): GoogleGenAI {
-  if (!geminiClient) {
-    const apiKey = process.env.API_KEY;
-    if (!apiKey) {
-      throw new Error('API_KEY is not set for Gemini');
-    }
-    geminiClient = new GoogleGenAI({ apiKey });
-  }
-  return geminiClient;
-}
+// Primary and retry models — both resolve to the OpenRouter free tier via the
+// proxy (see config/modelConfig.ts); the retry recovers from transient failures.
+const PRIMARY_MODEL = DEFAULT_MODELS.PRIMARY;
+const MIMO_FALLBACK_MODEL = DEFAULT_MODELS.PRIMARY;
 
 interface GeneratePlanInput {
   goalStatement: string;
@@ -40,29 +30,34 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
   const prompt = buildPrompt(input);
   let jsonText = '';
 
-  // Try Gemini Robotics first
+  // Primary attempt via OpenRouter proxy
   try {
-    console.log('[IntegralArchitect] Trying Gemini Robotics model:', GEMINI_ROBOTICS_MODEL);
+    console.log('[IntegralArchitect] Primary attempt:', PRIMARY_MODEL);
 
-    const gemini = getGeminiClient();
-    const response = await gemini.models.generateContent({
-      model: GEMINI_ROBOTICS_MODEL,
-      contents: `You are an expert weekly planner. Return ONLY valid JSON with no markdown.\n\n${prompt}`,
-      config: {
-        temperature: 0.7,
-        maxOutputTokens: 16000,
-      }
+    const messages: OpenRouterMessage[] = buildMessagesWithSystem(
+      'You are an expert weekly planner. Return ONLY valid JSON with no markdown.',
+      [{ role: 'user', content: prompt }]
+    );
+
+    const response = await generateOpenRouterResponse(messages, undefined, {
+      model: PRIMARY_MODEL,
+      maxTokens: 5500,
+      temperature: 0.7
     });
 
+    if (!response.success) {
+      throw new Error(response.error || 'Primary API call failed');
+    }
+
     jsonText = response.text.trim();
-    console.log('[IntegralArchitect] ✅ Gemini Robotics response received, length:', jsonText.length);
+    console.log('[IntegralArchitect] ✅ Primary response received, length:', jsonText.length);
 
-  } catch (geminiError) {
-    console.warn('[IntegralArchitect] ⚠️ Gemini Robotics failed, falling back to Qwen:', geminiError instanceof Error ? geminiError.message : geminiError);
+  } catch (primaryError) {
+    console.warn('[IntegralArchitect] ⚠️ Primary attempt failed, retrying:', primaryError instanceof Error ? primaryError.message : primaryError);
 
-    // Fallback to Qwen via OpenRouter
+    // Retry via proxy (same model — real model fallback pending proxy whitelist)
     try {
-      console.log('[IntegralArchitect] Trying Qwen fallback model:', QWEN_FAST_MODEL);
+      console.log('[IntegralArchitect] Retry attempt:', MIMO_FALLBACK_MODEL);
 
       const messages: OpenRouterMessage[] = buildMessagesWithSystem(
         'You are an expert weekly planner. Return ONLY valid JSON with no markdown.',
@@ -70,25 +65,21 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
       );
 
       const response = await generateOpenRouterResponse(messages, undefined, {
-        model: QWEN_FAST_MODEL,
-        maxTokens: 16000,
-        temperature: 0.7,
-        provider: {
-          quantizations: ['fp8'],
-          sort: 'latency'
-        }
+        model: MIMO_FALLBACK_MODEL,
+        maxTokens: 5500,
+        temperature: 0.7
       });
 
       if (!response.success) {
-        throw new Error(response.error || 'Qwen API call failed');
+        throw new Error(response.error || 'Retry API call failed');
       }
 
       jsonText = response.text.trim();
-      console.log('[IntegralArchitect] ✅ Qwen fallback response received, length:', jsonText.length);
+      console.log('[IntegralArchitect] ✅ Retry response received, length:', jsonText.length);
 
-    } catch (qwenError) {
-      console.error('[IntegralArchitect] ❌ Both Gemini and Qwen failed');
-      throw new Error(`Failed to generate plan with both models: Gemini error: ${geminiError instanceof Error ? geminiError.message : geminiError}, Qwen error: ${qwenError instanceof Error ? qwenError.message : qwenError}`);
+    } catch (mimoError) {
+      console.error('[IntegralArchitect] ❌ Both attempts failed');
+      throw new Error(`Failed to generate plan: Primary error: ${primaryError instanceof Error ? primaryError.message : primaryError}, Retry error: ${mimoError instanceof Error ? mimoError.message : mimoError}`);
     }
   }
 
@@ -100,6 +91,8 @@ export async function generateIntegralWeeklyPlan(input: GeneratePlanInput): Prom
 
     const data = JSON.parse(jsonText);
     console.log('[IntegralArchitect] Parsed JSON successfully');
+    const validationError = validateIntegralPlanResponse(data);
+    if (validationError) throw new Error(validationError);
 
     // Build the plan
     return buildPlan(data, input);
@@ -455,6 +448,7 @@ CRITICAL REQUIREMENTS:
 - Respect max workout duration (${yangConstraints.maxWorkoutDuration || 60} minutes)
 - Account for ${yangConstraints.strengthTrainingExperience || 'beginner'} experience level in exercise selection and volume
 - Work around injuries: ${yangConstraints.injuryRestrictions?.map(i => i.bodyPart).join(', ') || 'none'}
+- KEEP RESPONSE CONCISE: Limit your total response to 5000 tokens. Prioritize core content: exercise details, nutrition macros, and sleep hygiene. Use brief, direct language.
 - Return ONLY valid JSON, no markdown or explanations`;
 }
 

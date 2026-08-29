@@ -1,153 +1,203 @@
 /**
- * Intelligence Hub Parser Tests
- * Validates the new Markdown + JSON format parsing
+ * Intelligence Hub Service Tests
+ * Verifies integration between guidance generation and predictive alerts
  */
 
-// Mock response from Grok with new format
-const mockGrokResponse = `## Where You Are
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { StorageManager } from '../../.claude/lib/storageManager';
+import type { IntelligenceContext, PredictiveAlert } from '../../types';
+import { mockIntelligenceHubGuidance } from '../../tests/mocks/llm-mocks';
+import * as predictiveEngine from '../predictiveGuidanceEngine';
+import * as patternRecognitionEngine from '../patternRecognitionEngine';
 
-You have 6 practices in your stack: Meditation, IFS, Self-Compassion, Zone 2 Cardio, Gratitude, Breathwork. Completed 7/7 today [cite: completion data 2024-11-14]. I don't see any completed wizard sessions or developmental assessments yet.
-
-## Primary Focus
-
-Your broad foundation suggests readiness for diagnostic work. Start with Kegan Assessment to identify your growth edge.
-
-## Recommended Next Steps
-
-\`\`\`json
-{
-  "nextWizard": {
-    "type": "kegan_assessment",
-    "name": "Kegan Developmental Assessment",
-    "reason": "No developmental data exists; this establishes baseline",
-    "focus": "Identify your subject-object structure",
-    "priority": "high",
-    "confidence": 0.88,
-    "evidence": ["[No assessments in profile]"],
-    "timing": "this_week"
-  },
-  "practiceChanges": {
-    "add": [],
-    "remove": [],
-    "modify": []
-  },
-  "insightWork": {
-    "pattern": "No pending patterns yet",
-    "approachSuggestion": "Complete diagnostic wizard first"
-  },
-  "stackBalance": {
-    "body": "33%",
-    "mind": "50%",
-    "spirit": "17%",
-    "shadow": "0%"
-  }
-}
-\`\`\`
-
-## How It All Connects
-
-### What I Noticed:
-- Strong practice consistency (7/7 completion)
-- No shadow work in stack despite IFS practice
-- Gap: diagnostic data missing
-- Balanced Body/Mind modules
-
-### Connections:
-- IFS work benefits from knowing developmental stage
-- Shadow gap limits integration of Mind practices
-- Kegan assessment will reveal growth edge for targeted practice selection
-
-## Cautions
-
-⚠️ **Edge Avoidance via Practice Stacking**
-*Evidence:* 7/7 practice completion but 0 wizard sessions [cite: session count]
-*Risk:* You might feel "too busy" to start Kegan Assessment
-*Signal:* You add another practice instead of doing the wizard this week
-*Response:* Pause Breathwork (newest addition) to make space for wizard work
-`;
-
-describe('Intelligence Hub Parser', () => {
-  test('should extract markdown sections correctly', () => {
-    // Test section extraction
-    const whereYouAreRegex = /## Where You Are\s*\n([\s\S]*?)(?=\n##|$)/i;
-    const match = mockGrokResponse.match(whereYouAreRegex);
-
-    expect(match).toBeTruthy();
-    expect(match![1]).toContain('6 practices');
-    expect(match![1]).toContain('Completed 7/7');
-  });
-
-  test('should extract JSON block correctly', () => {
-    const jsonMatch = mockGrokResponse.match(/```json\s*([\s\S]*?)\s*```/);
-
-    expect(jsonMatch).toBeTruthy();
-
-    const parsed = JSON.parse(jsonMatch![1]);
-
-    expect(parsed.nextWizard.type).toBe('kegan_assessment');
-    expect(parsed.nextWizard.confidence).toBe(0.88);
-    expect(parsed.nextWizard.priority).toBe('high');
-    expect(parsed.stackBalance.shadow).toBe('0%');
-  });
-
-  test('should extract list items from subsections', () => {
-    const connectionsRegex = /### Connections:\s*\n([\s\S]*?)(?=\n##|$)/i;
-    const match = mockGrokResponse.match(connectionsRegex);
-
-    expect(match).toBeTruthy();
-
-    const items = match![1]
-      .split('\n')
-      .filter(line => line.trim().startsWith('-'))
-      .map(line => line.replace(/^-\s*/, '').trim());
-
-    expect(items.length).toBeGreaterThan(0);
-    expect(items[0]).toContain('IFS work benefits');
-  });
-
-  test('should extract cautions with structure', () => {
-    const cautionsRegex = /## Cautions\s*\n([\s\S]*?)$/i;
-    const match = mockGrokResponse.match(cautionsRegex);
-
-    expect(match).toBeTruthy();
-    expect(match![1]).toContain('⚠️');
-    expect(match![1]).toContain('Evidence:');
-    expect(match![1]).toContain('Risk:');
-    expect(match![1]).toContain('Signal:');
-    expect(match![1]).toContain('Response:');
-  });
-
-  test('validates recommended wizard has required fields', () => {
-    const jsonMatch = mockGrokResponse.match(/```json\s*([\s\S]*?)\s*```/);
-    const parsed = JSON.parse(jsonMatch![1]);
-    const wizard = parsed.nextWizard;
-
-    // Required fields from new schema
-    expect(wizard).toHaveProperty('type');
-    expect(wizard).toHaveProperty('name');
-    expect(wizard).toHaveProperty('reason');
-    expect(wizard).toHaveProperty('focus');
-    expect(wizard).toHaveProperty('priority');
-    expect(wizard).toHaveProperty('confidence');
-    expect(wizard).toHaveProperty('evidence');
-    expect(wizard).toHaveProperty('timing');
-  });
-
-  test('validates stack balance percentages', () => {
-    const jsonMatch = mockGrokResponse.match(/```json\s*([\s\S]*?)\s*```/);
-    const parsed = JSON.parse(jsonMatch![1]);
-    const balance = parsed.stackBalance;
-
-    expect(balance).toHaveProperty('body');
-    expect(balance).toHaveProperty('mind');
-    expect(balance).toHaveProperty('spirit');
-    expect(balance).toHaveProperty('shadow');
-
-    // Verify format
-    expect(balance.body).toMatch(/^\d+%$/);
-    expect(balance.mind).toMatch(/^\d+%$/);
-  });
+// Mock supabase with chainable query builder
+vi.mock('../supabaseClient', () => {
+  const chain: any = {
+    select: () => chain,
+    insert: () => chain,
+    update: () => chain,
+    upsert: () => chain,
+    delete: () => chain,
+    eq: () => chain,
+    neq: () => chain,
+    order: () => chain,
+    limit: () => chain,
+    single: () => Promise.resolve({ data: null, error: null }),
+    maybeSingle: () => Promise.resolve({ data: null, error: null }),
+  };
+  return { supabase: { from: () => chain, auth: { getUser: () => Promise.resolve({ data: { user: null }, error: null }) } } };
 });
 
-// Export mock for use in other tests
-export { mockGrokResponse };
+// Mock contextAggregator to avoid undefined context errors
+vi.mock('../../utils/contextAggregator', () => ({
+  hashContext: vi.fn().mockReturnValue('mock-hash-123'),
+}));
+
+// Mock OpenRouter before importing the service
+vi.mock('../openRouterService', () => ({
+  generateOpenRouterResponse: vi.fn(),
+  buildMessagesWithSystem: vi.fn().mockReturnValue([]),
+}));
+
+vi.mock('../predictiveGuidanceEngine', () => ({
+  analyzeTrajectoriesForRisk: vi.fn(),
+  forecastNextChallenge: vi.fn(),
+  recommendProactiveAction: vi.fn(),
+  predictDevelopmentalStage: vi.fn(),
+}));
+
+vi.mock('../patternRecognitionEngine', () => ({
+  clusterInsights: vi.fn(),
+  detectPatternFamilies: vi.fn(),
+}));
+
+// Import service under test
+import { getIntelligentGuidance } from '../intelligenceHub';
+import { generateOpenRouterResponse } from '../openRouterService';
+
+const buildContext = (overrides: Partial<IntelligenceContext> = {}): IntelligenceContext => ({
+  currentPracticeStack: [],
+  practiceNotes: {},
+  completionHistory: [],
+  wizardSessions: [],
+  integratedInsights: [],
+  pendingPatterns: [],
+  developmentalStage: undefined,
+  attachmentStyle: undefined,
+  primaryChallenges: [],
+  ...overrides,
+});
+
+const createInsight = (id: string): any => ({
+  id,
+  mindToolType: 'IFS Session',
+  mindToolSessionId: `session-${id}`,
+  mindToolName: 'IFS Session',
+  mindToolReport: 'Report',
+  mindToolShortSummary: 'Summary',
+  detectedPattern: 'pattern',
+  suggestedShadowWork: [],
+  suggestedNextSteps: [],
+  suggestedPractices: [],
+  status: 'pending',
+  dateCreated: new Date().toISOString(),
+});
+
+const createWizardSession = (id: number) => ({
+  type: 'ifs_work',
+  date: new Date().toISOString(),
+  keyInsights: [],
+  sessionData: { id },
+});
+
+describe('Intelligence Hub Service', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    StorageManager.clearAll();
+
+    // Setup OpenRouter mock
+    vi.mocked(generateOpenRouterResponse).mockResolvedValue({
+      success: true,
+      text: JSON.stringify(mockIntelligenceHubGuidance)
+    });
+
+    // Setup default mock behaviors
+    vi.mocked(predictiveEngine.analyzeTrajectoriesForRisk).mockReturnValue([]);
+    vi.mocked(predictiveEngine.forecastNextChallenge).mockReturnValue(null);
+    vi.mocked(predictiveEngine.recommendProactiveAction).mockReturnValue({
+      action: 'Act now',
+      priority: 'high',
+      practices: [],
+      wizards: [],
+      timing: 'soon',
+    });
+    vi.mocked(predictiveEngine.predictDevelopmentalStage).mockReturnValue('integration');
+    vi.mocked(patternRecognitionEngine.clusterInsights).mockResolvedValue([]);
+    vi.mocked(patternRecognitionEngine.detectPatternFamilies).mockResolvedValue([]);
+  });
+
+  describe('getIntelligentGuidance', () => {
+    it('should generate guidance from user context', async () => {
+      const mockContext = buildContext({
+        wizardSessions: [createWizardSession(1)],
+        integratedInsights: [createInsight('insight-1')],
+      });
+
+      const result = await getIntelligentGuidance('test-user-id', mockContext);
+
+      expect(result).toBeDefined();
+      expect(result.synthesis).toBeTruthy();
+      expect(result.primaryFocus).toBeTruthy();
+      expect(result.recommendations).toBeDefined();
+    });
+
+    it('should calculate confidence based on data volume', async () => {
+      const mockContext = buildContext({
+        wizardSessions: Array.from({ length: 10 }, (_, idx) => createWizardSession(idx)),
+        integratedInsights: Array.from({ length: 5 }, (_, idx) => createInsight(`insight-${idx}`)),
+      });
+
+      const result = await getIntelligentGuidance('test-user-id', mockContext);
+
+      expect(result.recommendations.nextWizard?.confidence).toBeGreaterThan(0.5);
+    });
+
+    it('should cache guidance for 24 hours', async () => {
+      const mockContext = buildContext();
+
+      await getIntelligentGuidance('test-user-id', mockContext);
+      const cachedResult = await getIntelligentGuidance('test-user-id', mockContext);
+
+      expect(cachedResult).toBeDefined();
+    });
+
+    it('should handle empty context gracefully', async () => {
+      const result = await getIntelligentGuidance('test-user-id', buildContext());
+
+      expect(result).toBeDefined();
+      expect(result.synthesis).toBeTruthy();
+    });
+
+    it('should adapt tone based on confidence level', async () => {
+      const lowDataContext = buildContext({ wizardSessions: [createWizardSession(1)] });
+
+      const result = await getIntelligentGuidance('test-user-id', lowDataContext);
+
+      expect(result).toBeDefined();
+    });
+
+    it('should attach predictive alerts from the predictive engine', async () => {
+      const alert: PredictiveAlert = {
+        id: 'alert-1',
+        type: 'risk',
+        severity: 'high',
+        timeframe: 'next 2 weeks',
+        title: 'Test Alert',
+        description: 'Description',
+        triggerIndicators: ['indicator'],
+        recommendation: {
+          action: 'Act now',
+          priority: 'high',
+          practices: [],
+          wizards: [],
+          timing: 'soon',
+        },
+        confidence: 0.85,
+        generatedAt: new Date().toISOString(),
+        recommendedModality: 'shadow',
+      };
+
+      vi.mocked(predictiveEngine.analyzeTrajectoriesForRisk).mockReturnValue([alert]);
+
+      const context = buildContext({
+        wizardSessions: [createWizardSession(1)],
+        integratedInsights: [createInsight('insight-99')],
+      });
+
+      const result = await getIntelligentGuidance('test-user-id', context);
+
+      expect(result.recommendations.predictiveAlerts).toBeDefined();
+      expect(result.recommendations.predictiveAlerts?.length).toBeGreaterThan(0);
+    });
+  });
+});

@@ -489,6 +489,9 @@ export class MeditationRecommender {
     scoredPractices.sort((a, b) => b.score.overallScore - a.score.overallScore);
 
     // Top recommendation
+    if (scoredPractices.length === 0) {
+      return { topRecommendation: null, alternatives: [], notRecommended: [] };
+    }
     const top = scoredPractices[0];
     const topRecommendation = {
       practice: top.practice,

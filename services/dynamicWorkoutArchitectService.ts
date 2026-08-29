@@ -1,22 +1,8 @@
-import OpenAI from 'openai';
+import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
+import { validateWorkoutResponse } from './bodySafety.ts';
+import { DEFAULT_MODELS } from '../config/modelConfig.ts';
 
-// Lazy initialization to avoid crashes when API key is not set
-let openRouter: OpenAI | null = null;
-
-function getOpenRouterClient(): OpenAI {
-  if (!openRouter) {
-    const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey) {
-      throw new Error('OPENROUTER_API_KEY is not set. Please configure your API key.');
-    }
-    openRouter = new OpenAI({
-      apiKey,
-      baseURL: 'https://openrouter.ai/api/v1',
-      dangerouslyAllowBrowser: true,
-    });
-  }
-  return openRouter;
-}
+const PROXY_URL = '/api/openrouter-proxy';
 
 export interface WorkoutExercise {
   name: string;
@@ -204,6 +190,38 @@ const WORKOUT_RESPONSE_SCHEMA = {
   required: ['title', 'summary', 'workouts']
 };
 
+/**
+ * Retry the proxy call with the same model (transient-failure resilience;
+ * real model fallback pending proxy whitelist — see config/modelConfig.ts)
+ */
+async function callProxyRetry(prompt: string): Promise<string> {
+  try {
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: DEFAULT_MODELS.PRIMARY,
+        messages: [
+          {
+            role: 'user',
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: 3900,
+      })
+    });
+
+    if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
 export async function generateDynamicWorkout(input: GenerateWorkoutInput): Promise<WorkoutProgram> {
   const prompt = `You are the Dynamic Workout Architect—an expert at creating personalized, adaptive workout programs that align with both physical training principles and somatic body awareness.
 
@@ -263,42 +281,75 @@ ${input.isWeeklyProgram ? `6. WEEKLY PROGRAMMING:
 Return a detailed${input.isWeeklyProgram ? ', structured 7-day workout program' : ' workout session'} with comprehensive exercise descriptions and personalization notes.
 Be specific, actionable, and emphasize the mind-body connection throughout.
 
-IMPORTANT: Return your response as valid JSON only, with no additional text or markdown formatting. Use this schema:
+IMPORTANT: Return your response as valid JSON only, with no additional text or markdown formatting.
+CONCISE RESPONSE: Limit your response to 3800 tokens. Prioritize workout structure, exercise details, and somatic cues. Use direct language.
+Use this schema:
 ${JSON.stringify(WORKOUT_RESPONSE_SCHEMA, null, 2)}`;
 
-  const apiPromise = getOpenRouterClient().chat.completions.create({
-    model: 'x-ai/grok-4-fast',
-    messages: [
-      {
-        role: 'user',
-        content: prompt
+  // Use executeWithFallback for automatic fallback handling
+  const responseText = await executeWithFallback(
+    'DynamicWorkoutArchitect',
+    DEFAULT_MODELS.PRIMARY,
+    async (primaryModel) => {
+      try {
+        const apiPromise = fetch(PROXY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: primaryModel,
+            messages: [
+              {
+                role: 'user',
+                content: prompt
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: 3500
+          })
+        }).then(async (response) => {
+          if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
+          const data = await response.json();
+          return data;
+        });
+
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Workout generation timed out after 60 seconds. Please try again.')), 60000)
+        );
+
+        const response = await Promise.race([apiPromise, timeoutPromise]);
+        // response is the data object from the proxy, not raw response
+        if (typeof response === 'string') {
+          return response;
+        }
+        return response?.choices?.[0]?.message?.content || response?.content || '';
+      } catch (error) {
+        if (error instanceof Error && error.message.includes('timed out')) {
+          throw error;
+        }
+        throw new Error(`Failed to generate workout: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
-    ],
-    temperature: 0.7,
-    max_tokens: 8000
-  });
-
-  const timeoutPromise = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error('Workout generation timed out after 60 seconds. Please try again.')), 60000)
-  );
-
-  let response;
-  try {
-    response = await Promise.race([apiPromise, timeoutPromise]);
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('timed out')) {
-      throw error;
+    },
+    async (fallbackModel) => {
+      try {
+        console.log('[DynamicWorkoutArchitect] Attempting proxy retry:', fallbackModel);
+        return await callProxyRetry(prompt);
+      } catch (error) {
+        throw new Error(`Proxy retry failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
     }
-    throw new Error(`Failed to generate workout: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
+  );
 
   let workoutData: LLMWorkoutGenerationResponse;
   try {
-    const responseText = response.choices[0]?.message?.content || '';
     workoutData = JSON.parse(responseText);
   } catch (error) {
     throw new Error('Failed to parse workout response. Please try again.');
   }
+
+  const validationError = validateWorkoutResponse(workoutData);
+  if (validationError) throw new Error(validationError);
 
   const now = new Date();
   const generatedWorkouts: GeneratedWorkout[] = workoutData.workouts.map((w, idx) => ({

@@ -1,0 +1,1 @@
+Initial release. Includes native pull-to-refresh, offline support, share integration, and back-button navigation.

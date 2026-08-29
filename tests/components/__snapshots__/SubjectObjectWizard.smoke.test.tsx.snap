@@ -1,0 +1,245 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SubjectObjectWizard > matches the snapshot of the initial render 1`] = `
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden"
+  style="height: 100dvh;"
+>
+  <div
+    class="w-full sm:max-w-2xl lg:max-w-4xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden"
+  >
+    <div
+      class="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-b border-slate-700 bg-slate-800/90 backdrop-blur-md sticky top-0 z-20"
+    >
+      <div
+        class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1"
+      >
+        <h2
+          class="text-sm sm:text-xl font-bold font-serif text-slate-100 truncate"
+        >
+          Subject-Object Explorer
+        </h2>
+        <span
+          class="text-[10px] sm:text-xs font-mono text-slate-300 bg-slate-800 px-1 sm:px-2 py-0.5 sm:py-1 rounded-full border border-slate-700 shrink-0"
+        >
+          1
+          /
+          11
+        </span>
+      </div>
+      <button
+        aria-label="Close wizard"
+        class="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition-colors shrink-0 -mr-1 sm:mr-0"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-x w-5 sm:w-5 h-5 sm:h-5"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M18 6 6 18"
+          />
+          <path
+            d="m6 6 12 12"
+          />
+        </svg>
+      </button>
+    </div>
+    <div
+      class="h-1 w-full bg-slate-800"
+    >
+      <div
+        class="h-full transition-all duration-500 ease-out bg-amber-500"
+        style="width: 9.090909090909092%;"
+      />
+    </div>
+    <main
+      class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 custom-scrollbar relative"
+      style="-webkit-overflow-scrolling: touch;"
+    >
+      <div>
+        <div
+          class="flex flex-col md:flex-row gap-4 sm:gap-6"
+        >
+          <div
+            class="flex-1 space-y-3 sm:space-y-4"
+          >
+            <h3
+              class="text-base sm:text-lg font-semibold font-mono text-slate-100"
+            >
+              Welcome to Subject-Object Explorer
+            </h3>
+            <p
+              class="text-xs sm:text-sm text-slate-400 mt-3"
+            >
+              In Kegan's developmental framework, being "subject to" something means you're so embedded in it that you can't see it — it's the water you swim in. Making something "object" means you can step back and observe it.
+            </p>
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4"
+            >
+              <div
+                class="p-3 bg-neutral-900/60 border border-neutral-700 rounded-lg"
+              >
+                <p
+                  class="text-red-300 font-semibold text-xs mb-1 uppercase tracking-wider"
+                >
+                  Subject to (Embedded)
+                </p>
+                <p
+                  class="text-slate-200 text-sm italic"
+                >
+                  "I AM my need for approval"
+                </p>
+                <p
+                  class="text-slate-500 text-[10px] mt-2 leading-relaxed"
+                >
+                  You can't see the pattern because you ARE the pattern. It runs your life automatically.
+                </p>
+              </div>
+              <div
+                class="p-3 bg-neutral-900/60 border border-neutral-700 rounded-lg"
+              >
+                <p
+                  class="text-green-300 font-semibold text-xs mb-1 uppercase tracking-wider"
+                >
+                  Object (Observing)
+                </p>
+                <p
+                  class="text-slate-200 text-sm italic"
+                >
+                  "I HAVE a pattern of seeking approval"
+                </p>
+                <p
+                  class="text-slate-500 text-[10px] mt-2 leading-relaxed"
+                >
+                  You step back and see the pattern as a tool or a part. Now you have a choice.
+                </p>
+              </div>
+            </div>
+            <div
+              class="mt-6 space-y-2"
+            >
+              <p
+                class="text-xs font-semibold text-slate-500 uppercase tracking-widest"
+              >
+                Common Examples:
+              </p>
+              <div
+                class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide"
+              >
+                <div
+                  class="min-w-[200px] bg-neutral-800 p-3 rounded-lg border border-neutral-700 text-[10px]"
+                >
+                  <p
+                    class="text-amber-400 font-bold mb-1"
+                  >
+                    Workplace
+                  </p>
+                  <p
+                    class="text-slate-400 leading-relaxed"
+                  >
+                    Subject to 'I must be perfect' vs Object 'I have a fear of mistakes'.
+                  </p>
+                </div>
+                <div
+                  class="min-w-[200px] bg-neutral-800 p-3 rounded-lg border border-neutral-700 text-[10px]"
+                >
+                  <p
+                    class="text-amber-400 font-bold mb-1"
+                  >
+                    Relationships
+                  </p>
+                  <p
+                    class="text-slate-400 leading-relaxed"
+                  >
+                    Subject to 'Their mood is my responsibility' vs Object 'I notice my tendency to fix things'.
+                  </p>
+                </div>
+                <div
+                  class="min-w-[200px] bg-neutral-800 p-3 rounded-lg border border-neutral-700 text-[10px]"
+                >
+                  <p
+                    class="text-amber-400 font-bold mb-1"
+                  >
+                    Conflict
+                  </p>
+                  <p
+                    class="text-slate-400 leading-relaxed"
+                  >
+                    Subject to 'Anger is truth' vs Object 'I am experiencing a surge of anger'.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside
+            class="w-full md:w-56 bg-neutral-900/50 p-3 sm:p-4 rounded-lg border border-neutral-700 max-h-48 md:max-h-[60vh] overflow-y-auto"
+          >
+            <h4
+              class="font-mono text-slate-400 mb-2 sm:mb-3 text-xs sm:text-sm"
+            >
+              Session Context
+            </h4>
+          </aside>
+        </div>
+      </div>
+    </main>
+    <div
+      class="flex flex-col sm:flex-row items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-t border-slate-700 bg-slate-800/50"
+    >
+      <div
+        class="w-full sm:w-auto"
+      >
+        <button
+          class="text-sm text-slate-400 hover:text-white transition"
+        >
+          Save Draft & Close
+        </button>
+      </div>
+      <button
+        aria-label="Next"
+        class="w-full sm:w-auto flex items-center justify-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 rounded-lg font-medium text-sm transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-white/40 bg-amber-600 hover:bg-amber-700 text-white"
+      >
+        <span
+          class="hidden sm:inline"
+        >
+          Next
+        </span>
+        <span
+          class="sm:hidden"
+        >
+          →
+        </span>
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-arrow-right hidden sm:inline w-4 h-4"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M5 12h14"
+          />
+          <path
+            d="m12 5 7 7-7 7"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+`;

@@ -1,4 +1,4 @@
-
+import './index.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 // FIX: Add the '.tsx' extension to the App import to resolve the module resolution error.

@@ -1,7 +1,8 @@
-import type { 
-  IntegralBodyPlan, 
-  YangConstraints, 
-  YinPreferences, 
+import { describe, it as test, expect } from 'vitest';
+import type {
+  IntegralBodyPlan,
+  YangConstraints,
+  YinPreferences,
   HistoricalComplianceSummary,
   DayPlan,
   YinPracticeDetail,
@@ -51,8 +52,10 @@ describe('Plan Synthesis Integration Tests', () => {
 
       const hasInjuryConflict = dayPlan.workout?.exercises.some(ex =>
         constraints.injuryRestrictions?.some(inj =>
-          inj.restrictions.some(r => 
-            ex.name.toLowerCase().includes(r.toLowerCase().split(' ')[0])
+          inj.restrictions.some(r =>
+            r.toLowerCase().split(' ').some(word =>
+              word.length > 3 && ex.name.toLowerCase().includes(word)
+            )
           )
         )
       );
@@ -448,67 +451,3 @@ describe('Plan Synthesis Integration Tests', () => {
   });
 });
 
-function test(description: string, testFn: () => void) {
-  try {
-    testFn();
-    console.log(`✓ ${description}`);
-  } catch (error) {
-    console.error(`✗ ${description}`);
-    console.error(error);
-    process.exit(1);
-  }
-}
-
-function describe(name: string, testsSuite: () => void) {
-  console.log(`\n📋 ${name}`);
-  console.log('─'.repeat(60));
-  testsSuite();
-}
-
-function expect(value: any) {
-  return {
-    toBe(expected: any) {
-      if (value !== expected) {
-        throw new Error(`Expected ${value} to be ${expected}`);
-      }
-    },
-    toEqual(expected: any) {
-      if (JSON.stringify(value) !== JSON.stringify(expected)) {
-        throw new Error(`Expected ${JSON.stringify(value)} to equal ${JSON.stringify(expected)}`);
-      }
-    },
-    toContain(expected: any) {
-      if (Array.isArray(value)) {
-        if (!value.includes(expected)) {
-          throw new Error(`Expected array to contain ${expected}`);
-        }
-      } else if (typeof value === 'string') {
-        if (!value.includes(expected)) {
-          throw new Error(`Expected "${value}" to contain "${expected}"`);
-        }
-      } else {
-        throw new Error(`Cannot call toContain on ${typeof value}`);
-      }
-    },
-    toBeGreaterThan(expected: number) {
-      if (!(value > expected)) {
-        throw new Error(`Expected ${value} to be greater than ${expected}`);
-      }
-    },
-    toBeDefined() {
-      if (value === undefined) {
-        throw new Error(`Expected value to be defined`);
-      }
-    },
-    toBeFalse() {
-      if (value !== false) {
-        throw new Error(`Expected ${value} to be false`);
-      }
-    },
-    toBeTrue() {
-      if (value !== true) {
-        throw new Error(`Expected ${value} to be true`);
-      }
-    }
-  };
-}

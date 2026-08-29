@@ -1,7 +1,34 @@
 // services/biasDetectiveService.ts
-import { GoogleGenAI, Type } from "@google/genai";
+import { executeWithFallback } from '../utils/modelFallback';
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
+const PROXY_URL = '/api/openrouter-proxy';
+
+async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
+  try {
+    const response = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'openrouter/free',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.7,
+        max_tokens: maxTokens,
+        provider: { quantizations: ['bf16'] }
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Proxy error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0]?.message?.content || '';
+  } catch (error) {
+    throw new Error(`OpenRouter fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
 
 interface DiscoveryAnswers {
   alternativesConsidered: string;
@@ -54,12 +81,44 @@ export async function generateBiasedDecisionAnalysis(
 
     Return ONLY the narrative analysis as a single string.
     `;
-  
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
-  return response.text;
+
+  return await executeWithFallback(
+    'BiasDetective',
+    'openrouter/free',
+    async (primaryModel) => {
+      try {
+        const response = await fetch(PROXY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: primaryModel,
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7,
+            max_tokens: 2000,
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Proxy error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (!data.choices[0]?.message?.content) {
+          throw new Error('API response returned empty text');
+        }
+
+        return data.choices[0].message.content;
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        throw new Error(`Failed to generate biased decision analysis: ${errorMessage}`);
+      }
+    },
+    async (fallbackModel) => {
+      return await callOpenRouterFallback(prompt);
+    }
+  );
 }
 
 /**
@@ -71,9 +130,10 @@ export async function generateBiasScenarios(
   reasoning: string,
   diagnosis: string
 ): Promise<BiasScenario[]> {
-  const prompt = `
+  try {
+    const prompt = `
     A user has made a decision and received a diagnosis of potential biases.
-    
+
     **Decision:** "${decision}"
     **Reasoning:** "${reasoning}"
     **AI Diagnosis:** "${diagnosis}"
@@ -91,26 +151,68 @@ export async function generateBiasScenarios(
     Return ONLY the JSON array.
     `;
 
-    const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt,
-        config: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-                type: Type.ARRAY,
-                items: {
-                    type: Type.OBJECT,
-                    properties: {
-                        biasName: { type: Type.STRING },
-                        howItInfluenced: { type: Type.STRING },
-                        scenario: { type: Type.STRING },
-                        alternativeDecision: { type: Type.STRING },
-                    },
-                    required: ['biasName', 'howItInfluenced', 'scenario', 'alternativeDecision']
-                }
-            }
-        }
-    });
+    const responseText = await executeWithFallback(
+      'BiasDetective_Scenarios',
+      'openrouter/free',
+      async (primaryModel) => {
+        const response = await fetch(PROXY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: primaryModel,
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7,
+            max_tokens: 2000,
+          })
+        });
 
-    return JSON.parse(response.text);
+        if (!response.ok) {
+          throw new Error(`Proxy error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data.choices[0]?.message?.content || '';
+      },
+      async (fallbackModel) => {
+        // Fallback to Qwen via proxy
+        const response = await fetch(PROXY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'openrouter/free',
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7,
+            max_tokens: 2000,
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Proxy error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data.choices[0]?.message?.content || '';
+      }
+    );
+
+    if (!responseText) {
+      throw new Error('API response returned empty text');
+    }
+
+    const cleanJson = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    const parsed = JSON.parse(cleanJson);
+
+    if (!Array.isArray(parsed)) {
+      throw new Error('Invalid response structure - expected an array');
+    }
+
+    return parsed as BiasScenario[];
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to generate bias scenarios: ${errorMessage}`);
+  }
 }
