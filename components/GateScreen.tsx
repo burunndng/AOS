@@ -86,7 +86,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const dissolveRef = useRef({ active: false, frame: 0 }); // dissolution phase counter
 
   const [phase, setPhase] = useState<Phase>('animating');
-  const [inputVal, setInputVal] = useState('');
+  const [inputVal, setInputVal] = useState('enter');
   const [error, setError] = useState(false);
 
   // Keep phase accessible in animation closure
@@ -1154,7 +1154,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             <form onSubmit={handleSubmit} className="gate-form">
               <motion.input
                 ref={inputRef}
-                type="password"
+                type="text"
                 value={inputVal}
                 onChange={handleChange}
                 className={`gate-input${error ? ' gate-input--error' : ''}`}

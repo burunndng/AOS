@@ -5,6 +5,8 @@ _Scope: every user-visible Mind / Body / Shadow / Spirit wizard, plus the premiu
 
 ⚠️ Note: the file date above is the project today's-date value. The original report was created 2026-04-05 per its preamble. Confirm `docs/wizard-quality-audit.md` freshness before quoting older scores.
 
+> **UPDATE — B3 ABANDONED (2026-08-29):** LO stopped the crisis detection fix (`GoldenShadowWizard.tsx` never calls `detectCrisisLevel`). It will NOT be finished. See `.dual-graph/context-store.json`, `CONTEXT.md`, `LEARNINGS.md`.
+
 ## Verification baseline
 
 | Check | Result |
