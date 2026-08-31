@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useState, lazy, Suspense } from 'react';
 import NavSidebar, { navItems } from './components/shared/NavSidebar.tsx';
 import { CommandPalette, trackRecent } from './components/shared/CommandPalette.tsx';
 import BottomNavBar from './components/shared/BottomNavBar.tsx';
+import SafetyFooter from './components/shared/SafetyFooter.tsx';
 import SettingsFloatingButton from './components/shared/SettingsFloatingButton.tsx';
 import { TabLoadingFallback, WizardLoadingFallback } from './components/shared/LoadingFallback.tsx';
 import { OfflineIndicator } from './components/shared/OfflineIndicator';
@@ -365,6 +366,9 @@ function AuraApp() {
         userId={user.userId}
         practiceStack={practiceStack}
       />
+
+      {/* Safety Footer — reachable in under two taps for a distressed user */}
+      <SafetyFooter />
 
       {/* Bottom Navigation Bar (Mobile Only) */}
       <BottomNavBar
