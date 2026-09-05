@@ -53,7 +53,7 @@ async function callOpenRouterProxy(model: string, prompt: string, maxTokens: num
  * Helper function to call OpenRouter API for fallback from Gemini
  */
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
-  return callOpenRouterProxy('openai/gpt-oss-120b:exacto', prompt, maxTokens);
+  return callOpenRouterProxy('openrouter/free', prompt, maxTokens);
 }
 
 /**

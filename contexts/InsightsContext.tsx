@@ -31,15 +31,27 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
 
   const loadInsights = useCallback(async () => {
     setIsLoading(true);
-    console.time('[InsightsProvider] Loading integratedInsights');
+    console.time('[InsightsProvider] Loading integratedInsights (local)');
 
+    // 1. localStorage is the instant, offline-first source.
+    let localInsights: IntegratedInsight[] = [];
     try {
-      // 1. Try to load from localStorage first (fast cache)
-      const localInsights = StorageManager.get(STORAGE_KEYS.INTEGRATED_INSIGHTS) || [];
-      setIntegratedInsightsState(localInsights);
+      localInsights = StorageManager.get(STORAGE_KEYS.INTEGRATED_INSIGHTS) || [];
+    } catch (err) {
+      console.error('[InsightsProvider] Error reading local insights cache:', err);
+    }
+    setIntegratedInsightsState(localInsights);
 
-      // 2. If we have a userId, sync with Supabase (only when configured)
-      if (userId && hasSupabaseConfig) {
+    // Local data is ready — release the UI here. The cloud sync below is a
+    // background refresh; on a cold-starting Supabase project it can take
+    // seconds, and nothing should block on it.
+    console.timeEnd('[InsightsProvider] Loading integratedInsights (local)');
+    setIsLoading(false);
+
+    // 2. Background cloud sync (only when configured)
+    if (userId && hasSupabaseConfig) {
+      console.time('[InsightsProvider] Syncing integratedInsights (cloud)');
+      try {
         const dbInsights = await insightDatabaseService.getInsights(userId);
 
         if (dbInsights.length > 0) {
@@ -63,12 +75,11 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
           console.log('[InsightsProvider] Initial migration to Supabase for user:', userId);
           await insightDatabaseService.saveInsights(userId, localInsights);
         }
+      } catch (err) {
+        console.error('[InsightsProvider] Error syncing insights from cloud:', err);
+      } finally {
+        console.timeEnd('[InsightsProvider] Syncing integratedInsights (cloud)');
       }
-    } catch (err) {
-      console.error('[InsightsProvider] Error loading insights:', err);
-    } finally {
-      console.timeEnd('[InsightsProvider] Loading integratedInsights');
-      setIsLoading(false);
     }
   }, [userId]);
 
