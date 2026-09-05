@@ -527,7 +527,7 @@ Generate:
             .from('wizard_sessions')
             .select('created_at', { count: 'exact' })
             .eq('user_id', userId)
-            .eq('type', 'Tonglen');
+            .eq('type', 'tonglen');
           if (allSessions) totalSessions = allSessions.length + 1;
 
           const sevenDaysAgo = new Date();
@@ -537,7 +537,7 @@ Generate:
             .from('wizard_sessions')
             .select('created_at', { count: 'exact' })
             .eq('user_id', userId)
-            .eq('wizard_type', 'Tonglen')
+            .eq('type', 'tonglen')
             .gte('created_at', sevenDaysAgo.toISOString());
           if (recentSessions) sessionsInLastWeek = recentSessions.length + 1;
 

@@ -92,7 +92,7 @@ const CulturalShadowExcavator = memo(({
   const { setIntegratedInsights } = useInsightsContext();
 
   // Auto-save draft
-  const [session, updateDraft] = useWizardDraft<CulturalShadowSession>('cultural-shadow', draft ?? newSession());
+  const [session, updateDraft] = useWizardDraft<CulturalShadowSession>('aura-cultural-shadow-draft', draft ?? newSession());
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
