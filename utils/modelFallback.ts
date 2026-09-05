@@ -118,6 +118,16 @@ export function shouldUseFallback(error: unknown): boolean {
     return true;
   }
 
+  // Gateway timeouts / bad gateway (free-tier model slowness through proxy)
+  if (
+    errorStr.includes('504') ||
+    errorStr.includes('502') ||
+    errorStr.includes('bad gateway') ||
+    errorStr.includes('gateway time-out')
+  ) {
+    return true;
+  }
+
   // Timeout errors
   if (errorStr.includes('timeout') || errorStr.includes('timed out')) {
     return true;

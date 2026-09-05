@@ -350,7 +350,9 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
 
     const response = await generateOpenRouterResponse(
       messages,
-      undefined, // no streaming
+      () => {}, // no-op stream handler — enables streaming mode so bytes flow
+                 // continuously and gateway idle timeouts (504) don't kill
+                 // long generations through the proxy
       {
         model: CONFIG.AI_MODEL,
         maxTokens: CONFIG.AI_MAX_TOKENS,
