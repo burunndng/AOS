@@ -6,6 +6,7 @@ import { callInceptionMercuryJson, callGrokThenAIJson } from '../../services/ai/
 import { z } from 'zod';
 import type {
   MemoryReconsolidationSession,
+  MemoryReconsolidationDraft,
   ImplicitBelief,
   ContradictionInsight,
   JuxtapositionCycle,
@@ -31,8 +32,9 @@ interface MemoryReconsolidationWizardProps {
   isOpen?: boolean;
   onClose: () => void;
   onSave: (session: MemoryReconsolidationSession) => void;
-  session?: any | null; // using session to act as draft to align with existing props
-  setDraft?: (session: any | null) => void;
+  /** Incoming draft: either a persisted wizard DraftState or a legacy MemoryReconsolidationDraft. */
+  session?: Partial<DraftState> | MemoryReconsolidationDraft | null;
+  setDraft?: (session: Partial<DraftState> | null) => void;
   userId: string;
   insightContext?: IntegratedInsight | null;
   markInsightAsAddressed?: (insightId: string, wizardType: string, sessionId: string) => void;
@@ -240,24 +242,28 @@ export default function MemoryReconsolidationWizard({ isOpen = true, onClose, on
   useEffect(() => {
     if (session) {
       // Basic heuristic to see if this is a Session or a DraftState
-      if (session.implicitBeliefs && session.implicitBeliefs.length > 0) {
+      if ('implicitBeliefs' in session && Array.isArray(session.implicitBeliefs) && session.implicitBeliefs.length > 0) {
         // Map session back to draft (partial mapping for resumption)
-        const b = session.implicitBeliefs[0];
-        const ci = session.contradictionInsights?.[0];
+        const legacy = session as MemoryReconsolidationDraft;
+        const b = legacy.implicitBeliefs[0];
+        const ci = legacy.contradictionInsights?.[0];
         setD(prev => ({
           ...prev,
-          situation: session.sessionNotes || '',
+          situation: legacy.sessionNotes || '',
           belief: b.belief || '',
           bodyLocation: b.bodyLocation || '',
           baselineIntensity: b.emotionalCharge || 7,
           contradiction: ci?.anchors?.[0] || '',
           newTruth: ci?.newTruths?.[0] || '',
-          currentIntensity: session.juxtapositionCycles?.[0]?.intensity?.postIntensity || 7,
-          juxtapositionNotes: session.juxtapositionCycles?.[0]?.notes || '',
+          currentIntensity: legacy.juxtapositionCycles?.[0]?.intensity?.postIntensity || 7,
+          juxtapositionNotes: legacy.juxtapositionCycles?.[0]?.notes || '',
         }));
-      } else if (session.situation || session.belief) {
+      } else if ('situation' in session || 'belief' in session) {
         // Direct draft object
-        setD(prev => ({ ...prev, ...session }));
+        const direct = session as Partial<DraftState>;
+        if (direct.situation || direct.belief) {
+          setD(prev => ({ ...prev, ...direct }));
+        }
       }
     }
   }, [session]);

@@ -3093,7 +3093,7 @@ export interface ExaminingCoreBeliefSession {
     somaticAwareness: string;
     updatedBeliefStrength: number;
     integrationCommitment: string;
-    recommendedPractice: { practiceName: string; rationale: string };
+    recommendedPractice?: { practiceName?: string; rationale?: string };
   };
 
   // Status
@@ -3584,8 +3584,11 @@ export type AuthModalMode = 'signin' | 'signup' | 'reset-password';
  * Migration Summary from migrationService
  */
 export interface MigrationSummary {
+  wizard_sessions_migrated: number;
   insights_migrated: number;
   guidance_migrated: number;
+  user_preferences_migrated: number;
+  journey_state_migrated: number;
   preferences_migrated: number;
   total_migrated: number;
   old_user_id: string;

@@ -234,8 +234,8 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
         detectedPattern: aiAnalysis.detectedPattern,
         suggestedShadowWork: [{
           practiceId: 'ecb-shadow',
-          practiceName: aiAnalysis.recommendedPractice.practiceName,
-          rationale: aiAnalysis.recommendedPractice.rationale,
+          practiceName: aiAnalysis.recommendedPractice?.practiceName || 'Belief Test Practice',
+          rationale: aiAnalysis.recommendedPractice?.rationale || 'Test the new belief in daily life.',
         }],
         suggestedNextSteps: [{
           practiceId: 'ecb-integration',
@@ -645,8 +645,8 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
                   </div>
                   <div>
                     <p className="text-xs text-amber-400 font-medium uppercase tracking-wider mb-1">Recommended Practice</p>
-                    <p className="text-stone-200 text-sm font-medium">{aiResult.recommendedPractice.practiceName}</p>
-                    <p className="text-stone-400 text-xs mt-1">{aiResult.recommendedPractice.rationale}</p>
+                    <p className="text-stone-200 text-sm font-medium">{aiResult?.recommendedPractice?.practiceName || 'General integration practice'}</p>
+                    <p className="text-stone-400 text-xs mt-1">{aiResult?.recommendedPractice?.rationale || 'Deepen through sustained self-inquiry and relational grounding.'}</p>
                   </div>
                   <div>
                     <p className="text-xs text-amber-400 font-medium uppercase tracking-wider mb-1">New Belief Grounding</p>

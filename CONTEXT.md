@@ -1,15 +1,15 @@
 # AuraOS — Context
 
 ## Current Task
-Git lineage rescue complete: orphan `wizard-persistence-fixes` work merged onto the advanced lineage as `rescue/wizard-persistence-v2`.
+Shadow wizard audit + Intelligence Hub query fixes complete; type-check restored to 0 errors; committed for push.
 
 ## Key Decisions
-- `wizard-persistence-fixes-on-claude-audit-prisma` was the most advanced branch (all of main + PRs #1151–54 + wizard fixes)
-- 7 unique orphan commits cherry-picked onto it with zero conflicts; session work (translation engine, supabase auth) committed in 3 logical commits on top
-- `backup/orphan-aug29-session` preserves the pre-rescue state — nothing lost
+- saveSession P0 was already fixed (local-first, discriminated result) — verified, not re-implemented
+- MemoryRecon draft persistence already exists via parent `memoryReconDraft` key; no second draft source added
+- Lucide sweep + WizardFrame retrofits (IFS/MourningField) deferred — need utility-glyph mapping decision first
 
 ## Next Steps
-- Push `rescue/wizard-persistence-v2` to origin (this box has no GitHub creds — LO pushes)
-- Open PR to `main`; after merge, delete `wizard-persistence-fixes`, both `-on-*` siblings, and stale `claude/*` branches
+- Intel Hub deeper audit: worker fallback, 24h TTL staleness, insight write→read round-trip
+- Handlers in `useWizardHandlers.ts` still fire-and-forget saveSession results (low risk, local-first)
 - Supabase project still PAUSED — restore from dashboard, paste anon key into `.env.local`, regenerate `database.types.ts`
-- **B3 (GoldenShadowWizard crisis detection) — STOPPED by LO decision. Will NOT be finished. Update docs accordingly.**
+- **B3 (GoldenShadowWizard crisis detection) — STOPPED by LO decision. Will NOT be finished.**

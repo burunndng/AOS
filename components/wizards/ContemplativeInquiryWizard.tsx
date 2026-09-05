@@ -548,7 +548,7 @@ function ContemplativeInquiryWizardInner({
             .from('wizard_sessions')
             .select('created_at', { count: 'exact' })
             .eq('user_id', userId)
-            .eq('wizard_type', 'Contemplative Inquiry');
+            .eq('type', 'contemplative_inquiry');
           if (allSessions) totalSessions = allSessions.length + 1;
 
           const sevenDaysAgo = new Date();
@@ -558,7 +558,7 @@ function ContemplativeInquiryWizardInner({
             .from('wizard_sessions')
             .select('created_at', { count: 'exact' })
             .eq('user_id', userId)
-            .eq('wizard_type', 'Contemplative Inquiry')
+            .eq('type', 'contemplative_inquiry')
             .gte('created_at', sevenDaysAgo.toISOString());
           if (recentSessions) sessionsInLastWeek = recentSessions.length + 1;
 
