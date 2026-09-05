@@ -55,7 +55,11 @@ export const isMigrationCompleted = async (authUserId: string): Promise<boolean>
 };
 
 /**
- * Mark migration as completed
+ * Mark migration as completed.
+ * For a brand-new auth user (no existing user_profiles row) this also seeds
+ * the required NOT NULL columns (username, display_name); the old bare
+ * upsert failed the migration_completed update with a NOT NULL violation
+ * the first time a freshly-authenticated user had nothing to migrate.
  */
 export const markMigrationCompleted = async (authUserId: string): Promise<boolean> => {
   try {
@@ -63,6 +67,8 @@ export const markMigrationCompleted = async (authUserId: string): Promise<boolea
       .from('user_profiles')
       .upsert({
         id: authUserId,
+        username: `${authUserId.slice(0, 6)}`,
+        display_name: `User ${authUserId.slice(0, 6)}`,
         preferences: {
           migration_completed: true,
           migration_date: new Date().toISOString(),

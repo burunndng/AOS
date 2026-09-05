@@ -147,9 +147,20 @@ async function getCachedGuidance(userId: string, context: IntelligenceContext): 
 
 /**
  * Cache guidance to Supabase
- * Silently fails on error (cache is nice-to-have, not critical for functionality)
+ * Silently fails on error (cache is nice-to-have, not critical for functionality).
+ * Anonymous (pre-auth) userIds like 'user-xxxx' are local-only and can never
+ * match a Supabase auth.uid(); skip the cloud write to avoid the RLS denial
+ * that previously surfaced as "Failed to cache guidance" on every page load.
  */
 async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance, insightCount: number): Promise<void> {
+  // Quick UUID shape check: a real Supabase auth user id is a UUID; local
+  // anonymous ids are not. Supabase auth.uid() returns a uuid.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+    if (import.meta.env.DEV) {
+      console.log('[IntelligenceHub] Skipping cloud guidance cache (userId is not an auth UUID)');
+    }
+    return;
+  }
   const contextHash = hashContext(context);
   try {
     // Attach insight count for incremental update detection (avoid mutating original object)
