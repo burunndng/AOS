@@ -465,6 +465,34 @@ export type Database = {
           similarity: number
         }[]
       }
+      migrate_wizard_sessions: {
+        Args: {
+          old_user_id: string
+          new_auth_user_id: string
+        }
+        Returns: number
+      }
+      migrate_integrated_insights: {
+        Args: {
+          old_user_id: string
+          new_auth_user_id: string
+        }
+        Returns: number
+      }
+      migrate_user_preferences: {
+        Args: {
+          old_user_id: string
+          new_auth_user_id: string
+        }
+        Returns: number
+      }
+      migrate_journey_state: {
+        Args: {
+          old_user_id: string
+          new_auth_user_id: string
+        }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
