@@ -54,6 +54,10 @@ async function callProxyRetry(
   temperature: number = 0.7
 ): Promise<string> {
   try {
+    // Backoff: a 504 means the upstream was too slow; retrying instantly
+    // just repeats the timeout. Give the congested pool a moment.
+    console.log('[OpenRouter] Backing off 2s before proxy retry...');
+    await new Promise(resolve => setTimeout(resolve, 2000));
     const response = await fetch(OPENROUTER_URL, {
       method: 'POST',
       headers: OPENROUTER_HEADERS(),
@@ -217,6 +221,14 @@ export async function generateOpenRouterResponse(
       } catch (error) {
         console.error('Proxy API error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
+
+        // Transient failures (5xx / timeouts / rate limits) must propagate so
+        // executeWithFallback can engage the retry path — swallowing them here
+        // starved the fallback entirely (single attempt, then hard failure).
+        // Non-transient errors keep the {success:false} contract for callers.
+        if (shouldUseFallback(error)) {
+          throw error instanceof Error ? error : new Error(errorMessage);
+        }
 
         return {
           success: false,
