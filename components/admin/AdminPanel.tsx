@@ -37,28 +37,74 @@ function UsersTab() {
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [tierFilter, setTierFilter] = useState<'all' | typeof TIER_OPTIONS[number]>('all');
+
+  const loadUsers = useCallback(async () => {
+    setLoading(true);
+    const rows = await fetchAllUsers();
+    setUsers(rows);
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    fetchAllUsers().then((rows) => { setUsers(rows); setLoading(false); });
-  }, []);
+    void loadUsers();
+  }, [loadUsers]);
 
   const changeTier = async (userId: string, tier: 'free' | 'pro' | 'founding') => {
     setUpdating(userId);
-    await updateUserSubscription(userId, tier);
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === userId
-          ? { ...u, preferences: { ...u.preferences, subscription_tier: tier } }
-          : u
-      )
-    );
+    const saved = await updateUserSubscription(userId, tier);
+    if (saved) {
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === userId
+            ? { ...u, preferences: { ...u.preferences, subscription_tier: tier } }
+            : u
+        )
+      );
+    }
     setUpdating(null);
   };
 
-  if (loading) return <div className="text-slate-400 py-8 text-center">Loading users…</div>;
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleUsers = users.filter((user) => {
+    const matchesQuery = !normalizedQuery || [user.email, user.display_name]
+      .filter(Boolean)
+      .some((value) => value!.toLowerCase().includes(normalizedQuery));
+    const tier = user.preferences?.subscription_tier || 'free';
+    return matchesQuery && (tierFilter === 'all' || tier === tierFilter);
+  });
+
+  if (loading) return <div className="text-stone-400 py-8 text-center">Loading users…</div>;
 
   return (
-    <div className="overflow-x-auto">
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row gap-2">
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search email or name…"
+          aria-label="Search users"
+          className="min-w-0 flex-1 rounded-lg border border-stone-700 bg-stone-950/70 px-3 py-2 text-sm text-stone-200 placeholder:text-stone-600 focus:border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400/30"
+        />
+        <select
+          value={tierFilter}
+          onChange={(event) => setTierFilter(event.target.value as typeof tierFilter)}
+          aria-label="Filter users by tier"
+          className="rounded-lg border border-stone-700 bg-stone-950/70 px-3 py-2 text-sm text-stone-300 focus:border-amber-400/60 focus:outline-none"
+        >
+          <option value="all">All tiers</option>
+          {TIER_OPTIONS.map((tier) => <option key={tier} value={tier}>{tier}</option>)}
+        </select>
+        <button
+          onClick={() => void loadUsers()}
+          className="rounded-lg border border-stone-700 px-3 py-2 text-sm text-stone-400 transition-colors hover:border-amber-400/50 hover:text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400/40"
+        >
+          Refresh
+        </button>
+      </div>
+      <p className="text-xs text-stone-500">Showing {visibleUsers.length} of {users.length} accounts</p>
+      <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-slate-700 text-slate-400 text-left">
@@ -70,7 +116,7 @@ function UsersTab() {
           </tr>
         </thead>
         <tbody>
-          {users.map((u) => (
+          {visibleUsers.map((u) => (
             <tr key={u.id} className="border-b border-slate-800 hover:bg-slate-800/30">
               <td className="py-2 pr-4 text-slate-300 max-w-[180px] truncate">{u.email}</td>
               <td className="py-2 pr-4 text-slate-400">{u.display_name || '—'}</td>
@@ -94,9 +140,10 @@ function UsersTab() {
           ))}
         </tbody>
       </table>
-      {users.length === 0 && (
+      {visibleUsers.length === 0 && (
         <p className="text-slate-500 text-center py-8">No users found. RLS may need admin policy.</p>
       )}
+      </div>
     </div>
   );
 }
@@ -491,26 +538,29 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-stone-950/60 z-[60]"
+        className="fixed inset-0 bg-stone-950/75 backdrop-blur-sm z-[60]"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Drawer */}
       <div
-        className="fixed top-0 right-0 h-full w-full max-w-2xl bg-slate-900 border-l border-slate-700 z-[70] flex flex-col shadow-2xl"
+        className="fixed top-0 right-0 h-full w-full max-w-3xl bg-[#111113] border-l border-amber-400/20 z-[70] flex flex-col shadow-[0_0_48px_rgba(245,158,11,0.08)]"
         role="dialog"
         aria-label="Admin Panel"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700 flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="text-red-500 text-xs font-mono bg-red-950/40 border border-red-900/40 px-2 py-0.5 rounded">ADMIN</span>
-            <h2 className="text-slate-100 font-semibold">AOS Admin Panel</h2>
+        <div className="flex items-center justify-between px-5 py-5 border-b border-stone-800/80 flex-shrink-0">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-amber-300 text-[10px] font-mono tracking-[0.2em] bg-amber-400/10 border border-amber-400/25 px-2 py-1 rounded">RESTRICTED</span>
+              <h2 className="text-stone-100 font-medium tracking-wide">AOS Admin Console</h2>
+            </div>
+            <p className="text-stone-500 text-xs mt-1">Operational view · role-protected</p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-200 text-xl leading-none"
+            className="w-8 h-8 rounded-full text-stone-500 hover:text-amber-300 hover:bg-amber-400/10 text-xl leading-none transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400/50"
             aria-label="Close"
           >
             ×
@@ -518,15 +568,15 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
         </div>
 
         {/* Tab bar */}
-        <div className="flex border-b border-slate-700 flex-shrink-0 overflow-x-auto">
+        <div className="flex border-b border-stone-800/80 flex-shrink-0 overflow-x-auto px-2">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-3 text-sm whitespace-nowrap transition-colors ${
+              className={`px-4 py-3 text-sm whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400/40 ${
                 activeTab === tab.id
-                  ? 'text-amber-400 border-b-2 border-amber-400'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'text-amber-300 border-b-2 border-amber-400'
+                  : 'text-stone-500 hover:text-stone-200'
               }`}
             >
               {tab.label}
@@ -535,7 +585,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.06),transparent_35%)]">
           {activeTab === 'users' && <UsersTab />}
           {activeTab === 'insights' && <InsightsTab />}
           {activeTab === 'forum' && <ForumTab />}

@@ -58,6 +58,7 @@ import {
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SubscriptionProvider } from './contexts/SubscriptionContext';
 import { useCapacitorBootstrap, useCapacitorBackButton } from './hooks/useCapacitor';
+import { MetatronsCubeIcon } from './components/shared/SacredNavIcons';
 
 function AuraApp() {
   // Check if we're handling an auth callback
@@ -390,7 +391,7 @@ function AuraApp() {
           title="Admin Panel"
           aria-label="Open admin panel"
         >
-          <span className="text-base leading-none">⚙️</span>
+          <MetatronsCubeIcon size={18} className="text-amber-300" />
           <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full" />
         </button>
       )}
