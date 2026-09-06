@@ -75,6 +75,8 @@ export function useWizardHandlers(
     setDailyCheckinHistory,
     setStructureOfFeelingHistory,
     setDraftStructureOfFeeling,
+    setEnneagramCompassHistory,
+    setDraftEnneagramCompass,
   } = setters;
 
   const { addToast } = useToast();
@@ -1450,6 +1452,24 @@ ${session.analysis.closing}
     }
   }, [userId, navigateBack, setExaminingCoreBeliefHistory, setDraftExaminingCoreBelief, setIntegratedInsights]);
 
+  /**
+   * Save handler for Enneagram Compass. The wizard already writes the
+   * insight to the insight database, preferences, and wizardSession; this
+   * handler is responsible only for the local cross-wizard Hub state
+   * (history, draft, integrated insights) so the new insight is visible to
+   * the Intelligence Hub and other consumers without a reload.
+   */
+  const handleSaveEnneagramCompass = useCallback(async (
+    session: coreTypes.EnneagramCompassSession,
+    insight?: coreTypes.IntegratedInsight
+  ) => {
+    setEnneagramCompassHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
+    setDraftEnneagramCompass(null);
+    if (insight) {
+      setIntegratedInsights(prev => [...prev, insight]);
+    }
+  }, [setEnneagramCompassHistory, setDraftEnneagramCompass, setIntegratedInsights]);
+
   const handleSavePsychedelicJourneySession = useCallback(async (session: coreTypes.PsychedelicJourneySession) => {
     // Save to history, clear draft
     setPsychedelicJourneyHistory(prev => [
@@ -1864,5 +1884,6 @@ ${session.followUpDate ? `**Follow-up scheduled:** ${new Date(session.followUpDa
     handleSaveRealityTunnelSession,
     handleSaveDailyCheckin,
     handleSaveStructureOfFeeling,
+    handleSaveEnneagramCompass,
   };
 }

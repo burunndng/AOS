@@ -1,16 +1,15 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { z } from 'zod';
-import { X, ArrowLeft, ArrowRight, Download, Lock, ChevronRight, Check } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AOSConfirmIcon } from '../visualizations/SacredGeometryIcons';
+import { SacredLockIcon } from '../shared/SacredNavIcons';
 import { callGrokThenAIJson } from '../../services/aiService.ts';
 import { IntegratedInsight, ImmunityToChangeSession } from '../../types.ts';
 import { getIconComponent, IconName } from '../../.claude/lib/iconMap.ts';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
-import { generateInsightFromSession } from '../../services/insightGenerator';
 import { practices as allPractices } from '../../constants';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
-import { useInsightsContext } from '../../contexts/InsightsContext';
 
 /* =========================================================
    TYPES
@@ -249,8 +248,6 @@ export default function ImmunityToChangeWizard({
     'aura-immunity-draft',
     {}
   );
-  const { setIntegratedInsights } = useInsightsContext();
-
   // Restore from draft on mount
   useEffect(() => {
     if (!draft || Object.keys(draft).length === 0) return;
@@ -480,28 +477,6 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
       }
     }
 
-    generateInsightFromSession({
-      wizardType: 'Immunity to Change',
-      sessionId: session.id,
-      sessionName: `Immunity Map: ${session.improvementGoal.slice(0, 50)}`,
-      sessionReport: `Goal: ${session.improvementGoal}\nBehaviors: ${session.behaviors.join(', ')}\nHidden Commitments: ${session.hiddenCommitments.join('; ')}\nBig Assumptions: ${session.bigAssumptions.join('; ')}\nSomatic Anchor: ${session.somaticAnchor || 'None'}${session.assumptionTest ? `\nAssumption Test: ${session.assumptionTest}` : ''}`,
-      sessionSummary: `Mapped immunity to change for: ${session.improvementGoal.slice(0, 80)}`,
-      userId: userId || 'anonymous',
-      availablePractices: [
-        ...(allPractices.mind ?? []).map(p => ({ id: p.id, name: p.name, category: 'mind' })),
-        ...(allPractices.shadow ?? []).map(p => ({ id: p.id, name: p.name, category: 'shadow' })),
-        ...(allPractices.body ?? []).map(p => ({ id: p.id, name: p.name, category: 'body' })),
-        ...(allPractices.spirit ?? []).map(p => ({ id: p.id, name: p.name, category: 'spirit' })),
-      ],
-      dataContext: {
-        totalSessions: 1,
-        sessionsInLastWeek: 1,
-        existingInsights: hiddenCommitments.length + bigAssumptions.length,
-      },
-    })
-      .then(insight => setIntegratedInsights(prev => [...prev, insight]))
-      .catch(err => console.warn('[ImmunityToChangeWizard] Insight gen failed:', err));
-
     clearDraft();
     return session;
   }, [
@@ -517,7 +492,6 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
     onSave,
     markInsightAsAddressed,
     userId,
-    setIntegratedInsights,
     updateDraft,
   ]);
 
@@ -648,7 +622,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
             className="absolute top-2 sm:top-4 right-2 sm:right-4 p-2 hover:bg-white/10 rounded-lg transition-colors shrink-0"
             aria-label="Close wizard"
           >
-            <X size={20} />
+            <AOSRejectIcon size={20} />
           </button>
           <h1 className="text-xl sm:text-3xl font-serif font-light text-stone-100 truncate pr-8">
             Immunity to Change
@@ -764,7 +738,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
                       <div className={`text-[10px] font-bold uppercase tracking-widest mb-1 ${col.locked ? 'text-amber-500/60' : 'text-stone-500'}`}>{col.num}</div>
                       <div className="text-stone-200 text-xs font-medium">{col.label}</div>
                       <div className="text-stone-600 text-[10px] mt-0.5">{col.desc}</div>
-                      {col.locked && <Lock size={10} className="text-amber-500/40 mx-auto mt-1" />}
+                      {col.locked && <SacredLockIcon size={10} className="text-amber-500/40 mx-auto mt-1" />}
                     </div>
                   ))}
                 </div>
@@ -962,7 +936,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
                             {pattern.label}
                           </span>
                           {selectedPatterns.includes(pattern.id) && (
-                            <Check size={12} className="text-amber-400 ml-auto flex-shrink-0" />
+                            <AOSConfirmIcon size={12} className="text-amber-400 ml-auto flex-shrink-0" />
                           )}
                         </div>
                       </button>
@@ -1007,7 +981,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
                       <h3 className="font-serif font-light text-stone-200 text-sm mb-3">Improvement Goal</h3>
                       <p className="text-stone-400 text-xs leading-relaxed flex-1">{getFullGoalText()}</p>
                     </div>
-                    <div className="flex items-center text-stone-700"><ChevronRight size={16} /></div>
+                    <div className="flex items-center text-stone-700"><AOSArrowIcon size={14} className="rotate-90" /></div>
                     <div className="flex-1 bg-stone-900/40 border border-stone-700/30 rounded-2xl p-5 flex flex-col">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/50 mb-2">II</div>
                       <h3 className="font-serif font-light text-stone-200 text-sm mb-3">Behavioral Patterns</h3>
@@ -1018,7 +992,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
                       </ul>
                     </div>
                     <div className="flex flex-col items-center justify-center gap-1 text-stone-600">
-                      <ChevronRight size={16} />
+                      <AOSArrowIcon size={14} className="rotate-90" />
                       <div className="w-3 h-3 text-amber-500/40 animate-pulse">
                         {React.createElement(getIconComponent('TransformativeArc' as IconName) || 'div', { size: 12 })}
                       </div>
@@ -1032,7 +1006,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
                         ))}
                       </ul>
                     </div>
-                    <div className="flex items-center text-stone-600"><ChevronRight size={16} /></div>
+                    <div className="flex items-center text-stone-600"><AOSArrowIcon size={14} className="rotate-90" /></div>
                     <div className="flex-1 bg-stone-900/40 border border-amber-500/40 rounded-2xl p-5 flex flex-col shadow-[0_0_20px_rgba(245,158,11,0.07)]">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/70 mb-2">IV</div>
                       <h3 className="font-serif font-light text-amber-100 text-sm mb-3">Big Assumptions</h3>
@@ -1095,7 +1069,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
                       onClick={exportToMarkdown}
                       className="px-3 sm:px-4 py-2 border border-stone-700 hover:border-amber-500/40 hover:text-amber-400 text-stone-400 rounded-lg transition-colors flex items-center gap-2 text-xs sm:text-sm"
                     >
-                      <Download size={16} />
+                      <AOSArrowIcon size={14} className="rotate-180" />
                       Export Analysis
                     </button>
                   </div>
@@ -1229,7 +1203,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
             disabled={currentStep === 'INTRODUCTION' || isGenerating}
             className="px-3 sm:px-6 py-2 border border-stone-700 text-stone-400 rounded-lg hover:border-amber-500/40 hover:text-amber-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
           >
-            <ArrowLeft size={16} />
+            <AOSArrowIcon size={14} className="-rotate-90" />
             <span className="hidden sm:inline">Back</span>
           </button>
 
@@ -1239,7 +1213,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
             className="px-3 sm:px-6 py-2 bg-amber-600 hover:bg-amber-500 text-stone-950 font-medium rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1 sm:gap-2 text-xs sm:text-base"
           >
             {currentStep === 'COMPLETE' ? 'Close' : 'Next'}
-            <ArrowRight size={16} />
+            <AOSArrowIcon size={14} className="rotate-90" />
           </button>
         </div>
       </div>
