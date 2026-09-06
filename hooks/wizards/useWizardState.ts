@@ -23,6 +23,7 @@ export function useWizardState() {
   const [draftMeditation, setDraftMeditation] = useLocalStorage<any | null>('draftMeditation', null);
   const [draftDecision, setDraftDecision] = useLocalStorage<coreTypes.DecisionSession | null>('draftDecision', null);
   const [draftExaminingCoreBelief, setDraftExaminingCoreBelief] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession | null>('draftExaminingCoreBelief', null);
+  const [draftEnneagramCompass, setDraftEnneagramCompass] = useLocalStorage<coreTypes.EnneagramCompassDraft | null>('draftEnneagramCompass', null);
   const [draftPsychedelicJourney, setDraftPsychedelicJourney] = useLocalStorage<Partial<coreTypes.PsychedelicJourneySession> | null>('draftPsychedelicJourney', null);
   const [draftCoherenceAudit, setDraftCoherenceAudit] = useLocalStorage<coreTypes.CoherenceAuditSession | null>('draftCoherenceAudit', null);
   const [draftLifeArch, setDraftLifeArch] = useLocalStorage<coreTypes.LifeArchSession | null>('draftLifeArch', null);
@@ -59,6 +60,7 @@ export function useWizardState() {
   const [contextAIHistory, setContextAIHistory] = useLocalStorage<any[]>('aura-context-ai-sessions', []);
   const [decisionWizardHistory, setDecisionWizardHistory] = useLocalStorage<coreTypes.DecisionSession[]>('decisionWizardHistory', []);
   const [examiningCoreBeliefHistory, setExaminingCoreBeliefHistory] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession[]>('examiningCoreBeliefHistory', []);
+  const [enneagramCompassHistory, setEnneagramCompassHistory] = useLocalStorage<coreTypes.EnneagramCompassSession[]>('enneagramCompassHistory', []);
   const [psychedelicJourneyHistory, setPsychedelicJourneyHistory] = useLocalStorage<coreTypes.PsychedelicJourneySession[]>('psychedelicJourneyHistory', []);
   const [lifeArchHistory, setLifeArchHistory] = useLocalStorage<coreTypes.LifeArchSession[]>('lifeArchHistory', []);
   const [realityTunnelHistory, setRealityTunnelHistory] = useLocalStorage<coreTypes.RealityTunnelSession[]>('aura-reality-tunnel-history', []);
@@ -76,6 +78,7 @@ export function useWizardState() {
       draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
       draftAdaptiveCycle: _draftAdaptiveCycle, setDraftAdaptiveCycle, draftBioenergetics, setDraftBioenergetics, draftMeditation, setDraftMeditation,
       draftDecision, setDraftDecision, draftExaminingCoreBelief, setDraftExaminingCoreBelief,
+      draftEnneagramCompass, setDraftEnneagramCompass,
       draftPsychedelicJourney, setDraftPsychedelicJourney, draftCoherenceAudit, setDraftCoherenceAudit,
       draftLifeArch, setDraftLifeArch,
       draftRealityTunnel, setDraftRealityTunnel,
@@ -93,6 +96,7 @@ export function useWizardState() {
       realityTunnelHistory,
       dailyCheckinHistory,
       structureOfFeelingHistory,
+      enneagramCompassHistory,
     },
     setters: {
       setHistory321, setHistoryIFS, setHistoryBias, setHistoryBiasFinder, setHistorySO,
@@ -110,6 +114,8 @@ export function useWizardState() {
       setDailyCheckinHistory,
       setStructureOfFeelingHistory,
       setDraftStructureOfFeeling,
+      setEnneagramCompassHistory,
+      setDraftEnneagramCompass,
     }
   };
 }

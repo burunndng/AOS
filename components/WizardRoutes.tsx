@@ -713,6 +713,9 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                 <EnneagramCompassWizard
                   isOpen={true}
                   onClose={() => navigateBack()}
+                  onSave={handlers.handleSaveEnneagramCompass}
+                  session={drafts.draftEnneagramCompass}
+                  setDraft={drafts.setDraftEnneagramCompass}
                   userId={userId}
                 />
               );
