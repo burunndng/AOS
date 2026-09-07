@@ -162,7 +162,7 @@ export default function ProfileTab() {
         'bias-finder': 'mind', 'decision': 'mind', 'schema-detective': 'mind',
         'immunity-to-change': 'mind', 'eight-zones': 'mind', 'examining-core-belief': 'mind',
         'dbt-coach': 'mind', 'moral-reasoning': 'mind', 'coherence-audit': 'mind',
-        'axis': 'mind', 'four-quadrant-catalyst': 'mind',
+        'axis': 'mind', '4-quadrant-catalyst': 'mind',
         'ifs': 'shadow', 'big-mind-process': 'shadow', 'shadow-journaling': 'shadow',
         'three-two-one': 'shadow', 'memory-reconsolidation': 'shadow',
         'relational-pattern-chatbot': 'shadow', 'golden-shadow': 'shadow',

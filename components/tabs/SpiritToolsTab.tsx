@@ -285,15 +285,6 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
                 time="~20 min"
               />
               <SpiritToolCard
-                icon={<AOSConfirmIcon size={24} />}
-                title="4-Quadrant Catalyst"
-                description="Anchor an abstract insight into the four corners of reality with micro-actions and structural edits."
-                onStart={() => setActiveWizard('4-quadrant-catalyst')}
-                cta="Open Catalyst"
-                reduceMotion={reduceMotion}
-                time="~20 min"
-              />
-              <SpiritToolCard
                 icon={<HermeticVesselIcon size={24} />}
                 title="The Return of Ritual"
                 description="Design sacred space after deconstruction — knowing it's constructed, letting it work anyway."
@@ -320,7 +311,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             aria-controls="spirit-practice-extended"
             className="mt-5 text-[10px] font-mono uppercase tracking-widest text-amber-400/50 hover:text-amber-300 transition-colors motion-reduce:transition-none"
           >
-            {practiceExpanded ? 'Show less' : 'Show 5 more practices'}
+            {practiceExpanded ? 'Show less' : 'Show 4 more practices'}
           </button>
 
           <div className="mt-6">

@@ -901,30 +901,9 @@ select {
   }
 }
 
-/* SafetyFooter — fixed footer never covers content */
-.safety-footer {
-  z-index: 30;
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
-
-/* Leave room so fixed SafetyFooter never covers content */
+/* Stacking baseline (kept from former fixed-footer layout) */
 .site-head,
-main,
-.safety-footer {
+main {
   z-index: 2;
   position: relative;
-}
-
-/* Ensure scrollable content clears the fixed footer */
-main {
-  padding-bottom: 5rem;
-}
-
-@media (min-width: 1024px) {
-  main {
-    padding-bottom: 8rem;
-  }
 }

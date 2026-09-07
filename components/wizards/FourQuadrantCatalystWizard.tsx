@@ -240,6 +240,7 @@ Reflection: ${draft.finalReflection}
       setStep('COMPLETE');
     } catch (err) {
       console.error('Failed to complete 4-Quadrant Catalyst:', err);
+      setSaveError(err instanceof Error ? err.message : 'Completion failed. Your answers are preserved — please try again.');
     } finally {
       setIsGenerating(false);
     }
@@ -247,19 +248,33 @@ Reflection: ${draft.finalReflection}
 
   const handleClarify = async () => {
     setIsRefining(true);
-    const res = await clarifyWithoutElevating(draft.insightStatement);
-    updateDraft({ insightStatement: res });
-    setIsRefining(false);
+    setSaveError(null);
+    try {
+      const res = await clarifyWithoutElevating(draft.insightStatement);
+      updateDraft({ insightStatement: res });
+    } catch (err) {
+      console.error('Failed to clarify insight statement:', err);
+      setSaveError('Clarification failed — the AI call did not complete. Your text is unchanged.');
+    } finally {
+      setIsRefining(false);
+    }
   };
 
   const applyRelationalRefinement = async (type: 'clearer' | 'noblame' | 'shorten') => {
     setIsRefining(true);
-    let res = draft.relationalMessage;
-    if (type === 'clearer') res = await makeClearerNotNicer(res);
-    if (type === 'noblame') res = await removeBlameKeepTruth(res);
-    if (type === 'shorten') res = await shortenBy30Percent(res);
-    updateDraft({ relationalMessage: res });
-    setIsRefining(false);
+    setSaveError(null);
+    try {
+      let res = draft.relationalMessage;
+      if (type === 'clearer') res = await makeClearerNotNicer(res);
+      if (type === 'noblame') res = await removeBlameKeepTruth(res);
+      if (type === 'shorten') res = await shortenBy30Percent(res);
+      updateDraft({ relationalMessage: res });
+    } catch (err) {
+      console.error('Failed to refine relational message:', err);
+      setSaveError('Refinement failed — the AI call did not complete. Your text is unchanged.');
+    } finally {
+      setIsRefining(false);
+    }
   };
 
   const renderScreen = () => {

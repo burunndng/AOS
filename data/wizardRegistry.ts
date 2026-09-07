@@ -167,7 +167,7 @@ const ROUTE_ONLY_DEFINITIONS: readonly WizardDefinition[] = [
     id: 'context-ai',
     routeId: 'context-ai',
     sessionType: SESSION_TYPES['context-ai'],
-    module: 'spirit',
+    module: 'mind',
     name: 'Context-AI Root Cause',
     coachId: 'context-ai',
     aliases: [],

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { BigMindSession, BigMindMessage, BigMindVoice, BigMindStage, IntegratedInsight } from '../../types.ts';
-import { X, ArrowLeft, ArrowRight, Lightbulb, Plus, Send, Settings, Compass, UserCircle, Save } from 'lucide-react';
-import { MerkabaIcon, ConsciousNodeIcon } from '../../components/visualizations/SacredGeometryIcons';
+import { MerkabaIcon, ConsciousNodeIcon, AOSRejectIcon, AOSArrowIcon, AOSConfirmIcon, AscensionFlameIcon, SenseMandalaIcon, AlgorithmIcon } from '../../components/visualizations/SacredGeometryIcons';
 import { generateBigMindResponse, summarizeBigMindSession, getDefaultVoices, createBigMindIntegratedInsight, getAvailableProviders, getBestProvider, BigMindProvider } from '../../services/bigMindService.ts';
 import { insightDatabaseService } from '../../services/insightDatabaseService.ts';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -20,6 +19,8 @@ interface BigMindProcessWizardProps {
   userId: string;
   insightContext?: IntegratedInsight | null;
   markInsightAsAddressed: (insightId: string, wizardType: string, sessionId: string) => void;
+  /** Autosave hook — parent persists the draft so a refresh never loses the dialogue */
+  onDraftChange?: (draft: Partial<BigMindSession>) => void;
 }
 
 const STAGE_ORDER: BigMindStage[] = ['VOICE_ID', 'VOICE_DIALOGUE', 'WITNESS', 'INTEGRATION', 'REFLECTION', 'SUMMARY'];
@@ -51,7 +52,8 @@ export default function BigMindProcessWizard({
   addPracticeToStack,
   userId,
   insightContext,
-  markInsightAsAddressed
+  markInsightAsAddressed,
+  onDraftChange
 }: BigMindProcessWizardProps) {
   const [session, setSession] = useState<Partial<BigMindSession>>(() => {
     return draft || {
@@ -87,6 +89,13 @@ export default function BigMindProcessWizard({
   useEffect(() => {
     setSession(prev => ({ ...prev, currentStage }));
   }, [currentStage]);
+
+  // Autosave: persist the in-progress session so a refresh mid-dialogue never
+  // loses work. Previously the draft was only written when the wizard closed.
+  useEffect(() => {
+    if (!onDraftChange) return;
+    onDraftChange({ ...session, currentStage });
+  }, [session, currentStage, onDraftChange]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -383,7 +392,7 @@ export default function BigMindProcessWizard({
                   onClick={handleAddVoice}
                   className="bg-purple-600 hover:bg-purple-500 text-stone-950 px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition shadow-lg shadow-purple-900/20"
                 >
-                  <Plus size={18} /> <span className="hidden sm:inline">Add Voice</span>
+                  <span aria-hidden="true">+</span> <span className="hidden sm:inline">Add Voice</span>
                 </button>
               </div>
 
@@ -414,7 +423,7 @@ export default function BigMindProcessWizard({
 
             <div className={`${effects.glassDark} border border-purple-900/20 rounded-xl p-5 animate-fade-in`}>
               <div className="flex items-start gap-3">
-                <Compass className="text-purple-500 mt-0.5 shrink-0" size={18} />
+                <SenseMandalaIcon className="text-purple-500 mt-0.5 shrink-0" size={18} />
                 <p className="text-stone-400 text-sm leading-relaxed italic">
                   <strong>Orientation:</strong> Focus on what is calling for attention in your field of awareness. Is it a desire, a fear, a critical judge, or a playful explorer? Give it a name and invite it into the dialogue.
                 </p>
@@ -443,7 +452,7 @@ export default function BigMindProcessWizard({
               {(session.messages || []).length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center space-y-4">
                   <div className="w-12 h-12 rounded-full border border-stone-800 flex items-center justify-center text-stone-700 animate-pulse">
-                    <UserCircle size={24} />
+                    <ConsciousNodeIcon size={24} />
                   </div>
                   <p className="text-stone-500 text-sm italic max-w-[200px]">
                     The field is open. Speak your truth to begin...
@@ -461,12 +470,12 @@ export default function BigMindProcessWizard({
                       {msg.role === 'user' && (
                         <div className="flex items-center gap-2 mb-1.5 px-1">
                           <span className="text-[10px] uppercase tracking-widest text-purple-500/70 font-bold">{msg.voiceName}</span>
-                          <UserCircle size={12} className="text-stone-600" />
+                          <ConsciousNodeIcon size={12} className="text-stone-600" />
                         </div>
                       )}
                       {msg.role === 'witness' && (
                         <div className="flex items-center gap-2 mb-1.5 px-1">
-                          <Compass size={12} className="text-emerald-500/70" />
+                          <SenseMandalaIcon size={12} className="text-emerald-500/70" />
                           <span className="text-[10px] uppercase tracking-widest text-emerald-500/70 font-bold">Witness</span>
                         </div>
                       )}
@@ -491,7 +500,7 @@ export default function BigMindProcessWizard({
                 <div className="flex justify-start animate-fade-in" role="status" aria-live="polite" aria-label="Witness is responding">
                   <div className="flex flex-col items-start max-w-[85%]">
                     <div className="flex items-center gap-2 mb-1.5 px-1">
-                      <Compass size={12} className="text-emerald-500/70 animate-spin-slow" />
+                      <SenseMandalaIcon size={12} className="text-emerald-500/70 animate-spin-slow" />
                       <span className="text-[10px] uppercase tracking-widest text-emerald-500/70 font-bold">Receiving...</span>
                     </div>
                     <div className="bg-transparent border-l-2 border-emerald-500/20 pl-5 py-2">
@@ -560,7 +569,7 @@ export default function BigMindProcessWizard({
                     disabled={!userInput.trim()}
                     className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-20 disabled:cursor-not-allowed text-stone-950 p-4 rounded-2xl transition-all shadow-lg shadow-emerald-900/10 self-end"
                   >
-                    <Send size={20} />
+                    <AOSArrowIcon size={20} className="rotate-90" />
                   </button>
                 </div>
               </div>
@@ -590,7 +599,7 @@ export default function BigMindProcessWizard({
 
             <div className={`${effects.glassDark} border border-purple-900/20 rounded-xl p-5`}>
               <div className="flex items-start gap-3">
-                <Compass className="text-purple-400 mt-0.5 shrink-0" size={18} />
+                <SenseMandalaIcon className="text-purple-400 mt-0.5 shrink-0" size={18} />
                 <p className="text-stone-400 text-sm leading-relaxed italic">
                   <strong>Reflection:</strong> This is the integration step—where you articulate what you've learned. The summary will use your own words to reflect back what emerged.
                 </p>
@@ -659,11 +668,11 @@ export default function BigMindProcessWizard({
                               className="bg-stone-800 hover:bg-stone-700 text-purple-500 border border-purple-500/20 p-2.5 rounded-xl transition-all min-h-[44px] min-w-[44px] flex items-center justify-center"
                               aria-label="Add practice to stack"
                             >
-                              <Plus size={18} />
+                              <span aria-hidden="true">+</span>
                             </button>
                           ) : (
                             <div className="bg-stone-950/50 p-2.5 rounded-xl text-stone-600 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label="Practice already in stack">
-                              <Save size={18} />
+                              <AOSConfirmIcon size={18} />
                             </div>
                           )}
                         </div>
@@ -705,14 +714,14 @@ export default function BigMindProcessWizard({
               className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-200 transition-colors rounded-full hover:bg-stone-900"
               aria-label="Field Settings"
             >
-              <Settings size={20} />
+              <AlgorithmIcon size={20} />
             </button>
             <button
               onClick={() => onClose(session)}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-100 transition-colors rounded-full hover:bg-stone-900"
               aria-label="Exit"
             >
-              <X size={24} />
+              <AOSRejectIcon size={24} />
             </button>
           </div>
         </header>
@@ -785,7 +794,7 @@ export default function BigMindProcessWizard({
           {error && (
             <div className="bg-rose-900/20 border border-rose-500/30 rounded-xl p-4 text-rose-200 text-xs italic animate-shake">
               <div className="flex items-center gap-2 mb-1">
-                <X size={14} className="text-rose-500" />
+                <AOSRejectIcon size={14} className="text-rose-500" />
                 <span className="font-bold uppercase tracking-wider">Field Disturbance</span>
               </div>
               {error}
@@ -799,7 +808,7 @@ export default function BigMindProcessWizard({
           {insightContext && (
             <div className="bg-purple-900/10 border border-purple-500/20 rounded-2xl p-5 mb-4 animate-fade-in group hover:bg-purple-900/20 transition-all duration-500">
               <div className="flex items-start gap-4">
-                <Lightbulb className="text-purple-500 shrink-0 mt-1 animate-pulse-slow" size={20} />
+                <AscensionFlameIcon className="text-purple-500 shrink-0 mt-1 animate-pulse-slow" size={20} />
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-purple-500/60 font-bold mb-1">Incoming Insight Thread</p>
                   <p className={`${typography.bodySmall} text-stone-200 leading-relaxed font-serif italic`}>
@@ -843,7 +852,7 @@ export default function BigMindProcessWizard({
                 disabled={isLoading || isStreaming}
                 className="bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-800 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all disabled:opacity-20 flex items-center gap-2"
               >
-                <ArrowLeft size={14} /> Back
+                <AOSArrowIcon size={14} className="-rotate-90" /> Back
               </button>
             )}
 
@@ -853,7 +862,7 @@ export default function BigMindProcessWizard({
                 disabled={!canProceedToNextStage() || isLoading || isStreaming || crisisLevel === 'high'}
                 className="bg-purple-600 hover:bg-purple-500 disabled:bg-stone-900 disabled:text-stone-700 disabled:border-transparent text-stone-950 px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-purple-900/10 flex items-center gap-2"
               >
-                Continue <ArrowRight size={14} />
+                Continue <AOSArrowIcon size={14} className="rotate-90" />
               </button>
             )}
 
@@ -863,7 +872,7 @@ export default function BigMindProcessWizard({
                 disabled={isLoading}
                 className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-stone-900 disabled:text-stone-700 text-stone-950 px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all shadow-lg shadow-emerald-900/10 flex items-center gap-2"
               >
-                Seal Session <ArrowRight size={14} />
+                Seal Session <AOSArrowIcon size={14} className="rotate-90" />
               </button>
             )}
           </div>
