@@ -457,30 +457,30 @@ Important:
 
 export const MODEL_CONFIGS = {
   /**
-   * Primary model - Grok 4.1 Fast via OpenRouter
+   * Primary model - OpenRouter Free Router
    */
   PRIMARY: {
-    model: 'x-ai/grok-4.1-fast',
+    model: 'openrouter/free',
     temperature: 0.5,
     maxTokens: 3000,
     provider: 'openrouter',
   },
 
   /**
-   * Fallback model - Qwen 3 30B via OpenRouter
+   * Fallback model - OpenRouter Free Router (same-model retry)
    */
   FALLBACK: {
-    model: 'qwen/qwen3-30b-a3b-instruct-2507',
+    model: 'openrouter/free',
     temperature: 0.7,
     maxTokens: 2000,
     provider: 'openrouter',
   },
 
   /**
-   * Thinking mode - DeepSeek v3.2 for reasoning tasks
+   * Thinking mode - reasoning-enabled request through the Free Router
    */
   THINKING_MODE: {
-    model: 'deepseek/deepseek-v3.2-exp',
+    model: 'openrouter/free',
     temperature: 1,
     maxTokens: 150,
     reasoning: { enabled: true },
@@ -491,7 +491,7 @@ export const MODEL_CONFIGS = {
    * Creative mode - Higher temperature for generative tasks
    */
   CREATIVE: {
-    model: 'x-ai/grok-4.1-fast',
+    model: 'openrouter/free',
     temperature: 0.95,
     maxTokens: 500,
     provider: 'openrouter',
@@ -501,7 +501,7 @@ export const MODEL_CONFIGS = {
    * Precise mode - Lower temperature for structured output
    */
   PRECISE: {
-    model: 'x-ai/grok-4.1-fast',
+    model: 'openrouter/free',
     temperature: 0.3,
     maxTokens: 1500,
     provider: 'openrouter',
@@ -511,7 +511,7 @@ export const MODEL_CONFIGS = {
    * Shadow work - Used for shadow guide reflections
    */
   SHADOW_WORK: {
-    model: 'x-ai/grok-4.1-fast',
+    model: 'openrouter/free',
     temperature: 0.5,
     maxTokens: 800,
     provider: 'openrouter',
@@ -521,7 +521,7 @@ export const MODEL_CONFIGS = {
    * Big Mind - Used for voice dialogue facilitation
    */
   BIG_MIND: {
-    model: 'x-ai/grok-4.1-fast',
+    model: 'openrouter/free',
     temperature: 0.7,
     maxTokens: 1000,
     provider: 'openrouter',

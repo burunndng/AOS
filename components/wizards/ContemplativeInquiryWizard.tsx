@@ -203,7 +203,7 @@ Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essent
     return await callGrokThenAIJson<InquiryReflection>(
       'ContemplativeInquiry',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       inquiryReflectionSchema,
     );
   } catch (err) {

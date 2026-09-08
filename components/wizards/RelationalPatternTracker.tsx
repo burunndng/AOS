@@ -155,7 +155,7 @@ export default function RelationalPatternTracker({ isOpen, onClose }: Props) {
     try {
       const orMessages = buildMessagesWithSystem(SYSTEM_PROMPT, updatedMessages);
       const result = await generateOpenRouterResponse(orMessages, undefined, {
-        model: 'x-ai/grok-4.1-fast',
+        model: 'openrouter/free',
         maxTokens: 1000,
         temperature: 0.7,
       });

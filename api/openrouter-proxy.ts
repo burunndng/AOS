@@ -44,32 +44,12 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-// Allowed model whitelist — prevent clients from routing to expensive or unauthorized models
+// Allowed model whitelist — prevent clients from routing to expensive or unauthorized models.
+// Free-only policy: every app call routes through the OpenRouter Free Router.
+// To add a specific free variant later, use its `:free` suffix (e.g. 'vendor/model:free')
+// after verifying it is $0/token on OpenRouter.
 const ALLOWED_MODELS = new Set([
   'openrouter/free',
-  'deepseek/deepseek-v4-pro', // AI Intelligence Hub
-  'inception/mercury-2', // AI Coach primary model
-  'grok/grok-4.1-fast',
-  'deepseek/deepseek-v3.2-exp',
-  'qwen/qwen3-30b-a3b-instruct-2507',
-  'deepseek/deepseek-v3.2',
-  'minimax/minimax-m2.5',
-  'minimax/minimax-m2-her',
-  'minimax/minimax-m2',
-  'openai/gpt-oss-120b',
-  // Legacy / preset variants
-  'openai/gpt-oss-120b:exacto',
-  'openai/gpt-oss-120b:nitro',
-  'grok-4.1-fast-non-reasoning',
-  'deepseek-v3.2@preset/32exp',
-  'deepseek/deepseek-v3.2@preset/32exp',
-  'x-ai/grok-4.1-fast',
-  // STT / multimodal
-  'google/gemini-3.1-flash-lite-preview',
-  // AXIS + fallback models
-  'moonshotai/kimi-k2.5',
-  'xiaomi/mimo-v2-flash:nitro',
-  'xiaomi/mimo-v2-flash',
 ]);
 
 // Multimodal content part schema

@@ -393,7 +393,7 @@ Guidelines:
       const raw = await callGrokThenAIJson<GenerativityPortrait>(
         'GenerativityMapWizard.portrait',
         PORTRAIT_PROMPT,
-        'qwen/qwen3-30b-a3b-instruct-2507',
+        'openrouter/free',
         generativityPortraitSchema
       );
       const portrait = `${raw.para1}\n\n${raw.para2}\n\n${raw.para3}`;
@@ -449,7 +449,7 @@ ${sessionSummary}`;
       const raw = await callGrokThenAIJson<WizardInsight>(
         'GenerativityMapWizard.insight',
         INSIGHT_PROMPT,
-        'qwen/qwen3-30b-a3b-instruct-2507',
+        'openrouter/free',
         wizardInsightSchema
       );
 

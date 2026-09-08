@@ -495,7 +495,7 @@ ${sessionSummary}`;
       const raw = await callGrokThenAIJson(
         'UltimateConcernWizard.insight',
         INSIGHT_PROMPT,
-        'qwen/qwen3-30b-a3b-instruct-2507',
+        'openrouter/free',
         wizardInsightSchema
       );
 

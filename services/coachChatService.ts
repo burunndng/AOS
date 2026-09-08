@@ -1,8 +1,8 @@
 /**
  * AI Practice Coach Chat Service
  * Uses OpenRouter API for conversational coaching
- * Primary Model: xiaomi/mimo-v2-flash:nitro
- * Fallback Model: x-ai/grok-4.1-fast
+ * Primary Model: openrouter/free
+ * Fallback Model: openrouter/free
  */
 
 import {
@@ -412,7 +412,7 @@ ${knowledgeSection}
 
 /**
  * Generate a coach response with streaming support and intelligent model fallback
- * Primary: xiaomi/mimo-v2-flash:nitro
+ * Primary: openrouter/free
  */
 export async function generateCoachResponse(
   context: CoachContext,
