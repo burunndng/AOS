@@ -1,7 +1,12 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { IntegratedInsight, AllPractice } from '../../types';
 import { insightTrackingService, InsightTracking } from '../../services/insightTrackingService';
-import { CheckCircle, Archive, Calendar, Brain } from 'lucide-react';
+import {
+  SynapseNetworkIcon,
+  ChronolithIcon,
+  AOSConfirmIcon,
+  EngramArchiveIcon,
+} from '../visualizations/SacredGeometryIcons';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 
 interface MyInsightsTabProps {
@@ -130,7 +135,7 @@ export default function MyInsightsTab({
       {/* Insights List */}
       {sortedInsights.length === 0 ? (
         <div className="text-center py-12 border border-dashed border-stone-700 rounded-lg">
-          <Brain className="w-12 h-12 text-stone-600 mx-auto mb-4" />
+          <SynapseNetworkIcon size={48} className="w-12 h-12 text-stone-600 mx-auto mb-4" />
           <p className="text-stone-400">No insights yet. Complete more wizards to generate insights.</p>
         </div>
       ) : (
@@ -163,10 +168,10 @@ export default function MyInsightsTab({
                     {/* Meta */}
                     <div className="flex items-center gap-4 text-xs text-stone-400 mb-3 flex-wrap">
                       <span className="flex items-center gap-1">
-                        <Brain size={14} /> {insight.mindToolName}
+                        <SynapseNetworkIcon size={14} /> {insight.mindToolName}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Calendar size={14} /> {new Date(insight.dateCreated).toLocaleDateString()}
+                        <ChronolithIcon size={14} /> {new Date(insight.dateCreated).toLocaleDateString()}
                       </span>
                     </div>
 
@@ -194,7 +199,7 @@ export default function MyInsightsTab({
                         className="bg-green-700 hover:bg-green-600 text-green-50 text-sm px-3 py-1 rounded transition whitespace-nowrap flex items-center gap-1"
                         aria-label={`Mark ${insight.detectedPattern} as addressed`}
                       >
-                        <CheckCircle size={14} />
+                        <AOSConfirmIcon size={14} />
                         Done
                       </button>
                     )}
@@ -205,8 +210,8 @@ export default function MyInsightsTab({
                       className="bg-stone-700 hover:bg-stone-600 text-stone-200 text-sm px-3 py-1 rounded transition whitespace-nowrap flex items-center gap-1"
                       aria-label={`${isAddressed ? 'Delete' : 'Hide'} ${insight.detectedPattern}`}
                       >
-                        <Archive size={14} />
-                        {isAddressed ? 'Delete' : 'Hide'}
+                        <EngramArchiveIcon size={14} />
+                      {isAddressed ? 'Delete' : 'Hide'}
                     </button>
                   </div>
                 </div>

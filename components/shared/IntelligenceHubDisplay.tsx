@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Sparkles, TrendingUp, AlertTriangle, Lightbulb, Target, BookOpen, Zap } from 'lucide-react';
+import {
+  FocusApertureIcon,
+  InquiryVortexIcon,
+  ChronolithIcon,
+  VoidEclipseIcon,
+  AscensionFlameIcon,
+} from '../visualizations/SacredGeometryIcons';
+import { EyeOfHorusIcon, ScrollIcon } from './SacredNavIcons';
 import type { IntelligentGuidance, AllPractice, IntegratedInsight, CrossModalPattern, PredictiveAlert } from '../../types';
 import { detectCrossModalPatterns, detectCrossModalPatternsWithAI, findComplementaryPractices } from '../../services/crossModalAnalyzer';
 import { AiSystemStatus } from './AiSystemStatus';
@@ -163,7 +170,7 @@ export function IntelligenceHubDisplay({
       {/* Where You Are Section */}
       <section className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700 rounded-lg p-6">
         <div className="flex items-center gap-3 mb-4">
-          <Target className="text-amber-400" size={24} />
+          <FocusApertureIcon className="text-amber-400" size={24} />
           <h2 className="text-2xl font-bold text-slate-100">Where You Are</h2>
         </div>
         <div className="prose prose-invert prose-slate max-w-none">
@@ -174,7 +181,7 @@ export function IntelligenceHubDisplay({
       {/* Primary Focus Section */}
       <section className="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border border-amber-700/50 rounded-lg p-6">
         <div className="flex items-center gap-3 mb-4">
-          <Lightbulb className="text-amber-400" size={24} />
+          <InquiryVortexIcon className="text-amber-400" size={24} />
           <h2 className="text-2xl font-bold text-slate-100">Primary Focus</h2>
         </div>
         <div className="prose prose-invert prose-slate max-w-none">
@@ -215,7 +222,7 @@ export function IntelligenceHubDisplay({
       {/* How It All Connects */}
       <section className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
         <div className="flex items-center gap-3 mb-4">
-          <TrendingUp className="text-green-400" size={24} />
+          <ChronolithIcon className="text-green-400" size={24} />
           <h2 className="text-2xl font-bold text-slate-100">How It All Connects</h2>
         </div>
 
@@ -252,7 +259,7 @@ export function IntelligenceHubDisplay({
       {cautions.length > 0 && (
         <section className="bg-amber-900/20 border border-amber-600/50 rounded-lg p-6">
           <div className="flex items-center gap-3 mb-4">
-            <AlertTriangle className="text-amber-400" size={24} />
+            <VoidEclipseIcon className="text-amber-400" size={24} />
             <h2 className="text-2xl font-bold text-amber-100">Cautions</h2>
           </div>
           <div className="space-y-4">
@@ -302,7 +309,7 @@ function PredictiveAlertsSection({ alerts }: { alerts: PredictiveAlert[] }) {
   return (
     <section className="bg-gradient-to-br from-rose-900/30 via-amber-900/20 to-slate-900/20 border border-rose-500/40 rounded-lg p-6">
       <div className="flex items-center gap-3 mb-4">
-        <AlertTriangle className="text-rose-300" size={24} />
+        <VoidEclipseIcon className="text-rose-300" size={24} />
         <div>
           <h2 className="text-2xl font-bold text-slate-100">Predictive Alerts</h2>
           <p className="text-sm text-slate-400">Signals the Intelligence Hub is monitoring over the next few weeks.</p>
@@ -415,7 +422,7 @@ function WizardRecommendationCard({
     <section className="bg-gradient-to-br from-cyan-900/30 to-blue-900/30 border-2 border-amber-500/50 rounded-lg p-6 hover:border-amber-400 transition-all">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <Sparkles className="text-amber-400" size={24} />
+          <EyeOfHorusIcon className="text-amber-400" size={24} />
           <h2 className="text-2xl font-bold text-slate-100">Recommended Wizard</h2>
         </div>
         <div className="flex items-center gap-2">
@@ -469,7 +476,7 @@ function WizardRecommendationCard({
         onClick={() => onLaunch(wizard.type)}
         className="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
       >
-        <BookOpen size={18} />
+        <ScrollIcon size={18} />
         Start {wizard.name}
       </button>
     </section>
@@ -487,7 +494,7 @@ function PracticeRecommendationsCard({
   return (
     <section className="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
       <div className="flex items-center gap-3 mb-4">
-        <Target className="text-green-400" size={24} />
+        <FocusApertureIcon className="text-green-400" size={24} />
         <h2 className="text-2xl font-bold text-slate-100">Suggested Practices</h2>
       </div>
 
@@ -594,7 +601,7 @@ function CrossModalPatternsCard({
   return (
     <section className="bg-gradient-to-br from-emerald-900/30 to-teal-900/30 border border-emerald-500/50 rounded-lg p-6">
       <div className="flex items-center gap-3 mb-4">
-        <Zap className="text-emerald-400" size={24} />
+        <AscensionFlameIcon className="text-emerald-400" size={24} />
         <h2 className="text-2xl font-bold text-slate-100">Cross-Modal Patterns</h2>
       </div>
 

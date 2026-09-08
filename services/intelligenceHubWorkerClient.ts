@@ -87,6 +87,7 @@ export async function analyzeInsights(
 
   // If worker failed to initialize, return empty results (sync fallback will be used)
   if (!workerInstance) {
+    console.warn('[IntelligenceHubWorker] Worker unavailable — analysis returning empty; guidance will lack recurring-theme depth');
     return {
       recurringThemes: [],
       crossPracticeConnections: [],
