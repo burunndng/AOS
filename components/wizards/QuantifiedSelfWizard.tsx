@@ -233,6 +233,7 @@ export default function QuantifiedSelfWizard({ onClose, userId }: Props) {
   const [openQuestion, setOpenQuestion] = useState(draft?.openQuestion ?? '');
 
   const [isLoading, setIsLoading] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [absentSubStep, setAbsentSubStep] = useState(0);
   const [integralSubStep, setIntegralSubStep] = useState(0);
@@ -321,6 +322,7 @@ Return ONLY valid JSON, no markdown, no explanation.`;
   }, [stepIndex]);
 
   const handleComplete = useCallback(async () => {
+    setSaveError(null);
     saveDraftLocal();
     const sessionId = `quantified-self-${Date.now()}`;
     const sessionDraft = {
@@ -348,16 +350,20 @@ Return ONLY valid JSON, no markdown, no explanation.`;
       draft: sessionDraft,
     };
     
-    if (userId) {
-      try {
-        await wizardSessionService.saveSession({
-          user_id: userId,
-          session_id: sessionId,
-          type: 'Quantified Self',
-          content: session,
-          created_at: new Date(session.createdAt).toISOString(),
-        });
+    try {
+      const saveResult = await wizardSessionService.saveSession({
+        user_id: userId || 'anonymous',
+        session_id: sessionId,
+        type: 'Quantified Self',
+        content: session,
+        created_at: new Date(session.createdAt).toISOString(),
+      });
+      if (saveResult.ok === false) {
+        setSaveError(saveResult.message);
+        return;
+      }
 
+      if (userId) {
         const insight = await generateInsightFromSession({
           wizardType: 'Quantified Self',
           sessionId: sessionId,
@@ -373,14 +379,11 @@ Return ONLY valid JSON, no markdown, no explanation.`;
         if (insight) {
           setIntegratedInsights(prev => [insight, ...prev]);
         }
-      } catch (err) {
-        console.error('[QuantifiedSelf] save/insight error:', err);
-        // Still close the wizard even if save fails, but show a warning
-        alert('Warning: Session may not have been saved. Check console for details.');
       }
-    } else {
-      // No userId - still close but warn
-      console.warn('[QuantifiedSelf] No userId, not saving to Supabase');
+    } catch (err) {
+      console.error('[QuantifiedSelf] save/insight error:', err);
+      setSaveError('This session could not be saved. Your draft is still here; please try again.');
+      return;
     }
 
     clearDraft();
@@ -399,6 +402,7 @@ Return ONLY valid JSON, no markdown, no explanation.`;
       onBack={handleBack}
       isLoading={isLoading}
       accentColor="emerald"
+      errorMessage={saveError}
     >
       {currentStep === 'BODY_CHECKING' && (
         <div className="space-y-6">

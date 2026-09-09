@@ -11,6 +11,7 @@ import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { callInceptionMercuryJson, callGrokThenAIJson } from '../../services/ai/aiCore';
+import { wizardSessionService } from '../../services/wizardSessionService';
 import { z } from 'zod';
 import { SenseMandalaIcon } from '../visualizations/SacredGeometryIcons';
 import {
@@ -392,9 +393,10 @@ const STEP_LABELS = [
 interface InteroceptionWizardProps {
   isOpen: boolean;
   onClose: () => void;
+  userId?: string;
 }
 
-const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClose }) => {
+const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClose, userId }) => {
   // Read history on mount
   const [sessionHistory, setSessionHistory] = useState<InteroceptionHistoryEntry[]>(readHistory);
 
@@ -600,6 +602,19 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
       const newHistory = [...sessionHistory, historyEntry];
       setSessionHistory(newHistory);
       writeHistory(newHistory);
+
+      // Persist the completed session before advancing. The local-first service
+      // keeps the session durable even when cloud sync is unavailable.
+      const saveResult = await wizardSessionService.saveSession({
+        session_id: draft.sessionId,
+        user_id: userId || 'anonymous',
+        type: 'Interoception',
+        content: historyEntry,
+      });
+      if (saveResult.ok === false) {
+        setError(saveResult.message);
+        return;
+      }
 
       updateDraft({ step: 5 });
     } catch (err) {

@@ -393,7 +393,7 @@ Guidelines:
       const raw = await callGrokThenAIJson<GenerativityPortrait>(
         'GenerativityMapWizard.portrait',
         PORTRAIT_PROMPT,
-        'qwen/qwen3-30b-a3b-instruct-2507',
+        'openrouter/free',
         generativityPortraitSchema
       );
       const portrait = `${raw.para1}\n\n${raw.para2}\n\n${raw.para3}`;
@@ -441,18 +441,22 @@ Do NOT evaluate the quality of their wisdom — only the structure of how they h
 Session data:
 ${sessionSummary}`;
 
+    const completedAt = new Date().toISOString();
+    const sessionId = `gm-${Date.now()}`;
+    let insight: IntegratedInsight | null = null;
+
     try {
       const raw = await callGrokThenAIJson<WizardInsight>(
         'GenerativityMapWizard.insight',
         INSIGHT_PROMPT,
-        'qwen/qwen3-30b-a3b-instruct-2507',
+        'openrouter/free',
         wizardInsightSchema
       );
 
-      const insight: IntegratedInsight = {
+      insight = {
         id: `generativity-map-insight-${Date.now()}`,
         mindToolType: WIZARD_NAME,
-        mindToolSessionId: `gm-${Date.now()}`,
+        mindToolSessionId: sessionId,
         mindToolName: WIZARD_NAME,
         mindToolReport: sessionSummary,
         mindToolShortSummary: `Generativity portrait completed. Chapter: ${draft.lifeChapter}. Forms: ${draft.contributionForms.slice(0, 2).map(f => CONTRIBUTION_LABELS[f]).join(', ')}.`,
@@ -463,37 +467,51 @@ ${sessionSummary}`;
         suggestedNextSteps: raw.suggestedNextSteps,
       };
 
-      setIntegratedInsights(prev => [...prev, insight]);
+      setIntegratedInsights(prev => [...prev, insight!]);
 
       if (user?.id) {
         try {
-          await wizardSessionService.saveSession({
-            user_id: user.id,
-            session_id: insight.mindToolSessionId,
-            type: WIZARD_NAME,
-            content: { draft },
-            created_at: new Date().toISOString(),
-          });
-        } catch (err) {
-          console.warn('[GenerativityMapWizard] Failed to save session:', err);
-        }
-        try {
-          await insightDatabaseService.saveInsight(user.id, insight);
+          const insightSaved = await insightDatabaseService.saveInsight(user.id, insight!);
+          if (!insightSaved) {
+            setError('Your portrait is ready, but the insight is waiting to sync.');
+          }
         } catch (err) {
           console.warn('[GenerativityMapWizard] Failed to save insight:', err);
+          setError('Your portrait is ready, but the insight is waiting to sync.');
         }
       }
     } catch (err) {
       console.error('[GenerativityMapWizard] insight generation failed:', err);
-      // Non-blocking — session still saved
-    } finally {
-      const completed = { ...draft, completedAt: new Date().toISOString() };
-      updateDraft({ completedAt: completed.completedAt });
-      saveToHistory(completed);
-      clearDraft();
-      setIsLoading(false);
-      setStep(7);
+      setError('Portrait saved from your reflections; AI insight was unavailable.');
     }
+
+    const completed = { ...draft, completedAt };
+    updateDraft(completed);
+    saveToHistory(completed);
+
+    try {
+      const saveResult = await wizardSessionService.saveSession({
+        user_id: user?.id || 'anonymous',
+        session_id: sessionId,
+        type: WIZARD_NAME,
+        content: completed,
+        created_at: completedAt,
+      });
+      if (saveResult.ok === false) {
+        setError(saveResult.message);
+        setIsLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.warn('[GenerativityMapWizard] Failed to save session:', err);
+      setError('Your portrait is here, but the session could not be saved. Try again.');
+      setIsLoading(false);
+      return;
+    }
+
+    clearDraft();
+    setIsLoading(false);
+    setStep(7);
   }, [draft, updateDraft, clearDraft, checkCrisis, setIntegratedInsights]);
 
   // -------------------------------------------------------------------------

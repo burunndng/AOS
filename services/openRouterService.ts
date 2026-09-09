@@ -1,15 +1,16 @@
 // services/openRouterService.ts
 import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
 import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
+import { DEFAULT_MODELS } from '../config/modelConfig';
 
-// Default model
-export const DEFAULT_MODEL = 'openrouter/free';
+// Default model — all traffic routes to the OpenRouter free tier via the proxy
+export const DEFAULT_MODEL = DEFAULT_MODELS.PRIMARY;
 
-// Fast model alias for consistency
-export const QWEN_FAST_MODEL = 'openrouter/free';
+// Fast model alias for consistency (same canonical model; see config/modelConfig.ts)
+export const QWEN_FAST_MODEL = DEFAULT_MODELS.PRIMARY;
 
-// Default fallback model (kept for backward compatibility)
-export const DEEPSEEK_MODEL = 'openrouter/free';
+// Default retry model (kept for backward compatibility)
+export const DEEPSEEK_MODEL = DEFAULT_MODELS.PRIMARY;
 
 const OPENROUTER_URL = '/api/openrouter-proxy';
 const OPENROUTER_HEADERS = () => ({
@@ -43,14 +44,20 @@ interface ChatResponse {
 }
 
 /**
- * Helper function to call Qwen as fallback via proxy
+ * Retry the proxy call with the same model (transient-failure resilience).
+ * The proxy whitelist does not yet expose a second model; when it does,
+ * this becomes the true fallback path.
  */
-async function callQwenFallback(
+async function callProxyRetry(
   messages: OpenRouterMessage[],
   maxTokens: number = 1000,
   temperature: number = 0.7
 ): Promise<string> {
   try {
+    // Backoff: a 504 means the upstream was too slow; retrying instantly
+    // just repeats the timeout. Give the congested pool a moment.
+    console.log('[OpenRouter] Backing off 2s before proxy retry...');
+    await new Promise(resolve => setTimeout(resolve, 2000));
     const response = await fetch(OPENROUTER_URL, {
       method: 'POST',
       headers: OPENROUTER_HEADERS(),
@@ -69,7 +76,7 @@ async function callQwenFallback(
     const data = await response.json();
     return data.choices[0]?.message?.content || '';
   } catch (error) {
-    throw new Error(`Qwen fallback failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Proxy retry failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -215,6 +222,14 @@ export async function generateOpenRouterResponse(
         console.error('Proxy API error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
 
+        // Transient failures (5xx / timeouts / rate limits) must propagate so
+        // executeWithFallback can engage the retry path — swallowing them here
+        // starved the fallback entirely (single attempt, then hard failure).
+        // Non-transient errors keep the {success:false} contract for callers.
+        if (shouldUseFallback(error)) {
+          throw error instanceof Error ? error : new Error(errorMessage);
+        }
+
         return {
           success: false,
           text: 'Unable to generate response. Please try again.',
@@ -224,12 +239,12 @@ export async function generateOpenRouterResponse(
     },
     async (fallbackModel) => {
       try {
-        console.log('[OpenRouter] Attempting fallback to Qwen:', fallbackModel);
-        const text = await callQwenFallback(messages, maxTokens, temperature);
-        console.log('[OpenRouter] Qwen fallback succeeded. Length:', text.length);
+        console.log('[OpenRouter] Attempting proxy retry:', fallbackModel);
+        const text = await callProxyRetry(messages, maxTokens, temperature);
+        console.log('[OpenRouter] Proxy retry succeeded. Length:', text.length);
         return { success: true, text };
       } catch (error) {
-        console.error('Proxy Qwen fallback error:', error);
+        console.error('OpenRouter proxy retry error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
         return {
           success: false,

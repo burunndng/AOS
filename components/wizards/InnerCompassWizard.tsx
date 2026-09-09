@@ -77,7 +77,7 @@ interface InnerCompassWizardProps {
 // Component
 // ---------------------------------------------------------------------------
 export default function InnerCompassWizard({ onClose, userId }: InnerCompassWizardProps) {
-  const [draft, setDraft] = useWizardDraft<InnerCompassDraft>(DRAFT_KEY, makeFreshDraft);
+  const [draft, setDraft] = useWizardDraft<InnerCompassDraft>(DRAFT_KEY, makeFreshDraft());
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -330,21 +330,26 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         completedAt: new Date().toISOString(),
       };
 
-      await wizardSessionService.saveSession({
-        id: draft.sessionId,
+      const saved = await wizardSessionService.saveSession({
         user_id: userId,
-        wizard_type: 'Inner Compass',
-        session_data: sessionData,
+        session_id: draft.sessionId,
+        type: 'inner_compass',
+        content: sessionData,
         created_at: new Date().toISOString(),
       });
 
-      // Clear draft
+      if (saved.ok === false) {
+        throw new Error(saved.message);
+      }
+
       setDraft(makeFreshDraft());
       localStorage.removeItem(DRAFT_KEY);
+      onClose();
     } catch (err) {
       console.error('[InnerCompass] Save failed:', err);
+      // Draft is intentionally retained so no work is lost.
+      return;
     }
-    onClose();
   }, [draft, userId, onClose, setDraft]);
 
   // -------------------------------------------------------------------------

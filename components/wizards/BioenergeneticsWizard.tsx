@@ -3,8 +3,8 @@ import { BioenergeneticsPractice, BioenergeneticsSession, IntegratedInsight } fr
 import BioenergeneticsMenu from '../shared/BioenergeneticsMenu.tsx';
 import BioenergeneticsSubWizard from './BioenergeneticsSubWizard.tsx';
 import { saveBioenergeneticsSession } from '../../services/bioenergeneticsSessionService.ts';
-import { StorageManager } from '../../.claude/lib/storageManager.ts';
 import { bioenergeneticsPractices as bioenergeneticsData } from '../../data/bioenergeneticsLibrary.ts';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface BioenergeneticsWizardProps {
   onClose: () => void;
@@ -14,17 +14,11 @@ interface BioenergeneticsWizardProps {
 }
 
 export default function BioenergeneticsWizard({ onClose, onSessionSave, insightContext, markInsightAsAddressed }: BioenergeneticsWizardProps) {
+  const { user } = useAuth();
   const [selectedPractice, setSelectedPractice] = useState<BioenergeneticsPractice | null>(null);
   const [linkedInsightId] = useState<string | undefined>(insightContext?.id);
   const [bioenergeneticsPractices] = useState<BioenergeneticsPractice[]>(bioenergeneticsData);
-  const [userId] = useState(() => {
-    try {
-      const id = StorageManager.getUntyped('userId') as string | null;
-      return id || `user-${Math.random().toString(36).substr(2, 9)}`;
-    } catch {
-      return `user-${Math.random().toString(36).substr(2, 9)}`;
-    }
-  });
+  const [userId] = useState<string>(() => user?.id ?? '');
 
 
   const handlePracticeSelect = (practice: BioenergeneticsPractice) => {

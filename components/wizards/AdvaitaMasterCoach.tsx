@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Loader2 } from 'lucide-react';
+import { AOSRejectIcon, AOSArrowIcon } from '../visualizations/SacredGeometryIcons';
 import { callOpenRouterGrokPrimary, callOpenRouterQwenFallback } from '../../services/ai/aiCore';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import TwinPillarsIcon from '../visualizations/SacredGeometryIcons/TwinPillarsIcon';
@@ -379,7 +379,7 @@ Respond directly to the user's message with the teaching transmission. Keep it c
             className="text-slate-400 hover:text-slate-200 transition-colors flex-shrink-0"
             aria-label="Close"
           >
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
 
@@ -407,7 +407,7 @@ Respond directly to the user's message with the teaching transmission. Keep it c
           {isLoading && (
             <div className="flex justify-start">
               <div className="bg-stone-800 border border-amber-500/20 rounded-lg px-4 py-3 flex items-center gap-2">
-                <Loader2 size={16} className="text-amber-400 animate-spin" />
+                <div aria-hidden="true" className="w-4 h-4 animate-spin rounded-full border-2 border-amber-400/30 border-t-amber-400" />
                 <span className="text-sm text-slate-400">Listening...</span>
               </div>
             </div>
@@ -450,9 +450,9 @@ Respond directly to the user's message with the teaching transmission. Keep it c
               aria-label="Send message"
             >
               {isLoading ? (
-                <Loader2 size={20} className="animate-spin" />
+                <div aria-hidden="true" className="w-5 h-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
               ) : (
-                <Send size={20} />
+                <AOSArrowIcon size={20} className="rotate-90" />
               )}
             </button>
           </div>

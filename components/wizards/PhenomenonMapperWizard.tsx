@@ -275,6 +275,7 @@ Respond with JSON: { "synthesis": "...", "keyInsight": "..." }`;
         sessionName: `Integral Map: ${topic}`,
         sessionReport: result.synthesis,
         sessionSummary: result.keyInsight,
+        availablePractices: [],
         userId,
       });
 

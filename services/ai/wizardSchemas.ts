@@ -735,9 +735,9 @@ export const examiningCoreBeliefSchema = z.object({
   updatedBeliefStrength: z.number().min(0).max(1),
   integrationCommitment: z.string().min(30).max(200),
   recommendedPractice: z.object({
-    practiceName: z.string(),
-    rationale: z.string().min(30).max(200),
-  }),
+    practiceName: z.string().optional(),
+    rationale: z.string().min(30).max(200).optional(),
+  }).optional(),
 });
 export type ExaminingCoreBeliefAnalysis = z.infer<typeof examiningCoreBeliefSchema>;
 

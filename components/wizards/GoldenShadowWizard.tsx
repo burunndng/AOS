@@ -783,26 +783,35 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     if (step === 5) {
       setStep(6);
       const insight = await generateInsightFromSession();
+      const completedAt = new Date().toISOString();
+      const completedSession: GoldenShadowSession = {
+        ...draft,
+        linkedInsightId: insight.id,
+        completedAt,
+      };
       if (insight) {
         setCompletionInsight(insight);
         setIntegratedInsights((prev) => [...prev, insight]);
-        updateDraft({ linkedInsightId: insight.id, completedAt: new Date().toISOString() });
-        saveToHistory({ ...draft, linkedInsightId: insight.id, completedAt: new Date().toISOString() });
+      }
+      updateDraft(completedSession);
+      saveToHistory(completedSession);
 
-        // Persist session to Supabase
-        if (user?.id) {
-          try {
-            await wizardSessionService.saveSession({
-              user_id: user.id,
-              session_id: draft.id,
-              type: 'golden_shadow',
-              content: draft,
-              created_at: draft.dateStarted,
-            });
-          } catch (error) {
-            console.error('[GoldenShadowWizard] Failed to save session:', error);
-          }
+      // Persist session through the local-first service before allowing the
+      // completion screen to be dismissed.
+      try {
+        const saveResult = await wizardSessionService.saveSession({
+          user_id: user?.id || 'anonymous',
+          session_id: draft.id,
+          type: 'golden_shadow',
+          content: completedSession,
+          created_at: draft.dateStarted,
+        });
+        if (saveResult.ok === false) {
+          setError(saveResult.message);
         }
+      } catch (error) {
+        console.error('[GoldenShadowWizard] Failed to save session:', error);
+        setError('This session could not be saved. Your draft is still here; please try again.');
       }
       return;
     }

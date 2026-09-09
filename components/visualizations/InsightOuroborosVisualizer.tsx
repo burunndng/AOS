@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { Canvas, useFrame, useThree, invalidate } from '@react-three/fiber';
 import { OrbitControls, Html, PerformanceMonitor } from '@react-three/drei';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import gsap from 'gsap';
@@ -370,7 +371,7 @@ function InnerRings() {
 interface CameraRigProps {
   selectedStage: number | null;
   path: THREE.CatmullRomCurve3;
-  controlsRef: React.RefObject<ReturnType<typeof OrbitControls> | null>;
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
 }
 
 function CameraRig({ selectedStage, path, controlsRef }: CameraRigProps) {
@@ -423,7 +424,7 @@ interface SceneProps {
   selectedStage: number | null;
   onSelectStage: (n: number | null) => void;
   path: THREE.CatmullRomCurve3;
-  controlsRef: React.RefObject<ReturnType<typeof OrbitControls> | null>;
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
 }
 
 function OuroborosScene({ selectedStage, onSelectStage, path, controlsRef }: SceneProps) {
@@ -457,7 +458,7 @@ function OuroborosScene({ selectedStage, onSelectStage, path, controlsRef }: Sce
       <CameraRig selectedStage={selectedStage} path={path} controlsRef={controlsRef} />
 
       <OrbitControls
-        ref={controlsRef as React.RefObject<typeof OrbitControls>}
+        ref={controlsRef}
         enableDamping
         dampingFactor={0.05}
         minDistance={14}
@@ -547,7 +548,7 @@ export default function InsightOuroborosVisualizer({
 }: InsightOuroborosVisualizerProps = {}) {
   const [selectedStage, setSelectedStage] = useState<number | null>(externalSelectedStage ?? null);
   const [dpr, setDpr] = useState(1.5);
-  const controlsRef = useRef<ReturnType<typeof OrbitControls> | null>(null);
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const path = useMemo(() => buildOuroborosPath(), []);
 
   const handleSelect = (n: number | null) => {

@@ -8,6 +8,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { ChronobiologyDraft, DailyEnergyLog, BiologicalWindow, ScheduledActivity, MismatchFinding, IntegratedInsight } from '../../types';
+import { wizardSessionService } from '../../services/wizardSessionService';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useInsightsContext } from '../../contexts/InsightsContext';
@@ -279,9 +280,10 @@ const STEP_LABELS = [
 interface ChronobiologyProtocolWizardProps {
   isOpen: boolean;
   onClose: () => void;
+  userId?: string;
 }
 
-const ChronobiologyProtocolWizard: React.FC<ChronobiologyProtocolWizardProps> = ({ isOpen, onClose }) => {
+const ChronobiologyProtocolWizard: React.FC<ChronobiologyProtocolWizardProps> = ({ isOpen, onClose, userId }) => {
   const [sessionHistory, setSessionHistory] = useState<ChronobiologyHistoryEntry[]>(readHistory);
   const sessionNumber = sessionHistory.length + 1;
 
@@ -621,7 +623,23 @@ Return ONLY valid JSON (no markdown):
       setSessionHistory(newHistory);
       writeHistory(newHistory);
 
-      updateDraft({ step: TOTAL_STEPS - 1, completionDate: new Date().toISOString() });
+      const saveResult = await wizardSessionService.saveSession({
+        session_id: draft.sessionId,
+        user_id: userId || 'anonymous',
+        type: 'Chronobiology Protocol',
+        content: historyEntry,
+      });
+      if (saveResult.ok === false) {
+        setError(saveResult.message);
+        return;
+      }
+
+      updateDraft({
+        step: TOTAL_STEPS - 1,
+        completionDate: new Date().toISOString(),
+        chronobiologySummary: result.chronobiologySummary,
+        architectureType: result.architectureType,
+      });
     } catch (err) {
       console.error('[ChronobiologyWizard] Completion failed:', err);
       setError('Failed to generate summary. Your session data has been saved.');

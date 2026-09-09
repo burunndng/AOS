@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import AstralCompassIcon from '../visualizations/SacredGeometryIcons/AstralCompassIcon';
+import { setLanguage, LANG_STORAGE_KEY } from '../../services/translateService';
 
 const LANGUAGES = [
   { code: '', label: 'English' },
@@ -13,46 +14,13 @@ const LANGUAGES = [
   { code: 'ar', label: 'العربية' },
 ];
 
-const LS_KEY = 'aura-language';
-
-function getCurrentLang(): string {
-  // Check googtrans cookie
-  const match = document.cookie.match(/googtrans=\/en\/([^;]+)/);
-  return match ? match[1] : '';
-}
-
-function applyLanguage(code: string) {
-  if (code === '') {
-    // Reset: remove cookie and reload
-    document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-    document.cookie = `googtrans=/en/en; path=/`;
-    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement | null;
-    if (select) {
-      select.value = 'en';
-      select.dispatchEvent(new Event('change'));
-    }
-    return;
-  }
-  document.cookie = `googtrans=/en/${code}; path=/`;
-  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement | null;
-  if (select) {
-    select.value = code;
-    select.dispatchEvent(new Event('change'));
-  }
-}
-
 export default function LanguageSelector() {
   const [open, setOpen] = useState(false);
-  const [current, setCurrent] = useState<string>(() => localStorage.getItem(LS_KEY) ?? '');
+  const [current, setCurrent] = useState<string>(() => localStorage.getItem(LANG_STORAGE_KEY) ?? '');
   const ref = useRef<HTMLDivElement>(null);
 
-  // On mount, restore saved preference
-  useEffect(() => {
-    const saved = localStorage.getItem(LS_KEY) ?? '';
-    if (saved && saved !== getCurrentLang()) {
-      applyLanguage(saved);
-    }
-  }, []);
+  // Language restoration on boot is handled by initTranslation() in App —
+  // this component only reflects and updates the choice.
 
   // Close on outside click
   useEffect(() => {
@@ -65,8 +33,8 @@ export default function LanguageSelector() {
 
   function select(code: string) {
     setCurrent(code);
-    localStorage.setItem(LS_KEY, code);
-    applyLanguage(code);
+    localStorage.setItem(LANG_STORAGE_KEY, code);
+    void setLanguage(code);
     setOpen(false);
   }
 

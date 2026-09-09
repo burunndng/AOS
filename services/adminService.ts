@@ -84,12 +84,14 @@ export async function fetchAppStats(): Promise<{
 }
 
 export async function deleteForumPost(postId: string): Promise<boolean> {
+  if (!(await assertAdmin())) return false;
   const { error } = await supabase.from('forum_posts').delete().eq('id', postId);
   if (error) { console.error('[adminService] deleteForumPost error:', error); return false; }
   return true;
 }
 
 export async function deleteForumThread(threadId: string): Promise<boolean> {
+  if (!(await assertAdmin())) return false;
   const { error } = await supabase.from('forum_threads').delete().eq('id', threadId);
   if (error) { console.error('[adminService] deleteForumThread error:', error); return false; }
   return true;

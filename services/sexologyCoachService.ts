@@ -7,6 +7,7 @@
 
 import { generateOpenRouterResponse, OpenRouterMessage } from './openRouterService';
 import { SCARLETT_VEX_SYSTEM_PROMPT } from '../config/scarlettVexPrompt';
+import { DEFAULT_MODELS } from '../config/modelConfig';
 
 interface SexologyResponse {
   success: boolean;
@@ -69,17 +70,17 @@ export async function callScarlettVex(
       }))
     ];
 
-    // Fix 2: Model fallback — Grok first, then Qwen on failure
+    // Model routing: OpenRouter free tier via proxy (see config/modelConfig.ts).
+    // Retry with the same model on transient failure; real fallback pending proxy whitelist.
     let response = await generateOpenRouterResponse(openRouterMessages, undefined, {
-      model: 'openrouter/free',
+      model: DEFAULT_MODELS.PRIMARY,
       maxTokens: 200,
       temperature: 0.5,
     });
 
     if (!response.success) {
-      // Fallback to Qwen
       response = await generateOpenRouterResponse(openRouterMessages, undefined, {
-        model: 'openrouter/free',
+        model: DEFAULT_MODELS.PRIMARY,
         maxTokens: 200,
         temperature: 0.5,
       });

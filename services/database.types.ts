@@ -322,22 +322,85 @@ export type Database = {
       }
       user_profiles: {
         Row: {
-          created_at: string | null
           id: string
+          email: string | null
+          display_name: string | null
+          avatar_url: string | null
+          username: string
+          bio: string | null
+          practice_focus: string[] | null
           preferences: Json | null
+          created_at: string | null
           updated_at: string | null
         }
         Insert: {
-          created_at?: string | null
           id: string
+          email?: string | null
+          display_name?: string | null
+          avatar_url?: string | null
+          username: string
+          bio?: string | null
+          practice_focus?: string[] | null
           preferences?: Json | null
+          created_at?: string | null
           updated_at?: string | null
         }
         Update: {
-          created_at?: string | null
           id?: string
+          email?: string | null
+          display_name?: string | null
+          avatar_url?: string | null
+          username?: string
+          bio?: string | null
+          practice_focus?: string[] | null
           preferences?: Json | null
+          created_at?: string | null
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      post_likes: {
+        Row: {
+          id: string
+          post_id: string
+          user_id: string
+          created_at: string | null
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          user_id: string
+          created_at?: string | null
+        }
+        Update: {
+          id?: string
+          post_id?: string
+          user_id?: string
+          created_at?: string | null
+        }
+        Relationships: []
+      }
+      forum_reactions: {
+        Row: {
+          id: string
+          post_id: string
+          user_id: string
+          reaction_type: string
+          created_at: string | null
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          user_id: string
+          reaction_type: string
+          created_at?: string | null
+        }
+        Update: {
+          id?: string
+          post_id?: string
+          user_id?: string
+          reaction_type?: string
+          created_at?: string | null
         }
         Relationships: []
       }
@@ -377,24 +440,6 @@ export type Database = {
         }
         Relationships: []
       }
-      journey_state: {
-        Row: {
-          state: Json
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          state?: Json
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          state?: Json
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
     }
     Views: {
       ai_coach_bot: {
@@ -419,6 +464,34 @@ export type Database = {
           metadata: Json
           similarity: number
         }[]
+      }
+      migrate_wizard_sessions: {
+        Args: {
+          old_user_id: string
+          new_auth_user_id: string
+        }
+        Returns: number
+      }
+      migrate_integrated_insights: {
+        Args: {
+          old_user_id: string
+          new_auth_user_id: string
+        }
+        Returns: number
+      }
+      migrate_user_preferences: {
+        Args: {
+          old_user_id: string
+          new_auth_user_id: string
+        }
+        Returns: number
+      }
+      migrate_journey_state: {
+        Args: {
+          old_user_id: string
+          new_auth_user_id: string
+        }
+        Returns: number
       }
     }
     Enums: {

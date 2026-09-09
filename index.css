@@ -900,3 +900,10 @@ select {
     border-radius: 2px;
   }
 }
+
+/* Stacking baseline (kept from former fixed-footer layout) */
+.site-head,
+main {
+  z-index: 2;
+  position: relative;
+}

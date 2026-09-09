@@ -168,6 +168,7 @@ export default function EpistemicCrucibleWizard({ isOpen, onClose, userId }: Pro
   );
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
   const [isLoading, setIsLoading] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [steelmanError, setSteelmanError] = useState('');
   const [placeholderIdx] = useState(() => Math.floor(Math.random() * BELIEF_EXAMPLES.length));
   const synthesisCancelRef = useRef(false);
@@ -386,6 +387,7 @@ Respond ONLY with valid JSON: {"signals": ["...", "...", "..."]}`;
   const onComplete = useCallback(async () => {
     const level = checkCrisis(draft.behavioralCommitment);
     if (level === 'high') return;
+    setSaveError(null);
 
     const sessionId = uuidv4();
     const finalCertainty = draft.finalCertainty ?? draft.initialCertainty;

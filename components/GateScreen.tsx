@@ -86,7 +86,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const dissolveRef = useRef({ active: false, frame: 0 }); // dissolution phase counter
 
   const [phase, setPhase] = useState<Phase>('animating');
-  const [inputVal, setInputVal] = useState('');
+  const [inputVal, setInputVal] = useState('enter');
   const [error, setError] = useState(false);
 
   // Keep phase accessible in animation closure
@@ -1131,10 +1131,30 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             >
               Enter Code
             </motion.p>
+            {/* Ethereal golden/silver letters — not super solid, ghostly entry text */}
+            <div
+              className="ethereal-enter"
+              style={{
+                letterSpacing: '0.35em',
+                fontFamily: "'Cormorant Garamond', 'Playfair Display', serif",
+                fontSize: '0.7rem',
+                textTransform: 'uppercase',
+                color: 'rgba(220, 195, 130, 0.22)', // GOLD.MID at 22% opacity — ethereal
+                textShadow: '0 0 18px rgba(240, 225, 165, 0.15), 0 0 4px rgba(210, 185, 115, 0.1)',
+                opacity: 0.55,
+                pointerEvents: 'none',
+                userSelect: 'none',
+                marginBottom: '6px',
+                textAlign: 'center',
+                lineHeight: 1,
+              }}
+            >
+              ENTER
+            </div>
             <form onSubmit={handleSubmit} className="gate-form">
               <motion.input
                 ref={inputRef}
-                type="password"
+                type="text"
                 value={inputVal}
                 onChange={handleChange}
                 className={`gate-input${error ? ' gate-input--error' : ''}`}

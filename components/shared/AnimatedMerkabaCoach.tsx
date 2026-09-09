@@ -493,7 +493,7 @@ const MessageList = memo(({ messages, isLoading }: { messages: CoachMessage[], i
 
   return (
     <>
-      {messages.map((msg, idx) => (
+      {messages.filter(m => m.role === 'user').map((msg, idx) => (
         <motion.div
           initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -828,7 +828,7 @@ export default function AnimatedMerkabaCoach({
       };
 
       const intervention = coachAwarenessService.calculateInterventionScore(awarenessContext);
-      if (intervention) {
+      if (intervention && intervention.suggestedAction.metadata?.module !== 'shadow') {
         showProactiveSuggestion(intervention.suggestedAction.message, intervention.suggestedAction.metadata?.module, intervention.suggestedAction.type);
       }
     };
@@ -836,18 +836,6 @@ export default function AnimatedMerkabaCoach({
     const interval = setInterval(checkForInterventions, 120000);
     return () => clearInterval(interval);
   }, [isOpen, showSuggestionBadge, currentTab, practiceStack, completedCount, completionRate, modules, showProactiveSuggestion]);
-
-  // Immediate shadow onboarding check on tab entry — bypasses global cooldown
-  useEffect(() => {
-    if (currentTab !== 'shadow-tools' || isOpen || showSuggestionBadge) return;
-    const timeout = setTimeout(() => {
-      const result = coachAwarenessService.getDirectShadowOnboarding();
-      if (result) {
-        showProactiveSuggestion(result.message, 'shadow', result.type);
-      }
-    }, 3000); // 3s after entering tab to let content settle
-    return () => clearTimeout(timeout);
-  }, [currentTab, isOpen, showSuggestionBadge, showProactiveSuggestion]);
 
   // --- Dynamic Lighting Mapping ---
   const getThemeColors = useCallback(() => {

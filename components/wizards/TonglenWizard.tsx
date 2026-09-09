@@ -15,7 +15,6 @@ import { TonglenGatewayIcon } from '../visualizations/SacredGeometryIcons';
 import { generateInsightFromSession as generateSharedInsight } from '../../services/insightGenerator';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { practices } from '../../constants';
-import { supabase } from '../../services/supabaseClient';
 import { wizardSessionService } from '../../services/wizardSessionService';
 
 // ---------------------------------------------------------------------------
@@ -483,72 +482,45 @@ Generate:
       ].filter(Boolean).join('\n');
 
       // Save session to Supabase
-      if (userId) {
-        try {
-          await wizardSessionService.saveSession({
-            user_id: userId,
-            session_id: sessionId,
-            type: 'tonglen',
-            content: {
-              checkInResponse: draft.checkInResponse,
-              readinessLevel: draft.readinessLevel,
-              developmentalFrame: draft.developmentalFrame,
-              focusType: draft.focusType,
-              focusTarget: draft.focusTarget,
-              shadow321Completed: draft.shadow321Completed,
-              circlesReached: draft.circlesReached,
-              practiceNotes: draft.practiceNotes,
-              integrationReflection: draft.integrationReflection,
-              microCommitment: draft.microCommitment,
-              sessionInsight: draft.sessionInsight,
-            },
-            created_at: new Date().toISOString(),
-          });
-        } catch (err) {
-          console.warn('[Tonglen] Failed to save session:', err);
+      try {
+        const saveResult = await wizardSessionService.saveSession({
+          user_id: userId || 'anonymous',
+          session_id: sessionId,
+          type: 'tonglen',
+          content: {
+            checkInResponse: draft.checkInResponse,
+            readinessLevel: draft.readinessLevel,
+            developmentalFrame: draft.developmentalFrame,
+            focusType: draft.focusType,
+            focusTarget: draft.focusTarget,
+            shadow321Completed: draft.shadow321Completed,
+            circlesReached: draft.circlesReached,
+            practiceNotes: draft.practiceNotes,
+            integrationReflection: draft.integrationReflection,
+            microCommitment: draft.microCommitment,
+            sessionInsight: draft.sessionInsight,
+          },
+          created_at: new Date().toISOString(),
+        });
+        if (saveResult.ok === false) {
+          throw new Error(saveResult.message);
         }
+      } catch (err) {
+        console.warn('[Tonglen] Failed to save session:', err);
+        setError(err instanceof Error ? err.message : 'This session could not be saved. Your draft is still here; please try again.');
+        return;
       }
 
       const availablePractices = Object.values(practices).flatMap((category) =>
         Array.isArray(category) ? category.map((p) => ({ id: p.id, name: p.name })) : [],
       );
 
-      // Fetch session context
-      let totalSessions = 1;
-      let sessionsInLastWeek = 1;
-      let existingInsights = 0;
-      if (userId) {
-        try {
-          // @ts-ignore -- Supabase type instantiation depth exceeded
-          const { data: allSessions } = await supabase
-            .from('wizard_sessions')
-            .select('created_at', { count: 'exact' })
-            .eq('user_id', userId)
-            .eq('type', 'Tonglen');
-          if (allSessions) totalSessions = allSessions.length + 1;
-
-          const sevenDaysAgo = new Date();
-          sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-          // @ts-ignore -- Supabase type instantiation depth exceeded
-          const { data: recentSessions } = await supabase
-            .from('wizard_sessions')
-            .select('created_at', { count: 'exact' })
-            .eq('user_id', userId)
-            .eq('wizard_type', 'Tonglen')
-            .gte('created_at', sevenDaysAgo.toISOString());
-          if (recentSessions) sessionsInLastWeek = recentSessions.length + 1;
-
-          // @ts-ignore -- Supabase type instantiation depth exceeded
-          const { data: insights } = await supabase
-            .from('integrated_insights')
-            .select('id', { count: 'exact' })
-            .eq('user_id', userId)
-            .eq('mind_tool_type', 'Tonglen');
-          if (insights) existingInsights = insights.length;
-        } catch (err) {
-          console.warn('[Tonglen] Failed to fetch session context:', err);
-        }
-      }
+      // Fetch session context (local-first, via the service layer)
+      const dataContext = await wizardSessionService.getInsightDataContext(
+        userId,
+        'tonglen',
+        'Tonglen',
+      );
 
       const integratedInsight = await generateSharedInsight({
         wizardType: 'Tonglen',
@@ -558,11 +530,7 @@ Generate:
         sessionSummary: draft.sessionInsight?.insightNote || 'Tonglen session completed.',
         userId,
         availablePractices,
-        dataContext: {
-          totalSessions,
-          sessionsInLastWeek,
-          existingInsights,
-        },
+        dataContext,
       });
 
       // Persist history
@@ -601,9 +569,14 @@ Generate:
   }, [currentStep]);
 
   const handleSaveDraftAndClose = useCallback(() => {
-    updateDraft({ checkInResponse });
+    updateDraft({
+      ...draft,
+      checkInResponse,
+      integrationReflection,
+      microCommitment,
+    });
     onClose();
-  }, [checkInResponse, updateDraft, onClose]);
+  }, [checkInResponse, draft, integrationReflection, microCommitment, updateDraft, onClose]);
 
   // -------------------------------------------------------------------------
   // Step renderers

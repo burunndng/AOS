@@ -53,7 +53,7 @@ export default function UsersTab() {
     if (!userDetails[userId]) {
       setDetailLoading(userId);
       const detail = await fetchUserSessionCount(userId);
-      setUserDetails((prev) => ({ ...prev, [userId]: detail }));
+      setUserDetails((prev) => ({ ...prev, [userId]: { sessions: detail, insights: 0 } }));
       setDetailLoading(null);
     }
   };

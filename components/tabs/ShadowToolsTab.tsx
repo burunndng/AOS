@@ -296,9 +296,9 @@ export default function ShadowToolsTab({
 
   // ── SECTION DEFINITIONS ──
   const thresholdIds = ['shadow-journaling', '321', 'therapy-style'];
-  const descentIds = ['ifs', 'memory-recon', 'mourning-field', 'schema-detective', 'schema-reflection'];
+  const descentIds = ['ifs', 'memory-reconsolidation', 'mourning-field', 'schema-detective', 'schema-reflection'];
   const relationalIds = ['attachment-assessment', 'attachment-practice', 'relational', 'relational-blueprint', 'cultural-shadow'];
-  const crucibleIds = ['axis', 'psychedelic', 'dbt-coach', 'therapy-style'];
+  const crucibleIds = ['axis', 'psychedelic-hub', 'dbt-coach', 'therapy-style'];
 
   return (
     <div className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
@@ -412,7 +412,7 @@ export default function ShadowToolsTab({
               onStart={onStartMemoryRecon}
               time="~40 min"
               intensity="deep"
-              sessionInfo={sessionHistory.get('memory-recon')}
+              sessionInfo={sessionHistory.get('memory-reconsolidation')}
             />
             <ShadowToolCard
               icon={<PsychopompLanternIcon size={32} />}
@@ -618,7 +618,7 @@ export default function ShadowToolsTab({
               onStart={onOpenPsychedelicHub}
               time="~30 min"
               intensity="intensive"
-              sessionInfo={sessionHistory.get('psychedelic')}
+              sessionInfo={sessionHistory.get('psychedelic-hub')}
             />
             <ShadowToolCard
               icon={<DBTCoachMandalaIcon size={32} />}

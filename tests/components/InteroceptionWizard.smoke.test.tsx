@@ -11,6 +11,10 @@ vi.mock('@/contexts/AuthContext', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+vi.mock('@/services/wizardSessionService', () => ({
+  wizardSessionService: { saveSession: vi.fn().mockResolvedValue(undefined) },
+}));
+
 vi.mock('@/contexts/InsightsContext', () => ({
   useInsightsContext: () => ({ setIntegratedInsights: vi.fn(), integratedInsights: [] }),
   InsightsProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,

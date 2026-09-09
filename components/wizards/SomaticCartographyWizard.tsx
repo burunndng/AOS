@@ -40,6 +40,9 @@ import {
   MAX_HISTORY_ENTRIES,
   INQUIRY_COOLDOWN_MS,
 } from './somatic-cartography/constants';
+import { generateInsightFromSession } from '../../services/insightGenerator';
+import { useInsightsContext } from '../../contexts/InsightsContext';
+import { practices } from '../../constants';
 
 // Lazy-load sub-flows to keep initial bundle small
 const OnboardingFlow = lazy(() => import('./somatic-cartography/OnboardingFlow'));
@@ -138,6 +141,7 @@ export default function SomaticCartographyWizard({
   const [history, setHistory] = useState<BodyMapHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [resumeInquiryFromBackground, setResumeInquiryFromBackground] = useState(false);
+  const { setIntegratedInsights } = useInsightsContext();
 
   // Draft persistence
   const [, updateDraft] = useWizardDraft<{ screen: SomaticScreen }>(
@@ -203,9 +207,40 @@ export default function SomaticCartographyWizard({
           updateSafetyProfile({ adverseSessionFlags: updated.adverseSessionFlags });
         }
       }
+      // Generate insight (non-blocking) — Somatic Cartography is registered in
+      // WIZARD_INSIGHT_POLICY.interactive but was never wired to call this.
+      if (userId && !entry.nothingNotable) {
+        try {
+          generateInsightFromSession({
+            wizardType: 'Somatic Cartography',
+            sessionId: entry.id,
+            sessionName: 'Somatic Cartography Check-In',
+            sessionReport: JSON.stringify({
+              contextTags: entry.contextTags,
+              zones: entry.marks,
+              overallIntensity: entry.overallIntensity,
+              postSessionState: entry.postSessionState,
+              freeText: entry.freeText
+            }),
+            sessionSummary: `Somatic map: ${entry.marks.length} ${entry.marks.length === 1 ? 'zone' : 'zones'} noted. ${entry.freeText ? `Notes: ${entry.freeText.slice(0, 120)}.` : 'No notes.'}`,
+            userId,
+            availablePractices: Object.values(practices).flatMap(category =>
+              Array.isArray(category) ? category.map(p => ({ id: p.id, name: p.name })) : []
+            ),
+          }).then((insight) => {
+            if (insight) {
+              setIntegratedInsights(prev => [insight, ...prev]);
+            }
+          }).catch((err) => {
+            console.error('[Somatic Cartography] Failed to generate insight:', err);
+          });
+        } catch (err) {
+          console.error('[Somatic Cartography] Failed to generate insight:', err);
+        }
+      }
       setScreen('HOME');
     },
-    [safetyProfile, updateSafetyProfile]
+    [safetyProfile, updateSafetyProfile, userId, setIntegratedInsights]
   );
 
   // Called when inquiry completes

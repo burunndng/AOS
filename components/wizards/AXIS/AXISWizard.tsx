@@ -7,11 +7,12 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Crosshair, Compass, MessageSquare, BookOpen, CheckCircle, Layers, Eye } from 'lucide-react';
-import { LabyrinthPathIcon } from '../../visualizations/SacredGeometryIcons';
+import { LabyrinthPathIcon, EngramArchiveIcon } from '../../visualizations/SacredGeometryIcons';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief, AXISContextData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
 import { useAXISSessions } from './hooks/useAXISSessions';
 import { useAXISRPL } from './hooks/useAXISRPL';
+import { useInsightsContext } from '../../../contexts/InsightsContext';
 import { generateAXISInsight, loadPreviousSynthesis } from '../../../services/AXISService';
 import AXISDashboard from './views/AXISDashboard';
 import AXISFraming from './views/AXISFraming';
@@ -65,11 +66,14 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
   const scrollRef = useRef<HTMLDivElement>(null);
   const axisInsightRef = useRef<import('../../../types').IntegratedInsight | null>(null);
   const [insightGenerating, setInsightGenerating] = useState(false);
+  const { setIntegratedInsights } = useInsightsContext();
 
   // Data hooks
   const { anchor, hasAnchor, saveAnchor, createAnchor } = useAXISAnchor();
   const {
     sessions = [],
+    saveError,
+    clearSaveError,
     createSession,
     updateSessionStatus,
     updateRefinedIntention,
@@ -162,6 +166,11 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         insight = await generateAXISInsight(null, currentSession, userId, authUserId, reflection);
       }
       axisInsightRef.current = null;
+      setIntegratedInsights(prev => {
+        const existingIndex = prev.findIndex(item => item.id === insight.id);
+        if (existingIndex === -1) return [insight, ...prev];
+        return prev.map((item, index) => index === existingIndex ? insight : item);
+      });
       linkInsight(currentSession.id, insight.id);
       updateSessionStatus(currentSession.id, 'reflecting');
       setCurrentStep('closure');
@@ -222,6 +231,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     const sessionSnap = currentSession;
 
     if (sessionSnap) {
+      updateSessionData(sessionSnap.id, { synthesisBrief: brief });
       updateSessionStatus(sessionSnap.id, 'closed');
     }
     setPreviousSynthesis(brief);
@@ -233,6 +243,12 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
       generateAXISInsight(brief, sessionSnap, userId, authUserId)
         .then(insight => {
           axisInsightRef.current = insight;
+          setIntegratedInsights(prev => {
+            const existingIndex = prev.findIndex(item => item.id === insight.id);
+            if (existingIndex === -1) return [insight, ...prev];
+            return prev.map((item, index) => index === existingIndex ? insight : item);
+          });
+          linkInsight(sessionSnap.id, insight.id);
         })
         .catch(err => {
           console.error('[AXIS] Pre-generating insight failed:', err);
@@ -255,7 +271,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
     } else {
       setCurrentStep('dashboard');
     }
-  }, [currentSession, sessions, userId, authUserId, updateSessionStatus]);
+  }, [currentSession, sessions, userId, authUserId, linkInsight, setIntegratedInsights, updateSessionData, updateSessionStatus]);
 
   const sessionCount = sessions.filter(s => !s.isOffAxis).length;
   const stepInfo = STEP_LABELS[currentStep];
@@ -358,6 +374,25 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         {/* View Container */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
           <div className="max-w-2xl mx-auto px-5 py-8">
+            {/* Storage failure warning — IndexedDB writes failing; changes only live in memory */}
+            {saveError && (
+              <div className="mb-6 border rounded-xl p-4 bg-amber-950/30 border-amber-500/20">
+                <div className="flex gap-3">
+                  <EngramArchiveIcon size={18} className="flex-shrink-0 mt-0.5 text-amber-300" />
+                  <p className="flex-1 text-sm font-semibold text-amber-300">
+                    {saveError}
+                  </p>
+                  <button
+                    onClick={clearSaveError}
+                    aria-label="Dismiss storage warning"
+                    className="flex-shrink-0 text-amber-300 opacity-60 hover:opacity-100 transition-all"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Real-time Practice Lever (RPL) Banner */}
             {currentStep === 'dashboard' && rplTrigger && dismissedRPL !== rplTrigger && (
               <div className="mb-6">

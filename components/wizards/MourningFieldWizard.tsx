@@ -260,8 +260,9 @@ const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClo
   const handleFinish = useCallback(async () => {
     if (!session || isSaving) return;
     setIsSaving(true);
+    let saveSucceeded = false;
     try {
-      await wizardSessionService.saveSession({
+      const saveResult = await wizardSessionService.saveSession({
         user_id: userId,
         session_id: session.id,
         type: 'Mourning Field',
@@ -275,6 +276,11 @@ const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClo
           lossDescription: session.lossDescription,
         },
       });
+      if (saveResult.ok === false) {
+        setError(saveResult.message);
+        return;
+      }
+      saveSucceeded = true;
       
       const insight = await generateInsightFromSession({
         wizardType: 'Mourning Field',
@@ -297,10 +303,13 @@ const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClo
       }
     } catch (err) {
       console.error('Session save error:', err);
+      setError('This session could not be saved. Your words are still here; please try again.');
     } finally {
-      clearSavedDraft();
       setIsSaving(false);
-      onClose();
+      if (saveSucceeded) {
+        clearSavedDraft();
+        onClose();
+      }
     }
   }, [session, userId, isSaving, clearSavedDraft, onClose, setIntegratedInsights]);
 

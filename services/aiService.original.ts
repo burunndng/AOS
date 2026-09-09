@@ -53,7 +53,7 @@ async function callOpenRouterProxy(model: string, prompt: string, maxTokens: num
  * Helper function to call OpenRouter API for fallback from Gemini
  */
 async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
-  return callOpenRouterProxy('openai/gpt-oss-120b:exacto', prompt, maxTokens);
+  return callOpenRouterProxy('openrouter/free', prompt, maxTokens);
 }
 
 /**
@@ -1745,7 +1745,7 @@ Be specific and reference actual content from their responses. The probes should
   } catch (error) {
     console.error('Error generating integrated insights:', error);
     return {
-      confirmedStage: assessmentSession.overallInterpretation?.centerOfGravity || 'The Self-Authored Mind',
+      confirmedStage: (assessmentSession.overallInterpretation?.centerOfGravity || 'The Self-Authored Mind') as KeganStage,
       refinedAnalysis: 'The interactive probes provided additional context for understanding your developmental structure.',
       edgeOfDevelopment: assessmentSession.overallInterpretation?.developmentalEdge || 'Continue exploring the boundaries of your current meaning-making system.',
       bigAssumptions: ['Unable to determine at this time'],

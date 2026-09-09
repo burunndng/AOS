@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSubscription } from '../../hooks/useSubscription';
-import { X, ChevronRight, ChevronLeft, Save, Loader2, ArrowRight, BookOpen, Target, Info, Star, Eye, Compass, Sunrise, Flame } from 'lucide-react';
+import { AOSRejectIcon, AOSArrowIcon, AOSConfirmIcon, EngramArchiveIcon, FocusApertureIcon, InquiryVortexIcon, SeptagramIcon, ThirdEyeIcon, SenseMandalaIcon, CelestialRoseIcon, AscensionFlameIcon } from '../visualizations/SacredGeometryIcons';
 import { IntegratedInsight } from '../../types.ts';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { MeditationPractice } from '../../data/meditationPractices.ts';
@@ -26,13 +26,13 @@ type WizardStep = 'welcome' | 'assessment' | 'results' | 'practice-details';
 
 // ─── Step metadata ─────────────────────────────────────────────────────────────
 
-const SECTION_ICONS = [Compass, Target, Eye, Sunrise, Flame];
+const SECTION_ICONS = [SenseMandalaIcon, FocusApertureIcon, ThirdEyeIcon, CelestialRoseIcon, AscensionFlameIcon];
 
 const STEP_META = [
-  { label: 'Welcome', icon: Compass, desc: 'Set your intention for practice' },
-  { label: 'Discovery', icon: Eye, desc: 'Explore your inner landscape' },
-  { label: 'Recommendations', icon: Star, desc: 'Your personalised matches' },
-  { label: 'Deep Dive', icon: BookOpen, desc: 'Full practice exploration' },
+  { label: 'Welcome', icon: SenseMandalaIcon, desc: 'Set your intention for practice' },
+  { label: 'Discovery', icon: ThirdEyeIcon, desc: 'Explore your inner landscape' },
+  { label: 'Recommendations', icon: SeptagramIcon, desc: 'Your personalised matches' },
+  { label: 'Deep Dive', icon: EngramArchiveIcon, desc: 'Full practice exploration' },
 ];
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -177,12 +177,14 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
       try {
         const existing = (StorageManager.getUntyped('meditationWizardSessions') || []) as any[];
         StorageManager.setUntyped('meditationWizardSessions', [...existing, session]);
-        if (session.linkedInsightId && markInsightAsAddressed) {
-          markInsightAsAddressed(session.linkedInsightId, 'Meditation Finder', sessionId);
-        }
       } catch (error) {
         console.error('[MeditationWizard] Failed to save session:', error);
       }
+    }
+
+    // Always run, regardless of which persistence path was used.
+    if (session.linkedInsightId && markInsightAsAddressed) {
+      markInsightAsAddressed(session.linkedInsightId, 'Meditation Finder', sessionId);
     }
   };
 
@@ -315,7 +317,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     <div className="space-y-6">
       <div className="text-center mb-6">
         <div className="inline-block text-amber-400/60 mb-3">
-          <Compass size={44} />
+          <SenseMandalaIcon size={44} />
         </div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Finding Your Practice</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
@@ -338,10 +340,10 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
 
       <div className="grid grid-cols-2 gap-3">
         {[
-          { icon: BookOpen, label: '12 Practice Styles', desc: 'Samatha to MBSR, across major traditions', color: 'text-indigo-400' },
-          { icon: Target, label: 'Personalised Matching', desc: 'Considers goals, personality, and lifestyle', color: 'text-amber-400' },
-          { icon: Eye, label: 'Evidence-Based', desc: 'Research-backed with scientific studies', color: 'text-indigo-400' },
-          { icon: Sunrise, label: '5-Minute Assessment', desc: 'Quick questionnaire for deep results', color: 'text-amber-400' },
+          { icon: EngramArchiveIcon, label: '12 Practice Styles', desc: 'Samatha to MBSR, across major traditions', color: 'text-indigo-400' },
+          { icon: FocusApertureIcon, label: 'Personalised Matching', desc: 'Considers goals, personality, and lifestyle', color: 'text-amber-400' },
+          { icon: ThirdEyeIcon, label: 'Evidence-Based', desc: 'Research-backed with scientific studies', color: 'text-indigo-400' },
+          { icon: CelestialRoseIcon, label: '5-Minute Assessment', desc: 'Quick questionnaire for deep results', color: 'text-amber-400' },
         ].map((item, i) => (
           <div key={i} className="bg-stone-900/40 border border-stone-700/30 rounded-xl p-4">
             <item.icon className={`${item.color} mb-2`} size={20} />
@@ -353,7 +355,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
 
       {/* Info about intro screens */}
       <div className="bg-indigo-950/20 border border-indigo-500/15 rounded-xl p-4 flex items-start gap-3">
-        <Info size={16} className="text-indigo-400 shrink-0 mt-0.5" />
+        <InquiryVortexIcon size={16} className="text-indigo-400 shrink-0 mt-0.5" />
         <div>
           <p className="text-xs text-stone-400 leading-relaxed">
             Not sure what meditation styles exist?{' '}
@@ -367,7 +369,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
   );
 
   const renderAssessment = () => {
-    const SectionIcon = SECTION_ICONS[currentSectionIndex] || Eye;
+    const SectionIcon = SECTION_ICONS[currentSectionIndex] || ThirdEyeIcon;
     return (
       <div className="space-y-6">
         {/* Section header */}
@@ -412,7 +414,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     return (
       <div className="space-y-6">
         <div className="text-center mb-4">
-          <div className="inline-block text-amber-400/60 mb-2"><Star size={44} /></div>
+          <div className="inline-block text-amber-400/60 mb-2"><SeptagramIcon size={44} /></div>
           <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Your Practice Map</h2>
           <p className="text-xs font-mono text-amber-500/60 mt-1">
             Clarity: {clarityBefore}% → {clarityAfter}%{' '}
@@ -535,7 +537,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
             className="w-full flex items-center justify-center gap-2 px-6 py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-sm font-semibold transition-all shadow-lg shadow-amber-900/20"
           >
             View Full Practice Details
-            <ChevronRight size={16} />
+                <AOSArrowIcon size={16} className="rotate-90" />
           </button>
         </div>
 
@@ -554,7 +556,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
                   onClick={() => { setSelectedPractice(alt.practice); setStep('practice-details'); }}
                   className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1"
                 >
-                  Explore this practice <ArrowRight size={12} />
+                  Explore this practice <AOSArrowIcon size={12} className="rotate-90" />
                 </button>
               </div>
             ))}
@@ -599,7 +601,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
     return (
       <div className="space-y-6">
         <div className="text-center mb-4">
-          <div className="inline-block text-amber-400/60 mb-2"><BookOpen size={40} /></div>
+          <div className="inline-block text-amber-400/60 mb-2"><EngramArchiveIcon size={40} /></div>
           <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">{selectedPractice.name}</h2>
           <p className="text-xs text-stone-500">{selectedPractice.tradition}</p>
         </div>
@@ -623,7 +625,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
           <div className="space-y-2">
             {selectedPractice.overview.goals.map((goal, i) => (
               <div key={i} className="flex items-start gap-3 text-sm text-stone-300">
-                <Target size={14} className="text-indigo-400 mt-0.5 shrink-0" />
+                <FocusApertureIcon size={14} className="text-indigo-400 mt-0.5 shrink-0" />
                 <span className="leading-relaxed">{goal}</span>
               </div>
             ))}
@@ -799,7 +801,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
         <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-stone-950 border-r border-stone-800/60 p-5">
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-1">
-              <div className="text-amber-500/70"><Compass size={20} /></div>
+              <div className="text-amber-500/70"><SenseMandalaIcon size={20} /></div>
               <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">Spirit Practice</span>
             </div>
             <h1 className="text-lg font-serif font-light text-stone-200 leading-tight">Meditation<br />Practice Finder</h1>
@@ -828,7 +830,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
               </div>
             </div>
             <button onClick={onClose} className="p-2 rounded-lg text-stone-500 hover:text-stone-200 hover:bg-stone-800/60 transition-all" aria-label="Close">
-              <X size={18} />
+              <AOSRejectIcon size={18} />
             </button>
           </header>
 
@@ -849,7 +851,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
               disabled={!showBack()}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
-              <ChevronLeft size={16} /> Back
+              <AOSArrowIcon size={16} className="-rotate-90" /> Back
             </button>
 
             {step === 'results' || step === 'practice-details' ? (
@@ -857,7 +859,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
                 onClick={onClose}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 transition-all shadow-lg shadow-amber-900/30"
               >
-                <Save size={16} /> Done
+                <AOSConfirmIcon size={16} /> Done
               </button>
             ) : (
               <button
@@ -866,7 +868,7 @@ export default function MeditationWizard({ onClose, onSessionSave, insightContex
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20"
               >
                 {getButtonLabel()}
-                <ChevronRight size={16} />
+            <AOSArrowIcon size={16} className="rotate-90" />
               </button>
             )}
           </footer>

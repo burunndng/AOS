@@ -1,8 +1,8 @@
 /**
  * AI Practice Coach Chat Service
  * Uses OpenRouter API for conversational coaching
- * Primary Model: xiaomi/mimo-v2-flash:nitro
- * Fallback Model: x-ai/grok-4.1-fast
+ * Primary Model: openrouter/free
+ * Fallback Model: openrouter/free
  */
 
 import {
@@ -16,6 +16,7 @@ import {
 } from '../utils/modelFallback';
 import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
 import { StorageManager } from '../.claude/lib/storageManager';
+import { WIZARD_REGISTRY, resolveWizardId } from '../data/wizardRegistry';
 
 // Full wizard ID registry — keep in sync with WizardRoutes.tsx
 const WIZARD_IDS = [
@@ -39,7 +40,10 @@ const WIZARD_IDS = [
   'therapyStyle', 'chronobiologyProtocol', 'lifeArchitecture',
 ] as const;
 
-const VALID_WIZARD_IDS = new Set<string>(WIZARD_IDS);
+const VALID_WIZARD_IDS = new Set<string>([
+  ...WIZARD_IDS,
+  ...WIZARD_REGISTRY.flatMap((definition) => [definition.id, ...definition.aliases]),
+]);
 
 const VALID_TAB_IDS = new Set([
   'home', 'journey', 'quiz', 'stack', 'tracker', 'streaks', 'browse',
@@ -56,7 +60,11 @@ export function sanitizeCoachResponse(text: string): string {
   // Remove invalid wizard IDs
   let sanitized = text.replace(
     /\[ACTION:OPEN_WIZARD:([^\]]+)\]/g,
-    (match, wizardId) => (VALID_WIZARD_IDS.has(wizardId) ? match : '')
+    (match, wizardId) => {
+      if (!VALID_WIZARD_IDS.has(wizardId)) return '';
+      const canonicalId = resolveWizardId(wizardId);
+      return canonicalId ? `[ACTION:OPEN_WIZARD:${canonicalId}]` : '';
+    }
   );
   // Remove invalid tab IDs
   sanitized = sanitized.replace(
@@ -404,7 +412,7 @@ ${knowledgeSection}
 
 /**
  * Generate a coach response with streaming support and intelligent model fallback
- * Primary: xiaomi/mimo-v2-flash:nitro
+ * Primary: openrouter/free
  */
 export async function generateCoachResponse(
   context: CoachContext,

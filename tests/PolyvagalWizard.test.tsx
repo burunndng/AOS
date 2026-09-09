@@ -22,20 +22,17 @@ vi.mock('../contexts/AuthContext', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+vi.mock('../contexts/InsightsContext', () => ({
+  useInsightsContext: () => ({
+    setIntegratedInsights: vi.fn(),
+    integratedInsights: [],
+  }),
+  InsightsProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
 vi.mock('../components/shared/ToastContext', () => ({
   useToast: () => ({ toast: vi.fn() }),
   ToastProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
-vi.mock('../contexts/InsightsContext', () => ({
-  useInsightsContext: () => ({
-    integratedInsights: [],
-    setIntegratedInsights: vi.fn(),
-    isLoading: false,
-    syncWithDatabase: vi.fn().mockResolvedValue(undefined),
-    markInsightAsAddressed: vi.fn(),
-    markInsightAsAddressedByPractice: vi.fn(),
-  }),
 }));
 
 import PolyvagalWizard from '../components/wizards/PolyvagalWizard';

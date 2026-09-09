@@ -39,7 +39,7 @@ export default function PremiumFeatureGate({
                 }}
             >
                 {/* Blurred background */}
-                <div className="absolute inset-0 opacity-10 pointer-events-none blur-sm select-none" inert>
+                <div className="absolute inset-0 opacity-10 pointer-events-none blur-sm select-none" inert={true}>
                     {children}
                 </div>
                 {/* Top edge highlight */}

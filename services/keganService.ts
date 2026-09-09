@@ -2,6 +2,13 @@
 // Meaning-Making Mirror — Revised Kegan Assessment Architecture
 // Implements: narrative-first, three-strategy scoring, confound detection,
 // cultural sensitivity, adaptive probes, counter-perspective injection
+//
+// TODO(mind-audit 2026-08-10): The revised architecture below (narrative interview,
+// analyzeKeganSessionFull, three-strategy scoring, confound/adaptive-probe functions)
+// is currently NOT wired into KeganAssessmentWizard — it is only referenced from Drafts/.
+// The wizard ships the simplified forced-choice + dilemma flow (analyzeKeganSession).
+// Decision: leave as-is; revisit in a dedicated Mind-module dev pass. See
+// docs/2026-08-10-mind-tools-wizard-audit.md §2.1.
 
 export const KEGAN_FORCED_CHOICE_QUESTIONS = [
   {
@@ -581,7 +588,7 @@ CRITICAL: Respond with ONLY valid JSON:`;
 
     const result = await callGrokThenAIJson<
       | { skip: true }
-      | { skip: false; probeType: ProbeType; question: string; rationale: string }
+      | { skip: false; probeType: string; question: string; rationale: string }
     >(
       'GenerateSecondAdaptiveProbe',
       prompt,
@@ -589,7 +596,7 @@ CRITICAL: Respond with ONLY valid JSON:`;
       schema
     );
 
-    if (!result || result.skip) return null;
+    if (!result || result.skip === true) return null;
     return { probeType: result.probeType as ProbeType, question: result.question };
   } catch {
     return null; // Graceful: just skip second probe
@@ -1004,20 +1011,20 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
     );
 
     return {
-      confounds,
+      confoundAnalysis: confounds,
       structuralCoding: structural,
       comparativeRating: comparative,
       adversarialScoring: adversarial,
-      interpretation: interpretation || INTERPRETATION_FALLBACK,
+      finalInterpretation: interpretation || INTERPRETATION_FALLBACK,
     };
   } catch (err) {
     console.error('[KeganService] integration scoring failed:', err);
     return {
-      confounds,
+      confoundAnalysis: confounds,
       structuralCoding: structural,
       comparativeRating: comparative,
       adversarialScoring: adversarial,
-      interpretation: INTERPRETATION_FALLBACK,
+      finalInterpretation: INTERPRETATION_FALLBACK,
     };
   }
 }

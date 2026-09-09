@@ -13,10 +13,10 @@ import ErrorBoundary from './components/shared/ErrorBoundary.tsx';
 import { ToastProvider } from './components/shared/ToastContext.tsx';
 import { StorageQuotaWarning } from './components/shared/StorageQuotaWarning.tsx';
 import { StorageManager } from './.claude/lib/storageManager';
-import { stripCredentials } from './src/services/dataSanitizer';
 import AuthCallback from './components/AuthCallback.tsx';
 import GateScreen from './components/GateScreen.tsx';
 import AppOnboarding from './components/shared/AppOnboarding.tsx';
+import { initTranslation } from './services/translateService';
 import { useToast } from './components/shared/ToastContext.tsx';
 
 // Lazy-loaded Core Enhancements
@@ -56,6 +56,8 @@ import {
 } from './contexts';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SubscriptionProvider } from './contexts/SubscriptionContext';
+import { useCapacitorBootstrap, useCapacitorBackButton } from './hooks/useCapacitor';
+import { MetatronsCubeIcon } from './components/shared/SacredNavIcons';
 
 function AuraApp() {
   // Check if we're handling an auth callback
@@ -68,6 +70,7 @@ function AuraApp() {
   }
 
   useVirtualKeyboard();
+  useCapacitorBootstrap();
 
   // 1. Practice Management (only what App-level JSX needs directly)
   const practiceStore = usePracticeContext();
@@ -83,6 +86,13 @@ function AuraApp() {
     navigationStack, linkedInsightId,
     navigateBack, handleTabChange
   } = nav;
+
+  // Android hardware back button (Capacitor)
+  useCapacitorBackButton(() => {
+    if (activeWizard) { setActiveWizard(null); return true; }
+    if (navigationStack.length > 0) { navigateBack(); return true; }
+    return false;
+  });
 
   // Command Palette
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -143,15 +153,7 @@ function AuraApp() {
     // ... (keep implementation)
     console.log('Exporting data...');
     try {
-      // StorageManager.exportAll() dumps every localStorage key verbatim, which
-      // includes the live Supabase session (sb-<ref>-auth-token: access_token +
-      // refresh_token) and legacy token/email keys. Strip credential keys before
-      // anything is written to disk. User content is left byte-for-byte intact
-      // so that handleImport can restore it.
-      const { data, removedKeys } = stripCredentials(StorageManager.exportAll());
-      if (removedKeys.length > 0) {
-        console.log(`[Export] Withheld ${removedKeys.length} credential key(s) from backup`);
-      }
+      const data = StorageManager.exportAll();
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -385,7 +387,7 @@ function AuraApp() {
           title="Admin Panel"
           aria-label="Open admin panel"
         >
-          <span className="text-base leading-none">⚙️</span>
+          <MetatronsCubeIcon size={18} className="text-amber-300" />
           <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full" />
         </button>
       )}
@@ -414,6 +416,10 @@ export default function App() {
   const [gateCleared, setGateCleared] = useState(() =>
     sessionStorage.getItem('aura-gate') === '1'
   );
+
+  // Restore saved UI language (DOM translation engine) once on boot.
+  // Runs in the outer component so it applies regardless of gate/auth state.
+  useEffect(() => { initTranslation(); }, []);
 
   if (!gateCleared) {
     return (

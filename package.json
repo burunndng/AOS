@@ -1,14 +1,21 @@
 {
   "name": "copy-of-ilp-aura-os-v4-nov-25",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "engines": {
     "node": "22.x"
   },
   "scripts": {
     "dev": "vite",
+    "dev:api": "tsx api/server.ts",
     "build": "vite build",
+    "build:android": "vite build && npx cap sync android",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:build": "npm run build && npx cap sync android && npx cap build android",
+    "android:run": "npx cap run android",
     "type-check": "tsc --noEmit",
     "preview": "vite preview",
     "seed:practices": "npx ts-node scripts/seed-practices.ts",
@@ -21,6 +28,14 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.716.0",
+    "@capacitor/android": "^8.5.0",
+    "@capacitor/app": "^8.1.1",
+    "@capacitor/cli": "^8.5.0",
+    "@capacitor/core": "^8.5.0",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/keyboard": "^8.0.5",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.3",
     "@pixi/react": "^8.0.5",
     "@radix-ui/react-dialog": "^1.1.15",
     "@react-spring/web": "^10.0.3",

@@ -1,0 +1,35 @@
+{
+  "packageId": "space.auraos.app",
+  "host": "auraos.space",
+  "name": "AuraOS",
+  "launcherName": "AuraOS",
+  "display": "standalone",
+  "themeColor": "#0c0a09",
+  "navigationColor": "#0c0a09",
+  "backgroundColor": "#0c0a09",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://auraos.space/pwa-512x512.png",
+  "maskableIconUrl": "https://auraos.space/maskable-icon-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "hostingType": "vercel",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": { "enabled": false },
+    "playBilling": { "enabled": false }
+  },
+  "alphaDependencies": { "enabled": false },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://auraos.space/",
+  "minSdkVersion": 23,
+  "orientation": "portrait",
+  "fingerprints": []
+}

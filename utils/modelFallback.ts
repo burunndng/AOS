@@ -2,15 +2,18 @@
  * Model Fallback Utility
  * Manages fallback models for wizards and key features
  *
- * After the openrouter/free migration (free launch, see modelConfig.ts), all
- * PRIMARY_MODELS and FALLBACK_MODELS constants resolve to 'openrouter/free'.
- * The branching below is retained for callers that still pass legacy model
- * strings (e.g. 'x-ai/grok-4.1-fast' in direct proxy calls), but every branch
- * now routes its fallback through the config so it always lands on a
- * whitelisted model.
+ * Model Hierarchy:
+ * PRIMARY: OpenRouter Free Router (openrouter/free)
+ * FALLBACK: OpenRouter Free Router (openrouter/free) — same-model retry for
+ *   transient failures (rate limits, 5xx, timeouts). The proxy whitelist
+ *   exposes one canonical free model, so fallback retries the same model
+ *   rather than switching providers.
+ *
+ * Fallback Rules:
+ * - All models --> OpenRouter Free Router (openrouter/free)
  */
 
-import { PRIMARY_MODELS } from '../config/modelConfig';
+import { OPENROUTER_FREE } from '../config/modelConfig';
 
 export type ModelProvider = 'google' | 'openrouter' | 'groq' | 'grok' | 'anthropic';
 
@@ -45,50 +48,50 @@ export function isGeminiModel(model: string): boolean {
 }
 
 /**
- * Get the fallback model for a given primary model
+ * Get the fallback model for a given primary model.
  *
- * All branches route through PRIMARY_MODELS / FALLBACK_MODELS, which resolve to
- * 'openrouter/free' after the free-launch migration. This guarantees every
- * fallback target is in the proxy's ALLOWED_MODELS whitelist.
+ * All application calls route through the OpenRouter Free Router. The proxy
+ * currently exposes one canonical free model, so fallback is a same-model
+ * retry for transient failures rather than a provider or model switch.
  */
 export function getFallbackModel(primaryModel: string): FallbackConfig {
   const lowerModel = primaryModel.toLowerCase();
 
-  // Grok 4.1 as primary --> fallback to DeepSeek V3.2 (via config constant)
+  // Legacy Grok branch retained for callers that pass a descriptive model name.
   if (lowerModel.includes('grok-4.1') || lowerModel.includes('grok-4')) {
     return {
       model: primaryModel,
       provider: 'openrouter',
-      fallbackModel: PRIMARY_MODELS.DEEPSEEK_V3_2,
+      fallbackModel: OPENROUTER_FREE,
       fallbackProvider: 'openrouter',
     };
   }
 
-  // Other DeepSeek/Grok models --> fallback to Grok 4.1
+  // Other legacy DeepSeek/Grok names retry through the free router.
   if (isDeepSeekOrGrokModel(primaryModel)) {
     return {
       model: primaryModel,
       provider: 'openrouter',
-      fallbackModel: PRIMARY_MODELS.GROK_4_1_FAST,
+      fallbackModel: OPENROUTER_FREE,
       fallbackProvider: 'openrouter',
     };
   }
 
-  // Gemini (legacy) --> fallback to Grok 4.1
+  // Legacy Gemini branch retains provider metadata but retries through OpenRouter.
   if (isGeminiModel(primaryModel)) {
     return {
       model: primaryModel,
       provider: 'google',
-      fallbackModel: PRIMARY_MODELS.GROK_4_1_FAST,
+      fallbackModel: OPENROUTER_FREE,
       fallbackProvider: 'openrouter',
     };
   }
 
-  // No fallback needed for other models
+  // Free-router primary: retry the same canonical model.
   return {
     model: primaryModel,
     provider: 'openrouter',
-    fallbackModel: primaryModel,
+    fallbackModel: OPENROUTER_FREE,
     fallbackProvider: 'openrouter',
   };
 }
@@ -111,6 +114,16 @@ export function shouldUseFallback(error: unknown): boolean {
 
   // Service unavailable
   if (errorStr.includes('503') || errorStr.includes('service unavailable')) {
+    return true;
+  }
+
+  // Gateway timeouts / bad gateway (free-tier model slowness through proxy)
+  if (
+    errorStr.includes('504') ||
+    errorStr.includes('502') ||
+    errorStr.includes('bad gateway') ||
+    errorStr.includes('gateway time-out')
+  ) {
     return true;
   }
 

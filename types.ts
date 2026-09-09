@@ -22,8 +22,17 @@ export interface Practice {
   aiEnabled?: boolean;           // NEW: Enable AI voice guidance
   aiPrompt?: string;             // NEW: Prompt for Gemini voice generation
   interactiveMode?: string;
-  interactiveConfig?: Record<string, unknown>;
+  interactiveConfig?: PracticeInteractiveConfig;
   wizardKey?: string;            // wizard ID to launch from practice card
+}
+
+export interface PracticeInteractiveConfig {
+  phases?: { label: string; duration: number }[];
+  minDuration?: number;
+  maxDuration?: number;
+  defaultDuration?: number;
+  cues?: { pct: number; text: string }[];
+  steps?: { text: string; duration?: number }[];
 }
 
 export interface CustomPractice extends Omit<Practice, 'how'> {
@@ -1516,6 +1525,7 @@ export interface WorkoutRoutine {
     name: string;
     sets: number;
     reps: string;
+    duration?: number;
     notes?: string;
   }[];
   duration: number; // minutes
@@ -3083,7 +3093,7 @@ export interface ExaminingCoreBeliefSession {
     somaticAwareness: string;
     updatedBeliefStrength: number;
     integrationCommitment: string;
-    recommendedPractice: { practiceName: string; rationale: string };
+    recommendedPractice?: { practiceName?: string; rationale?: string };
   };
 
   // Status
@@ -3574,8 +3584,11 @@ export type AuthModalMode = 'signin' | 'signup' | 'reset-password';
  * Migration Summary from migrationService
  */
 export interface MigrationSummary {
+  wizard_sessions_migrated: number;
   insights_migrated: number;
   guidance_migrated: number;
+  user_preferences_migrated: number;
+  journey_state_migrated: number;
   preferences_migrated: number;
   total_migrated: number;
   old_user_id: string;

@@ -24,6 +24,7 @@ const chain: any = {
 };
 
 vi.mock('../supabaseClient', () => ({
+  hasSupabaseConfig: true,
   supabase: {
     from: vi.fn(() => chain),
   },

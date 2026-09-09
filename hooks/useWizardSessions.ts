@@ -4,7 +4,6 @@ import * as coreTypes from '../types';
 import { practices as corePractices } from '../constants';
 import { generateInsightFromSession } from '../services/insightGenerator';
 import { syncUserSession } from '../services/ragService';
-import { getIntelligentGuidance } from '../services/intelligenceHub';
 import { aggregateUserContext } from '../utils/contextAggregator';
 import { logPlanDayFeedback, calculatePlanAggregates } from '../utils/planHistoryUtils';
 import { wizardSessionService } from '../services/wizardSessionService';
@@ -31,8 +30,10 @@ export function useWizardSessions(
   const [isPending, startTransition] = useTransition();
   const { addToast } = useToast();
 
-  // Debounced Intelligence Hub refresh
-  const triggerIntelligenceRefresh = useIntelligenceRefresh(
+  // Debounced Intelligence Hub refresh.
+  // Auto-fires when integratedInsights / practiceStack / userId change, so
+  // wizard saves trigger a guidance refresh without an explicit call.
+  useIntelligenceRefresh(
     userId,
     userProfile,
     practiceStack,
@@ -42,16 +43,13 @@ export function useWizardSessions(
     setIntelligentGuidance
   );
 
-  // Helper: Generate insight and trigger debounced refresh
+  // Helper: Generate insight. The Intelligence Hub refresh is fired
+  // automatically by useIntelligenceRefresh when integratedInsights changes.
   const generateInsightAndRefreshGuidance = useCallback(async (
     input: Parameters<typeof generateInsightFromSession>[0]
   ): Promise<coreTypes.IntegratedInsight | null> => {
     try {
       const insight = await generateInsightFromSession(input);
-
-      // Trigger debounced refresh (won't fire immediately)
-      triggerIntelligenceRefresh();
-
       return insight;
     } catch (err: any) {
       // Check if this is a policy skip error
@@ -63,7 +61,7 @@ export function useWizardSessions(
       addToast('AI Generation failed. The network might be busy.', 'error');
       throw err;
     }
-  }, [triggerIntelligenceRefresh, addToast]);
+  }, [addToast]);
 
 
   const { drafts, history, setters } = useWizardState();

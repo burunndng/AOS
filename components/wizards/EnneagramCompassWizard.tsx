@@ -9,7 +9,7 @@ import { updatePreferences } from '../../services/authService';
 import { v4 as uuidv4 } from 'uuid';
 import { insightDatabaseService } from '../../services/insightDatabaseService';
 import { AstralCompassIcon, InquiryVortexIcon, ConsciousNodeIcon, MerkabaIcon } from '../visualizations/SacredGeometryIcons';
-import type { EnneagramCompassSession, EnneagramCompassDraft } from '../../types';
+import type { EnneagramCompassSession, EnneagramCompassDraft, IntegratedInsight } from '../../types';
 
 // ─── Type definitions ────────────────────────────────────────────────────────
 
@@ -375,12 +375,15 @@ const initialDraft: EnneagramCompassDraft = {
 interface Props {
   isOpen: boolean;
   onClose: () => void;
+  onSave?: (session: EnneagramCompassSession, insight?: IntegratedInsight) => void | Promise<void>;
   userId?: string;
+  session?: EnneagramCompassDraft | null;
+  setDraft?: (draft: EnneagramCompassDraft | null) => void;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export default function EnneagramCompassWizard({ isOpen, onClose, userId }: Props) {
+export default function EnneagramCompassWizard({ isOpen, onClose, onSave, userId }: Props) {
   const [step, setStep] = useState<WizardStep>('EPISTEMIC_FRAME');
   const [draft, updateDraft, , clearDraft] = useWizardDraft<EnneagramCompassDraft>(
     'aura-draft-enneagram-compass',
@@ -736,7 +739,10 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         practiceOutcome: [],
       };
       if (userId && userId !== 'anonymous') {
-        await insightDatabaseService.saveInsight(userId, insight);
+        const insightSaved = await insightDatabaseService.saveInsight(userId, insight);
+        if (!insightSaved) {
+          throw new Error('The Enneagram insight could not be saved.');
+        }
       }
 
       // Write 2: User preferences
@@ -752,13 +758,27 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
 
       // Write session
       if (userId && userId !== 'anonymous') {
-        await wizardSessionService.saveSession({
+        const sessionSaved = await wizardSessionService.saveSession({
           user_id: userId,
           session_id: sessionId,
           type: 'Enneagram Compass',
           content: sessionData,
           created_at: sessionData.date,
         });
+        if (sessionSaved.ok === false) {
+          throw new Error(sessionSaved.message);
+        }
+      }
+
+      // Hand the insight off to the cross-wizard Hub state via the shared
+      // onSave handler so the Intelligence Hub and My Insights see the
+      // new insight without waiting for a reload.
+      try {
+        await onSave?.(sessionData, insight as IntegratedInsight);
+      } catch (handlerErr) {
+        // Don't block user-facing success if the Hub handler fails; the
+        // insight is already persisted to the insight database above.
+        console.warn('[EnneagramCompass] onSave handler failed:', handlerErr);
       }
 
       clearDraft();

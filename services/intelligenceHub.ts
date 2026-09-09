@@ -1,9 +1,10 @@
 /**
  * Intelligence Hub - Unified AI Guidance System
- * Uses Grok 4.1 Fast via OpenRouter to synthesize all user data
+ * Uses the proxy-whitelisted model (config/modelConfig) to synthesize all user data
  * Includes confidence validation and tonal shifts
  */
 
+import { OPENROUTER_FREE } from '../config/modelConfig';
 import type {
   IntelligenceContext,
   IntelligentGuidance,
@@ -58,7 +59,7 @@ import {
 const CONFIG = {
   CACHE_KEY: 'intelligentGuidanceCache',
   CACHE_DURATION_MS: 24 * 60 * 60 * 1000,
-  AI_MODEL: 'deepseek/deepseek-v4-pro',
+  AI_MODEL: OPENROUTER_FREE,
   AI_MAX_TOKENS: 1800,
   AI_TEMPERATURE: 0.5,
   INCREMENTAL_UPDATE_THRESHOLD: 1, // Trigger AI from 1 new insight (enables first-session synthesis)
@@ -146,9 +147,20 @@ async function getCachedGuidance(userId: string, context: IntelligenceContext): 
 
 /**
  * Cache guidance to Supabase
- * Silently fails on error (cache is nice-to-have, not critical for functionality)
+ * Silently fails on error (cache is nice-to-have, not critical for functionality).
+ * Anonymous (pre-auth) userIds like 'user-xxxx' are local-only and can never
+ * match a Supabase auth.uid(); skip the cloud write to avoid the RLS denial
+ * that previously surfaced as "Failed to cache guidance" on every page load.
  */
 async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance, insightCount: number): Promise<void> {
+  // Quick UUID shape check: a real Supabase auth user id is a UUID; local
+  // anonymous ids are not. Supabase auth.uid() returns a uuid.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+    if (import.meta.env.DEV) {
+      console.log('[IntelligenceHub] Skipping cloud guidance cache (userId is not an auth UUID)');
+    }
+    return;
+  }
   const contextHash = hashContext(context);
   try {
     // Attach insight count for incremental update detection (avoid mutating original object)
@@ -211,6 +223,27 @@ export async function getIntelligentGuidance(
 }
 
 /**
+ * Local onboarding guidance for zero-data users.
+ * No AI call — there is nothing to synthesize yet, and an empty-context
+ * proxy call only produces errors and cost.
+ */
+function buildOnboardingGuidance(): IntelligentGuidance {
+  return {
+    synthesis: 'Your practice landscape is still an open field. Complete your first wizard — a daily check-in, shadow journaling, or whatever draws you — and this space will begin mapping the patterns that emerge across your work.',
+    primaryFocus: 'Begin anywhere. One completed session starts the synthesis engine.',
+    recommendations: {},
+    reasoning: {
+      whatINoticed: ['No completed practice sessions yet — there is nothing to analyze.'],
+      whyThisMatters: ['The Intelligence Hub synthesizes cross-practice patterns; those patterns begin with your first completed session.'],
+      howItConnects: ['Each wizard you finish feeds an integrated insight into this hub.'],
+    },
+    cautions: [],
+    openQuestion: 'Which practice feels most alive to you right now?',
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+/**
  * Internal guidance generation with caching
  */
 async function generateGuidanceInternal(
@@ -218,7 +251,15 @@ async function generateGuidanceInternal(
   context: IntelligenceContext,
   userProfile?: UserProfile
 ): Promise<IntelligentGuidance> {
-  console.log('[IntelligenceHub] Generating new guidance with Grok 4.1 Fast');
+  // Zero-data guard: skip the AI call entirely when there is nothing to synthesize.
+  if ((context.integratedInsights || []).length === 0 && (context.wizardSessions || []).length === 0) {
+    console.log('[IntelligenceHub] No insights or sessions yet — returning local onboarding guidance (no AI call)');
+    const onboardingGuidance = buildOnboardingGuidance();
+    await cacheGuidance(userId, context, onboardingGuidance, 0);
+    return onboardingGuidance;
+  }
+
+  console.log('[IntelligenceHub] Generating new guidance (model: ' + CONFIG.AI_MODEL + ')');
   const guidance = await generateGuidance(context, userProfile);
 
   const insightCount = (context.integratedInsights || []).length;
@@ -230,7 +271,7 @@ async function generateGuidanceInternal(
 }
 
 /**
- * Generate guidance using Grok 4.1 Fast
+ * Generate guidance via the configured (proxy-whitelisted) model
  */
 async function generateGuidance(context: IntelligenceContext, userProfile?: UserProfile): Promise<IntelligentGuidance> {
   // Calculate actual confidence from data volume
@@ -320,7 +361,9 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
 
     const response = await generateOpenRouterResponse(
       messages,
-      undefined, // no streaming
+      () => {}, // no-op stream handler — enables streaming mode so bytes flow
+                 // continuously and gateway idle timeouts (504) don't kill
+                 // long generations through the proxy
       {
         model: CONFIG.AI_MODEL,
         maxTokens: CONFIG.AI_MAX_TOKENS,

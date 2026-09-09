@@ -1,10 +1,14 @@
 import { useEffect } from 'react';
 import { wizardSessionService } from '../../services/wizardSessionService';
+import { hasSupabaseConfig } from '../../services/supabaseClient';
 
 export function useWizardSync(userId: string, history: any, setters: any) {
   // --- Initial Sync from Supabase ---
   useEffect(() => {
     if (!userId) return;
+    // Supabase is not configured: sessions are already durable in local
+    // (IndexedDB + localStorage) storage. Skip the cloud fan-out entirely.
+    if (!hasSupabaseConfig) return;
 
     const loadHistoryFromSupabase = async () => {
       console.log('[useWizardSessions] Syncing history from Supabase for user:', userId);

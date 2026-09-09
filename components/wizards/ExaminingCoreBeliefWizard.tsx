@@ -234,8 +234,8 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
         detectedPattern: aiAnalysis.detectedPattern,
         suggestedShadowWork: [{
           practiceId: 'ecb-shadow',
-          practiceName: aiAnalysis.recommendedPractice.practiceName,
-          rationale: aiAnalysis.recommendedPractice.rationale,
+          practiceName: aiAnalysis.recommendedPractice?.practiceName || 'Belief Test Practice',
+          rationale: aiAnalysis.recommendedPractice?.rationale || 'Test the new belief in daily life.',
         }],
         suggestedNextSteps: [{
           practiceId: 'ecb-integration',
@@ -246,20 +246,28 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
 
       if (userId) {
         try {
-          await wizardSessionService.saveSession({
+          const saveResult = await wizardSessionService.saveSession({
             user_id: userId,
             session_id: session.id,
             type: 'Examining Core Belief',
             content: completedSession,
             created_at: new Date().toISOString(),
           });
+          if (saveResult.ok === false) {
+            throw new Error(saveResult.message);
+          }
         } catch (err) {
           console.warn('[ExaminingCoreBelief] Failed to save session:', err);
+          throw err;
         }
         try {
-          await insightDatabaseService.saveInsight(userId, insight);
+          const insightSaved = await insightDatabaseService.saveInsight(userId, insight);
+          if (!insightSaved) {
+            throw new Error('The core-belief insight could not be saved.');
+          }
         } catch (err) {
           console.warn('[ExaminingCoreBelief] Failed to save insight:', err);
+          throw err;
         }
         if (markInsightAsAddressed && insightContext?.id) {
           markInsightAsAddressed(insightContext.id, 'Examining Core Belief', session.id);
@@ -637,8 +645,8 @@ const ExaminingCoreBeliefWizard: React.FC<ExaminingCoreBeliefWizardProps> = ({
                   </div>
                   <div>
                     <p className="text-xs text-amber-400 font-medium uppercase tracking-wider mb-1">Recommended Practice</p>
-                    <p className="text-stone-200 text-sm font-medium">{aiResult.recommendedPractice.practiceName}</p>
-                    <p className="text-stone-400 text-xs mt-1">{aiResult.recommendedPractice.rationale}</p>
+                    <p className="text-stone-200 text-sm font-medium">{aiResult?.recommendedPractice?.practiceName || 'General integration practice'}</p>
+                    <p className="text-stone-400 text-xs mt-1">{aiResult?.recommendedPractice?.rationale || 'Deepen through sustained self-inquiry and relational grounding.'}</p>
                   </div>
                   <div>
                     <p className="text-xs text-amber-400 font-medium uppercase tracking-wider mb-1">New Belief Grounding</p>

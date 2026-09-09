@@ -58,6 +58,7 @@ vi.mock('@/services/insightGenerator', () => ({
 }));
 
 vi.mock('@/services/supabaseClient', () => ({
+  hasSupabaseConfig: true,
   supabase: {
     from: vi.fn().mockReturnValue({
       insert: vi.fn().mockResolvedValue({ error: null }),

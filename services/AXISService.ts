@@ -6,7 +6,7 @@
 import type { IntegratedInsight, AXISSession, AXISActivityType, AXISReflection, AXISConversationMessage, AXISSynthesisBrief, AXISAnchor, AXISMetaSynthesis, MemoryItem } from '../types';
 import { callGrokThenAIJson } from './ai/aiCore';
 import { axisSynthesisSchema, axisInsightSchema } from './ai/wizardSchemas';
-import { wizardSessionService } from './wizardSessionService';
+import { wizardSessionService, type SaveSessionResult } from './wizardSessionService';
 import { z } from 'zod';
 import { readLatestSynthesis, writeLatestSynthesis, readMemoryItems, writeMemoryItem } from './AXISStorage';
 
@@ -354,8 +354,16 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
 export async function saveSessionToSupabase(
   session: AXISSession,
   userId: string
-): Promise<boolean> {
-  if (!UUID_RE.test(userId)) return false;
+): Promise<SaveSessionResult> {
+  if (!UUID_RE.test(userId)) {
+    return {
+      ok: false,
+      sessionId: session.id,
+      reason: 'validation',
+      message: 'A valid account is required for cloud session storage.',
+      retryable: false,
+    };
+  }
   return wizardSessionService.saveSession({
     user_id: userId,
     session_id: session.id,

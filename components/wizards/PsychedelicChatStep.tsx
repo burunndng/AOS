@@ -2,7 +2,7 @@
  * PsychedelicChatStep - Optional AI chat conversation for prep/integration wizards
  *
  * Features:
- * - OpenRouter API with grok-4.1-fast model
+ * - OpenRouter API via the Free Router (openrouter/free)
  * - Dynamic AI-generated opening message (falls back to static template)
  * - Phase-based system prompt swapping (reflect → explore → action)
  * - Chat summary generated on finish
@@ -56,7 +56,7 @@ export function PsychedelicChatStep({
           undefined,
           {
             systemPrompt,
-            model: 'x-ai/grok-4.1-fast',
+            model: 'openrouter/free',
             maxTokens: 200,
             temperature: 0.8,
           }
@@ -133,7 +133,7 @@ export function PsychedelicChatStep({
       // Call OpenRouter API
       const response = await generateOpenRouterResponse(conversationHistory, undefined, {
         systemPrompt,
-        model: 'x-ai/grok-4.1-fast',
+          model: 'openrouter/free',
         maxTokens: 1400,
         temperature: 0.7,
       });
@@ -185,7 +185,7 @@ export function PsychedelicChatStep({
         [{ role: 'user', content: `Here is a conversation:\n\n${conversationText}\n\nSummarize this conversation in 3 bullet points: key themes discussed, commitments made, unresolved questions. Be brief — max 60 words total.` }],
         undefined,
         {
-          model: 'x-ai/grok-4.1-fast',
+        model: 'openrouter/free',
           maxTokens: 150,
           temperature: 0.3,
         }
