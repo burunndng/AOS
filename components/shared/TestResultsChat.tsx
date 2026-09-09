@@ -125,7 +125,7 @@ export const TestResultsChat: React.FC<TestResultsChatProps> = ({
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: 'x-ai/grok-4.1-fast',
+          model: 'openrouter/free',
           messages: [
             {
               role: 'system',

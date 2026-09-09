@@ -270,6 +270,74 @@ export const wizardSessionService = {
     }
   },
 
+  /**
+   * Session/insight counts used to calibrate insight generation.
+   * Reads local sessions first so offline work is represented, then layers cloud rows.
+   * Falls back to sane defaults on any failure — never blocks insight generation.
+   */
+  async getInsightDataContext(
+    userId: string | undefined,
+    sessionType: string,
+    mindToolType: string,
+  ): Promise<{ totalSessions: number; sessionsInLastWeek: number; existingInsights: number }> {
+    const defaults = { totalSessions: 1, sessionsInLastWeek: 1, existingInsights: 0 };
+    if (!userId) return defaults;
+
+    let totalSessions = 1;
+    let sessionsInLastWeek = 1;
+    let existingInsights = 0;
+
+    try {
+      const localSessions = await readSessionsForUser(userId);
+      const matching = localSessions.filter((s) => s.type === sessionType);
+      totalSessions = matching.length + 1;
+
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      sessionsInLastWeek =
+        matching.filter((s) => {
+          const ts = s.created_at ? Date.parse(s.created_at) : NaN;
+          return Number.isFinite(ts) && ts >= sevenDaysAgo;
+        }).length + 1;
+
+      existingInsights = matching.reduce((sum, s) => sum + (s.insights?.length || 0), 0);
+    } catch (err) {
+      console.warn('[wizardSessionService] Failed to read local session context:', err);
+    }
+
+    if (!hasSupabaseConfig) return { totalSessions, sessionsInLastWeek, existingInsights };
+
+    try {
+      const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const [all, recent, insights] = await Promise.all([
+        supabase
+          .from('wizard_sessions')
+          .select('*', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .eq('type', sessionType),
+        supabase
+          .from('wizard_sessions')
+          .select('*', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .eq('type', sessionType)
+          .gte('created_at', since),
+        supabase
+          .from('integrated_insights')
+          .select('*', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .eq('mind_tool_type', mindToolType),
+      ]);
+
+      return {
+        totalSessions: Math.max(totalSessions, all.count ?? 0),
+        sessionsInLastWeek: Math.max(sessionsInLastWeek, recent.count ?? 0),
+        existingInsights: Math.max(existingInsights, insights.count ?? 0),
+      };
+    } catch (err) {
+      console.warn('[wizardSessionService] Failed to fetch session context:', err);
+      return { totalSessions, sessionsInLastWeek, existingInsights };
+    }
+  },
+
   async deleteSession(userId: string, sessionId: string): Promise<boolean> {
     const localDeleted = await deleteLocalSession(userId, sessionId);
     if (!hasSupabaseConfig) return localDeleted;

@@ -87,7 +87,7 @@ Rules:
     const response = await callGrokThenAIJson(
       'language-composition',
       prompt,
-      'grok-4.1-fast',
+      'openrouter/free',
       CompositionSchema
     );
 

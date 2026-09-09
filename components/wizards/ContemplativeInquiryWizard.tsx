@@ -23,7 +23,6 @@ import { InquiryVortexIcon } from '../visualizations/SacredGeometryIcons';
 import { generateInsightFromSession as generateSharedInsight } from '../../services/insightGenerator';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { practices } from '../../constants';
-import { supabase } from '../../services/supabaseClient';
 import { wizardSessionService } from '../../services/wizardSessionService';
 
 // ---------------------------------------------------------------------------
@@ -204,7 +203,7 @@ Note: layerType must be exactly one of: defense, emotion, deeper-emotion, essent
     return await callGrokThenAIJson<InquiryReflection>(
       'ContemplativeInquiry',
       prompt,
-      'qwen/qwen3-30b-a3b-instruct-2507',
+      'openrouter/free',
       inquiryReflectionSchema,
     );
   } catch (err) {
@@ -537,42 +536,12 @@ function ContemplativeInquiryWizardInner({
         }
       }
 
-      // Fetch real session counts for accurate insight calibration
-      let totalSessions = 1;
-      let sessionsInLastWeek = 1;
-      let existingInsights = 0;
-      if (userId) {
-        try {
-          // @ts-ignore -- Supabase type instantiation depth exceeded on chained select
-          const { data: allSessions } = await supabase
-            .from('wizard_sessions')
-            .select('created_at', { count: 'exact' })
-            .eq('user_id', userId)
-            .eq('type', 'contemplative_inquiry');
-          if (allSessions) totalSessions = allSessions.length + 1;
-
-          const sevenDaysAgo = new Date();
-          sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-          // @ts-ignore -- Supabase type instantiation depth exceeded on chained select
-          const { data: recentSessions } = await supabase
-            .from('wizard_sessions')
-            .select('created_at', { count: 'exact' })
-            .eq('user_id', userId)
-            .eq('type', 'contemplative_inquiry')
-            .gte('created_at', sevenDaysAgo.toISOString());
-          if (recentSessions) sessionsInLastWeek = recentSessions.length + 1;
-
-          // @ts-ignore -- Supabase type instantiation depth exceeded on chained select
-          const { data: insights } = await supabase
-            .from('integrated_insights')
-            .select('id', { count: 'exact' })
-            .eq('user_id', userId)
-            .eq('mind_tool_type', 'Contemplative Inquiry');
-          if (insights) existingInsights = insights.length;
-        } catch (err) {
-          console.warn('[ContemplativeInquiry] Failed to fetch session context:', err);
-        }
-      }
+      // Fetch real session counts for accurate insight calibration (local-first, via service)
+      const dataContext = await wizardSessionService.getInsightDataContext(
+        userId,
+        'contemplative_inquiry',
+        'Contemplative Inquiry',
+      );
 
       // Use shared pipeline — handles Supabase + localStorage + Intelligence Hub
       const integratedInsight = await generateSharedInsight({
@@ -585,11 +554,7 @@ function ContemplativeInquiryWizardInner({
           : 'Contemplative inquiry session completed.',
         userId,
         availablePractices,
-        dataContext: {
-          totalSessions,
-          sessionsInLastWeek,
-          existingInsights,
-        },
+        dataContext,
       });
 
       // Store a local summary insight for display (mapped from IntegratedInsight fields)

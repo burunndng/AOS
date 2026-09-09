@@ -13,11 +13,12 @@
  *   8. Synthesis (AI insight generation)
  */
 import React, { useState, useEffect, useRef } from 'react';
-import { Loader2 } from 'lucide-react';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
-import { TreeOfLifePracticeSession, TreeOfLifeChatMessage } from '../../types';
+import { TreeOfLifePracticeSession, TreeOfLifeChatMessage, IntegratedInsight } from '../../types';
+import { wizardSessionService } from '../../services/wizardSessionService';
+import { insightDatabaseService } from '../../services/insightDatabaseService';
 import { SEPHIROT, QLIPHOTH, getSephira } from '../../constants/treeOfLifePrompts';
 import {
   generateSephiraQuestions,
@@ -44,6 +45,12 @@ interface DraftState {
   emergenceInput: string;
   emergenceExchanges: TreeOfLifeChatMessage[];
   insightGenerated: boolean;
+  insightPersisted: boolean;
+  /** Step-local inputs persisted so a refresh or step change never discards typed work */
+  challengeInput: string;
+  qliphothInput: string;
+  pathworkingInput: string;
+  commitmentInput: string;
 }
 
 const makeInitialDraft = (): DraftState => ({
@@ -67,6 +74,11 @@ const makeInitialDraft = (): DraftState => ({
   emergenceInput: '',
   emergenceExchanges: [],
   insightGenerated: false,
+  insightPersisted: false,
+  challengeInput: '',
+  qliphothInput: '',
+  pathworkingInput: '',
+  commitmentInput: '',
 });
 
 // ---------------------------------------------------------------------------
@@ -86,13 +98,19 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
 
   const [isLoading, setIsLoading] = useState(false);
   const [crisisMessage, setCrisisMessage] = useState<string | null>(null);
+  const [insightError, setInsightError] = useState<string | null>(null);
 
-  // Step-local text inputs kept in top-level state (Rules of Hooks compliance)
-  const [challengeInput, setChallengeInput] = useState('');
-  const [qliphothInput, setQliphothInput] = useState('');
-  const [pathworkingInput, setPathworkingInput] = useState('');
+  // Step-local text inputs live in the draft so a refresh or step change never
+  // discards typed work (previously they were top-level useState wiped on step change).
+  const challengeInput = draft.challengeInput;
+  const setChallengeInput = (value: string) => updateDraft(prev => ({ ...prev, challengeInput: value }));
+  const qliphothInput = draft.qliphothInput;
+  const setQliphothInput = (value: string) => updateDraft(prev => ({ ...prev, qliphothInput: value }));
+  const pathworkingInput = draft.pathworkingInput;
+  const setPathworkingInput = (value: string) => updateDraft(prev => ({ ...prev, pathworkingInput: value }));
+  const commitmentInput = draft.commitmentInput;
+  const setCommitmentInput = (value: string) => updateDraft(prev => ({ ...prev, commitmentInput: value }));
   const [pathworkingRead, setPathworkingRead] = useState(false);
-  const [commitmentInput, setCommitmentInput] = useState('');
 
   const emergenceEndRef = useRef<HTMLDivElement>(null);
 
@@ -317,34 +335,106 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
   // Step 8: generate insight
   // ---------------------------------------------------------------------------
   async function handleGenerateInsight() {
-    if (draft.insightGenerated) return;
+    if (draft.insightGenerated || isLoading) return;
     setIsLoading(true);
+    setInsightError(null);
 
-    const allPractices = [
-      ...(Array.isArray(practices.body) ? practices.body : Object.values(practices.body ?? {})),
-      ...(Array.isArray(practices.mind) ? practices.mind : Object.values(practices.mind ?? {})),
-      ...(Array.isArray(practices.spirit) ? practices.spirit : Object.values(practices.spirit ?? {})),
-      ...(Array.isArray(practices.shadow) ? practices.shadow : Object.values(practices.shadow ?? {})),
-    ].flat().filter((p): p is { id: string; name: string; category?: string } =>
-      p != null && typeof p === 'object' && 'id' in p && 'name' in p
-    );
+    try {
+      const allPractices = [
+        ...(Array.isArray(practices.body) ? practices.body : Object.values(practices.body ?? {})),
+        ...(Array.isArray(practices.mind) ? practices.mind : Object.values(practices.mind ?? {})),
+        ...(Array.isArray(practices.spirit) ? practices.spirit : Object.values(practices.spirit ?? {})),
+        ...(Array.isArray(practices.shadow) ? practices.shadow : Object.values(practices.shadow ?? {})),
+      ].flat().filter((p): p is { id: string; name: string; category?: string } =>
+        p != null && typeof p === 'object' && 'id' in p && 'name' in p
+      );
 
-    const insight = await generateTreeOfLifeInsight({
-      sephiraId: draft.session.sephiraId ?? '',
-      challengeText: draft.session.challengeText ?? '',
-      groundingResponses: draft.session.groundingResponses ?? [],
-      qliphothReflection: draft.session.qliphothReflection ?? '',
-      pathworkingReport: draft.session.pathworkingReport ?? '',
-      integrationCommitment: draft.session.integrationCommitment ?? '',
-      availablePractices: allPractices,
-    });
+      const insight = await generateTreeOfLifeInsight({
+        sephiraId: draft.session.sephiraId ?? '',
+        challengeText: draft.session.challengeText ?? '',
+        groundingResponses: draft.session.groundingResponses ?? [],
+        qliphothReflection: draft.session.qliphothReflection ?? '',
+        pathworkingReport: draft.session.pathworkingReport ?? '',
+        integrationCommitment: draft.session.integrationCommitment ?? '',
+        availablePractices: allPractices,
+      });
 
-    setIsLoading(false);
-    updateDraft(prev => ({
-      ...prev,
-      insightGenerated: true,
-      session: { ...prev.session, linkedInsightId: insight ? `tol-${Date.now()}` : undefined },
-    }));
+      if (!insight) {
+        setInsightError('The synthesis could not be generated right now. Please try again in a moment.');
+        return;
+      }
+
+      const insightId = `tol-${Date.now()}`;
+      const integratedInsight: IntegratedInsight = {
+        id: insightId,
+        mindToolType: 'Tree of Life Coaching',
+        mindToolSessionId: draft.session.id ?? insightId,
+        mindToolName: 'Tree of Life Coaching',
+        mindToolReport: insight.mindToolReport,
+        mindToolShortSummary: insight.mindToolShortSummary,
+        detectedPattern: insight.detectedPattern,
+        suggestedShadowWork: insight.suggestedShadowWork,
+        suggestedNextSteps: insight.suggestedNextSteps,
+        dateCreated: new Date().toISOString(),
+        status: 'pending',
+        generatedBy: 'ai',
+      };
+
+      // 1. Persist the completed session (local-first: Supabase + local fallback)
+      let sessionPersisted = false;
+      try {
+        const saveResult = await wizardSessionService.saveSession({
+          user_id: userId || 'anonymous',
+          session_id: draft.session.id ?? insightId,
+          type: 'tree_of_life',
+          content: {
+            sephiraId: draft.session.sephiraId,
+            sephiraName: draft.session.sephiraName,
+            challengeText: draft.session.challengeText,
+            groundingResponses: draft.session.groundingResponses,
+            qliphothReflection: draft.session.qliphothReflection,
+            pathworkingReport: draft.session.pathworkingReport,
+            emergenceExchanges: draft.session.emergenceExchanges,
+            integrationCommitment: draft.session.integrationCommitment,
+            insight: {
+              detectedPattern: insight.detectedPattern,
+              sephiraicLesson: insight.sephiraicLesson,
+              qliphothicInsight: insight.qliphothicInsight,
+              integrationTheme: insight.integrationTheme,
+            },
+          },
+          created_at: draft.session.date ?? new Date().toISOString(),
+          completed_at: new Date().toISOString(),
+        });
+        sessionPersisted = saveResult.ok === true;
+        if (saveResult.ok === false) {
+          console.warn('[TreeOfLife] Session save failed:', saveResult.message);
+        }
+      } catch (err) {
+        console.warn('[TreeOfLife] Session save failed:', err);
+      }
+
+      // 2. Persist the insight to the Intelligence Hub
+      let insightPersisted = false;
+      try {
+        insightPersisted = await insightDatabaseService.saveInsight(userId || 'anonymous', integratedInsight);
+      } catch (err) {
+        console.warn('[TreeOfLife] Insight save failed:', err);
+      }
+
+      updateDraft(prev => ({
+        ...prev,
+        insightGenerated: true,
+        insightPersisted,
+        session: { ...prev.session, linkedInsightId: insightId },
+      }));
+
+      if (!sessionPersisted && !insightPersisted) {
+        setInsightError('Your insight was generated but could not be saved right now. Please try completing again in a moment.');
+      }
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   function handleFinish() {
@@ -485,7 +575,7 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
 
             {isLoading && (
               <div className="flex items-center gap-2 text-sm text-slate-400 py-4">
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <div aria-hidden="true" className="w-4 h-4 animate-spin rounded-full border-2 border-teal-200/30 border-t-teal-200" />
                 Generating questions for your challenge...
               </div>
             )}
@@ -653,7 +743,7 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
               {isLoading && (
                 <div className="flex justify-start">
                   <div className="bg-slate-800 px-3 py-2 rounded-lg">
-                    <Loader2 className="w-4 h-4 animate-spin text-teal-400" />
+                    <div aria-hidden="true" className="w-4 h-4 animate-spin rounded-full border-2 border-teal-400/30 border-t-teal-400" />
                   </div>
                 </div>
               )}
@@ -758,25 +848,39 @@ export default function TreeOfLifeWizard({ onClose, userId, initialSephiraId }: 
             </div>
 
             {!draft.insightGenerated ? (
-              <button
-                onClick={handleGenerateInsight}
-                disabled={isLoading}
-                className="w-full py-3 bg-teal-700/40 border border-teal-500/40 rounded-lg text-sm text-teal-200 hover:bg-teal-700/60 disabled:opacity-60 transition flex items-center justify-center gap-2"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Synthesizing insight...
-                  </>
-                ) : (
-                  'Generate Synthesis Insight'
+              <>
+                {insightError && (
+                  <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-300">
+                    {insightError}
+                  </div>
                 )}
-              </button>
+                <button
+                  onClick={handleGenerateInsight}
+                  disabled={isLoading}
+                  className="w-full py-3 bg-teal-700/40 border border-teal-500/40 rounded-lg text-sm text-teal-200 hover:bg-teal-700/60 disabled:opacity-60 transition flex items-center justify-center gap-2"
+                >
+                  {isLoading ? (
+                    <>
+<div aria-hidden="true" className="w-4 h-4 animate-spin rounded-full border-2 border-teal-300/30 border-t-teal-200" />
+                      Synthesizing insight...
+                    </>
+                  ) : (
+                    'Generate Synthesis Insight'
+                  )}
+                </button>
+              </>
             ) : (
               <div className="space-y-4">
+                {insightError && (
+                  <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-300">
+                    {insightError}
+                  </div>
+                )}
                 <div className="rounded-lg border border-teal-500/30 bg-teal-950/20 p-4">
                   <p className="text-sm text-teal-300">
-                    ✦ Insight generated and recorded in your Intelligence Hub.
+                    {draft.insightPersisted
+                      ? '✦ Insight generated and recorded in your Intelligence Hub.'
+                      : '✦ Insight generated for this session.'}
                   </p>
                 </div>
                 <button

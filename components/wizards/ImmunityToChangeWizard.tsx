@@ -1166,7 +1166,7 @@ ${experiment.date ? `**When:** ${experiment.date}` : ''}
           {currentStep === 'COMPLETE' && (
             <div className="text-center space-y-4 sm:space-y-6 max-w-2xl mx-auto py-8 sm:py-12">
               <div className="w-16 h-16 sm:w-20 sm:h-20 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto border border-amber-500/30">
-                {React.createElement(getIconComponent('TransformativeArc' as IconName) || Check, { size: 36, className: 'text-amber-400' })}
+                {React.createElement(getIconComponent('TransformativeArc' as IconName) || AOSConfirmIcon, { size: 36, className: 'text-amber-400' })}
               </div>
               <h2 className="text-2xl sm:text-3xl font-serif font-light text-stone-100">
                 System Revealed

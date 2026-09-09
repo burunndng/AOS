@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Brain, Layers, GitCompare, Lightbulb, AlertTriangle, ChevronDown } from 'lucide-react';
+import { AOSRejectIcon, SynapseNetworkIcon, EngramArchiveIcon, CrucibleIcon, AscensionFlameIcon } from './SacredGeometryIcons';
 import * as THREE from 'three';
 
 interface ConsciousnessGraphProps {
@@ -616,7 +616,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
         <div className="sticky top-0 bg-gradient-to-b from-stone-950 via-stone-950/90 to-transparent backdrop-blur-sm border-b border-slate-800/30 p-4 sm:p-6 flex justify-between items-center z-10">
           <div>
             <h1 className="text-xl sm:text-2xl md:text-4xl font-bold font-mono text-slate-100 tracking-tighter flex items-center gap-2">
-              <Brain size={24} className="sm:w-7 sm:h-7" />
+              <SynapseNetworkIcon size={24} className="sm:w-7 sm:h-7" />
               Consciousness Map
             </h1>
             <p className="text-[10px] sm:text-xs md:text-sm text-slate-400 mt-1">Leary Circuits × Wilber Stages</p>
@@ -625,7 +625,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
             onClick={onClose}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-slate-700/50 rounded-lg transition-colors"
           >
-            <X size={24} className="text-slate-300" />
+            <AOSRejectIcon size={24} className="text-slate-300" />
           </button>
         </div>
 
@@ -643,7 +643,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
             className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${viewMode === 'leary' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
           >
-            <Lightbulb size={12} className="inline mr-1 sm:w-3.5 sm:h-3.5" />
+            <AscensionFlameIcon size={12} className="inline mr-1 sm:w-3.5 sm:h-3.5" />
             Leary
           </button>
           <button
@@ -651,7 +651,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
             className={`px-3 py-2 rounded-lg font-mono text-xs sm:text-sm transition-all ${viewMode === 'wilber' ? 'bg-accent text-black' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
           >
-            <Layers size={12} className="inline mr-1 sm:w-3.5 sm:h-3.5" />
+            <EngramArchiveIcon size={12} className="inline mr-1 sm:w-3.5 sm:h-3.5" />
             Wilber
           </button>
 
@@ -711,7 +711,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
                 onClick={() => setSelectedLevel(null)}
                 className="absolute top-4 right-4 p-2 hover:bg-slate-700/50 rounded transition-colors touch-target"
               >
-                <X size={20} />
+                <AOSRejectIcon size={20} />
               </button>
 
               <h2 className="text-2xl font-bold text-slate-100">{selectedData.leary.name}</h2>
@@ -720,7 +720,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
                 {(viewMode === 'both' || viewMode === 'leary') && (
                   <div className="space-y-4">
                     <h3 className="text-lg font-bold text-slate-200 flex items-center gap-2">
-                      <Lightbulb size={20} className="text-yellow-400" />
+                      <AscensionFlameIcon size={20} className="text-yellow-400" />
                       Leary Circuit
                     </h3>
                     <div className="space-y-3 text-sm text-slate-300">
@@ -742,7 +742,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
                 {(viewMode === 'both' || viewMode === 'wilber') && (
                   <div className="space-y-4">
                     <h3 className="text-lg font-bold text-slate-200 flex items-center gap-2">
-                      <Layers size={20} className="text-blue-400" />
+                      <EngramArchiveIcon size={20} className="text-blue-400" />
                       Wilber Stage
                     </h3>
                     <div className="space-y-3 text-sm text-slate-300">
@@ -763,7 +763,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
               {(viewMode === 'both') && (
                 <div className="border-t border-slate-700 pt-6 space-y-4">
                   <h3 className="text-lg font-bold text-slate-200 flex items-center gap-2">
-                    <GitCompare size={20} className="text-purple-400" />
+                    <CrucibleIcon size={20} className="text-purple-400" />
                     Integration
                   </h3>
                   <div className="space-y-3 text-sm text-slate-300">
@@ -773,7 +773,7 @@ export default function ConsciousnessGraph({ onClose }: ConsciousnessGraphProps)
                     </div>
                     {selectedData.relationship.warning && (
                       <div className="flex gap-3 p-3 bg-red-900/20 border border-red-800/50 rounded">
-                        <AlertTriangle size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
+                        <AOSRejectIcon size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
                         <p>{selectedData.relationship.warning}</p>
                       </div>
                     )}

@@ -220,7 +220,7 @@ Respond with the JSON object.`;
         messages,
         undefined, // no streaming
         {
-          model: 'x-ai/grok-4.1-fast',
+          model: 'openrouter/free',
           maxTokens: 200,
           temperature: 0.2,
         }

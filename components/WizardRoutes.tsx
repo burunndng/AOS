@@ -332,6 +332,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
               return (
                 <BigMindProcessWizard
                   onClose={(draft: any) => { drafts.setDraftBigMind(draft); navigateBack(); }}
+                  onDraftChange={drafts.setDraftBigMind}
                   onSave={handlers.handleSaveBigMindSession}
                   session={drafts.draftBigMind}
                   practiceStack={practiceStack.map(p => p.id)}

@@ -506,6 +506,36 @@ export const mindTools: Tool[] = [
     wizardId: 'reality-tunnel',
     module: 'mind',
     iconName: 'VesicaSacra'
+  },
+  {
+    id: '4-quadrant-catalyst',
+    name: '4-Quadrant Catalyst',
+    description: 'Anchor a validated insight into concrete reality across body, relationships, and environment. The execution layer for insights produced by other Mind tools.',
+    whenToUse: [
+      'You have a clear insight but aren\'t acting on it',
+      'Just completed Epistemic Crucible and have a belief to act on',
+      'Want a 72-hour action plan grounded in somatic and structural change'
+    ],
+    timeEstimate: '15 mins',
+    depth: 'Practice',
+    wizardId: '4-quadrant-catalyst',
+    module: 'mind',
+    iconName: 'TransformativeArc'
+  },
+  {
+    id: 'structure-of-feeling',
+    name: 'Structure of Feeling',
+    description: 'Compare philosophical and psychological frameworks for understanding your felt experience. Generate practices from the frameworks that resonate most.',
+    whenToUse: [
+      'Want to understand your experience through multiple frameworks',
+      'Seeking a bridge between intellectual understanding and lived practice',
+      'Interested in comparing contemplative or philosophical models'
+    ],
+    timeEstimate: '30-45 mins',
+    depth: 'Deep Work',
+    wizardId: 'structure-of-feeling',
+    module: 'mind',
+    iconName: 'ApophaticFrame'
   }
 ];
 
@@ -1069,21 +1099,6 @@ export const spiritTools: Tool[] = [
     iconName: 'AstralCompass'
   },
   {
-    id: '4-quadrant-catalyst',
-    name: '4-Quadrant Catalyst',
-    description: 'Anchor a validated insight into concrete reality across body, relationships, and environment. The execution layer for insights produced by other Mind tools.',
-    whenToUse: [
-      'You have a clear insight but aren\'t acting on it',
-      'Just completed Epistemic Crucible and have a belief to act on',
-      'Want a 72-hour action plan grounded in somatic and structural change'
-    ],
-    timeEstimate: '15 mins',
-    depth: 'Practice',
-    wizardId: '4-quadrant-catalyst',
-    module: 'spirit',
-    iconName: 'TransformativeArc'
-  },
-  {
     id: 'tonglen',
     name: 'Tonglen',
     description: 'Tibetan compassion meditation with expanding circles. Breathe in suffering, breathe out relief — for yourself, loved ones, and all beings.',
@@ -1172,21 +1187,6 @@ export const spiritTools: Tool[] = [
     wizardId: 'return-of-ritual',
     module: 'spirit',
     iconName: 'DharmaLotus'
-  },
-  {
-    id: 'structure-of-feeling',
-    name: 'Structure of Feeling',
-    description: 'Compare philosophical and psychological frameworks for understanding your felt experience. Generate practices from the frameworks that resonate most.',
-    whenToUse: [
-      'Want to understand your experience through multiple frameworks',
-      'Seeking a bridge between intellectual understanding and lived practice',
-      'Interested in comparing contemplative or philosophical models'
-    ],
-    timeEstimate: '30-45 mins',
-    depth: 'Deep Work',
-    wizardId: 'structure-of-feeling',
-    module: 'spirit',
-    iconName: 'ApophaticFrame'
   }
 ];
 
