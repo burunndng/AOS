@@ -4,7 +4,14 @@ import {
   ThreeTwoOneSession, IntegratedInsight, FaceItAnalysis,
   DialogueEntry, EmbodimentAnalysis, IntegrationPlan
 } from '../../types.ts';
-import { Eye, Ear, Hand, ArrowRight, Save, ChevronRight, X, AlertTriangle, Info, Loader2 } from 'lucide-react';
+import AOSArrow from '../visualizations/SacredGeometryIcons/AOSArrow';
+import AOSReject from '../visualizations/SacredGeometryIcons/AOSReject';
+import ThirdEyeIcon from '../visualizations/SacredGeometryIcons/ThirdEyeIcon';
+import EchoSphereIcon from '../visualizations/SacredGeometryIcons/EchoSphereIcon';
+import SenseMandalaIcon from '../visualizations/SacredGeometryIcons/SenseMandalaIcon';
+import EngramArchiveIcon from '../visualizations/SacredGeometryIcons/EngramArchiveIcon';
+import AegisIcon from '../visualizations/SacredGeometryIcons/AegisIcon';
+import ConsciousNodeIcon from '../visualizations/SacredGeometryIcons/ConsciousNodeIcon';
 import {
   summarizeThreeTwoOneSession, generateSocraticProbe,
   generateReflectiveProbe, generateShadowGift, generateWatchFor,
@@ -37,7 +44,7 @@ function stepIdx(s: Step) { return STEPS.findIndex(x => x.id === s); }
 // ─── Shared micro-components ──────────────────────────────────────────────────
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">{children}</div>;
+  return <div className="text-[11px] md:text-xs font-bold uppercase tracking-widest leading-relaxed text-stone-400 mb-2">{children}</div>;
 }
 
 function FieldTextarea({
@@ -55,7 +62,7 @@ function FieldTextarea({
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl px-4 py-3 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-1 focus:ring-amber-500/30 focus:border-amber-500/30 resize-none transition-all duration-150 disabled:opacity-40"
+        className="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl px-4 py-3 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-1 focus:ring-amber-500/30 focus:border-amber-500/30 resize-none transition-all duration-150 disabled:opacity-60 disabled:bg-stone-900/60 disabled:text-stone-400"
       />
       {hint && <div className="text-xs text-stone-600 italic">{hint}</div>}
     </div>
@@ -77,7 +84,7 @@ function FieldInput({
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl px-4 py-3 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-1 focus:ring-amber-500/30 focus:border-amber-500/30 transition-all duration-150 disabled:opacity-40"
+        className="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl px-4 py-3 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-1 focus:ring-amber-500/30 focus:border-amber-500/30 transition-all duration-150 disabled:opacity-60 disabled:bg-stone-900/60 disabled:text-stone-400"
       />
     </div>
   );
@@ -113,14 +120,14 @@ function AiCard({ text, label = 'MIRROR' }: { text: string; label?: string }) {
 function AiThinking({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-3 py-3">
-      <Loader2 size={14} className="text-amber-500/60 animate-spin shrink-0" />
+      <EnsoTriunityIcon size={14} className="text-amber-500/60 animate-pulse shrink-0" />
       <span className="text-xs font-bold uppercase tracking-widest text-amber-500/60">{label}</span>
     </div>
   );
 }
 
 function WarningBanner({ variant, children }: { variant: 'info' | 'danger'; children: React.ReactNode }) {
-  const Icon = variant === 'danger' ? AlertTriangle : Info;
+  const Icon = variant === 'danger' ? AegisIcon : ConsciousNodeIcon;
   return (
     <div className={`flex items-start gap-3 p-4 rounded-xl border ${
       variant === 'danger'
@@ -506,7 +513,7 @@ export default function ThreeTwoOneWizard({
             ))}
           </div>
           <button onClick={onClose} className="p-2 text-stone-500 hover:text-stone-300 transition-colors" aria-label="Close">
-            <X size={20} />
+            <AOSReject size={20} color="currentColor" />
           </button>
         </header>
 
@@ -531,17 +538,17 @@ export default function ThreeTwoOneWizard({
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left pt-6">
                   <div className="p-5 rounded-xl border border-stone-800/60 bg-stone-900/40 opacity-80">
-                    <Eye className="text-amber-500/60 mb-3" size={20} />
+                    <ThirdEyeIcon className="text-amber-500/60 mb-3" size={20} />
                     <SectionLabel>Face It</SectionLabel>
                     <p className="text-xs text-stone-400">Observe the trigger objectively as if watching a stranger.</p>
                   </div>
                   <div className="p-5 rounded-xl border border-stone-800/60 bg-stone-900/40 opacity-80">
-                    <Ear className="text-violet-400/60 mb-3" size={20} />
+                    <EchoSphereIcon className="text-violet-400/60 mb-3" size={20} />
                     <SectionLabel>Talk to It</SectionLabel>
                     <p className="text-xs text-stone-400">Dialogue directly with the quality to uncover its hidden need.</p>
                   </div>
                   <div className="p-5 rounded-xl border border-stone-800/60 bg-stone-900/40 opacity-80">
-                    <Hand className="text-teal-400/60 mb-3" size={20} />
+                    <SenseMandalaIcon className="text-teal-400/60 mb-3" size={20} />
                     <SectionLabel>Be It</SectionLabel>
                     <p className="text-xs text-stone-400">Embody the quality from the inside to reclaim its raw energy.</p>
                   </div>
@@ -586,7 +593,7 @@ export default function ThreeTwoOneWizard({
             {step === 'FACE_IT' && (
               <div className="space-y-6 animate-fade-in">
                 <div className="text-center pb-6">
-                  <Eye size={40} className="text-amber-400/60 mx-auto mb-4" />
+                  <ThirdEyeIcon size={40} className="text-amber-400/60 mx-auto mb-4" />
                   <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">Face It (3rd Person)</h2>
                   <p className="text-sm text-stone-400">Observe "{session?.trigger}" factually. Step back from the story.</p>
                 </div>
@@ -622,10 +629,18 @@ export default function ThreeTwoOneWizard({
             {step === 'TALK_TO_IT' && (
               <div className="space-y-6 animate-fade-in flex flex-col h-full min-h-[500px]">
                 <div className="text-center pb-4 shrink-0">
-                  <Ear size={40} className="text-violet-400/60 mx-auto mb-4" />
+                  <EchoSphereIcon size={40} className="text-violet-400/60 mx-auto mb-4" />
                   <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">Talk to It (2nd Person)</h2>
                   <p className="text-sm text-stone-400">Speak directly to "{session?.trigger}". Ask it what it wants.</p>
                 </div>
+
+                {session?.trigger && dialogueTranscript.length > 2 && (
+                  <details className="shrink-0 bg-stone-900/40 border border-stone-800/60 rounded-xl px-4 py-2">
+                    <summary className="text-xs text-stone-500 hover:text-stone-300 cursor-pointer transition-colors">
+                      Investigating: “{session.trigger}”
+                    </summary>
+                  </details>
+                )}
 
                 <div className="flex-1 bg-stone-900/20 border border-stone-800/60 rounded-xl p-4 overflow-y-auto space-y-4">
                   {dialogueTranscript.length === 0 && (
@@ -672,7 +687,7 @@ export default function ThreeTwoOneWizard({
                       disabled={isLoadingProbe}
                     />
                     <button onClick={() => handleDialogueSubmit(dialogueInput)} disabled={!dialogueInput.trim() || isLoadingProbe} className="px-4 bg-stone-800 hover:bg-stone-700 disabled:opacity-50 text-stone-300 rounded-xl transition">
-                      <ArrowRight size={18} />
+                      <AOSArrow size={18} color="currentColor" className="rotate-90" />
                     </button>
                   </div>
                   <DialogueDepth count={exchangeCount} />
@@ -683,7 +698,7 @@ export default function ThreeTwoOneWizard({
             {step === 'BE_IT' && (
               <div className="space-y-6 animate-fade-in">
                 <div className="text-center pb-6">
-                  <Hand size={40} className="text-teal-400/60 mx-auto mb-4" />
+                  <SenseMandalaIcon size={40} className="text-teal-400/60 mx-auto mb-4" />
                   <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">Be It (1st Person)</h2>
                   <p className="text-sm text-stone-400">Let the resistance drop. Speak as "I am {session?.trigger}".</p>
                 </div>
@@ -800,10 +815,10 @@ export default function ThreeTwoOneWizard({
                   <span className="text-xs text-stone-500">Suggested continuations:</span>
                   <div className="flex gap-4">
                     <div className="text-xs text-stone-400 border border-stone-800 px-3 py-1.5 rounded-lg flex items-center gap-2 hover:bg-stone-900 cursor-pointer transition">
-                      IFS Parts Work <ArrowRight size={12}/>
+                      IFS Parts Work <AOSArrow size={12} color="currentColor" className="rotate-90"/>
                     </div>
                     <div className="text-xs text-stone-400 border border-stone-800 px-3 py-1.5 rounded-lg flex items-center gap-2 hover:bg-stone-900 cursor-pointer transition">
-                      Golden Shadow <ArrowRight size={12}/>
+                      Golden Shadow <AOSArrow size={12} color="currentColor" className="rotate-90"/>
                     </div>
                   </div>
                 </div>
@@ -831,17 +846,17 @@ export default function ThreeTwoOneWizard({
               'bg-stone-800 hover:bg-stone-700 text-stone-100'
             } disabled:opacity-50`}
           >
-            {isLoading && <Loader2 size={16} className="animate-spin text-amber-950" />}
-            {!isLoading && step === 'SUMMARY' ? <><Save size={16} /> Save Session</> : 
-             !isLoading && step === 'INTEGRATE' ? <>Synthesise <Loader2 size={14} className="opacity-0" /></> :
-             !isLoading && <>Continue <ChevronRight size={16} /></>}
+            {isLoading && <EnsoTriunityIcon size={16} className="animate-pulse text-amber-950" />}
+            {!isLoading && step === 'SUMMARY' ? <><EngramArchiveIcon size={16} color="currentColor" /> Save Session</> :
+             !isLoading && step === 'INTEGRATE' ? <>Synthesise <span className="w-[14px] inline-block" aria-hidden="true" /></> :
+             !isLoading && <>Continue <AOSArrow size={16} color="currentColor" className="rotate-90" /></>}
           </button>
         </footer>
         
         {isLoading && (
           <div className="absolute inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center">
             <div className="text-center space-y-4">
-              <EnsoTriunityIcon className="text-amber-500/60 mx-auto animate-spin" size={48} />
+              <EnsoTriunityIcon className="text-amber-500/60 mx-auto animate-pulse" size={48} />
               <div className="text-amber-500/80 text-sm tracking-widest uppercase font-bold">Weaving the portrait...</div>
             </div>
           </div>

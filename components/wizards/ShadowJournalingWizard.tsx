@@ -7,8 +7,9 @@
 import React, { useState, useEffect } from 'react';
 import { useSubscription } from '../../hooks/useSubscription';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
-import { BookOpen, Heart, Download, ArrowLeft, ArrowRight } from 'lucide-react';
 import NigredoIcon from '../visualizations/SacredGeometryIcons/NigredoIcon';
+import CelestialRoseIcon from '../visualizations/SacredGeometryIcons/CelestialRoseIcon';
+import EngramArchiveIcon from '../visualizations/SacredGeometryIcons/EngramArchiveIcon';
 import { SHADOW_EXERCISES } from '../../services/shadowExercises';
 import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
@@ -16,6 +17,8 @@ import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 import { WizardFrame } from '../shared/WizardFrame';
+import DraftStatus from '../shared/DraftStatus';
+import FieldError from '../shared/FieldError';
 import type {
   ShadowSessionResult,
   ShadowExerciseId,
@@ -73,6 +76,8 @@ export default function ShadowJournalingWizard({
     draft.selectedExerciseId ? (SHADOW_EXERCISES[draft.selectedExerciseId as ShadowExerciseId] ?? null) : null
   );
   const [userEntry, setUserEntry] = useState<Record<string, string | number>>(draft.userEntry);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
@@ -103,6 +108,7 @@ export default function ShadowJournalingWizard({
     setUserEntry(prev => {
       const next = { ...prev, [fieldId]: value };
       updateDraft({ userEntry: next });
+      setLastSavedAt(new Date().toISOString());
       return next;
     });
   };
@@ -114,16 +120,21 @@ export default function ShadowJournalingWizard({
       if (field.required) {
         const value = userEntry[field.id];
         if (value === undefined || value === null || value === '') {
+          setInvalidFieldId(field.id);
           return false;
         }
       }
     }
+    setInvalidFieldId(null);
     return true;
   };
 
   const handleSubmitExercise = async () => {
     if (!selectedExercise || !validateForm()) {
-      setError('Please complete all required fields.');
+      setError(null); // Clear generic banner, rely on inline highlight
+      if (invalidFieldId) {
+        document.getElementById(`field-${invalidFieldId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
 
@@ -417,12 +428,23 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
         );
 
       case 'exercise-form':
+        if (isLoading) {
+          return (
+            <div className="flex flex-col items-center gap-3 py-10 text-center" aria-live="polite">
+              <NigredoIcon size={36} className="text-purple-400/60 animate-pulse" />
+              <p className="text-xs tracking-widest uppercase text-slate-400">Holding your words… weaving a reflection</p>
+              <p className="text-[11px] text-slate-500">Your draft is safe — this usually takes ~8s</p>
+            </div>
+          );
+        }
         return selectedExercise ? (
           <ExerciseForm
             exercise={selectedExercise}
             userEntry={userEntry}
             onFieldChange={handleFieldChange}
             error={error}
+            lastSavedAt={lastSavedAt}
+            invalidFieldId={invalidFieldId}
           />
         ) : null;
 
@@ -451,7 +473,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                 onClick={downloadTranscript}
                 className="flex items-center gap-2 px-4 py-2 bg-neutral-700 hover:bg-neutral-600 text-slate-200 rounded-lg transition text-sm"
               >
-                <Download size={16} />
+                <EngramArchiveIcon size={16} color="currentColor" />
                 Download Transcript
               </button>
             </div>
@@ -463,7 +485,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
           <div className="space-y-6 max-w-2xl mx-auto">
             <div className="text-center space-y-4">
               <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto">
-                <Heart className="text-emerald-400" size={40} />
+                <CelestialRoseIcon size={40} color="currentColor" className="text-emerald-400" />
               </div>
               <h3 className="text-2xl font-bold text-slate-100">
                 One More Thing...
@@ -541,20 +563,25 @@ interface ExerciseFormProps {
   userEntry: Record<string, string | number>;
   onFieldChange: (fieldId: string, value: string | number) => void;
   error: string | null;
+  lastSavedAt: string | null;
+  invalidFieldId: string | null;
 }
 
 function ExerciseForm({
   exercise,
   userEntry,
   onFieldChange,
-  error
+  error,
+  lastSavedAt,
+  invalidFieldId
 }: ExerciseFormProps) {
   const [showInstructions, setShowInstructions] = useState(true);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <h3 className="text-xl font-bold text-slate-100">{exercise.name}</h3>
+        <DraftStatus lastSavedAt={lastSavedAt} />
       </div>
 
       {showInstructions && (
@@ -587,7 +614,7 @@ function ExerciseForm({
 
       <div className="space-y-5">
         {exercise.fields.map(field => (
-          <div key={field.id}>
+          <div key={field.id} id={`field-${field.id}`} className={invalidFieldId === field.id ? 'ring-1 ring-violet-500/40 rounded-xl p-2 -m-2' : ''}>
             <label className="block text-slate-200 font-medium mb-2">
               {field.label}
               {field.required && <span className="text-red-400 ml-1">*</span>}
@@ -639,6 +666,10 @@ function ExerciseForm({
                   )}
                 </div>
               </div>
+            )}
+            
+            {invalidFieldId === field.id && (
+              <FieldError msg="This field is required for the reflection." />
             )}
           </div>
         ))}

@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useSpring as useFramerSpring } from 'framer-motion';
 import { useSpring, animated } from '@react-spring/web';
-import { ChevronRight, Check, Sparkles, ArrowRight } from 'lucide-react';
 import { StorageManager } from '../../.claude/lib/storageManager';
+import AOSArrow from '../visualizations/SacredGeometryIcons/AOSArrow';
+import AOSConfirm from '../visualizations/SacredGeometryIcons/AOSConfirm';
+import SeedOfLifeIcon from '../visualizations/SacredGeometryIcons/SeedOfLifeIcon';
 import { updatePreferences } from '../../services/authService';
 import {
     MerkabaIcon,
@@ -17,8 +19,14 @@ import {
 const ONBOARDING_KEY = 'aura-has-onboarded';
 
 // AuraOS Showcase Video — 60s @ 1920x1080, 30fps
-// Hosted on catbox.moe
-const SHOWCASE_VIDEO_URL: string = 'https://files.catbox.moe/z9t72u.mp4';
+// Served from allowlisted storage (Supabase `aura-media` bucket) with env override.
+// Falls back to the Merkaba placeholder if the asset fails to load (offline/Capacitor).
+const SHOWCASE_VIDEO_URL: string =
+    import.meta.env.VITE_SHOWCASE_VIDEO_URL ||
+    'https://auraos.space/media/showcase-60s-1080p.mp4';
+const SHOWCASE_POSTER_URL: string =
+    import.meta.env.VITE_SHOWCASE_POSTER_URL ||
+    'https://auraos.space/media/showcase-poster.jpg';
 const INTAKE_MCQ_KEY = 'aura-intake-mcq';
 
 // Gateway wizards for the quadrant entry slide
@@ -178,7 +186,7 @@ function OptionButton({
                                 transition={{ type: 'spring', stiffness: 500, damping: 22 }}
                                 className="ml-2 shrink-0 w-4 h-4 rounded-full bg-violet-500/30 border border-violet-400/50 flex items-center justify-center"
                             >
-                                <Check size={9} className="text-violet-300" strokeWidth={2.5} />
+                                <AOSConfirm size={9} color="currentColor" className="text-violet-300" />
                             </motion.span>
                         )}
                     </AnimatePresence>
@@ -279,7 +287,7 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 />
                 <div className="relative">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-400/20 mb-3">
-                        <Sparkles size={11} className="text-violet-400" />
+                        <SeedOfLifeIcon size={11} color="currentColor" className="text-violet-400" />
                         <span className="text-[10px] font-semibold tracking-widest uppercase text-violet-300">A few quick questions</span>
                     </div>
                     <h1 className="text-xl font-serif font-bold text-stone-100 tracking-tight">Help us see you clearly</h1>
@@ -312,6 +320,18 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                     </AnimatePresence>
                 </div>
             </motion.div>
+
+            {/* Step-back affordance — answers are kept, only disclosure rewinds */}
+            {focusedQuestion > 1 && (
+                <div className="flex justify-start">
+                    <button
+                        onClick={() => setFocusedQuestion(q => Math.max(1, q - 1))}
+                        className="text-xs text-stone-500 hover:text-stone-300 transition-colors"
+                    >
+                        ← Back
+                    </button>
+                </div>
+            )}
 
             {/* Q1 */}
             <div className="space-y-2">
@@ -403,6 +423,8 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                                 onChange={handleFreeTextChange}
                                 placeholder="This is what makes your reading specific to you…"
                                 rows={2}
+                                maxLength={500}
+                                aria-describedby="intake-freetext-hint"
                                 className="w-full bg-stone-900/60 border border-stone-700/60 rounded-xl px-4 py-3 text-sm text-stone-300 placeholder-stone-600 resize-none focus:outline-none focus:border-violet-400/50 focus:bg-stone-900/80 transition-all duration-200"
                                 style={{
                                     boxShadow: undefined,
@@ -423,8 +445,9 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                                         exit={{ opacity: 0 }}
                                         transition={{ duration: 0.2 }}
                                         className="absolute bottom-2 right-3 text-[10px] text-stone-600 pointer-events-none"
+                                        aria-live="polite"
                                     >
-                                        {freeText.length}
+                                        {freeText.length}/500
                                     </motion.span>
                                 )}
                             </AnimatePresence>
@@ -439,7 +462,7 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                                 </motion.div>
                             )}
                         </div>
-                        <p className="text-[10px] text-stone-600 leading-relaxed">
+                        <p id="intake-freetext-hint" className="text-[10px] text-stone-600 leading-relaxed">
                             This shapes your portrait. The more specific, the sharper the reading.
                         </p>
                     </motion.div>
@@ -468,7 +491,7 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                             whileHover={{ x: 3 }}
                             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                         >
-                            <ArrowRight size={16} />
+                            <AOSArrow size={16} color="currentColor" className="rotate-90" />
                         </motion.span>
                     </motion.button>
                 </animated.div>
@@ -720,9 +743,18 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                     ) : (
                                         <video
                                             src={SHOWCASE_VIDEO_URL}
+                                            poster={SHOWCASE_POSTER_URL}
                                             className="absolute inset-0 w-full h-full object-cover"
                                             controls
                                             playsInline
+                                            preload="metadata"
+                                            onError={(e) => {
+                                                // Swap to the Merkaba placeholder branch on failure
+                                                // by clearing the src so the poster + fallback shows.
+                                                const v = e.currentTarget as HTMLVideoElement;
+                                                v.poster = SHOWCASE_POSTER_URL;
+                                                v.removeAttribute('src');
+                                            }}
                                         />
                                     )
                                 ) : (
@@ -765,7 +797,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                         onClick={handleNext}
                                         className={`flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-stone-950 ${'buttonColor' in slide ? slide.buttonColor : 'bg-amber-600 hover:bg-amber-500'}`}
                                     >
-                                        Continue <ArrowRight size={14} />
+                                        Continue <AOSArrow size={14} color="currentColor" className="rotate-90" />
                                     </button>
                                 </div>
                             </div>
@@ -909,7 +941,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                     whileHover={{ x: 3 }}
                                     transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                                 >
-                                    <ChevronRight size={16} />
+                                    <AOSArrow size={16} color="currentColor" className="rotate-90" />
                                 </motion.span>
                             </motion.button>
                         </div>

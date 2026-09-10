@@ -1,6 +1,6 @@
 import React, { useState, lazy, Suspense } from 'react';
-import { FileText } from 'lucide-react';
 import { ActiveTab } from '../../types.ts';
+import { SealedDocumentIcon } from '../shared/SacredNavIcons';
 import { MerkabaIcon } from '../shared/MerkabaIcon.tsx';
 import { FlowerOfLifeIcon, CompassRoseIcon, OctagramStarIcon } from '../shared/SacredNavIcons';
 import LoadingFallback from '../shared/LoadingFallback.tsx';
@@ -22,7 +22,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
   return (
     <div className="relative flex flex-col items-center justify-start min-h-full text-center overflow-y-auto pt-12 pb-32 lg:pb-8">
       {/* Subtle background effect - background icon */}
-      <MerkabaIcon className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none animate-dash-spin" />
+      <MerkabaIcon aria-hidden="true" className="absolute inset-0 w-full h-full text-slate-700/30 opacity-5 pointer-events-none animate-dash-spin" />
 
 
       {/* Content container */}
@@ -81,15 +81,10 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
             <span>Generate Custom Practice</span>
           </button>
 
-          {/* Secondary action button */}
+          {/* Secondary action button — ghost style */}
           <button
             onClick={() => setActiveTab('browse')}
-            className="group relative font-medium py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
-            style={{
-              background: 'rgba(51, 65, 85, 0.4)',
-              border: '1px solid rgba(34, 197, 233, 0.3)',
-              boxShadow: '0 0 15px rgba(34, 197, 233, 0.1), inset 0 0 15px rgba(255, 255, 255, 0.03)'
-            }}
+            className="group relative bg-transparent border border-slate-700/50 text-slate-300 font-medium py-3 px-8 rounded-lg flex items-center justify-center gap-2 transition-all duration-300 hover:border-teal-500/30 hover:text-stone-100 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950"
           >
             {/* Subtle border glow on hover */}
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg pointer-events-none" style={{
@@ -119,11 +114,11 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
           <ExtendedOnboarding />
         </div>
 
-        {/* AQAL Quadrants Visualization Section */}
-        <div className="max-w-6xl mx-auto mt-16">
+        {/* AQAL Quadrants Visualization Section — contained card */}
+        <div className="max-w-6xl mx-auto mt-16 bg-stone-900/30 border border-stone-800/50 rounded-xl p-6 md:p-8">
           <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold font-serif text-slate-100 mb-4 tracking-wide">The AQAL Quadrants</h2>
-            <p className="text-lg text-slate-300 mb-8">Interactive 3D Visualization of Integral Theory</p>
+            <h2 className="text-2xl font-light tracking-wide text-stone-200 mb-4">The AQAL Quadrants</h2>
+            <p className="text-sm text-stone-400 mb-8">Interactive 3D Visualization of Integral Theory</p>
           </div>
 
           {!show3DVisualization ? (
@@ -170,7 +165,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
                 boxShadow: '0 0 15px rgba(34, 197, 233, 0.1)'
               }}
             >
-              <FileText size={18} />
+              <SealedDocumentIcon size={18} />
               <span>Load Integral Map Resources</span>
             </button>
             <p className="text-slate-500 text-sm mt-3">View comprehensive integral theory diagrams</p>
