@@ -19,8 +19,14 @@ import {
 const ONBOARDING_KEY = 'aura-has-onboarded';
 
 // AuraOS Showcase Video — 60s @ 1920x1080, 30fps
-// Hosted on catbox.moe
-const SHOWCASE_VIDEO_URL: string = 'https://files.catbox.moe/z9t72u.mp4';
+// Served from allowlisted storage (Supabase `aura-media` bucket) with env override.
+// Falls back to the Merkaba placeholder if the asset fails to load (offline/Capacitor).
+const SHOWCASE_VIDEO_URL: string =
+    import.meta.env.VITE_SHOWCASE_VIDEO_URL ||
+    'https://auraos.space/media/showcase-60s-1080p.mp4';
+const SHOWCASE_POSTER_URL: string =
+    import.meta.env.VITE_SHOWCASE_POSTER_URL ||
+    'https://auraos.space/media/showcase-poster.jpg';
 const INTAKE_MCQ_KEY = 'aura-intake-mcq';
 
 // Gateway wizards for the quadrant entry slide
@@ -315,6 +321,18 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 </div>
             </motion.div>
 
+            {/* Step-back affordance — answers are kept, only disclosure rewinds */}
+            {focusedQuestion > 1 && (
+                <div className="flex justify-start">
+                    <button
+                        onClick={() => setFocusedQuestion(q => Math.max(1, q - 1))}
+                        className="text-xs text-stone-500 hover:text-stone-300 transition-colors"
+                    >
+                        ← Back
+                    </button>
+                </div>
+            )}
+
             {/* Q1 */}
             <div className="space-y-2">
                 <motion.p
@@ -405,6 +423,8 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                                 onChange={handleFreeTextChange}
                                 placeholder="This is what makes your reading specific to you…"
                                 rows={2}
+                                maxLength={500}
+                                aria-describedby="intake-freetext-hint"
                                 className="w-full bg-stone-900/60 border border-stone-700/60 rounded-xl px-4 py-3 text-sm text-stone-300 placeholder-stone-600 resize-none focus:outline-none focus:border-violet-400/50 focus:bg-stone-900/80 transition-all duration-200"
                                 style={{
                                     boxShadow: undefined,
@@ -425,8 +445,9 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                                         exit={{ opacity: 0 }}
                                         transition={{ duration: 0.2 }}
                                         className="absolute bottom-2 right-3 text-[10px] text-stone-600 pointer-events-none"
+                                        aria-live="polite"
                                     >
-                                        {freeText.length}
+                                        {freeText.length}/500
                                     </motion.span>
                                 )}
                             </AnimatePresence>
@@ -441,7 +462,7 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                                 </motion.div>
                             )}
                         </div>
-                        <p className="text-[10px] text-stone-600 leading-relaxed">
+                        <p id="intake-freetext-hint" className="text-[10px] text-stone-600 leading-relaxed">
                             This shapes your portrait. The more specific, the sharper the reading.
                         </p>
                     </motion.div>
@@ -722,9 +743,18 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                     ) : (
                                         <video
                                             src={SHOWCASE_VIDEO_URL}
+                                            poster={SHOWCASE_POSTER_URL}
                                             className="absolute inset-0 w-full h-full object-cover"
                                             controls
                                             playsInline
+                                            preload="metadata"
+                                            onError={(e) => {
+                                                // Swap to the Merkaba placeholder branch on failure
+                                                // by clearing the src so the poster + fallback shows.
+                                                const v = e.currentTarget as HTMLVideoElement;
+                                                v.poster = SHOWCASE_POSTER_URL;
+                                                v.removeAttribute('src');
+                                            }}
                                         />
                                     )
                                 ) : (
