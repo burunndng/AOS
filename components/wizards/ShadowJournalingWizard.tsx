@@ -7,8 +7,9 @@
 import React, { useState, useEffect } from 'react';
 import { useSubscription } from '../../hooks/useSubscription';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
-import { BookOpen, Heart, Download, ArrowLeft, ArrowRight } from 'lucide-react';
 import NigredoIcon from '../visualizations/SacredGeometryIcons/NigredoIcon';
+import CelestialRoseIcon from '../visualizations/SacredGeometryIcons/CelestialRoseIcon';
+import EngramArchiveIcon from '../visualizations/SacredGeometryIcons/EngramArchiveIcon';
 import { SHADOW_EXERCISES } from '../../services/shadowExercises';
 import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
@@ -451,7 +452,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
                 onClick={downloadTranscript}
                 className="flex items-center gap-2 px-4 py-2 bg-neutral-700 hover:bg-neutral-600 text-slate-200 rounded-lg transition text-sm"
               >
-                <Download size={16} />
+                <EngramArchiveIcon size={16} color="currentColor" />
                 Download Transcript
               </button>
             </div>
@@ -463,7 +464,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
           <div className="space-y-6 max-w-2xl mx-auto">
             <div className="text-center space-y-4">
               <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto">
-                <Heart className="text-emerald-400" size={40} />
+                <CelestialRoseIcon size={40} color="currentColor" className="text-emerald-400" />
               </div>
               <h3 className="text-2xl font-bold text-slate-100">
                 One More Thing...
