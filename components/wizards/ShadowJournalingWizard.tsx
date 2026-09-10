@@ -17,6 +17,7 @@ import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 import { WizardFrame } from '../shared/WizardFrame';
+import DraftStatus from '../shared/DraftStatus';
 import type {
   ShadowSessionResult,
   ShadowExerciseId,
@@ -74,6 +75,7 @@ export default function ShadowJournalingWizard({
     draft.selectedExerciseId ? (SHADOW_EXERCISES[draft.selectedExerciseId as ShadowExerciseId] ?? null) : null
   );
   const [userEntry, setUserEntry] = useState<Record<string, string | number>>(draft.userEntry);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
@@ -104,6 +106,7 @@ export default function ShadowJournalingWizard({
     setUserEntry(prev => {
       const next = { ...prev, [fieldId]: value };
       updateDraft({ userEntry: next });
+      setLastSavedAt(new Date().toISOString());
       return next;
     });
   };
@@ -424,6 +427,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
             userEntry={userEntry}
             onFieldChange={handleFieldChange}
             error={error}
+            lastSavedAt={lastSavedAt}
           />
         ) : null;
 
@@ -542,20 +546,23 @@ interface ExerciseFormProps {
   userEntry: Record<string, string | number>;
   onFieldChange: (fieldId: string, value: string | number) => void;
   error: string | null;
+  lastSavedAt: string | null;
 }
 
 function ExerciseForm({
   exercise,
   userEntry,
   onFieldChange,
-  error
+  error,
+  lastSavedAt
 }: ExerciseFormProps) {
   const [showInstructions, setShowInstructions] = useState(true);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <h3 className="text-xl font-bold text-slate-100">{exercise.name}</h3>
+        <DraftStatus lastSavedAt={lastSavedAt} />
       </div>
 
       {showInstructions && (
