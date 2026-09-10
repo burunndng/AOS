@@ -18,6 +18,7 @@ import SafetyBanner from '../shared/SafetyBanner';
 import { DisclaimerBanner } from '../shared/DisclaimerBanner';
 import { WizardFrame } from '../shared/WizardFrame';
 import DraftStatus from '../shared/DraftStatus';
+import FieldError from '../shared/FieldError';
 import type {
   ShadowSessionResult,
   ShadowExerciseId,
@@ -76,6 +77,7 @@ export default function ShadowJournalingWizard({
   );
   const [userEntry, setUserEntry] = useState<Record<string, string | number>>(draft.userEntry);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [invalidFieldId, setInvalidFieldId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [linkedInsightId, setLinkedInsightId] = useState<string | undefined>(insightContext?.id);
@@ -118,16 +120,21 @@ export default function ShadowJournalingWizard({
       if (field.required) {
         const value = userEntry[field.id];
         if (value === undefined || value === null || value === '') {
+          setInvalidFieldId(field.id);
           return false;
         }
       }
     }
+    setInvalidFieldId(null);
     return true;
   };
 
   const handleSubmitExercise = async () => {
     if (!selectedExercise || !validateForm()) {
-      setError('Please complete all required fields.');
+      setError(null); // Clear generic banner, rely on inline highlight
+      if (invalidFieldId) {
+        document.getElementById(`field-${invalidFieldId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
 
@@ -428,6 +435,7 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
             onFieldChange={handleFieldChange}
             error={error}
             lastSavedAt={lastSavedAt}
+            invalidFieldId={invalidFieldId}
           />
         ) : null;
 
@@ -547,6 +555,7 @@ interface ExerciseFormProps {
   onFieldChange: (fieldId: string, value: string | number) => void;
   error: string | null;
   lastSavedAt: string | null;
+  invalidFieldId: string | null;
 }
 
 function ExerciseForm({
@@ -554,7 +563,8 @@ function ExerciseForm({
   userEntry,
   onFieldChange,
   error,
-  lastSavedAt
+  lastSavedAt,
+  invalidFieldId
 }: ExerciseFormProps) {
   const [showInstructions, setShowInstructions] = useState(true);
 
@@ -595,7 +605,7 @@ function ExerciseForm({
 
       <div className="space-y-5">
         {exercise.fields.map(field => (
-          <div key={field.id}>
+          <div key={field.id} id={`field-${field.id}`} className={invalidFieldId === field.id ? 'ring-1 ring-violet-500/40 rounded-xl p-2 -m-2' : ''}>
             <label className="block text-slate-200 font-medium mb-2">
               {field.label}
               {field.required && <span className="text-red-400 ml-1">*</span>}
@@ -647,6 +657,10 @@ function ExerciseForm({
                   )}
                 </div>
               </div>
+            )}
+            
+            {invalidFieldId === field.id && (
+              <FieldError msg="This field is required for the reflection." />
             )}
           </div>
         ))}
