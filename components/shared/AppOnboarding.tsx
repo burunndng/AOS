@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useSpring as useFramerSpring } from 'framer-motion';
 import { useSpring, animated } from '@react-spring/web';
-import { ChevronRight, Check, Sparkles, ArrowRight } from 'lucide-react';
 import { StorageManager } from '../../.claude/lib/storageManager';
+import AOSArrow from '../visualizations/SacredGeometryIcons/AOSArrow';
+import AOSConfirm from '../visualizations/SacredGeometryIcons/AOSConfirm';
+import SeedOfLifeIcon from '../visualizations/SacredGeometryIcons/SeedOfLifeIcon';
 import { updatePreferences } from '../../services/authService';
 import {
     MerkabaIcon,
@@ -178,7 +180,7 @@ function OptionButton({
                                 transition={{ type: 'spring', stiffness: 500, damping: 22 }}
                                 className="ml-2 shrink-0 w-4 h-4 rounded-full bg-violet-500/30 border border-violet-400/50 flex items-center justify-center"
                             >
-                                <Check size={9} className="text-violet-300" strokeWidth={2.5} />
+                                <AOSConfirm size={9} color="currentColor" className="text-violet-300" />
                             </motion.span>
                         )}
                     </AnimatePresence>
@@ -279,7 +281,7 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                 />
                 <div className="relative">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-400/20 mb-3">
-                        <Sparkles size={11} className="text-violet-400" />
+                        <SeedOfLifeIcon size={11} color="currentColor" className="text-violet-400" />
                         <span className="text-[10px] font-semibold tracking-widest uppercase text-violet-300">A few quick questions</span>
                     </div>
                     <h1 className="text-xl font-serif font-bold text-stone-100 tracking-tight">Help us see you clearly</h1>
@@ -468,7 +470,7 @@ function IntakeSlide({ onNext, onSkip }: { onNext: (intake: IntakeState) => void
                             whileHover={{ x: 3 }}
                             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                         >
-                            <ArrowRight size={16} />
+                            <AOSArrow size={16} color="currentColor" className="rotate-90" />
                         </motion.span>
                     </motion.button>
                 </animated.div>
@@ -765,7 +767,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                         onClick={handleNext}
                                         className={`flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-stone-950 ${'buttonColor' in slide ? slide.buttonColor : 'bg-amber-600 hover:bg-amber-500'}`}
                                     >
-                                        Continue <ArrowRight size={14} />
+                                        Continue <AOSArrow size={14} color="currentColor" className="rotate-90" />
                                     </button>
                                 </div>
                             </div>
@@ -909,7 +911,7 @@ export default function AppOnboarding({ onStartWizard }: AppOnboardingProps) {
                                     whileHover={{ x: 3 }}
                                     transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                                 >
-                                    <ChevronRight size={16} />
+                                    <AOSArrow size={16} color="currentColor" className="rotate-90" />
                                 </motion.span>
                             </motion.button>
                         </div>
