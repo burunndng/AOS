@@ -428,6 +428,15 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
         );
 
       case 'exercise-form':
+        if (isLoading) {
+          return (
+            <div className="flex flex-col items-center gap-3 py-10 text-center" aria-live="polite">
+              <NigredoIcon size={36} className="text-purple-400/60 animate-pulse" />
+              <p className="text-xs tracking-widest uppercase text-slate-400">Holding your words… weaving a reflection</p>
+              <p className="text-[11px] text-slate-500">Your draft is safe — this usually takes ~8s</p>
+            </div>
+          );
+        }
         return selectedExercise ? (
           <ExerciseForm
             exercise={selectedExercise}
