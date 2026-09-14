@@ -1,15 +1,14 @@
 # AuraOS — Context
 
 ## Current Task
-Shadow wizard audit + Intelligence Hub query fixes complete; type-check restored to 0 errors; committed for push.
+Supabase verified LIVE (never paused), anon key restored locally; translation engine hardened — status channel, attribute coverage (placeholder/title/alt/aria-label), Arabic dropped, 15 tests green.
 
 ## Key Decisions
-- saveSession P0 was already fixed (local-first, discriminated result) — verified, not re-implemented
-- MemoryRecon draft persistence already exists via parent `memoryReconDraft` key; no second draft source added
-- Lucide sweep + WizardFrame retrofits (IFS/MourningField) deferred — need utility-glyph mapping decision first
+- Supabase project vrrfrceogwjgsuddknjw is ACTIVE — stale "PAUSED" note was wrong; legacy anon key written to gitignored `.env.local`
+- Translation failures surface as `off`/`translating`/`ready`/`degraded` in LanguageSelector instead of silently staying English
+- Engine now translates attributes as well as text nodes (batched, cached, restored); Arabic removed until RTL verified; `document.lang` tracks selection
 
 ## Next Steps
-- Intel Hub deeper audit: worker fallback, 24h TTL staleness, insight write→read round-trip
-- Handlers in `useWizardHandlers.ts` still fire-and-forget saveSession results (low risk, local-first)
-- Supabase project still PAUSED — restore from dashboard, paste anon key into `.env.local`, regenerate `database.types.ts`
-- **B3 (GoldenShadowWizard crisis detection) — STOPPED by LO decision. Will NOT be finished.**
+- Pre-existing test debt: 6 admin files / 15 tests fail on pristine HEAD (AdminPanel, BotTab, CodesTab, InsightsTab) — not from this work
+- Browser-verify: DevTools Network on `supabase.co` should show 200s; test es/fr/de + offline toggle for the `degraded` path
+- Supabase hardening deferred: `migrate_*` SECURITY DEFINER RPCs (4), 41 RLS initplan rewrites, user_profiles duplicate policies
