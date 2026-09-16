@@ -1,4 +1,5 @@
 import React from 'react';
+import { mediaUrl } from '../../lib/mediaUrl';
 
 export default function IntegralMapPDF() {
   return (
@@ -13,7 +14,7 @@ export default function IntegralMapPDF() {
         <div className="sm:hidden mb-4 p-4 bg-accent/10 rounded-lg border border-accent/20 text-center space-y-4">
           <p className="text-sm text-slate-300">PDFs work best when downloaded on mobile</p>
           <a
-            href="https://files.catbox.moe/6cmv57.pdf"
+href={mediaUrl("6cmv57.pdf")}
             download="The_Integral_Map.pdf"
             className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-slate-900 rounded-lg font-semibold hover:bg-accent/90 transition-colors"
           >
@@ -27,7 +28,7 @@ export default function IntegralMapPDF() {
         {/* Desktop: Show iframe */}
         <div className="hidden sm:block aspect-[8.5/11] relative rounded-lg overflow-hidden border-2 border-slate-700/50 bg-slate-900">
           <iframe
-            src="https://files.catbox.moe/6cmv57.pdf"
+            src={mediaUrl("6cmv57.pdf")}
             className="w-full h-full"
             title="The Integral Map: A Guide to Wholeness"
             loading="lazy"
@@ -40,7 +41,7 @@ export default function IntegralMapPDF() {
           </p>
           <div className="flex justify-center">
             <a
-              href="https://files.catbox.moe/6cmv57.pdf"
+              href={mediaUrl("6cmv57.pdf")}
               download
               className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-slate-900 rounded-lg font-semibold hover:bg-accent/90 transition-colors"
             >

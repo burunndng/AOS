@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { X, ArrowLeft, ArrowRight, Play, Pause } from 'lucide-react';
+import { mediaUrl } from '../../lib/mediaUrl';
 
 interface IntroductionScreen {
   id: string;
@@ -18,8 +18,8 @@ const introductionScreens: IntroductionScreen[] = [
     title: 'Samatha',
     subtitle: 'Concentration Meditation',
     description: 'Samatha, meaning "tranquility," develops deep mental focus and concentration through sustained attention on a single object. By training the mind to settle on a chosen point of focus—such as the breath—practitioners cultivate profound calm, clarity, and stability. This foundation supports all other meditation practices.',
-    videoUrl: 'https://files.catbox.moe/vdzqjj.mp4',
-    audioUrl: 'https://files.catbox.moe/a49o2i.m4a',
+     videoUrl: mediaUrl("vdzqjj.mp4"),
+     audioUrl: mediaUrl("a49o2i.m4a"),
     keyPoints: [
       'Sustained focus on a single object (breath, mantra, visual focus)',
       'Gentle return to focus whenever attention wanders',
@@ -38,8 +38,8 @@ const introductionScreens: IntroductionScreen[] = [
     title: 'Vipassana',
     subtitle: 'Insight Meditation',
     description: 'Vipassana, meaning "to see clearly," is an ancient meditation technique that develops insight into the nature of reality through careful observation of physical sensations and mental phenomena. This practice cultivates mindfulness and equanimity, leading to profound understanding of impermanence, suffering, and non-self.',
-    videoUrl: 'https://files.catbox.moe/p9ctae.mp4',
-    audioUrl: 'https://files.catbox.moe/9ubobv.m4a',
+     videoUrl: mediaUrl("p9ctae.mp4"),
+     audioUrl: mediaUrl("9ubobv.m4a"),
     keyPoints: [
       'Focus on direct observation of bodily sensations and mental states',
       'Systematic body scanning technique from head to toe',
@@ -58,8 +58,8 @@ const introductionScreens: IntroductionScreen[] = [
     title: 'Metta',
     subtitle: 'Loving-Kindness Meditation',
     description: 'Metta, or loving-kindness, is a practice of cultivating unconditional goodwill and compassion toward yourself and all beings. By systematically directing waves of loving-kindness first toward yourself, then loved ones, neutral people, difficult people, and finally all sentient beings, this practice opens the heart and dissolves barriers.',
-    videoUrl: 'https://files.catbox.moe/winwhh.mp4',
-    audioUrl: 'https://files.catbox.moe/ryh654.m4a',
+     videoUrl: mediaUrl("winwhh.mp4"),
+     audioUrl: mediaUrl("ryh654.m4a"),
     keyPoints: [
       'Systematic cultivation of goodwill toward self and others',
       'Use of phrases like "May I be happy, may I be healthy"',
@@ -133,8 +133,8 @@ export default function MeditationIntroductionScreens({ onClose }: MeditationInt
               <h1 className="text-2xl font-bold text-slate-100">Meditation Types</h1>
               <p className="text-slate-400 text-sm">Screen {currentScreenIndex + 1} of {introductionScreens.length}</p>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-lg transition">
-              <X size={24} className="text-slate-400" />
+               <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-lg transition">
+               <AOSRejectIcon size={24} className="text-slate-400" />
             </button>
           </div>
           {/* Progress bar */}
@@ -181,7 +181,7 @@ export default function MeditationIntroductionScreens({ onClose }: MeditationInt
                       }}
                       className="absolute inset-0 flex items-center justify-center bg-black/40 hover:bg-black/50 transition"
                     >
-                      <Play size={48} className="text-white" fill="white" />
+                       <svg width="48" height="48" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21" /></svg>
                     </button>
                   )}
                 </div>
@@ -205,11 +205,11 @@ export default function MeditationIntroductionScreens({ onClose }: MeditationInt
                         : 'bg-slate-700 text-slate-100 hover:bg-slate-600'
                     }`}
                   >
-                    {isAudioPlaying ? (
-                      <Pause size={32} fill="currentColor" />
-                    ) : (
-                      <Play size={32} fill="currentColor" />
-                    )}
+                     {isAudioPlaying ? (
+                       <svg width="32" height="32" fill="currentColor"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
+                     ) : (
+                       <svg width="32" height="32" fill="currentColor"><polygon points="6,4 20,12 6,20" /></svg>
+                     )}
                   </button>
 
                   <audio
@@ -273,8 +273,8 @@ export default function MeditationIntroductionScreens({ onClose }: MeditationInt
                   : 'bg-slate-700 text-slate-100 hover:bg-slate-600'
               }`}
             >
-              <ArrowLeft size={20} />
-              Back
+               <AOSArrowIcon size={20} className="rotate-180" />
+               Back
             </button>
 
             <span className="text-slate-400 text-sm">
@@ -290,8 +290,8 @@ export default function MeditationIntroductionScreens({ onClose }: MeditationInt
                   : 'btn-luminous'
               }`}
             >
-              Next
-              <ArrowRight size={20} />
+               Next
+               <AOSArrowIcon size={20} />
             </button>
           </div>
         </div>

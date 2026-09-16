@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { CheckCircle, AlertCircle } from 'lucide-react';
+import { AOSConfirmIcon, AOSRejectIcon, AOSClockIcon } from './visualizations/SacredGeometryIcons';
 import { useSubscriptionContext } from '../contexts/SubscriptionContext';
 
 export default function CheckoutReturn() {
@@ -22,9 +22,11 @@ export default function CheckoutReturn() {
 
   if (isChecking) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-neutral-950">
+      <div className="flex items-center justify-center min-h-dvh bg-neutral-950">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-amber-500 border-opacity-75 mx-auto mb-4"></div>
+          <div className="animate-pulse-gentle text-amber-500 mx-auto mb-4" aria-hidden="true">
+            <AOSClockIcon size={48} color="currentColor" />
+          </div>
           <p className="text-slate-400">Verifying your subscription...</p>
         </div>
       </div>
@@ -35,11 +37,11 @@ export default function CheckoutReturn() {
   const isCancelled = upgradeParam === 'cancelled';
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-neutral-950 px-4">
+    <div className="flex items-center justify-center min-h-dvh bg-neutral-950 px-4">
       <div className="max-w-md w-full">
         {isSuccess ? (
           <div className="rounded-lg border border-emerald-500/50 bg-emerald-500/5 p-8 text-center">
-            <CheckCircle className="h-16 w-16 text-emerald-400 mx-auto mb-4" />
+            <AOSConfirmIcon size={64} color="currentColor" className="text-emerald-400 mx-auto mb-4" />
             <h1 className="text-2xl font-serif font-semibold text-neutral-100 mb-2">
               Welcome to Premium!
             </h1>
@@ -55,7 +57,7 @@ export default function CheckoutReturn() {
           </div>
         ) : isCancelled ? (
           <div className="rounded-lg border border-amber-500/50 bg-amber-500/5 p-8 text-center">
-            <AlertCircle className="h-16 w-16 text-amber-400 mx-auto mb-4" />
+            <AOSRejectIcon size={64} color="currentColor" className="text-amber-400 mx-auto mb-4" />
             <h1 className="text-2xl font-serif font-semibold text-neutral-100 mb-2">
               Checkout Cancelled
             </h1>
@@ -71,7 +73,7 @@ export default function CheckoutReturn() {
           </div>
         ) : (
           <div className="rounded-lg border border-slate-700/50 bg-slate-800/30 p-8 text-center">
-            <AlertCircle className="h-16 w-16 text-slate-400 mx-auto mb-4" />
+            <AOSRejectIcon size={64} color="currentColor" className="text-slate-400 mx-auto mb-4" />
             <h1 className="text-2xl font-serif font-semibold text-neutral-100 mb-2">
               Unexpected Return
             </h1>

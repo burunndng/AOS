@@ -1,6 +1,17 @@
-import { LucideIcon } from 'lucide-react';
+import type { ComponentType, CSSProperties } from 'react';
 import type { IconName } from '../../data/toolsData';
 export type { IconName };
+
+/**
+ * Component shape shared by all Sacred Geometry icons.
+ * Replaces the former LucideIcon type — no lucide dependency.
+ */
+export type SacredIconComponent = ComponentType<{
+  size?: number;
+  color?: string;
+  className?: string;
+  style?: CSSProperties;
+}>;
 
 // Import all our custom Sacred Geometry / Cyber-Sigil icons
 // Path assumes: /src/components/visualizations/SacredGeometryIcons/index.ts
@@ -157,8 +168,8 @@ export const iconComponentMap: Record<IconName, any> = {
 
 /**
  * Helper to get the Icon component by its name string.
- * We cast to 'any' to bridge the gap between custom SVGs and Lucide types.
+ * We cast to 'any' to bridge the gap between custom SVGs and the shared icon type.
  */
-export function getIconComponent(iconName: IconName): LucideIcon | null {
+export function getIconComponent(iconName: IconName): SacredIconComponent | null {
   return (iconComponentMap[iconName] as any) || null;
 }

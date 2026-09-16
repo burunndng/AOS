@@ -1,3 +1,4 @@
+import { mediaUrl } from '../../lib/mediaUrl';
 import React, { useState } from 'react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { IntegralBodyPlan, PlanHistoryEntry, WorkoutProgram } from '../../types.ts';
@@ -118,7 +119,7 @@ export default function BodyToolsTab({
   const showWhatNext = !!(bodyProgression && bodyProgression.moduleKey === 'body');
 
   return (
-    <div className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
+    <div data-module="body" className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
       {/* Background Pattern Layer */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
         <OrganicWavePattern />
@@ -137,7 +138,7 @@ export default function BodyToolsTab({
             <span>Somatic Systems</span>
           </div>
           <h1 className="text-5xl sm:text-6xl font-light font-serif text-neutral-50 tracking-tight mb-6 leading-tight" style={{ textShadow: '0 0 8px rgba(16,185,129,0.15)' }}>
-            Body Tools<span className="text-emerald-500 font-normal">.</span>
+            Body Tools<span className="text-module font-normal">.</span>
           </h1>
           <p className="text-neutral-400 text-lg font-light leading-relaxed border-l border-neutral-800 pl-6">
             Wizards and guided experiences for physical and energetic cultivation.
@@ -354,7 +355,7 @@ export default function BodyToolsTab({
 
         <section className="space-y-4 py-8">
           <img
-            src="https://files.catbox.moe/atn6iy.png"
+            src={mediaUrl("atn6iy.png")}
             alt="Body Integration Map"
             className="w-full rounded-lg shadow-lg border border-emerald-500/20"
           />
