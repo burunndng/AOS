@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback, Suspense, lazy } from 
 import { motion, AnimatePresence } from 'framer-motion';
 import { gsap } from 'gsap';
 import AethonGatewayIcon from './visualizations/SacredGeometryIcons/AethonGatewayIcon';
+import { mediaUrl } from '../lib/mediaUrl';
 
 const GateSeedOfLife3D = lazy(() => import('./visualizations/GateSeedOfLife3D'));
 const GateDust = lazy(() => import('./visualizations/GateDust'));
@@ -9,7 +10,7 @@ const GateMerkaba = lazy(() => import('./visualizations/GateMerkaba'));
 
 // ── Configuration ──────────────────────────────────────────────────────────
 const CORRECT_CODE = 'enter';
-const AMBIENT_TRACK = 'https://files.catbox.moe/6sliv3.mp3';
+const AMBIENT_TRACK = mediaUrl('6sliv3.mp3');
 const FADE_INITIAL_VOLUME = 0.35;
 const FADE_DURATION_MS = 800;
 const FADE_INTERVAL_MS = 40;
@@ -67,7 +68,7 @@ interface GateScreenProps {
   onAccessGranted: () => void;
 }
 
-type Phase = 'animating' | 'input' | 'strobing' | 'granted';
+  type Phase = 'animating' | 'input' | 'granted';
 
 // ── Component ──────────────────────────────────────────────────────────────
 export default function GateScreen({ onAccessGranted }: GateScreenProps) {
@@ -1027,18 +1028,10 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     } else {
       setInputVal('');
       playDenyTone();
-      const skipStrobe = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (skipStrobe) {
-        setError(true);
-        errorFlashRef.current = { active: true, frame: 0 };
-      } else {
-        setError(false);
-        setPhase('strobing');
-        timerRef.current = setTimeout(() => {
-          setPhase('input');
-          setError(true);
-        }, 2200);
-      }
+      setPhase('input');
+      setError(true);
+      errorFlashRef.current = { active: true, frame: 0 };
+      requestAnimationFrame(() => inputRef.current?.focus());
     }
   };
 
@@ -1100,12 +1093,6 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       <div className="gate-noise" />
       <canvas ref={canvasRef} aria-hidden="true" className="gate-canvas" />
 
-      {phase === 'strobing' && (
-        <div className="gate-strobe" aria-hidden="true">
-          <div className="gate-strobe-light" />
-        </div>
-      )}
-
       <AnimatePresence>
         {show && (
           <motion.div
@@ -1163,6 +1150,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                 placeholder="..."
                 aria-label="Access code"
                 aria-invalid={error}
+                aria-describedby={error ? 'gate-code-error' : undefined}
                 /* Tier 1, item 4: Replace horizontal shake with scale pulse (subtler rejection) */
                 animate={
                   error
@@ -1184,6 +1172,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
               {error && (
                 <motion.p
                   className="gate-denied"
+                  id="gate-code-error"
                   role="alert"
                   aria-live="assertive"
                   initial={{ opacity: 0, y: -4 }}
@@ -1191,7 +1180,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.25 }}
                 >
-                  denied
+                  Access code not recognized. Try again.
                 </motion.p>
               )}
             </AnimatePresence>

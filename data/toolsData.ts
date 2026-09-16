@@ -1,7 +1,5 @@
 // data/toolsData.ts
 
-import type { LucideIcon } from 'lucide-react';
-
 export type ModuleId = 'mind' | 'shadow' | 'body' | 'spirit';
 export type ToolDepth = 'Assessment' | 'Practice' | 'Deep Work';
 

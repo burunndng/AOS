@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import AstralCompassIcon from '../visualizations/SacredGeometryIcons/AstralCompassIcon';
-import { setLanguage, LANG_STORAGE_KEY } from '../../services/translateService';
+import {
+  setLanguage,
+  LANG_STORAGE_KEY,
+  getTranslationStatus,
+  subscribeTranslationStatus,
+  type TranslationStatus,
+} from '../../services/translateService';
 
 const LANGUAGES = [
   { code: '', label: 'English' },
@@ -11,16 +17,20 @@ const LANGUAGES = [
   { code: 'it', label: 'Italiano' },
   { code: 'ja', label: '日本語' },
   { code: 'zh-CN', label: '中文' },
-  { code: 'ar', label: 'العربية' },
 ];
 
 export default function LanguageSelector() {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<string>(() => localStorage.getItem(LANG_STORAGE_KEY) ?? '');
+  const [status, setStatus] = useState<TranslationStatus>(() => getTranslationStatus());
   const ref = useRef<HTMLDivElement>(null);
 
   // Language restoration on boot is handled by initTranslation() in App —
   // this component only reflects and updates the choice.
+
+  // Mirror the translation engine's health so a failed sweep is visible
+  // instead of silently leaving the UI in English.
+  useEffect(() => subscribeTranslationStatus(setStatus), []);
 
   // Close on outside click
   useEffect(() => {
@@ -39,6 +49,10 @@ export default function LanguageSelector() {
   }
 
   const currentLabel = LANGUAGES.find(l => l.code === current)?.label ?? 'English';
+  const statusLabel =
+    status === 'translating' ? 'Translating…'
+      : status === 'degraded' ? 'Translation unavailable — showing English'
+        : currentLabel;
 
   return (
     <div ref={ref} className="relative w-full">
@@ -60,7 +74,24 @@ export default function LanguageSelector() {
         </div>
         <div className="flex-1 min-w-0">
           <h4 className="font-medium" style={{ color: '#F0D77A' }}>Language</h4>
-          <p className="text-xs" style={{ color: 'rgba(240,215,122,0.6)' }}>{currentLabel}</p>
+          <p
+            className="text-xs"
+            style={{ color: status === 'degraded' ? 'rgba(240,215,122,0.45)' : 'rgba(240,215,122,0.6)' }}
+            aria-live="polite"
+          >
+            {status === 'translating' ? (
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="inline-block w-1.5 h-1.5 rounded-full animate-pulse"
+                  style={{ background: '#F0D77A' }}
+                  aria-hidden="true"
+                />
+                {statusLabel}
+              </span>
+            ) : (
+              statusLabel
+            )}
+          </p>
         </div>
         <span className={`text-xs transition-transform duration-200`} style={{ color: '#F0D77A' }}>
           {open ? '▴' : '▾'}

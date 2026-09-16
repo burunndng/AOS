@@ -1,11 +1,12 @@
 import { LibraryVideo } from '../types';
+import { mediaUrl } from '../lib/mediaUrl';
 
 export const libraryVideos: LibraryVideo[] = [
     {
         id: 'stranger-mirror',
         title: 'A Stranger in the Mirror',
         description: 'An exploration of the shadow self and the parts of us we keep hidden from view.',
-        url: 'https://files.catbox.moe/dnau72.mp4',
+        url: mediaUrl("dnau72.mp4"),
         category: 'theory',
         domain: 'Shadow',
         symbol: '🜍', // Antimony (Wolf of metals/Shadow)
@@ -14,7 +15,7 @@ export const libraryVideos: LibraryVideo[] = [
         id: 'minds-os',
         title: "Your Mind's OS",
         description: 'Understanding the underlying software of your consciousness and how it processes reality.',
-        url: 'https://files.catbox.moe/t5epdn.mp4',
+        url: mediaUrl("t5epdn.mp4"),
         category: 'mind',
         domain: 'Mind',
         symbol: '🜅', // Mind/Intelligence
@@ -23,7 +24,7 @@ export const libraryVideos: LibraryVideo[] = [
         id: 'personality-map',
         title: 'Your personality is a map',
         description: 'How your personality functions as a navigational tool for the world, and its inherent limitations.',
-        url: 'https://files.catbox.moe/7swh24.mp4',
+        url: mediaUrl("7swh24.mp4"),
         category: 'theory',
         domain: 'Theory',
         symbol: '🜛', // Salt (Structure/Base)
@@ -32,7 +33,7 @@ export const libraryVideos: LibraryVideo[] = [
         id: 'mental-toolkit',
         title: 'Building your Mental Toolkit',
         description: 'Essential cognitive tools for sense-making, decision-making, and psychological resilience.',
-        url: 'https://files.catbox.moe/d0ne0h.mp4',
+        url: mediaUrl("d0ne0h.mp4"),
         category: 'mind',
         domain: 'Mind',
         symbol: '🝧', // Alchemical tool/operation
@@ -41,7 +42,7 @@ export const libraryVideos: LibraryVideo[] = [
         id: 'map-for-mind',
         title: 'A Map for your Mind',
         description: 'Navigating the complex landscape of thoughts, beliefs, and awareness.',
-        url: 'https://files.catbox.moe/5lxurs.mp4',
+        url: mediaUrl("5lxurs.mp4"),
         category: 'theory',
         domain: 'Theory',
         symbol: '🜶', // Earth (The ground/Map)
@@ -50,7 +51,7 @@ export const libraryVideos: LibraryVideo[] = [
         id: 'upgrading-os',
         title: "Upgrading your Mind's OS",
         description: 'Practical steps to evolve your level of consciousness and update your mental models.',
-        url: 'https://files.catbox.moe/0pqp1q.mp4',
+        url: mediaUrl("0pqp1q.mp4"),
         category: 'mind',
         domain: 'Mind',
         symbol: '🝦', // Transformation
@@ -59,7 +60,7 @@ export const libraryVideos: LibraryVideo[] = [
         id: 'maps-growth',
         title: 'Maps of Human Growth',
         description: 'Overview of developmental psychology and the stages of human maturation.',
-        url: 'https://files.catbox.moe/znb9ff.mp4',
+        url: mediaUrl("znb9ff.mp4"),
         category: 'theory',
         domain: 'Theory',
         symbol: '🜚', // Living Gold (Growth/Value)
@@ -68,7 +69,7 @@ export const libraryVideos: LibraryVideo[] = [
         id: 'emotional-brain',
         title: 'Unlocking the Emotional Brain (Ecker et al.)',
         description: 'The science of memory reconsolidation and how to rewire deep-seated emotional patterns.',
-        url: 'https://files.catbox.moe/89dim2.mp4',
+        url: mediaUrl("89dim2.mp4"),
         category: 'emotions',
         domain: 'Mind',
         symbol: '🝥', // Heart/Emotion

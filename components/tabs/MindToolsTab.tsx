@@ -1,3 +1,4 @@
+import { mediaUrl } from '../../lib/mediaUrl';
 import React, { useState } from 'react';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { Practice } from '../../types.ts';
@@ -84,7 +85,7 @@ export default function MindToolsTab({
   const showWhatNext = !!(mindProgression && mindProgression.moduleKey === 'mind');
 
   return (
-    <div className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
+    <div data-module="mind" className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
       {/* Background Pattern Layer */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
         <MindLabPattern />
@@ -99,7 +100,7 @@ export default function MindToolsTab({
         <header className="relative pt-4">
           <div className="absolute -left-2 top-0 w-1 h-full bg-gradient-to-b from-blue-400 via-blue-600 to-blue-900 rounded-full" />
           <div className="font-mono text-[10px] tracking-widest text-blue-500/50 uppercase mb-1 pl-4">Cognitive Laboratory</div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-light font-serif text-blue-300 tracking-tight pl-4">Mind Lab.</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-light font-serif text-module tracking-tight pl-4">Mind Lab.</h1>
           <p className="text-neutral-300 mt-2 pl-4 max-w-2xl leading-relaxed">Structural diagnostics and cognitive protocols designed to reveal operative meaning-making and accelerate development.</p>
         </header>
 
@@ -349,7 +350,7 @@ export default function MindToolsTab({
 
         <section className="space-y-4 py-8">
           <img
-            src="https://files.catbox.moe/xxid3e.png"
+            src={mediaUrl("xxid3e.png")}
             alt="Mind Integration Map"
             className="w-full rounded-lg shadow-lg border border-blue-500/20"
           />

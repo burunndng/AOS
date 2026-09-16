@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { X } from 'lucide-react';
+import { mediaUrl } from '../lib/mediaUrl';
 import { Practice, CustomPractice, ModuleKey } from '../types.ts';
 import ModalLoadingFallback from './shared/LoadingFallback.tsx';
 import TabLoadingFallback from './shared/LoadingFallback.tsx';
@@ -258,9 +259,9 @@ export default React.memo(function ModalRoutes(props: ModalRoutesProps) {
         isOpen={isVideoGameOpen}
         onClose={() => setIsVideoGameOpen(false)}
         videoSources={[
-          { src: "https://files.catbox.moe/xl0g67.webp", type: "video/webp" },
-          { src: "https://files.catbox.moe/phesm3.avif", type: "image/avif" },
-          { src: "https://files.catbox.moe/hw4tg3.mp4", type: "video/mp4" }
+          { src: mediaUrl("xl0g67.webp"), type: "video/webp" },
+          { src: mediaUrl("phesm3.avif"), type: "image/avif" },
+          { src: mediaUrl("hw4tg3.mp4"), type: "video/mp4" }
         ]}
         title="Second Minigame (Coming Soon)"
       />
