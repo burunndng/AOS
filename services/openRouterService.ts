@@ -1,9 +1,9 @@
 // services/openRouterService.ts
-import { executeWithFallback, getFallbackModel, shouldUseFallback, logFallbackAttempt } from '../utils/modelFallback';
 import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
-import { DEFAULT_MODELS } from '../config/modelConfig';
+import { DEFAULT_MODELS, OPENROUTER_FREE } from '../config/modelConfig';
+import { getFreeModelChain } from '../utils/freeModelCatalog';
 
-// Default model — all traffic routes to the OpenRouter free tier via the proxy
+// Default model — resolved per session to a live free-model chain via the proxy
 export const DEFAULT_MODEL = DEFAULT_MODELS.PRIMARY;
 
 // Fast model alias for consistency (same canonical model; see config/modelConfig.ts)
@@ -16,6 +16,7 @@ const OPENROUTER_URL = '/api/openrouter-proxy';
 const OPENROUTER_HEADERS = () => ({
   'Content-Type': 'application/json',
 });
+const MAX_ATTEMPTS = 3;
 
 export interface OpenRouterMessage {
   role: 'system' | 'user' | 'assistant';
@@ -43,45 +44,151 @@ interface ChatResponse {
   error?: string;
 }
 
-/**
- * Retry the proxy call with the same model (transient-failure resilience).
- * The proxy whitelist does not yet expose a second model; when it does,
- * this becomes the true fallback path.
- */
-async function callProxyRetry(
-  messages: OpenRouterMessage[],
-  maxTokens: number = 1000,
-  temperature: number = 0.7
-): Promise<string> {
-  try {
-    // Backoff: a 504 means the upstream was too slow; retrying instantly
-    // just repeats the timeout. Give the congested pool a moment.
-    console.log('[OpenRouter] Backing off 2s before proxy retry...');
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    const response = await fetch(OPENROUTER_URL, {
-      method: 'POST',
-      headers: OPENROUTER_HEADERS(),
-      body: JSON.stringify({
-        model: QWEN_FAST_MODEL,
-        messages,
-        max_tokens: maxTokens,
-        temperature,
-      })
-    });
+interface ProxyAttemptError extends Error {
+  proxyStatus: number | null;
+  proxyBody: string;
+}
 
-    if (!response.ok) {
-      throw new Error(`Proxy error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data.choices[0]?.message?.content || '';
-  } catch (error) {
-    throw new Error(`Proxy retry failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
+function attemptError(message: string, status: number | null, body: string): ProxyAttemptError {
+  const err = new Error(message) as ProxyAttemptError;
+  err.proxyStatus = status;
+  err.proxyBody = body;
+  return err;
 }
 
 /**
- * Generate a response using proxy with streaming support
+ * Should a failed attempt move on to the next free model?
+ * Fail fast only for client-side request problems no model can fix
+ * (validation errors, prompt limits, key/config issues). Everything
+ * else — 5xx, 504s, rate limits, dead model ids — tries the next model.
+ */
+function shouldTryNextModel(err: unknown): boolean {
+  const status = (err as ProxyAttemptError)?.proxyStatus ?? null;
+  const body = ((err as ProxyAttemptError)?.proxyBody ?? String(err)).toLowerCase();
+  if (status === null) return true; // network failure / timeout
+  if (status === 429 || status === 502 || status === 503 || status === 504) return true;
+  if (status >= 500) return true;
+  if (status === 404) return true; // unknown / decommissioned model id
+  if (status === 400) {
+    // Upstream "no endpoints" for a dead id → try next; validation errors → fail fast.
+    if (body.includes('no endpoints') || body.includes('not found') || body.includes('no longer')) return true;
+    return false;
+  }
+  if (status === 401 || status === 403) return false; // key / config problem
+  return true;
+}
+
+/**
+ * Ordered distinct models to attempt: an explicit `:free` pin first,
+ * then the live per-session chain (deduped, capped).
+ */
+function buildAttemptList(requested: string, chain: string[]): string[] {
+  const list: string[] = [];
+  if (requested && requested !== OPENROUTER_FREE && !list.includes(requested)) {
+    list.push(requested);
+  }
+  for (const m of chain) {
+    if (!list.includes(m)) list.push(m);
+    if (list.length >= MAX_ATTEMPTS) break;
+  }
+  return list;
+}
+
+interface RequestShape {
+  maxTokens: number;
+  temperature: number;
+  preset?: string;
+  reasoning?: { enabled?: boolean };
+  provider?: { quantizations?: string[]; sort?: string };
+}
+
+/** Single proxy attempt against one model — throws ProxyAttemptError on failure. */
+async function requestOnce(
+  model: string,
+  messages: OpenRouterMessage[],
+  shape: RequestShape,
+  onStreamChunk?: (chunk: string) => void
+): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(OPENROUTER_URL, {
+      method: 'POST',
+      headers: OPENROUTER_HEADERS(),
+      body: JSON.stringify({
+        model,
+        messages,
+        max_tokens: shape.maxTokens,
+        temperature: shape.temperature,
+        ...(shape.preset ? { preset: shape.preset } : {}),
+        ...(shape.reasoning ? { reasoning: shape.reasoning } : {}),
+        ...(shape.provider ? { provider: shape.provider } : {}),
+        ...(onStreamChunk ? { stream: true } : {}),
+      })
+    });
+  } catch (networkErr) {
+    throw attemptError(
+      `Network error: ${networkErr instanceof Error ? networkErr.message : String(networkErr)}`,
+      null,
+      ''
+    );
+  }
+
+  if (!response.ok) {
+    const bodyText = await response.text().catch(() => '');
+    throw attemptError(`Proxy error: ${response.status}`, response.status, bodyText);
+  }
+
+  if (onStreamChunk) {
+    let fullText = '';
+    let chunkCount = 0;
+    const reader = response.body?.getReader();
+    if (!reader) throw attemptError('No response stream available', null, '');
+
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6).trim();
+        if (data === '[DONE]') break;
+        if (!data) continue; // Skip empty lines
+
+        try {
+          const parsed = JSON.parse(data);
+          const text = parsed.choices[0]?.delta?.content || '';
+          fullText += text;
+          chunkCount++;
+          if (text) {
+            onStreamChunk(text);
+          }
+        } catch {
+          // Skip malformed SSE chunks
+        }
+      }
+    }
+
+    console.log('[OpenRouter] Stream completed. Model:', model, 'Chunks:', chunkCount, 'Total length:', fullText.length);
+    return fullText;
+  }
+
+  const data = await response.json();
+  const text = data.choices[0]?.message?.content || '';
+  console.log('[OpenRouter] Response received. Model:', model, 'Length:', text.length);
+  return text;
+}
+
+/**
+ * Generate a response via the proxy, walking up to 3 DISTINCT live free
+ * models on transient failure (5xx / 504 / 429 / dead ids). The model list
+ * is resolved fresh every browser session — see utils/freeModelCatalog.
  */
 export async function generateOpenRouterResponse(
   messages: OpenRouterMessage[],
@@ -114,146 +221,36 @@ export async function generateOpenRouterResponse(
     }
   });
 
-  // Use executeWithFallback for automatic fallback handling
-  return await executeWithFallback(
-    'OpenRouter',
-    model,
-    async (primaryModel) => {
-      try {
-        console.log('[OpenRouter] Proxy call started');
-        console.log('[OpenRouter] Model:', primaryModel);
-        console.log('[OpenRouter] Messages:', messages.length);
-        console.log('[OpenRouter] Max tokens:', maxTokens);
+  const chain = await getFreeModelChain();
+  const attempts = buildAttemptList(model, chain);
+  const shape: RequestShape = { maxTokens, temperature, preset, reasoning, provider };
 
-        console.log('[OpenRouter] Proxy configured');
-
-        // Use streaming if callback provided
-        if (onStreamChunk) {
-          console.log('[OpenRouter] Using streaming mode');
-          console.log('[OpenRouter] Creating stream...');
-
-          const response = await fetch(OPENROUTER_URL, {
-            method: 'POST',
-            headers: OPENROUTER_HEADERS(),
-            body: JSON.stringify({
-              model: primaryModel,
-              messages,
-              max_tokens: maxTokens,
-              temperature,
-              stream: true,
-              ...(preset ? { preset } : {}),
-              ...(reasoning ? { reasoning } : {}),
-              ...(provider ? { provider } : {}),
-            })
-          });
-
-          if (!response.ok) {
-            throw new Error(`Proxy error: ${response.status}`);
-          }
-
-          console.log('[OpenRouter] Stream created, reading chunks...');
-          let fullText = '';
-          let chunkCount = 0;
-          const reader = response.body?.getReader();
-          if (!reader) throw new Error('No response stream available');
-
-          const decoder = new TextDecoder();
-          let buffer = '';
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-
-            for (const line of lines) {
-              if (!line.startsWith('data: ')) continue;
-              const data = line.slice(6).trim();
-              if (data === '[DONE]') break;
-              if (!data) continue; // Skip empty lines
-
-              try {
-                const parsed = JSON.parse(data);
-                const text = parsed.choices[0]?.delta?.content || '';
-                fullText += text;
-                chunkCount++;
-                if (text) {
-                  onStreamChunk(text);
-                }
-              } catch {
-                // Skip malformed SSE chunks
-              }
-            }
-          }
-
-          console.log('[OpenRouter] Stream completed. Chunks:', chunkCount, 'Total length:', fullText.length);
-          return { success: true, text: fullText };
-        } else {
-          // Fallback to non-streaming
-          console.log('[OpenRouter] Using non-streaming mode');
-          console.log('[OpenRouter] Making proxy call...');
-
-          const response = await fetch(OPENROUTER_URL, {
-            method: 'POST',
-            headers: OPENROUTER_HEADERS(),
-            body: JSON.stringify({
-              model: primaryModel,
-              messages,
-              max_tokens: maxTokens,
-              temperature,
-              ...(preset ? { preset } : {}),
-              ...(reasoning ? { reasoning } : {}),
-              ...(provider ? { provider } : {}),
-            })
-          });
-
-          if (!response.ok) {
-            throw new Error(`Proxy error: ${response.status}`);
-          }
-
-          const data = await response.json();
-          const text = data.choices[0]?.message?.content || '';
-          console.log('[OpenRouter] Response received. Length:', text.length);
-          return { success: true, text };
-        }
-      } catch (error) {
-        console.error('Proxy API error:', error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-
-        // Transient failures (5xx / timeouts / rate limits) must propagate so
-        // executeWithFallback can engage the retry path — swallowing them here
-        // starved the fallback entirely (single attempt, then hard failure).
-        // Non-transient errors keep the {success:false} contract for callers.
-        if (shouldUseFallback(error)) {
-          throw error instanceof Error ? error : new Error(errorMessage);
-        }
-
-        return {
-          success: false,
-          text: 'Unable to generate response. Please try again.',
-          error: errorMessage
-        };
-      }
-    },
-    async (fallbackModel) => {
-      try {
-        console.log('[OpenRouter] Attempting proxy retry:', fallbackModel);
-        const text = await callProxyRetry(messages, maxTokens, temperature);
-        console.log('[OpenRouter] Proxy retry succeeded. Length:', text.length);
-        return { success: true, text };
-      } catch (error) {
-        console.error('OpenRouter proxy retry error:', error);
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        return {
-          success: false,
-          text: 'Unable to generate response. Please try again.',
-          error: errorMessage
-        };
+  let lastError = '';
+  for (let i = 0; i < attempts.length; i++) {
+    const attemptModel = attempts[i];
+    try {
+      console.log(`[OpenRouter] Attempt ${i + 1}/${attempts.length} — model: ${attemptModel}`);
+      const text = await requestOnce(attemptModel, messages, shape, onStreamChunk);
+      return { success: true, text };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`[OpenRouter] Attempt ${i + 1} (${attemptModel}) failed:`, message);
+      lastError = message;
+      if (!shouldTryNextModel(error)) break;
+      if (i < attempts.length - 1) {
+        // Brief breather before the next model — backs off rate-limited keys
+        // without stalling the distinct-model walk.
+        await new Promise(resolve => setTimeout(resolve, 800));
       }
     }
-  );
+  }
+
+  console.error('[OpenRouter] All free-model attempts failed:', lastError);
+  return {
+    success: false,
+    text: 'Unable to generate response. Please try again.',
+    error: lastError
+  };
 }
 
 /**

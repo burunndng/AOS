@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { ErrorHandler } from '../../.claude/lib/errorHandler';
 import { safeJsonParse } from '../../.claude/lib/safeJson';
 import { executeWithFallback } from '../../utils/modelFallback';
-import { PRIMARY_MODELS, FALLBACK_MODELS, DEFAULT_MODELS } from '../../config/modelConfig';
+import { nextFreeModel } from '../../utils/freeModelCatalog';
+import { PRIMARY_MODELS, FALLBACK_MODELS, DEFAULT_MODELS, OPENROUTER_FREE } from '../../config/modelConfig';
 
 const PROXY_URL = '/api/openrouter-proxy';
 const AI_TIMEOUT_MS = 30_000;
@@ -27,6 +28,18 @@ async function fetchWithTimeout(url: string, options: RequestInit): Promise<Resp
 }
 
 /**
+ * Resolve the model for one proxy attempt.
+ * The legacy named constants all equal 'openrouter/free' (the congested
+ * shared router); those resolve round-robin to distinct live `:free`
+ * models from the per-session catalog. An explicit `:free` id is honored
+ * as-is so callers can pin a model when needed.
+ */
+async function resolveAttemptModel(requested: string): Promise<string> {
+  if (requested === OPENROUTER_FREE) return nextFreeModel();
+  return requested;
+}
+
+/**
  * Helper function to call proxy for fallback model
  */
 export async function callOpenRouterFallback(prompt: string, maxTokens: number = 2000): Promise<string> {
@@ -35,7 +48,7 @@ export async function callOpenRouterFallback(prompt: string, maxTokens: number =
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: PRIMARY_MODELS.GPT_OSS_120B_EXACTO,
+        model: await resolveAttemptModel(PRIMARY_MODELS.GPT_OSS_120B_EXACTO),
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,
@@ -64,7 +77,7 @@ export async function callOpenRouterGPTOssNitro(prompt: string, maxTokens: numbe
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: PRIMARY_MODELS.GPT_OSS_120B_NITRO,
+        model: await resolveAttemptModel(PRIMARY_MODELS.GPT_OSS_120B_NITRO),
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,
@@ -181,7 +194,7 @@ async function callProxyWithProviderConfig(
   temperature: number = 0.7
 ): Promise<string> {
   const payload: any = {
-    model,
+    model: await resolveAttemptModel(model),
     messages: [{ role: 'user', content: prompt }],
     temperature,
     max_tokens: maxTokens,
@@ -216,7 +229,7 @@ export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: numbe
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: PRIMARY_MODELS.GROK_4_1_FAST,
+        model: await resolveAttemptModel(PRIMARY_MODELS.GROK_4_1_FAST),
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,
@@ -245,7 +258,7 @@ export async function callOpenRouterQwenFallback(prompt: string, maxTokens: numb
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: FALLBACK_MODELS.QWEN_3_30B,
+        model: await resolveAttemptModel(FALLBACK_MODELS.QWEN_3_30B),
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,
@@ -274,7 +287,7 @@ export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number =
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: DEFAULT_MODELS.PRIMARY,
+        model: await resolveAttemptModel(DEFAULT_MODELS.PRIMARY),
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.8,
         max_tokens: maxTokens,
@@ -315,7 +328,7 @@ export async function callOpenRouterMimoFallback(prompt: string, maxTokens: numb
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: FALLBACK_MODELS.MIMO_V2_FLASH_NITRO,
+        model: await resolveAttemptModel(FALLBACK_MODELS.MIMO_V2_FLASH_NITRO),
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.7,
         max_tokens: maxTokens,

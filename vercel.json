@@ -4,6 +4,9 @@
   "functions": {
     "api/openrouter-proxy.ts": {
       "maxDuration": 30
+    },
+    "api/openrouter-models.ts": {
+      "maxDuration": 30
     }
   },
   "env": {

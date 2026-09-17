@@ -14,9 +14,32 @@
  */
 
 /**
- * Canonical model identifier — the only model the proxy currently accepts.
+ * Canonical model identifier — the shared free router (last resort).
+ * Prefer entries from the live session chain (utils/freeModelCatalog),
+ * which resolves distinct `:free` models fresh every browser session.
  */
 export const OPENROUTER_FREE = 'openrouter/free';
+
+/**
+ * Static fallback chain — curated free-model ids used when the live
+ * catalog fetch fails, and as the preferred ordering for live results.
+ * Entries missing from the live catalog are skipped automatically, so
+ * stale ids here are harmless (they simply never get picked).
+ * The shared router stays last as the final last resort.
+ */
+export const FREE_MODEL_FALLBACK_CHAIN: string[] = [
+  'openai/gpt-oss-120b:free',
+  'openai/gpt-oss-20b:free',
+  'deepseek/deepseek-chat-v3.1:free',
+  'x-ai/grok-4.1-fast:free',
+  'meta-llama/llama-3.3-70b-instruct:free',
+  'google/gemma-3-27b-it:free',
+  'qwen/qwen3-235b-a22b:free',
+  'qwen/qwen3-30b-a3b:free',
+  'xiaomi/mimo-v2-flash:free',
+  'mistralai/mistral-small-3.1-24b-instruct:free',
+  OPENROUTER_FREE,
+];
 
 /**
  * Primary models - used for most AI generation tasks.

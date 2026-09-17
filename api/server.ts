@@ -33,6 +33,7 @@ const API_DIR = path.resolve(__dirname);
 // File name → route path for both default-export handlers and named exports.
 const HANDLERS: Record<string, string> = {
   'openrouter-proxy.ts': '/api/openrouter-proxy',
+  'openrouter-models.ts': '/api/openrouter-models',
   'openrouter-embeddings.ts': '/api/openrouter-embeddings',
   'deepinfra-proxy.ts': '/api/deepinfra-proxy',
   'forum-bot.ts': '/api/forum-bot',
