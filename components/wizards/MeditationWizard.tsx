@@ -14,6 +14,7 @@ import {
 } from '../../data/meditationAssessment.ts';
 import meditationRecommender, { RecommendationReport } from '../../services/meditationRecommender.ts';
 import MeditationIntroductionScreens from '../shared/MeditationIntroductionScreens';
+import { SectionLabel } from './primitives';
 
 interface MeditationWizardProps {
   onClose: () => void;
@@ -37,9 +38,6 @@ const STEP_META = [
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">{children}</p>;
-}
 
 function StepRail({ current, steps }: { current: number; steps: typeof STEP_META }) {
   return (

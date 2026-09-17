@@ -43,7 +43,7 @@ export default function OnboardingFlow({ userId, onComplete }: OnboardingFlowPro
   };
 
   return (
-    <div className="px-5 py-10 max-w-md mx-auto min-h-screen flex flex-col">
+    <div className="px-5 py-10 max-w-md mx-auto min-h-dvh flex flex-col">
       {/* Progress dots */}
       <div className="flex items-center gap-2 mb-10">
         {STEP_ORDER.map((s) => (

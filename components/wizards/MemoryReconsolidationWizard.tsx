@@ -25,6 +25,7 @@ import UmbraFragmentIcon from '../visualizations/SacredGeometryIcons/UmbraFragme
 import ParadoxGateIcon from '../visualizations/SacredGeometryIcons/ParadoxGateIcon';
 import SomaticPillarIcon from '../visualizations/SacredGeometryIcons/SomaticPillarIcon';
 import PatternMandalaIcon from '../visualizations/SacredGeometryIcons/PatternMandalaIcon';
+import { SectionLabel, AiCard, AiThinking, FieldTextarea } from './primitives';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -169,42 +170,9 @@ function IntensitySlider({ value, onChange, label, highIntensityColor = 'text-re
   );
 }
 
-function AiThinking({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-3 p-4 bg-stone-900/60 border border-amber-500/10 rounded-xl">
-      <Loader2 size={16} className="text-amber-500 animate-spin shrink-0" />
-      <p className="text-xs text-stone-400 italic">{label}</p>
-    </div>
-  );
-}
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">{children}</p>;
-}
 
-function FieldTextarea({ label, value, onChange, placeholder, rows = 3, disabled = false }: {
-  label?: string; value: string; onChange: (v: string) => void; placeholder: string; rows?: number; disabled?: boolean;
-}) {
-  return (
-    <div>
-      {label && <SectionLabel>{label}</SectionLabel>}
-      <textarea
-        value={value} onChange={e => onChange(e.target.value)}
-        placeholder={placeholder} rows={rows} disabled={disabled}
-        className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition-all disabled:opacity-40"
-      />
-    </div>
-  );
-}
 
-function AiCard({ text, label = "Guide", className = '' }: { text: string; label?: string; className?: string }) {
-  return (
-    <div className={`bg-gradient-to-br from-amber-950/20 to-stone-900/60 border border-amber-500/15 rounded-xl px-4 py-3 text-sm text-stone-300 leading-relaxed ${className}`}>
-      <span className="text-amber-500/60 text-xs font-bold uppercase tracking-widest block mb-1">{label}</span>
-      {text}
-    </div>
-  );
-}
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
@@ -640,7 +608,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
         <p className="text-sm text-stone-400 max-w-md mx-auto">Acknowledge whatever movement occurred, no matter how subtle.</p>
       </div>
 
-      {d.contradictionStrengthened && <AiCard text={d.contradictionStrengthened.flexibilityObservation} />}
+      {d.contradictionStrengthened && <AiCard label="Guide" text={d.contradictionStrengthened.flexibilityObservation} />}
 
       <FieldTextarea
         label="Did anything surprise you?"

@@ -11,6 +11,7 @@ import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import DyadBridgeIcon from '../visualizations/SacredGeometryIcons/DyadBridgeIcon';
 import PatternMandalaIcon from '../visualizations/SacredGeometryIcons/PatternMandalaIcon';
+import { SectionLabel, AiCard, AiThinking, FieldTextarea } from './primitives';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -103,9 +104,6 @@ function ChipSelect({ options, selected, onToggle, single = false }: {
   );
 }
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">{children}</p>;
-}
 
 function FieldInput({ value, onChange, placeholder, type = 'text' }: {
   value: string; onChange: (v: string) => void; placeholder: string; type?: string;
@@ -116,38 +114,8 @@ function FieldInput({ value, onChange, placeholder, type = 'text' }: {
   );
 }
 
-function FieldTextarea({ label, value, onChange, placeholder, rows = 3 }: {
-  label?: string; value: string; onChange: (v: string) => void; placeholder: string; rows?: number;
-}) {
-  return (
-    <div>
-      {label && <SectionLabel>{label}</SectionLabel>}
-      <textarea
-        value={value} onChange={e => onChange(e.target.value)}
-        placeholder={placeholder} rows={rows}
-        className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500/30 transition-all"
-      />
-    </div>
-  );
-}
 
-function AiThinking({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-3 p-4 bg-stone-900/60 border border-rose-500/10 rounded-xl">
-      <Loader2 size={16} className="text-rose-500 animate-spin shrink-0" />
-      <p className="text-xs text-stone-400 italic">{label}</p>
-    </div>
-  );
-}
 
-function AiCard({ label, text }: { label: string; text: string }) {
-  return (
-    <div className="bg-gradient-to-br from-rose-950/20 to-stone-900/60 border border-rose-500/15 rounded-xl px-4 py-3 text-sm text-stone-300 leading-relaxed">
-      <span className="text-rose-500/60 text-xs font-bold uppercase tracking-widest block mb-1">{label}</span>
-      {text}
-    </div>
-  );
-}
 
 function IntensitySlider({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
   return (

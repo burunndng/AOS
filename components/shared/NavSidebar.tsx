@@ -2,16 +2,7 @@
 import React from 'react';
 // FIX: Correct import path for types.
 import { ActiveTab } from '../../types.ts';
-import {
-    Download,
-    Upload,
-    Trash2,
-    Menu,
-    X,
-    User,
-    Shield,
-    Scale,
-} from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import UserProfileMenu from './UserProfileMenu';
 import PrivacyPolicyModal from '../legal/PrivacyPolicyModal';
 import TermsOfServiceModal from '../legal/TermsOfServiceModal';
@@ -39,6 +30,8 @@ import {
     SeedOfLifeIcon,
     FlowerOfLifeIcon,
     LotusIcon,
+    SacredLockIcon,
+    SealedDocumentIcon,
 } from './SacredNavIcons';
 import { MerkabaIcon } from './MerkabaIcon.tsx';
 import { useIsMobile } from '../../hooks/useResponsive';
@@ -107,7 +100,7 @@ export const navItems = [
     // 7. Resources (System)
     { id: 'library', label: 'Library', icon: SeedOfLifeIcon, group: 'Resources' },
     { id: 'outro', label: 'Outro', icon: FlowerOfLifeIcon, group: 'Resources' },
-    { id: 'profile', label: 'My Profile', icon: User, group: 'Resources' },
+    { id: 'profile', label: 'My Profile', icon: TriquetraIcon, group: 'Resources' },
 ];
 
 const navGroups: { label: string; accentColor: string; defaultCollapsed?: boolean }[] = [
@@ -429,7 +422,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                 {/* Mobile Hamburger Button */}
                 <button
                     onClick={() => setIsMobileMenuOpen(true)}
-                    className="fixed top-4 left-4 z-40 min-h-[44px] min-w-[44px] p-3 rounded-lg touch-target"
+                    className="fixed top-[max(1rem,env(safe-area-inset-top))] left-4 z-40 min-h-[44px] min-w-[44px] p-3 rounded-lg touch-target"
                     style={{
                         background: 'linear-gradient(135deg, rgba(38, 38, 38, 0.95), rgba(26, 26, 26, 0.9))',
                         backdropFilter: 'blur(16px)',
@@ -438,7 +431,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                     }}
                     aria-label="Open navigation menu"
                 >
-                    <Menu size={20} className="text-purple-300" />
+                    <MandalaIcon size={20} className="text-purple-300" />
                 </button>
 
                 {/* Mobile Backdrop */}
@@ -453,7 +446,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                 {/* Mobile Drawer */}
                 <aside
-                    className={`fixed top-0 left-0 w-80 max-w-[85vw] h-screen p-4 flex flex-col z-50 transform transition-transform duration-300 ease-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                    className={`fixed top-0 left-0 w-80 max-w-[85vw] h-dvh px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] flex flex-col z-50 transform transition-transform duration-300 ease-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
                         }`}
                     style={{
                         background: 'linear-gradient(180deg, rgba(10, 10, 15, 0.98) 0%, rgba(20, 20, 31, 0.95) 50%, rgba(15, 10, 20, 0.98) 100%)',
@@ -500,7 +493,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                             className="min-h-[44px] min-w-[44px] p-2 rounded-lg hover:bg-neutral-800/50 transition-colors touch-target"
                             aria-label="Close navigation menu"
                         >
-                            <X size={24} className="text-neutral-400" />
+                            <AOSRejectIcon size={24} color="currentColor" className="text-neutral-400" />
                         </button>
                     </div>
 
@@ -545,7 +538,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-amber-300 hover:bg-amber-900/20 hover:border hover:border-amber-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                                 style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                             >
-                                <Download size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                                <SealedDocumentIcon size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                                 <span>Export Data</span>
                             </button>
                             <button
@@ -553,7 +546,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-emerald-300 hover:bg-emerald-900/20 hover:border hover:border-emerald-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                                 style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                             >
-                                <Upload size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                                <GrowthSpiralIcon size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                                 <span>Import Data</span>
                             </button>
                             <button
@@ -561,7 +554,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                                 className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-rose-400 hover:bg-rose-900/30 hover:border hover:border-rose-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                                 style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                             >
-                                <Trash2 size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                                <AOSRejectIcon size={16} color="currentColor" className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                                 <span>Reset App</span>
                             </button>
 
@@ -583,10 +576,10 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                             <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-purple-500/10">
                                 <button onClick={() => setIsTermsOpen(true)} className="text-xs uppercase tracking-wider text-neutral-400 hover:text-neutral-200 transition-colors flex items-center gap-1 min-h-[44px] min-w-[44px] px-2 justify-center">
-                                    <Scale size={14} /> Terms
+                                    <QuaternityIcon size={14} /> Terms
                                 </button>
                                 <button onClick={() => setIsPrivacyOpen(true)} className="text-xs uppercase tracking-wider text-neutral-400 hover:text-neutral-200 transition-colors flex items-center gap-1 min-h-[44px] min-w-[44px] px-2 justify-center">
-                                    <Shield size={14} /> Privacy
+                                    <SacredLockIcon size={14} /> Privacy
                                 </button>
                             </div>
                         </div>
@@ -599,7 +592,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
     // Desktop Navigation
     return (
         <aside
-            className="w-64 p-4 flex flex-col sticky top-0 h-screen"
+            className="w-64 p-4 flex flex-col sticky top-0 h-dvh"
             style={{
                 background: 'linear-gradient(180deg, rgba(10, 10, 15, 0.95) 0%, rgba(20, 20, 31, 0.9) 50%, rgba(15, 10, 20, 0.95) 100%)',
                 backdropFilter: 'blur(20px)',
@@ -691,7 +684,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-amber-300 hover:bg-amber-900/20 hover:border hover:border-amber-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                         style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                     >
-                        <Download size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                        <SealedDocumentIcon size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Export Data</span>
                     </button>
                     <button
@@ -699,7 +692,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-emerald-300 hover:bg-emerald-900/20 hover:border hover:border-emerald-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                         style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                     >
-                        <Upload size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                        <GrowthSpiralIcon size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Import Data</span>
                     </button>
                     <button
@@ -707,7 +700,7 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
                         className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-rose-400 hover:bg-rose-900/30 hover:border hover:border-rose-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
                         style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
                     >
-                        <Trash2 size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+                        <AOSRejectIcon size={16} color="currentColor" className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
                         <span>Reset App</span>
                     </button>
 
@@ -716,10 +709,10 @@ export default React.memo(function NavSidebar({ activeTab, setActiveTab, onSignI
 
                     <div className="flex justify-center gap-6 mt-4 pt-4 border-t border-purple-500/10">
                         <button onClick={() => setIsTermsOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
-                            <Scale size={12} /> Terms
+                            <QuaternityIcon size={12} /> Terms
                         </button>
                         <button onClick={() => setIsPrivacyOpen(true)} className="text-[10px] uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1">
-                            <Shield size={12} /> Privacy
+                            <SacredLockIcon size={12} /> Privacy
                         </button>
                     </div>
                 </div>

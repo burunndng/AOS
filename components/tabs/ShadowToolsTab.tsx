@@ -301,7 +301,7 @@ export default function ShadowToolsTab({
   const crucibleIds = ['axis', 'psychedelic-hub', 'dbt-coach', 'therapy-style'];
 
   return (
-    <div className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
+    <div data-module="shadow" className="relative min-h-[100dvh] bg-neutral-950 text-neutral-300">
       {/* Structural Void Layer */}
       <VoidGeometryBackground />
 
@@ -320,7 +320,7 @@ export default function ShadowToolsTab({
             <span>Module Integration</span>
           </div>
           <h1 className="text-5xl sm:text-6xl md:text-7xl font-light font-serif text-neutral-50 tracking-tight mb-8 leading-tight">
-            Shadow Context<span className="text-purple-500 font-normal">.</span>
+            Shadow Context<span className="text-module font-normal">.</span>
           </h1>
           <p className="text-neutral-400 text-xl font-light leading-relaxed border-l border-neutral-800 pl-6">
             Precision protocols to uncover, analyze, and metabolize the unconscious psychological material dictating your reality.

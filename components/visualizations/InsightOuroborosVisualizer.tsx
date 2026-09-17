@@ -557,7 +557,7 @@ export default function InsightOuroborosVisualizer({
   };
 
   return (
-    <div className="w-full h-screen flex flex-col overflow-hidden">
+    <div className="w-full h-dvh flex flex-col overflow-hidden">
       <div className="flex-shrink-0 text-center space-y-1 p-4">
         <h3 className="text-3xl font-bold text-slate-100">The Insight Ouroboros</h3>
         <p className="text-sm text-slate-500">A serpent biting its tail — 16 stages of insight in one sacred circle. Click any stage to explore.</p>

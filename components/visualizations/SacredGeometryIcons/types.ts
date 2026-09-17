@@ -10,4 +10,6 @@ export interface IconProps {
   color?: string;
   /** Optional CSS class name for additional styling */
   className?: string;
+  /** Optional inline styles */
+  style?: React.CSSProperties;
 }

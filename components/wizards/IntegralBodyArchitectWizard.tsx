@@ -571,7 +571,7 @@ Generated Plan Summary:
 
   return (
     <div className="fixed inset-0 bg-black/80 animate-fade-in flex items-center justify-center z-50 p-0 sm:p-4 overflow-y-auto">
-      <div className="bg-neutral-800 rounded-none sm:rounded-lg max-w-4xl w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-y-auto">
+      <div className="bg-neutral-800 rounded-none sm:rounded-lg max-w-4xl w-full h-[100dvh] sm:h-auto sm:max-h-[90dvh] overflow-y-auto">
         <div className="sticky top-0 bg-neutral-800 border-b border-neutral-700 p-3 sm:p-6 flex justify-between items-center z-10">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-100 font-mono">The Integral Body Architect</h2>

@@ -1,8 +1,10 @@
 import React, { ReactNode, useState, useEffect } from 'react';
-import { AOSRejectIcon, AOSArrowIcon } from '../visualizations/SacredGeometryIcons';
+import { AOSRejectIcon, AOSArrowIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 import { SacredLockIcon } from './SacredNavIcons';
+import { WizardLoadingOverlay } from './WizardLoadingOverlay';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from './ToastContext';
+import type { ModuleKey } from '../../types';
 
 interface WizardFrameProps {
   title: string;
@@ -15,6 +17,8 @@ interface WizardFrameProps {
   onBack: () => void;
   onNext: () => void;
   accentColor?: 'teal' | 'emerald' | 'amber' | 'rose' | 'purple' | 'blue';
+  /** Explicit module for --module-accent token scoping. Derived from accentColor when omitted. */
+  module?: ModuleKey;
   children: ReactNode;
   /** Optional content to show below the header (e.g., insight context banners) */
   headerSlot?: ReactNode;
@@ -26,6 +30,9 @@ interface WizardFrameProps {
   nextButtonDisabled?: boolean;
   /** Optional error message to display as an inline banner AND a toast notification */
   errorMessage?: string | null;
+  /** Copy for the shared contemplative loading state shown while a step is processing. */
+  loadingMessage?: string;
+  loadingSubmessage?: string;
 }
 
 const colorMap = {
@@ -44,6 +51,15 @@ const progressColorMap = {
   rose: 'bg-rose-500',
   purple: 'bg-purple-500',
   blue: 'bg-blue-500',
+};
+
+const moduleByAccent: Record<string, ModuleKey> = {
+  purple: 'shadow',
+  rose: 'shadow',
+  blue: 'mind',
+  emerald: 'body',
+  teal: 'spirit',
+  amber: 'mind',
 };
 
 async function redirectToCheckout(userId: string, userEmail?: string) {
@@ -67,12 +83,15 @@ export function WizardFrame({
   onBack,
   onNext,
   accentColor = 'teal',
+  module,
   children,
   headerSlot,
   leftFooterSlot,
   premiumGated = false,
   nextButtonDisabled = false,
   errorMessage,
+  loadingMessage = 'Holding this moment…',
+  loadingSubmessage = 'Your reflection is being prepared.',
 }: WizardFrameProps) {
   const { user } = useAuth();
   const { addToast } = useToast();
@@ -80,6 +99,7 @@ export function WizardFrame({
   const [gateDismissed, setGateDismissed] = useState(false);
   const [lastToastedError, setLastToastedError] = useState<string | null>(null);
   const progressPercentage = Math.min(100, Math.max(0, (currentStep / totalSteps) * 100));
+  const resolvedModule = module ?? moduleByAccent[accentColor];
 
   // Fire a toast when errorMessage changes (deduplicated)
   useEffect(() => {
@@ -92,7 +112,7 @@ export function WizardFrame({
   }, [errorMessage, lastToastedError, addToast]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden" style={{ height: '100dvh' }}>
+    <div data-module={resolvedModule} className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/80 backdrop-blur-sm p-0 sm:p-4 overflow-hidden" style={{ height: '100dvh' }}>
       <div className="w-full sm:max-w-2xl lg:max-w-4xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90dvh] bg-slate-900 border-x border-slate-700 sm:border rounded-none sm:rounded-xl shadow-2xl flex flex-col overflow-hidden">
 
         {/* Header - Truly sticky because it is a direct flex child */}
@@ -202,8 +222,8 @@ export function WizardFrame({
           >
             {isLoading ? (
               <>
-                <div aria-hidden="true" className="w-3 sm:w-4 h-3 sm:h-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                <span className="hidden sm:inline">Processing...</span>
+                <AetherBreathIcon size={16} color="currentColor" className="text-current animate-pulse" />
+                <span>Holding…</span>
               </>
             ) : (
               <>
@@ -215,6 +235,12 @@ export function WizardFrame({
           </button>
         </div>
       </div>
+      <WizardLoadingOverlay
+        isLoading={isLoading}
+        message={loadingMessage}
+        submessage={loadingSubmessage}
+        onCancel={onClose}
+      />
     </div>
   );
 }

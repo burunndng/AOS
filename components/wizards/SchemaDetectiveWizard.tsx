@@ -28,6 +28,7 @@ import TransformativeArcIcon from '../visualizations/SacredGeometryIcons/Transfo
 import IdentityPrismIcon from '../visualizations/SacredGeometryIcons/IdentityPrismIcon';
 import PatternMandalaIcon from '../visualizations/SacredGeometryIcons/PatternMandalaIcon';
 import DyadBridgeIcon from '../visualizations/SacredGeometryIcons/DyadBridgeIcon';
+import { SectionLabel } from './primitives';
 
 interface SchemaDetectiveWizardProps {
   onClose: () => void;
@@ -72,9 +73,6 @@ const STORAGE_PREFIX = 'aura-schema-responses-';
 
 // ─── Micro Components ─────────────────────────────────────────────────────────
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">{children}</div>;
-}
 
 export default function SchemaDetectiveWizard({
   onClose,

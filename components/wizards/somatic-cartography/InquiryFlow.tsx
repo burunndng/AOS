@@ -197,7 +197,7 @@ export default function InquiryFlow({
     INQUIRY_PROMPTS[draft.anchorZone as SomaticBodyZone] ?? INQUIRY_PROMPTS.default;
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-dvh">
       {/* Offline timer (full-screen overlay) */}
       {draft.step === 'I2' && draft.offlineStartAt && (
         <OfflineTimer

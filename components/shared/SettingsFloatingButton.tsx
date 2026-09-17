@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { Settings, Download, Upload, X, LogIn, LogOut, User, Shield, Scale } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
+import {
+    CompassRoseIcon,
+    GrowthSpiralIcon,
+    QuaternityIcon,
+    SacredLockIcon,
+    SealedDocumentIcon,
+    TriquetraIcon,
+} from './SacredNavIcons';
 import { useAuth } from '../../contexts/AuthContext';
 import PrivacyPolicyModal from '../legal/PrivacyPolicyModal';
 import TermsOfServiceModal from '../legal/TermsOfServiceModal';
@@ -21,7 +29,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
             {/* Backdrop */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+                    className="fixed inset-0 bg-black/50 z-40 md:hidden"
                     onClick={() => setIsOpen(false)}
                 />
             )}
@@ -29,7 +37,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
             {/* Settings Panel */}
             {isOpen && (
                 <div
-                    className="fixed top-20 right-4 left-4 sm:bottom-32 sm:top-auto sm:left-4 sm:right-4 z-50 lg:hidden p-4 rounded-2xl"
+                    className="fixed top-20 right-4 left-4 sm:bottom-32 sm:top-auto sm:left-4 sm:right-4 z-50 md:hidden p-4 rounded-2xl"
                     style={{
                         background: 'linear-gradient(135deg, rgba(30, 30, 40, 0.98), rgba(20, 20, 30, 0.98))',
                         backdropFilter: 'blur(24px)',
@@ -43,7 +51,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                             onClick={() => setIsOpen(false)}
                             className="p-2 rounded-lg hover:bg-slate-800/50 transition-colors"
                         >
-                            <X size={20} className="text-slate-400" />
+                            <AOSRejectIcon size={20} color="currentColor" className="text-slate-400" />
                         </button>
                     </div>
 
@@ -62,7 +70,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                             }}
                         >
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
-                                <Download size={20} className="text-white" />
+                                <SealedDocumentIcon size={20} className="text-white" />
                             </div>
                             <div>
                                 <h4 className="font-medium text-slate-100">Export Data</h4>
@@ -82,7 +90,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                             }}
                         >
                             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
-                                <Upload size={20} className="text-white" />
+                                <GrowthSpiralIcon size={20} className="text-white" />
                             </div>
                             <div>
                                 <h4 className="font-medium text-slate-100">Import Data</h4>
@@ -115,9 +123,9 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                                 }}
                             >
                                 {isAuthenticated ? (
-                                    <User size={20} className="text-white" />
+                                    <TriquetraIcon size={20} className="text-white" />
                                 ) : (
-                                    <LogIn size={20} className="text-white" />
+                                    <AOSArrowIcon size={20} color="currentColor" className="text-white rotate-90" />
                                 )}
                             </div>
                             <div>
@@ -142,7 +150,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                                 }}
                                 className="flex-1 flex flex-col items-center justify-center p-3 rounded-xl hover:bg-stone-800/50 transition-colors text-stone-400 hover:text-stone-300"
                             >
-                                <Scale size={18} className="mb-1" />
+                                <QuaternityIcon size={18} className="mb-1" />
                                 <span className="text-xs">Terms</span>
                             </button>
                             <button
@@ -152,7 +160,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                                 }}
                                 className="flex-1 flex flex-col items-center justify-center p-3 rounded-xl hover:bg-stone-800/50 transition-colors text-stone-400 hover:text-stone-300"
                             >
-                                <Shield size={18} className="mb-1" />
+                                <SacredLockIcon size={18} className="mb-1" />
                                 <span className="text-xs">Privacy</span>
                             </button>
                         </div>
@@ -163,7 +171,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
             {/* Floating Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="fixed top-4 right-4 sm:top-auto sm:bottom-32 sm:right-auto sm:left-4 z-40 lg:hidden w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300"
+                className="fixed top-4 right-4 sm:top-auto sm:bottom-32 sm:right-auto sm:left-4 z-40 md:hidden w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300"
                 style={{
                     background: isOpen
                         ? 'linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(109, 40, 217, 0.9))'
@@ -174,7 +182,7 @@ export default function SettingsFloatingButton({ onExport, onImport }: SettingsF
                 }}
                 aria-label="Settings"
             >
-                <Settings
+                <CompassRoseIcon
                     size={20}
                     className={`transition-transform duration-300 ${isOpen ? 'rotate-90 text-white' : 'text-purple-300'}`}
                 />

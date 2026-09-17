@@ -16,6 +16,7 @@ import DyadBridgeIcon from '../visualizations/SacredGeometryIcons/DyadBridgeIcon
 import SomaticPillarIcon from '../visualizations/SacredGeometryIcons/SomaticPillarIcon';
 import EvolutionaryUnfoldingIcon from '../visualizations/SacredGeometryIcons/EvolutionaryUnfoldingIcon';
 import PatternMandalaIcon from '../visualizations/SacredGeometryIcons/PatternMandalaIcon';
+import { SectionLabel, AiCard, AiThinking, FieldTextarea } from './primitives';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -139,42 +140,9 @@ function IntensitySlider({ value, onChange, label }: { value: number; onChange: 
     );
 }
 
-function AiThinking({ label }: { label: string }) {
-    return (
-        <div className="flex items-center gap-3 p-4 bg-stone-900/60 border border-amber-500/10 rounded-xl">
-            <Loader2 size={16} className="text-amber-500 animate-spin shrink-0" />
-            <p className="text-xs text-stone-400 italic">{label}</p>
-        </div>
-    );
-}
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-    return <p className="text-[10px] font-bold uppercase tracking-widest text-stone-500 mb-2">{children}</p>;
-}
 
-function FieldTextarea({ label, value, onChange, placeholder, rows = 3, disabled = false }: {
-    label?: string; value: string; onChange: (v: string) => void; placeholder: string; rows?: number; disabled?: boolean;
-}) {
-    return (
-        <div>
-            {label && <SectionLabel>{label}</SectionLabel>}
-            <textarea
-                value={value} onChange={e => onChange(e.target.value)}
-                placeholder={placeholder} rows={rows} disabled={disabled}
-                className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition-all disabled:opacity-40"
-            />
-        </div>
-    );
-}
 
-function AiCard({ text, className = '' }: { text: string; className?: string }) {
-    return (
-        <div className={`bg-gradient-to-br from-amber-950/20 to-stone-900/60 border border-amber-500/15 rounded-xl px-4 py-3 text-sm text-stone-300 leading-relaxed ${className}`}>
-            <span className="text-amber-500/60 text-xs font-bold uppercase tracking-widest block mb-1">Guide</span>
-            {text}
-        </div>
-    );
-}
 
 function CertaintySlider({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
     return (
@@ -380,7 +348,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                 <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Belief Archaeology</h2>
                 <p className="text-sm text-stone-400 max-w-md mx-auto">Every belief has a birthday. Trace yours.</p>
             </div>
-            {d.originSynthesis && <AiCard text={d.originSynthesis.reflection} />}
+            {d.originSynthesis && <AiCard label="Guide" text={d.originSynthesis.reflection} />}
             <FieldTextarea label="When was this belief formed?" value={d.beliefOriginWhen} onChange={v => upd({ beliefOriginWhen: v })} placeholder="e.g. Around age 12, after my father lost his job…" />
             <FieldTextarea label="Who or what was the source?" value={d.beliefOriginSource} onChange={v => upd({ beliefOriginSource: v })} placeholder="e.g. A parent, a teacher, a series of rejections, a culture…" />
             <FieldTextarea label="What was happening in your life then?" value={d.beliefOriginContext} onChange={v => upd({ beliefOriginContext: v })} placeholder="Describe the context that made this belief feel necessary or true…" rows={4} />
@@ -400,7 +368,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                     &ldquo;{d.originSynthesis.transitionPrompt}&rdquo;
                 </div>
             )}
-            {d.counterModel && <AiCard text={d.counterModel.strengthenedCounterModel} />}
+            {d.counterModel && <AiCard label="Guide" text={d.counterModel.strengthenedCounterModel} />}
             <div>
                 <SectionLabel>Name the counter-tunnel</SectionLabel>
                 <input value={d.counterTunnelName} onChange={e => upd({ counterTunnelName: e.target.value })} placeholder="e.g. The Abundance Map / The Worthy Lens" className="w-full bg-stone-950/80 border border-stone-700/50 text-stone-100 placeholder-stone-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-all" />
@@ -500,7 +468,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                 <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Flexibility Reflection</h2>
                 <p className="text-sm text-stone-400 max-w-md mx-auto">Before synthesis — what do you notice now that you couldn't see at the start?</p>
             </div>
-            {d.counterModel && <AiCard text={d.counterModel.flexibilityObservation} />}
+            {d.counterModel && <AiCard label="Guide" text={d.counterModel.flexibilityObservation} />}
             <FieldTextarea label="What surprised you?" value={d.surpriseReflection} onChange={v => upd({ surpriseReflection: v })} placeholder="What emerged that you didn't expect? What shifted, even slightly?" rows={4} />
             <CertaintySlider value={d.certaintyAfter} onChange={v => upd({ certaintyAfter: v })} label="Certainty now — after holding both maps" />
             <div>
