@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "unifyllm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "UnifyLLM",
+      "options": {
+        "baseURL": "https://www.unifyllm.top/v1",
+        "apiKey": "sk-tMMgCDOdYoIOJQHPNfaAghUPeCnfd22iiDV83uc1zoNxlBVP"
+      },
+      "models": {
+        "claude-fable-5": {
+          "name": "Claude Fable 5"
+        }
+      }
+    }
+  },
+  "model": "unifyllm/claude-fable-5"
+}

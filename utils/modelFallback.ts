@@ -2,18 +2,22 @@
  * Model Fallback Utility
  * Manages fallback models for wizards and key features
  *
- * Model Hierarchy:
- * PRIMARY: OpenRouter Free Router (openrouter/free)
- * FALLBACK: OpenRouter Free Router (openrouter/free) — same-model retry for
- *   transient failures (rate limits, 5xx, timeouts). The proxy whitelist
- *   exposes one canonical free model, so fallback retries the same model
- *   rather than switching providers.
+ * Model Hierarchy (as of 2026-09):
+ * PRIMARY: first live `:free` model from the per-session catalog
+ *   (utils/freeModelCatalog — refreshed every browser session, max 24h old).
+ * FALLBACK: next model in the cached session chain — a DISTINCT free model,
+ *   not a same-model retry.
  *
  * Fallback Rules:
- * - All models --> OpenRouter Free Router (openrouter/free)
+ * - Transient failures (429 / 5xx / 504 / timeouts) → next `:free` model in chain
+ * - Dead model ids (404 / "no endpoints") → next `:free` model in chain
+ * - Client errors (bad shape, prompt too long) and key issues → fail fast, no retry
+ * - Free-only always: the chain contains only `:free` ids (+ the shared
+ *   `openrouter/free` router as last resort); the proxy enforces the same rule.
  */
 
 import { OPENROUTER_FREE } from '../config/modelConfig';
+import { getCachedFreeChain } from './freeModelCatalog';
 
 export type ModelProvider = 'google' | 'openrouter' | 'groq' | 'grok' | 'anthropic';
 
@@ -50,48 +54,20 @@ export function isGeminiModel(model: string): boolean {
 /**
  * Get the fallback model for a given primary model.
  *
- * All application calls route through the OpenRouter Free Router. The proxy
- * currently exposes one canonical free model, so fallback is a same-model
- * retry for transient failures rather than a provider or model switch.
+ * Returns the NEXT model after the primary in the cached per-session free
+ * chain — a distinct `:free` model, so fallback actually switches models.
+ * If the primary isn't in the chain (e.g. the legacy 'openrouter/free'
+ * router id), fallback starts at the head of the chain.
  */
 export function getFallbackModel(primaryModel: string): FallbackConfig {
-  const lowerModel = primaryModel.toLowerCase();
+  const chain = getCachedFreeChain();
+  const idx = chain.indexOf(primaryModel);
+  const fallbackModel = chain[(idx + 1) % chain.length] ?? OPENROUTER_FREE;
 
-  // Legacy Grok branch retained for callers that pass a descriptive model name.
-  if (lowerModel.includes('grok-4.1') || lowerModel.includes('grok-4')) {
-    return {
-      model: primaryModel,
-      provider: 'openrouter',
-      fallbackModel: OPENROUTER_FREE,
-      fallbackProvider: 'openrouter',
-    };
-  }
-
-  // Other legacy DeepSeek/Grok names retry through the free router.
-  if (isDeepSeekOrGrokModel(primaryModel)) {
-    return {
-      model: primaryModel,
-      provider: 'openrouter',
-      fallbackModel: OPENROUTER_FREE,
-      fallbackProvider: 'openrouter',
-    };
-  }
-
-  // Legacy Gemini branch retains provider metadata but retries through OpenRouter.
-  if (isGeminiModel(primaryModel)) {
-    return {
-      model: primaryModel,
-      provider: 'google',
-      fallbackModel: OPENROUTER_FREE,
-      fallbackProvider: 'openrouter',
-    };
-  }
-
-  // Free-router primary: retry the same canonical model.
   return {
     model: primaryModel,
     provider: 'openrouter',
-    fallbackModel: OPENROUTER_FREE,
+    fallbackModel,
     fallbackProvider: 'openrouter',
   };
 }

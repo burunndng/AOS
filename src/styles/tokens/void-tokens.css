@@ -1,39 +1,42 @@
 /* src/styles/tokens/void-tokens.css */
-/* These swap per-module via a data-module attribute on a parent element */
+/* These swap per-module via a data-module attribute on a parent element.
+ * OKLCH values are the source of truth; hex/rgba companions are generated
+ * with scripts/oklch-to-hex.mjs (validated against Tailwind v4 published values).
+ * Hue spec (CLAUDE.md): Shadow 290deg, Mind 240deg, Body 160deg, Spirit 65deg. */
 
 :root,
 [data-module="shadow"] {
   --void-base:     oklch(0.08 0.01 290deg);  /* purple-tinted near-black */
-  --void-base-hex: #0c080f;
-  --module-accent:  oklch(0.58 0.18 290deg); /* purple-500 */
-  --module-accent-hex: #a855f7;
+  --void-base-hex: #020103;
+  --module-accent:  oklch(0.58 0.18 290deg); /* shadow violet */
+  --module-accent-hex: #7c60db;
   --module-glow:   oklch(0.58 0.18 290deg / 0.12);
-  --module-glow-hex: rgba(168, 85, 247, 0.12);
+  --module-glow-hex: rgba(124, 96, 219, 0.12);
 }
 
 [data-module="mind"] {
-  --void-base:     oklch(0.08 0.015 255deg);  /* deep blue near-black */
-  --void-base-hex: #07080f;
-  --module-accent:  oklch(0.52 0.22 255deg);  /* deep sapphire blue */
-  --module-accent-hex: #3451c7;
-  --module-glow:   oklch(0.52 0.22 255deg / 0.12);
-  --module-glow-hex: rgba(52, 81, 199, 0.12);
+  --void-base:     oklch(0.08 0.015 240deg);  /* deep blue near-black */
+  --void-base-hex: #000204;
+  --module-accent:  oklch(0.62 0.16 240deg);  /* clarity blue */
+  --module-accent-hex: #008fdb;
+  --module-glow:   oklch(0.62 0.16 240deg / 0.12);
+  --module-glow-hex: rgba(0, 143, 219, 0.12);
 }
 
 [data-module="body"] {
   --void-base:     oklch(0.08 0.01 160deg);
-  --void-base-hex: #080e0c;
-  --module-accent:  oklch(0.72 0.17 160deg);
-  --module-accent-hex: #10b981;
+  --void-base-hex: #010201;
+  --module-accent:  oklch(0.72 0.17 160deg);  /* vitality emerald */
+  --module-accent-hex: #00c47f;
   --module-glow:   oklch(0.72 0.17 160deg / 0.12);
-  --module-glow-hex: rgba(16, 185, 129, 0.12);
+  --module-glow-hex: rgba(0, 196, 127, 0.12);
 }
 
 [data-module="spirit"] {
-  --void-base:     oklch(0.08 0.01 48deg);   /* warm golden near-black */
-  --void-base-hex: #0f0c07;
-  --module-accent:  oklch(0.65 0.14 50deg);  /* golden-bronze */
-  --module-accent-hex: #c9900a;
-  --module-glow:   oklch(0.65 0.14 50deg / 0.12);
-  --module-glow-hex: rgba(201, 144, 10, 0.12);
+  --void-base:     oklch(0.08 0.012 65deg);   /* warm golden near-black */
+  --void-base-hex: #030100;
+  --module-accent:  oklch(0.72 0.10 65deg);   /* golden-bronze (reduced chroma) */
+  --module-accent-hex: #d0975f;
+  --module-glow:   oklch(0.72 0.10 65deg / 0.12);
+  --module-glow-hex: rgba(208, 151, 95, 0.12);
 }

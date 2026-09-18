@@ -44,13 +44,24 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-// Allowed model whitelist — prevent clients from routing to expensive or unauthorized models.
-// Free-only policy: every app call routes through the OpenRouter Free Router.
-// To add a specific free variant later, use its `:free` suffix (e.g. 'vendor/model:free')
-// after verifying it is $0/token on OpenRouter.
-const ALLOWED_MODELS = new Set([
+// Allowed model rule — free-only policy, enforced server-side.
+// Clients may use the shared free router ('openrouter/free') or any
+// specific free variant (`vendor/model:free`, verified $0/token on
+// OpenRouter). Anything else is rejected so app code can never route
+// to a paid model. The client resolves the live `:free` list fresh
+// every session via /api/openrouter-models (see utils/freeModelCatalog).
+const LEGACY_ALLOWED_MODELS = new Set([
   'openrouter/free',
 ]);
+
+function isModelAllowed(model: string): boolean {
+  if (LEGACY_ALLOWED_MODELS.has(model)) return true;
+  // Any verified-free variant. The `:free` suffix is OpenRouter's own
+  // marker for $0/token models; the catalog endpoint additionally
+  // confirms zero pricing before handing ids to the client.
+  if (/^[a-z0-9][a-z0-9_.-]*\/[a-z0-9][a-z0-9_.-]*:free$/i.test(model)) return true;
+  return false;
+}
 
 // Multimodal content part schema
 const ContentPartSchema = z.union([
@@ -147,8 +158,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // Model whitelist check
-    if (!ALLOWED_MODELS.has(parsed.model)) {
+    // Model whitelist check (free-only)
+    if (!isModelAllowed(parsed.model)) {
       return res.status(400).json({ error: 'Model not allowed', details: `Model '${parsed.model}' is not in the allowed list` });
     }
 

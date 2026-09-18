@@ -22,6 +22,7 @@ import { wizardSessionService } from '../../services/wizardSessionService';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { useInsightsContext } from '../../contexts/InsightsContext';
 import { practices } from '../../constants';
+import { SectionLabel } from './primitives';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -78,10 +79,6 @@ const SHAPE_OPTIONS = {
 const ORIENTATION_KEY = 'aura-defusion-intro-seen';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-    <p className="text-[10px] font-mono uppercase tracking-[.2em] text-stone-500">{children}</p>
-);
 
 const ResponseChips = ({
     options,

@@ -24,6 +24,8 @@ import VoidBloomIcon from '../visualizations/SacredGeometryIcons/VoidBloomIcon';
 import SeedOfLifeIcon from '../visualizations/SacredGeometryIcons/SeedOfLifeIcon';
 import EnsoTriunityIcon from '../visualizations/SacredGeometryIcons/EnsoTriunityIcon';
 import SomaticPillarIcon from '../visualizations/SacredGeometryIcons/SomaticPillarIcon';
+import { SectionLabel } from './primitives/SectionLabel';
+import { AiCard, AiThinking, FieldTextarea } from './primitives';
 
 // ─── Steps ────────────────────────────────────────────────────────────────────
 
@@ -41,33 +43,6 @@ const STEPS: { id: Step; label: string; sub: string }[] = [
 
 function stepIdx(s: Step) { return STEPS.findIndex(x => x.id === s); }
 
-// ─── Shared micro-components ──────────────────────────────────────────────────
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="text-[11px] md:text-xs font-bold uppercase tracking-widest leading-relaxed text-stone-400 mb-2">{children}</div>;
-}
-
-function FieldTextarea({
-  label, value, onChange, placeholder, rows = 3, disabled, hint
-}: {
-  label?: string; value: string; onChange: (v: string) => void;
-  placeholder?: string; rows?: number; disabled?: boolean; hint?: string;
-}) {
-  return (
-    <div className="space-y-2">
-      {label && <SectionLabel>{label}</SectionLabel>}
-      <textarea
-        rows={rows}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        placeholder={placeholder}
-        disabled={disabled}
-        className="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl px-4 py-3 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:ring-1 focus:ring-amber-500/30 focus:border-amber-500/30 resize-none transition-all duration-150 disabled:opacity-60 disabled:bg-stone-900/60 disabled:text-stone-400"
-      />
-      {hint && <div className="text-xs text-stone-600 italic">{hint}</div>}
-    </div>
-  );
-}
 
 function FieldInput({
   label, value, onChange, placeholder, disabled, autoFocus
@@ -108,23 +83,7 @@ function IntensitySlider({ value, onChange, label }: { value: number; onChange: 
   );
 }
 
-function AiCard({ text, label = 'MIRROR' }: { text: string; label?: string }) {
-  return (
-    <div className="bg-gradient-to-br from-amber-950/20 to-stone-900/60 border border-amber-500/15 rounded-xl p-5">
-      <SectionLabel>{label}</SectionLabel>
-      <p className="text-sm text-stone-300 leading-relaxed italic">{text}</p>
-    </div>
-  );
-}
 
-function AiThinking({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-3 py-3">
-      <EnsoTriunityIcon size={14} className="text-amber-500/60 animate-pulse shrink-0" />
-      <span className="text-xs font-bold uppercase tracking-widest text-amber-500/60">{label}</span>
-    </div>
-  );
-}
 
 function WarningBanner({ variant, children }: { variant: 'info' | 'danger'; children: React.ReactNode }) {
   const Icon = variant === 'danger' ? AegisIcon : ConsciousNodeIcon;
@@ -621,7 +580,7 @@ export default function ThreeTwoOneWizard({
                   onChange={v => setFaceItAnalysis(p => ({...p, triggeredEmotions: v.split(',').map(s=>s.trim())}))}
                 />
                 
-                {faceItProbe && <AiCard text={faceItProbe} />}
+                {faceItProbe && <AiCard label="MIRROR" text={faceItProbe} />}
                 {isLoadingProbe && !faceItProbe && <AiThinking label="Holding your mirror..." />}
               </div>
             )}
@@ -865,4 +824,3 @@ export default function ThreeTwoOneWizard({
     </div>
   );
 }
-

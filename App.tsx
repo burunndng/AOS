@@ -231,7 +231,7 @@ function AuraApp() {
 
 
   return (
-    <div className="flex h-screen bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
+    <div className="flex h-dvh bg-neutral-950 text-neutral-100 font-sans relative overflow-hidden">
       <OfflineIndicator />
       <div className="absolute inset-0 bg-black" />
       <div className="absolute inset-0 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 opacity-60" />
@@ -253,7 +253,7 @@ function AuraApp() {
       </div>
 
       <main className="flex-1 flex flex-col overflow-hidden relative z-10">
-        <header className="flex items-center justify-between px-4 py-3 border-b border-accent/20 flex-shrink-0 min-h-[56px] lg:flex md:flex hidden">
+        <header className="flex items-center justify-between px-4 py-3 border-b border-accent/20 flex-shrink-0 min-h-[56px] md:flex hidden">
           <div className="flex items-center gap-2">
             {navigationStack.length > 0 && (
               <button onClick={navigateBack} className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors text-slate-300 hover:text-accent">
@@ -263,7 +263,7 @@ function AuraApp() {
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-4 py-6 md:p-8 pb-32 lg:pb-8 relative z-10" style={{ background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%)', backdropFilter: 'blur(4px)', WebkitOverflowScrolling: 'touch', scrollPaddingBottom: '8rem' }}>
+        <div className="flex-1 overflow-y-auto px-4 py-6 md:p-8 pb-32 md:pb-8 relative z-10" style={{ background: 'linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%)', backdropFilter: 'blur(4px)', WebkitOverflowScrolling: 'touch', scrollPaddingBottom: '8rem' }}>
           <Suspense fallback={<TabLoadingFallback />}>
             {/* TabRoutes reads all state from context directly - no props needed */}
             <TabRoutes />
@@ -273,7 +273,7 @@ function AuraApp() {
 
       <AppOnboarding onStartWizard={(id) => setActiveWizard(id)} />
 
-      <div className="fixed bottom-24 lg:bottom-6 right-6 z-50 pointer-events-none">
+      <div className="fixed bottom-24 md:bottom-6 right-6 z-50 pointer-events-none">
         <div className="pointer-events-auto">
           <Suspense fallback={
             <div className="w-[72px] h-[72px] rounded-full bg-slate-800/60 backdrop-blur-md border border-accent/20 shadow-2xl flex items-center justify-center animate-pulse">

@@ -8,6 +8,13 @@
   --color-accent: #c084fc;
 }
 
+/* Module accent utilities (text-module, bg-module/10, border-module/20, ...)
+ * resolve against the nearest [data-module] ancestor via void-tokens.css. */
+@theme inline {
+  --color-module: var(--module-accent);
+  --color-module-glow: var(--module-glow);
+}
+
 /* Viewport & Text Sizing - Mobile Optimization */
 html {
   -webkit-text-size-adjust: 100%;

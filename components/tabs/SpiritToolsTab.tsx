@@ -140,7 +140,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
   const spiritProgression = lastClosedWizard ? WIZARD_PROGRESSION_MAP[lastClosedWizard] : null;
   const showWhatNext = !!(spiritProgression && spiritProgression.moduleKey === 'spirit');
   return (
-    <div className="relative min-h-[100dvh] bg-neutral-950">
+    <div data-module="spirit" className="relative min-h-[100dvh] bg-neutral-950">
       {/* Background — sacred geometry threshold */}
       <div className="absolute inset-0 overflow-hidden rounded-xl">
         <SacredGeometryBackground />
@@ -179,7 +179,7 @@ export default function SpiritToolsTab({ setActiveWizard, historyBigMind }: Spir
             animate={{ scaleY: 1 }}
             transition={{ ...hoverTransition, delay: reduceMotion ? 0 : 0.1 }}
           />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-light font-serif text-amber-500 tracking-tight pl-4">Spirit Tools.</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-light font-serif text-module tracking-tight pl-4">Spirit Tools.</h1>
           <p className="text-sm sm:text-base text-slate-300 mt-2 pl-4 max-w-2xl leading-relaxed">Contemplative practices for deepening meditation, concentration, and spiritual insight.</p>
         </motion.header>
 

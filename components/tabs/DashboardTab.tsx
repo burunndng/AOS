@@ -136,7 +136,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
               <p className="text-slate-500 text-sm mt-4">Click to load interactive 3D scene</p>
             </div>
           ) : (
-            <div className="rounded-xl overflow-hidden h-[50vh] sm:h-[60vh] lg:h-[80vh]" style={{
+            <div className="rounded-xl overflow-hidden h-[50dvh] sm:h-[60dvh] lg:h-[80dvh]" style={{
               border: '1px solid rgba(96, 165, 250, 0.2)',
               boxShadow: '0 0 60px rgba(96, 165, 250, 0.08), 0 0 120px rgba(139, 92, 246, 0.05), inset 0 0 40px rgba(0, 0, 0, 0.5)'
             }}>

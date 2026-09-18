@@ -122,7 +122,7 @@ export default function CheckInFlow({
     : null;
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-dvh">
       {/* Header */}
       <div className="flex-shrink-0 flex items-center justify-between px-5 py-4 border-b border-neutral-800/60">
         <button onClick={onBack} className="flex items-center gap-2 text-sm text-neutral-400 hover:text-neutral-200 transition-colors">

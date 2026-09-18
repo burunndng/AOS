@@ -105,7 +105,7 @@ Module accent system (always OKLCH, always `--module-accent` / `--module-glow`):
 - Body: emerald `oklch(0.72 0.17 160deg)` — vitality, groundedness
 - Spirit: golden-bronze `oklch(0.72 0.10 65deg)` — luminosity, transcendence (amber-400 hue, reduced chroma for bronze not orange)
 
-Typography: **Geist Mono** (headings, monospace precision) + **Geist Sans / Inter** (body). Accent colors appear sparingly — 1–3 times per screen, never scattered.
+Typography: **Cormorant Garamond** (display headings) + **IBM Plex Sans** (body) + **JetBrains Mono** (data and code). Accent colors appear sparingly — 1–3 times per screen, never scattered.
 
 **Anti-references (never resemble):**
 - Generic SaaS dashboards (Linear, Notion — clean but soulless)
@@ -119,4 +119,3 @@ Typography: **Geist Mono** (headings, monospace precision) + **Geist Sans / Inte
 3. **Wizards are rituals, not forms.** Every step should feel ceremonial — breathing room, intentional motion, contemplative pacing. Never rush the user through inner work.
 4. **Motion serves the journey.** Animations reference breath cycles, fog lifting, ascending light. Hover states glow softly. Nothing snaps, bounces, or startles.
 5. **Depth over decoration.** Sacred geometry icons, glass morphism, layered shadows — every visual element earns its place by reinforcing psychological depth or spatial hierarchy.
-

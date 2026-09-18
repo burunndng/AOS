@@ -26,7 +26,7 @@ const primaryTabs = [
 export default function BottomNavBar({ activeTab, setActiveTab }: BottomNavBarProps) {
     return (
         <nav
-            className="fixed bottom-0 left-0 right-0 z-40 lg:hidden"
+            className="fixed bottom-0 left-0 right-0 z-40 md:hidden"
             style={{
                 background: 'linear-gradient(180deg, rgba(10, 10, 15, 0.98) 0%, rgba(20, 20, 31, 0.95) 100%)',
                 backdropFilter: 'blur(24px)',

@@ -1,5 +1,5 @@
 import React, { ReactNode, ErrorInfo } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 
 interface Props {
   children: ReactNode;
@@ -31,10 +31,10 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-screen items-center justify-center bg-neutral-950 text-neutral-100">
+        <div className="flex h-dvh items-center justify-center bg-neutral-950 text-neutral-100">
           <div className="max-w-md p-8 bg-slate-900/50 border border-red-500/30 rounded-lg text-center">
             <div className="flex justify-center mb-4">
-              <AlertCircle className="w-12 h-12 text-red-500" />
+              <AOSRejectIcon size={48} color="currentColor" className="text-red-500" />
             </div>
             <h1 className="text-2xl font-bold mb-4 text-red-400">Something went wrong</h1>
             <p className="text-slate-300 mb-2 text-sm">

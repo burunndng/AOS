@@ -97,6 +97,7 @@ export default function TabRoutes() {
     history,
     drafts,
     setters,
+    handlers,
   } = useWizardContext();
 
   const { addToast } = useToast();
@@ -184,22 +185,9 @@ export default function TabRoutes() {
     setActiveWizardAndLink('psychedelic-hub');
   }, [setActiveWizardAndLink]);
 
-  // NOTE: ReturnOfRitual and QuantifiedSelf wizards are not yet implemented in the draft system
-  // These are placeholder handlers for future implementation
-  const handleSaveReturnOfRitual = useCallback(async (session: any) => {
-    console.log('[TabRoutes] Return of Ritual session save not yet implemented');
-    setActiveWizardAndLink(null);
-  }, [setActiveWizardAndLink]);
-
-  const handleSaveQuantifiedSelf = useCallback(async (session: any) => {
-    console.log('[TabRoutes] Quantified Self session save not yet implemented');
-    setActiveWizardAndLink(null);
-  }, [setActiveWizardAndLink]);
-
   // Dummy functions & static variables to match App.tsx's placeholders
   const highlightPracticeId = undefined;
   const linkedInsightIdForBrowse = undefined;
-  const handleSaveAttachmentAssessment = (session: any) => { };
   const openEnergyWorkGuide = () => setIsEnergyWorkGuideOpen(true);
   const logPlanFeedback = useCallback((
     planId: string,
@@ -313,7 +301,7 @@ export default function TabRoutes() {
           draft321Session={draft321}
           draftIFSSession={draftIFS}
           attachmentAssessment={historyAttachment.length > 0 ? historyAttachment[historyAttachment.length - 1] : undefined}
-          onCompleteAttachmentAssessment={handleSaveAttachmentAssessment}
+          onCompleteAttachmentAssessment={handlers.handleSaveAttachmentAssessment}
           addToStack={addToStack}
           practiceStack={practiceStack}
           userId={userId}
