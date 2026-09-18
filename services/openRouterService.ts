@@ -31,6 +31,8 @@ export interface OpenRouterOptions {
   preset?: string;
   reasoning?: {
     enabled?: boolean;
+    /** OpenRouter reasoning effort: 'max' | 'high' | 'low' (DeepSeek V4.1 Flash) */
+    effort?: string;
   };
   provider?: {
     quantizations?: string[];
@@ -200,7 +202,11 @@ export async function generateOpenRouterResponse(
     maxTokens = 1000,
     temperature = 0.7,
     preset,
-    reasoning,
+    // Default: low reasoning effort — V4.1 Flash reasons internally by default
+    // at HIGH effort, which silently eats the max_tokens budget. Callers that
+    // want full-depth reasoning (analysis/insights/intelhub) pass
+    // `reasoning: { enabled: true }` explicitly to keep the model default.
+    reasoning = { enabled: true, effort: 'low' },
     provider,
     systemPrompt,
   } = options;
@@ -282,7 +288,7 @@ export async function callDeepseekReport(dataText: string): Promise<string> {
   ];
 
   const response = await generateOpenRouterResponse(messages, undefined, {
-    model: 'openrouter/free',
+    model: 'deepseek/deepseek-v4.1-flash',
     maxTokens: 2000,
     temperature: 0.7
   });

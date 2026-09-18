@@ -1,8 +1,8 @@
 /**
  * AI Practice Coach Chat Service
  * Uses OpenRouter API for conversational coaching
- * Primary Model: openrouter/free
- * Fallback Model: openrouter/free
+ * Primary Model: deepseek/deepseek-v4.1-flash
+ * Fallback Model: openrouter/free (live free chain)
  */
 
 import {
@@ -442,7 +442,7 @@ export async function generateCoachResponse(
 
     const fullMessages = buildMessagesWithSystem(systemPrompt, chatMessages);
 
-    const primaryModel = 'openrouter/free';
+    const primaryModel = 'deepseek/deepseek-v4.1-flash';
     const fallbackModel = 'openrouter/free';
     const fallbackConfig = { fallbackModel };
 

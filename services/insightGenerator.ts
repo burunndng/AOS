@@ -13,6 +13,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import type { IntegratedInsight } from '../types.ts';
 import { generateOpenRouterResponse, buildMessagesWithSystem } from './openRouterService.ts';
+import { DEEPSEEK_V41_FLASH } from '../config/modelConfig';
 import { createInsightLineage } from './synthesisLineageService.ts';
 import type { UserProfile } from '../utils/contextAggregator.ts';
 import { buildToneInstructions } from './tonalShifter.ts';
@@ -187,9 +188,10 @@ export async function generateInsightFromSession(
         messages,
         undefined,
         {
-          model: 'openrouter/free',
+          model: DEEPSEEK_V41_FLASH,
           maxTokens: 3000,
           temperature: 0.3,
+          // Insight analysis: full-depth internal reasoning (model default effort=high)
           reasoning: { enabled: true }
         }
       );
@@ -216,9 +218,11 @@ export async function generateInsightFromSession(
           messages,
           undefined,
           {
-            model: 'openrouter/free',
+            model: DEEPSEEK_V41_FLASH,
             maxTokens: 3000,
-            temperature: 0.3
+            temperature: 0.3,
+            // Insight analysis: full-depth internal reasoning
+            reasoning: { enabled: true }
           }
         );
 

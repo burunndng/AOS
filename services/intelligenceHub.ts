@@ -4,7 +4,7 @@
  * Includes confidence validation and tonal shifts
  */
 
-import { OPENROUTER_FREE } from '../config/modelConfig';
+import { DEEPSEEK_V41_FLASH } from '../config/modelConfig';
 import type {
   IntelligenceContext,
   IntelligentGuidance,
@@ -59,7 +59,7 @@ import {
 const CONFIG = {
   CACHE_KEY: 'intelligentGuidanceCache',
   CACHE_DURATION_MS: 24 * 60 * 60 * 1000,
-  AI_MODEL: OPENROUTER_FREE,
+  AI_MODEL: DEEPSEEK_V41_FLASH,
   AI_MAX_TOKENS: 1800,
   AI_TEMPERATURE: 0.5,
   INCREMENTAL_UPDATE_THRESHOLD: 1, // Trigger AI from 1 new insight (enables first-session synthesis)
@@ -367,7 +367,9 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       {
         model: CONFIG.AI_MODEL,
         maxTokens: CONFIG.AI_MAX_TOKENS,
-        temperature: CONFIG.AI_TEMPERATURE
+        temperature: CONFIG.AI_TEMPERATURE,
+        // Analysis path: keep full-depth internal reasoning (model default effort=high)
+        reasoning: { enabled: true }
       }
     );
 
