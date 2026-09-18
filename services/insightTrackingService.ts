@@ -49,50 +49,30 @@ export const insightTrackingService = {
   },
 
   // Mark an insight as addressed
+  // Single upsert on (user_id, insight_id) — race-safe and simpler than the
+  // old select-then-insert (which could violate the unique constraint under
+  // concurrent clicks). Requires insight_tracking_user_insight_unique.
   async markAsAddressed(userId: string, insightId: string): Promise<boolean> {
     const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (!uuidPattern.test(userId)) return false;
     try {
-      const { data: existing, error: selectError } = await (supabase as any)
+      const { error } = await (supabase as any)
         .from('insight_tracking')
-        .select('id')
-        .eq('user_id', userId)
-        .eq('insight_id', insightId)
-        .maybeSingle();
+        .upsert({
+          user_id: userId,
+          insight_id: insightId,
+          status: 'addressed',
+          updated_at: new Date().toISOString(),
+        }, {
+          onConflict: 'user_id,insight_id',
+        });
 
-      if (selectError && (selectError as any).code !== 'PGRST116') {
-        console.error('[insightTracking] Error checking existing:', selectError);
+      if (error) {
+        console.error('[insightTracking] Error upserting (addressed):',
+          (error as any).message, (error as any).code, error);
         return false;
       }
-
-      if (existing) {
-        // Update existing
-        const { error } = await (supabase as any)
-          .from('insight_tracking')
-          .update({ status: 'addressed', updated_at: new Date().toISOString() })
-          .eq('id', existing.id);
-
-        if (error) {
-          console.error('[insightTracking] Error updating:', error);
-          return false;
-        }
-        return true;
-      } else {
-        // Create new record
-        const { error } = await (supabase as any)
-          .from('insight_tracking')
-          .insert({
-            user_id: userId,
-            insight_id: insightId,
-            status: 'addressed',
-          });
-
-        if (error) {
-          console.error('[insightTracking] Error inserting:', error);
-          return false;
-        }
-        return true;
-      }
+      return true;
     } catch (err) {
       console.error('[insightTracking] Unexpected error:', err);
       return false;
