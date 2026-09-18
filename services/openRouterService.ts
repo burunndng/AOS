@@ -202,11 +202,10 @@ export async function generateOpenRouterResponse(
     maxTokens = 1000,
     temperature = 0.7,
     preset,
-    // Default: low reasoning effort — V4.1 Flash reasons internally by default
-    // at HIGH effort, which silently eats the max_tokens budget. Callers that
-    // want full-depth reasoning (analysis/insights/intelhub) pass
-    // `reasoning: { enabled: true }` explicitly to keep the model default.
-    reasoning = { enabled: true, effort: 'low' },
+    // Default: medium reasoning effort for AOS primary requests.
+    // Keep reasoning enabled for continued conversational turns and
+    // preserve reasoning_details on the response path when the model returns it.
+    reasoning = { enabled: true, effort: 'medium' },
     provider,
     systemPrompt,
   } = options;
