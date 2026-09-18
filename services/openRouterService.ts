@@ -178,12 +178,21 @@ async function requestOnce(
     }
 
     console.log('[OpenRouter] Stream completed. Model:', model, 'Chunks:', chunkCount, 'Total length:', fullText.length);
+    // Empty completion = failed attempt (e.g. reasoning consumed the whole
+    // max_tokens budget) — fall through to the next model in the chain.
+    if (!fullText.trim()) {
+      throw attemptError('Empty completion (possible reasoning budget exhaustion)', null, '');
+    }
     return fullText;
   }
 
   const data = await response.json();
   const text = data.choices[0]?.message?.content || '';
   console.log('[OpenRouter] Response received. Model:', model, 'Length:', text.length);
+  // Empty completion = failed attempt (see streaming branch above).
+  if (!text.trim()) {
+    throw attemptError('Empty completion (possible reasoning budget exhaustion)', null, '');
+  }
   return text;
 }
 
@@ -202,10 +211,9 @@ export async function generateOpenRouterResponse(
     maxTokens = 1000,
     temperature = 0.7,
     preset,
-    // Default: medium reasoning effort for AOS primary requests.
-    // Keep reasoning enabled for continued conversational turns and
-    // preserve reasoning_details on the response path when the model returns it.
-    reasoning = { enabled: true, effort: 'medium' },
+    // Keep reasoning opt-in: DeepSeek counts reasoning against max_tokens, and
+    // enabling it by default can leave the user-facing content empty.
+    reasoning = { enabled: false },
     provider,
     systemPrompt,
   } = options;

@@ -189,7 +189,7 @@ export async function generateInsightFromSession(
         undefined,
         {
           model: DEEPSEEK_V41_FLASH,
-          maxTokens: 3000,
+          maxTokens: 3600,
           temperature: 0.3,
           // Insight analysis: full-depth internal reasoning (model default effort=high)
           reasoning: { enabled: true }
@@ -219,7 +219,7 @@ export async function generateInsightFromSession(
           undefined,
           {
             model: DEEPSEEK_V41_FLASH,
-            maxTokens: 3000,
+            maxTokens: 3600,
             temperature: 0.3,
             // Insight analysis: full-depth internal reasoning
             reasoning: { enabled: true }
