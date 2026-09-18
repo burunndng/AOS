@@ -14,6 +14,13 @@
  */
 
 /**
+ * Primary model — DeepSeek V4.1 Flash. Tried FIRST on every AI call.
+ * NOTE: paid model ($0.00000015/$0.0000006 per token as of 2026-09).
+ * Explicitly allowlisted in api/openrouter-proxy.ts.
+ */
+export const DEEPSEEK_V41_FLASH = 'deepseek/deepseek-v4.1-flash';
+
+/**
  * Canonical model identifier — the shared free router (last resort).
  * Prefer entries from the live session chain (utils/freeModelCatalog),
  * which resolves distinct `:free` models fresh every browser session.
@@ -42,34 +49,35 @@ export const FREE_MODEL_FALLBACK_CHAIN: string[] = [
 ];
 
 /**
- * Primary models - used for most AI generation tasks.
- * All aliases intentionally resolve to OPENROUTER_FREE (see note above);
- * kept as distinct names so call sites read clearly and migrate cleanly.
+ * Primary models - DeepSeek V4.1 Flash FIRST, free chain as fallback.
+ * All aliases resolve to DEEPSEEK_V41_FLASH so every caller tries it
+ * before walking the live free chain (see services/openRouterService
+ * buildAttemptList: explicit pin first, then chain).
  */
 export const PRIMARY_MODELS = {
-  /** OpenRouter Free - Default model for all tasks */
-  FREE: OPENROUTER_FREE,
+  /** DeepSeek V4.1 Flash - Default model for all tasks */
+  FREE: DEEPSEEK_V41_FLASH,
 
   /** Default primary model for most tasks (named for intent, not for the wire) */
-  GROK_4_1_FAST: OPENROUTER_FREE,
+  GROK_4_1_FAST: DEEPSEEK_V41_FLASH,
 
   /** For tasks that don't need chain-of-thought */
-  GROK_4_1_NON_REASONING: OPENROUTER_FREE,
+  GROK_4_1_NON_REASONING: DEEPSEEK_V41_FLASH,
 
   /** Used in some specialized services */
-  GPT_OSS_120B: OPENROUTER_FREE,
+  GPT_OSS_120B: DEEPSEEK_V41_FLASH,
 
   /** Used in bias detection */
-  GPT_OSS_120B_EXACTO: OPENROUTER_FREE,
+  GPT_OSS_120B_EXACTO: DEEPSEEK_V41_FLASH,
 
   /** Used in Integral Practice Designer (fast) */
-  GPT_OSS_120B_NITRO: OPENROUTER_FREE,
+  GPT_OSS_120B_NITRO: DEEPSEEK_V41_FLASH,
 
   /** Used in DBT Coach */
-  DEEPSEEK_V3_2: OPENROUTER_FREE,
+  DEEPSEEK_V3_2: DEEPSEEK_V41_FLASH,
 
   /** Used for slow multi-step wizards */
-  INCEPTION_MERCURY_2: OPENROUTER_FREE,
+  INCEPTION_MERCURY_2: DEEPSEEK_V41_FLASH,
 } as const;
 
 /**
@@ -88,10 +96,10 @@ export const FALLBACK_MODELS = {
  * Default model configuration
  */
 export const DEFAULT_MODELS = {
-  /** Standard primary model */
-  PRIMARY: OPENROUTER_FREE,
+  /** Standard primary model — DeepSeek V4.1 Flash first */
+  PRIMARY: DEEPSEEK_V41_FLASH,
 
-  /** Standard retry model */
+  /** Standard retry model — free router (resolves to live free chain) */
   FALLBACK: OPENROUTER_FREE,
 } as const;
 

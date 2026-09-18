@@ -52,6 +52,8 @@ function checkRateLimit(ip: string): boolean {
 // every session via /api/openrouter-models (see utils/freeModelCatalog).
 const LEGACY_ALLOWED_MODELS = new Set([
   'openrouter/free',
+  // Primary model for all AOS traffic (paid — explicitly allowed per owner request).
+  'deepseek/deepseek-v4.1-flash',
 ]);
 
 function isModelAllowed(model: string): boolean {

@@ -457,10 +457,10 @@ Important:
 
 export const MODEL_CONFIGS = {
   /**
-   * Primary model - OpenRouter Free Router
+   * Primary model - DeepSeek V4.1 Flash (first), free chain as fallback
    */
   PRIMARY: {
-    model: 'openrouter/free',
+    model: 'deepseek/deepseek-v4.1-flash',
     temperature: 0.5,
     maxTokens: 3000,
     provider: 'openrouter',
