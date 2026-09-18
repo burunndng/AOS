@@ -2,7 +2,7 @@ name: Deploy Vite App to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["claude/audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak"]
 
   workflow_dispatch:
 

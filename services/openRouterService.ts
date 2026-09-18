@@ -211,10 +211,8 @@ export async function generateOpenRouterResponse(
     maxTokens = 1000,
     temperature = 0.7,
     preset,
-    // Default: medium reasoning effort for AOS primary requests.
-    // Keep reasoning enabled for continued conversational turns and
-    // preserve reasoning_details on the response path when the model returns it.
-    reasoning = { enabled: true, effort: 'medium' },
+    // Keep reasoning enabled without allowing it to consume the response budget.
+    reasoning = { enabled: true, effort: 'low' },
     provider,
     systemPrompt,
   } = options;
