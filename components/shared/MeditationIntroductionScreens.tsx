@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { mediaUrl } from '../../lib/mediaUrl';
+import { AOSRejectIcon, AOSArrowIcon } from '../visualizations/SacredGeometryIcons';
 
 interface IntroductionScreen {
   id: string;
