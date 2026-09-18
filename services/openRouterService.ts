@@ -287,6 +287,7 @@ export async function callDeepseekReport(dataText: string): Promise<string> {
     }
   ];
 
+  // Intelligence Hub reports require quality output — use DeepSeek v4 Pro
   const response = await generateOpenRouterResponse(messages, undefined, {
     model: 'deepseek/deepseek-v4.1-flash',
     maxTokens: 2000,
