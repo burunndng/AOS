@@ -211,8 +211,9 @@ export async function generateOpenRouterResponse(
     maxTokens = 1000,
     temperature = 0.7,
     preset,
-    // Keep reasoning enabled without allowing it to consume the response budget.
-    reasoning = { enabled: true, effort: 'low' },
+    // Keep reasoning opt-in: DeepSeek counts reasoning against max_tokens, and
+    // enabling it by default can leave the user-facing content empty.
+    reasoning = { enabled: false },
     provider,
     systemPrompt,
   } = options;

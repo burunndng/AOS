@@ -13,10 +13,10 @@ const AI_TIMEOUT_MS = 30_000;
 
 /**
  * Default reasoning config for general requests.
- * Keep reasoning enabled while using low effort so the model leaves enough
- * of the max_tokens budget for the actual response.
+ * Reasoning is opt-in because DeepSeek counts hidden reasoning against the
+ * max_tokens budget and can otherwise return an empty user-facing response.
  */
-const LOW_REASONING = { enabled: true, effort: 'low' } as const;
+const NO_REASONING = { enabled: false } as const;
 
 /** fetch with 30s timeout — prevents hung AI requests */
 async function fetchWithTimeout(url: string, options: RequestInit): Promise<Response> {
@@ -60,7 +60,7 @@ export async function callOpenRouterFallback(prompt: string, maxTokens: number =
         temperature: 0.7,
         max_tokens: maxTokens,
         provider: { sort: "throughput" },
-        reasoning: LOW_REASONING
+        reasoning: NO_REASONING
       })
     });
 
@@ -90,7 +90,7 @@ export async function callOpenRouterGPTOssNitro(prompt: string, maxTokens: numbe
         temperature: 0.7,
         max_tokens: maxTokens,
         provider: { sort: "throughput" },
-        reasoning: LOW_REASONING
+        reasoning: NO_REASONING
       })
     });
 
@@ -208,7 +208,7 @@ async function callProxyWithProviderConfig(
     temperature,
     max_tokens: maxTokens,
     provider: { sort: "throughput" },
-    reasoning: LOW_REASONING
+    reasoning: NO_REASONING
   };
 
   if (requireJson) {
@@ -244,7 +244,7 @@ export async function callOpenRouterGrokPrimary(prompt: string, maxTokens: numbe
         temperature: 0.7,
         max_tokens: maxTokens,
         provider: { sort: "throughput" },
-        reasoning: LOW_REASONING
+        reasoning: NO_REASONING
       })
     });
 
@@ -274,7 +274,7 @@ export async function callOpenRouterQwenFallback(prompt: string, maxTokens: numb
         temperature: 0.7,
         max_tokens: maxTokens,
         provider: { sort: "throughput" },
-        reasoning: LOW_REASONING
+        reasoning: NO_REASONING
       })
     });
 
@@ -304,7 +304,7 @@ export async function callOpenRouterDeepSeek(prompt: string, maxTokens: number =
         temperature: 0.8,
         max_tokens: maxTokens,
         provider: { sort: "throughput" },
-        reasoning: LOW_REASONING
+        reasoning: NO_REASONING
       })
     });
 
@@ -346,7 +346,7 @@ export async function callOpenRouterMimoFallback(prompt: string, maxTokens: numb
         temperature: 0.7,
         max_tokens: maxTokens,
         provider: { sort: "throughput" },
-        reasoning: LOW_REASONING
+        reasoning: NO_REASONING
       })
     });
     if (!response.ok) throw new Error(`Proxy error: ${response.status}`);
