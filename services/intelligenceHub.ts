@@ -60,7 +60,7 @@ const CONFIG = {
   CACHE_KEY: 'intelligentGuidanceCache',
   CACHE_DURATION_MS: 24 * 60 * 60 * 1000,
   AI_MODEL: DEEPSEEK_V41_FLASH,
-  AI_MAX_TOKENS: 1800,
+  AI_MAX_TOKENS: 3400,
   AI_TEMPERATURE: 0.5,
   INCREMENTAL_UPDATE_THRESHOLD: 1, // Trigger AI from 1 new insight (enables first-session synthesis)
   INCREMENTAL_MAX_UPDATES: 5       // Force full reanalysis after 5 updates

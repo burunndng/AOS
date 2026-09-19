@@ -17,6 +17,8 @@ const OPENROUTER_HEADERS = () => ({
   'Content-Type': 'application/json',
 });
 const MAX_ATTEMPTS = 3;
+const MAX_PROXY_TOKENS = 4000;
+const MAX_PROXY_PROMPT_CHARS = 30_000;
 
 export interface OpenRouterMessage {
   role: 'system' | 'user' | 'assistant';
@@ -104,6 +106,49 @@ interface RequestShape {
   provider?: { quantizations?: string[]; sort?: string };
 }
 
+function fitMessagesToProxyLimit(messages: OpenRouterMessage[]): OpenRouterMessage[] {
+  const totalChars = messages.reduce((sum, message) => sum + message.content.length, 0);
+  if (totalChars <= MAX_PROXY_PROMPT_CHARS) return messages;
+  if (messages.length === 1) {
+    return [{ ...messages[0], content: messages[0].content.slice(0, MAX_PROXY_PROMPT_CHARS) }];
+  }
+
+  const firstMessage = messages[0];
+  const lastMessage = messages[messages.length - 1];
+  const middleMessages = messages.slice(1, -1);
+  const latestContent = lastMessage?.content.slice(-MAX_PROXY_PROMPT_CHARS) ?? '';
+  const firstBudget = Math.max(
+    0,
+    MAX_PROXY_PROMPT_CHARS - latestContent.length
+  );
+  const firstContent = firstMessage?.content.slice(0, firstBudget) ?? '';
+  const middleBudget = Math.max(
+    0,
+    MAX_PROXY_PROMPT_CHARS - firstContent.length - latestContent.length
+  );
+  let remaining = middleBudget;
+
+  const fittedMiddle = middleMessages.map((message) => {
+    if (remaining <= 0) return null;
+    const content = message.content.slice(0, remaining);
+    remaining -= content.length;
+    return { ...message, content };
+  }).filter((message): message is OpenRouterMessage => message !== null && message.content.length > 0);
+
+  const fitted = firstMessage === lastMessage
+    ? [{ ...firstMessage, content: firstContent }]
+    : [
+        ...(firstContent ? [{ ...firstMessage, content: firstContent }] : []),
+        ...fittedMiddle,
+        ...(latestContent ? [{ ...lastMessage, content: latestContent }] : []),
+      ];
+
+  console.warn(
+    `[OpenRouter] Prompt exceeded proxy limit (${totalChars} chars); truncated to ${MAX_PROXY_PROMPT_CHARS} chars`
+  );
+  return fitted.filter((message) => message.content.length > 0);
+}
+
 /** Single proxy attempt against one model — throws ProxyAttemptError on failure. */
 async function requestOnce(
   model: string,
@@ -178,12 +223,21 @@ async function requestOnce(
     }
 
     console.log('[OpenRouter] Stream completed. Model:', model, 'Chunks:', chunkCount, 'Total length:', fullText.length);
+    // Empty completion = failed attempt (e.g. reasoning consumed the whole
+    // max_tokens budget) — fall through to the next model in the chain.
+    if (!fullText.trim()) {
+      throw attemptError('Empty completion (possible reasoning budget exhaustion)', null, '');
+    }
     return fullText;
   }
 
   const data = await response.json();
   const text = data.choices[0]?.message?.content || '';
   console.log('[OpenRouter] Response received. Model:', model, 'Length:', text.length);
+  // Empty completion = failed attempt (see streaming branch above).
+  if (!text.trim()) {
+    throw attemptError('Empty completion (possible reasoning budget exhaustion)', null, '');
+  }
   return text;
 }
 
@@ -202,11 +256,9 @@ export async function generateOpenRouterResponse(
     maxTokens = 1000,
     temperature = 0.7,
     preset,
-    // Default: low reasoning effort — V4.1 Flash reasons internally by default
-    // at HIGH effort, which silently eats the max_tokens budget. Callers that
-    // want full-depth reasoning (analysis/insights/intelhub) pass
-    // `reasoning: { enabled: true }` explicitly to keep the model default.
-    reasoning = { enabled: true, effort: 'low' },
+    // Keep reasoning opt-in: DeepSeek counts reasoning against max_tokens, and
+    // enabling it by default can leave the user-facing content empty.
+    reasoning = { enabled: false },
     provider,
     systemPrompt,
   } = options;
@@ -215,6 +267,7 @@ export async function generateOpenRouterResponse(
   if (systemPrompt) {
     messages = [{ role: 'system', content: systemPrompt }, ...messages];
   }
+  messages = fitMessagesToProxyLimit(messages);
 
   // Validate messages for glitch tokens and log encounters
   messages.forEach((msg, idx) => {
@@ -229,7 +282,19 @@ export async function generateOpenRouterResponse(
 
   const chain = await getFreeModelChain();
   const attempts = buildAttemptList(model, chain);
-  const shape: RequestShape = { maxTokens, temperature, preset, reasoning, provider };
+  const boundedMaxTokens = Math.min(Math.max(1, maxTokens), MAX_PROXY_TOKENS);
+  if (boundedMaxTokens !== maxTokens) {
+    console.warn(
+      `[OpenRouter] maxTokens ${maxTokens} exceeds proxy limit; using ${boundedMaxTokens}`
+    );
+  }
+  const shape: RequestShape = {
+    maxTokens: boundedMaxTokens,
+    temperature,
+    preset,
+    reasoning,
+    provider,
+  };
 
   let lastError = '';
   for (let i = 0; i < attempts.length; i++) {

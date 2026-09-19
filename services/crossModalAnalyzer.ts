@@ -313,7 +313,7 @@ Respond in 1-2 sentences (max 500 chars) identifying the main pattern connecting
       model: DEEPSEEK_V41_FLASH,
       // Headroom for the model's internal reasoning tokens (reasoning counts
       // against max_tokens) + the ≤500-char answer contract.
-      maxTokens: 400,
+      maxTokens: 600,
       temperature: 0.3,
       // Cross-modal analysis: full-depth internal reasoning (model default effort=high)
       reasoning: { enabled: true }
