@@ -32,6 +32,7 @@ This directory holds the research, audit, implementation planning, and design-ar
 - `plans/2026-08-10-body-tools-fixes.md`
 - `plans/2026-08-10-body-tools-wizard-audit.md`
 - `plans/2026-08-10-mind-tools-wizard-audit.md`
+- `plans/2026-09-21-ai-intel-hub-refinement.md`
 
 ## Platform and app notes
 

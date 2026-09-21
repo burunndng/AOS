@@ -5,6 +5,7 @@
  */
 
 import type { IntegratedInsight } from '../types';
+import { analyzeInsightsSync } from './intelligenceHubAnalysis.pure';
 // @ts-ignore - Vite handled worker import
 import IntelligenceWorker from '../src/workers/intelligenceHubWorker.ts?worker';
 
@@ -28,6 +29,10 @@ type AnalysisResponse = AnalysisResult | AnalysisError;
 
 // null means worker failed to load, undefined means not initialized yet
 let worker: Worker | null | undefined = undefined;
+// Bounded recovery: allow at most one automatic re-init after a worker error.
+// terminateWorker() does not reset this budget.
+let workerRetries = 0;
+const MAX_WORKER_RETRIES = 1;
 const pendingRequests = new Map<string, (result: AnalysisResponse) => void>();
 
 /**
@@ -39,9 +44,10 @@ function initializeWorker(): Worker | null {
 
   try {
     // Standard Vite worker initialization
-    worker = new IntelligenceWorker();
+    const instance = new IntelligenceWorker();
+    worker = instance;
 
-    worker.onmessage = (event: MessageEvent<AnalysisResponse>) => {
+    instance.onmessage = (event: MessageEvent<AnalysisResponse>) => {
       const { id } = event.data;
       const resolve = pendingRequests.get(id);
       if (resolve) {
@@ -50,9 +56,23 @@ function initializeWorker(): Worker | null {
       }
     };
 
-    worker.onerror = (error: ErrorEvent) => {
+    instance.onerror = (error: ErrorEvent) => {
       console.error('[IntelligenceHubWorker] Worker error:', error);
-      worker = null; // Mark worker as failed
+      instance.terminate();
+
+      if (worker === instance) {
+        if (workerRetries < MAX_WORKER_RETRIES) {
+          // Allow one bounded re-init on the next request; `null` stays
+          // reserved for permanent failure (guard below initializeWorker).
+          workerRetries += 1;
+          worker = undefined;
+          console.warn(`[IntelligenceHubWorker] Worker failed — bounded re-init allowed (${workerRetries}/${MAX_WORKER_RETRIES})`);
+        } else {
+          worker = null; // Permanently failed — sync fallback from now on
+          console.error('[IntelligenceHubWorker] Worker permanently failed after retry — sync fallback active');
+        }
+      }
+
       // Clear all pending requests on worker error
       for (const [id, resolve] of pendingRequests.entries()) {
         resolve({
@@ -64,7 +84,7 @@ function initializeWorker(): Worker | null {
     };
 
     console.log('[IntelligenceHubWorker] Worker initialized');
-    return worker;
+    return instance;
   } catch (error) {
     console.warn('[IntelligenceHubWorker] Failed to initialize worker (will use sync fallback):', error);
     worker = null; // Mark as failed, will use sync
@@ -85,14 +105,10 @@ export async function analyzeInsights(
 }> {
   const workerInstance = initializeWorker();
 
-  // If worker failed to initialize, return empty results (sync fallback will be used)
+  // If the worker is unavailable, run the shared synchronous analysis on the main thread
   if (!workerInstance) {
-    console.warn('[IntelligenceHubWorker] Worker unavailable — analysis returning empty; guidance will lack recurring-theme depth');
-    return {
-      recurringThemes: [],
-      crossPracticeConnections: [],
-      contradictions: [],
-    };
+    console.warn('[IntelligenceHubWorker] Worker unavailable — running synchronous analysis fallback');
+    return analyzeInsightsSync(integratedInsights);
   }
 
   // Generate unique request ID
@@ -220,11 +236,13 @@ export function terminateWorker(): void {
 export function getWorkerStatus(): {
   initialized: boolean;
   failed: boolean;
+  retries: number;
   pendingRequests: number;
 } {
   return {
     initialized: worker instanceof Worker,
     failed: worker === null,
+    retries: workerRetries,
     pendingRequests: pendingRequests.size,
   };
 }

@@ -39,6 +39,7 @@ import {
   recommendProactiveActionInWorker,
   detectCrossModalPatternsInWorker,
 } from './intelligenceHubWorkerClient';
+import { analyzeInsightsSync } from './intelligenceHubAnalysis.pure';
 import { guidanceDatabaseService } from './guidanceDatabaseService';
 import {
   generatePracticeSequence,
@@ -48,12 +49,6 @@ import {
   type SequencedPractice,
   type PracticeSequence,
 } from './practiceSequencer';
-import {
-  suggestPracticeSubstitutions,
-  identifyStrugglingPractices,
-  type PracticeSubstitution,
-  type SubstitutionCriteria,
-} from './practiceSubstitutionEngine';
 
 // Configuration constants - all service-level config in one place
 const CONFIG = {
@@ -195,7 +190,7 @@ export async function getIntelligentGuidance(
     const newInsightsSinceCache = currentInsightCount - cachedData.insightCountAtGeneration;
 
     if (newInsightsSinceCache < CONFIG.INCREMENTAL_UPDATE_THRESHOLD) {
-      // Fewer than 3 new insights — return cache without full AI regeneration
+      // Below the configured incremental-update threshold — return cache without full AI regeneration
       if (import.meta.env.DEV) {
         console.log(`[IntelligenceHub] Returning CACHED guidance (${newInsightsSinceCache} new insights, below threshold of ${CONFIG.INCREMENTAL_UPDATE_THRESHOLD})`);
       }
@@ -303,9 +298,20 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
     contradictions = workerAnalysisResult.value.contradictions;
     console.log('[IntelligenceHub] Worker analysis complete');
   } else {
-    // Worker failed — guidance quality is degraded (no recurring themes / cross-practice connections).
-    // Log as error so it shows up in monitoring. TODO: replace with Sentry.captureException once VITE_SENTRY_DSN is configured.
-    console.error('[IntelligenceHub] Worker analysis failed — guidance generated without recurring-theme depth:', workerAnalysisResult.reason);
+    // Worker failed (timeout or worker-error response) — run the shared synchronous analysis
+    // on the main thread so guidance keeps its recurring-theme depth.
+    console.error('[IntelligenceHub] Worker analysis failed — running sync fallback:', workerAnalysisResult.reason);
+    try {
+      const syncAnalysis = analyzeInsightsSync(context.integratedInsights);
+      recurringThemes = syncAnalysis.recurringThemes;
+      crossPracticeConnections = syncAnalysis.crossPracticeConnections;
+      contradictions = syncAnalysis.contradictions;
+      console.log('[IntelligenceHub] Sync fallback analysis complete');
+    } catch (syncError) {
+      // Last resort — guidance generated without recurring themes / cross-practice connections.
+      // TODO: replace with Sentry.captureException once VITE_SENTRY_DSN is configured.
+      console.error('[IntelligenceHub] Sync fallback failed — guidance generated without recurring-theme depth:', syncError);
+    }
   }
 
   // Module 1: Detect cross-modal patterns (shadow themes appearing in body/mind/spirit)
@@ -855,7 +861,7 @@ function buildUserPrompt(
 }
 
 /**
- * Parse guidance response from Grok (Pure JSON format)
+ * Parse guidance response from the configured AI model (Pure JSON format)
  */
 function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generatedAt'> {
   try {
@@ -1394,51 +1400,3 @@ export function enhanceRecommendationsWithSequencing(
     return baseRecommendations;
   }
 }
-
-/**
- * Analyze current practice stack and suggest substitutions for struggling practices
- */
-export function analyzeAndSuggestSubstitutions(
-  context: IntelligenceContext
-): PracticeSubstitution[] {
-  try {
-    // Identify struggling practices
-    const strugglingAnalysis = identifyStrugglingPractices(
-      context.completionHistory,
-      0.4 // Below 40% completion = needs support
-    );
-
-    const substitutions: PracticeSubstitution[] = [];
-
-    // For each struggling practice, suggest substitutions
-    for (const struggling of strugglingAnalysis.filter(s => s.needsSupport)) {
-      const practice = context.currentPracticeStack.find(p => p.id === struggling.practiceId);
-      if (!practice) continue;
-
-      // Estimate difficulty felt and time availability from context
-      const criteria: SubstitutionCriteria = {
-        completionRate: struggling.completionRate,
-        difficultyFelt: struggling.completionRate < 0.2 ? 'too_hard' : 'appropriate',
-        timeAvailable: context.currentPracticeStack.length > 5 ? 'limited' : 'adequate',
-      };
-
-      const suggestions = suggestPracticeSubstitutions(practice, criteria);
-      substitutions.push(...suggestions);
-    }
-
-    return substitutions;
-  } catch (error) {
-    console.warn('[IntelligenceHub] Failed to analyze substitutions:', error);
-    return [];
-  }
-}
-
-/**
- * Test utilities (exported for unit tests only)
- * @internal
- */
-export const __intelligenceHubTestUtils = {
-  parseGuidanceResponse,
-  generateMarkdownFromJson,
-  extractFallbackGuidance,
-};

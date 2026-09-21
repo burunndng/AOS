@@ -4,6 +4,7 @@ import { getIntelligentGuidance } from '../../../services/intelligenceHub';
 import type { IntelligenceContext } from '../../../types';
 import { colors, spacing } from '../../../theme';
 import { StorageManager } from '../../../.claude/lib/storageManager';
+import { useUserContext } from '../../../contexts/UserContext';
 
 // NOTE: This is intentionally self-contained and uses localStorage keys:
 // - aura-sensemaking-lab-draft
@@ -79,6 +80,7 @@ export default function SensemakingLab(props: {
   onLaunchThreeTwoOneWizard?: () => void;
   onLaunchPerspectiveShifterWizard?: () => void;
 }) {
+  const { userId } = useUserContext();
   const [hasEditedFocal, setHasEditedFocal] = useState(false);
   const [isLoadingInsight, setIsLoadingInsight] = useState(false);
   const [insightError, setInsightError] = useState<string | null>(null);
@@ -194,7 +196,7 @@ export default function SensemakingLab(props: {
         primaryChallenges: [draft.focalQuestion],
       };
 
-      const guidance = await getIntelligentGuidance('sensemaking-lab-user', context);
+      const guidance = await getIntelligentGuidance(userId, context);
 
       const insight: SensemakingLabInsight = {
         focalQuestion: draft.focalQuestion,

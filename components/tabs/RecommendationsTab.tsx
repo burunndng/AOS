@@ -3,7 +3,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 // FIX: Add file extension to import path.
 import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary, CrossModalPattern, ActiveTab } from '../../types.ts';
 import { CheckCircle, ArrowRight, Clock, Target, AlertTriangle, RefreshCw, Zap, ChevronDown, ChevronUp, MessageSquare, Sparkles, UserPlus } from 'lucide-react';
-import { motion, AnimatePresence, useMotionValue, useAnimationFrame } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
 import { getPendingInsights, getHighImpactPractices } from '../../services/insightContext.ts';
@@ -34,14 +34,6 @@ interface RecommendationsTabProps {
 
 // Animated cycling border for the open-question block
 function AnimatedBorderBox({ children, className }: { children: React.ReactNode; className?: string }) {
-  const hue = useMotionValue(270); // violet start
-
-  useAnimationFrame((t) => {
-    // Cycle between violet (270) and indigo (240) and back
-    const cycle = Math.sin(t / 4000) * 0.5 + 0.5; // 0–1 over ~4s
-    hue.set(240 + cycle * 30);
-  });
-
   return (
     <div className={`relative ${className ?? ''}`}>
       {/* Static border base */}
