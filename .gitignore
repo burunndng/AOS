@@ -1,0 +1,111 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+dev-dist
+*.local
+.worktrees
+
+# Environment variables (never commit - use Vercel secrets for production)
+.env
+.env.local
+.env.*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.backup
+
+# Scratch / temp files (never commit these)
+test-latency*
+test_save*
+.env.temp
+.git-push-log
+*.jsonl
+datalab-output*
+
+# AI tool internals (local only, never share)
+.claude/*
+!.claude/lib/
+.agents/
+.beads/
+.superpowers/
+.qwen/
+memory/
+.github/agents/
+docs/superpowers/
+docs/archive/
+frontend-design/
+Drafts/
+
+# Security / private artifacts (local only)
+/SECURITY_AUDIT.md
+/GEMINI_API_SETUP.md
+data/aura-export*.json
+.claude/lib/aura-export*
+
+# Session transcripts & personal exports
+/2026-*-this-session*.txt
+/ts_errors*.txt
+/audit_results.json
+/tasks.json
+/STRUCTURE.json
+/metadata.json
+/skills-lock.json
+/LEARNINGS*
+/test-supabase-integration.ts
+/1773198238099-*.png
+/AuraOS-Introduction.pptx
+/aos.pdf
+docs/Claude Code Insights.pdf
+.claude/plugins/cache/temp_git_*
+.omc/
+
+# Root-level one-off scripts (local only)
+/update_lens.py
+/update_banner.cjs
+/chuncker.js
+/.github/workflows/nextjs.yml
+/.git.worktree-broken
+
+# Supabase CLI local state
+supabase/.temp/
+
+# OS / system files
+Thumbs.db
+*.DS_Store
+Desktop.ini
+
+# Build artifacts & caches
+.cache/
+*.tsbuildinfo
+coverage/
+.nyc_output/
+
+# Editor state
+*.swp
+*.swo
+.history/
+*.orig
+
+# Large media files
+*.flac
+Qobuz Downloads/
+.dual-graph/
+*.jks
+auraos-release.jks.b64
