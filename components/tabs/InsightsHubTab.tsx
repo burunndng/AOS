@@ -14,7 +14,6 @@ const insightItems = [
         accentColor: 'rgba(99, 102, 241, 0.15)',
         borderColor: 'rgba(99, 102, 241, 0.22)',
         glowColor: 'rgba(99, 102, 241, 0.10)',
-        iconColor: '#818cf8',
         Icon: EyeOfHorusIcon,
     },
     {
@@ -24,7 +23,6 @@ const insightItems = [
         accentColor: 'rgba(45, 212, 191, 0.15)',
         borderColor: 'rgba(45, 212, 191, 0.22)',
         glowColor: 'rgba(45, 212, 191, 0.10)',
-        iconColor: '#5eead4',
         Icon: LotusIcon,
     },
     {
@@ -34,7 +32,6 @@ const insightItems = [
         accentColor: 'rgba(139, 92, 246, 0.18)',
         borderColor: 'rgba(139, 92, 246, 0.25)',
         glowColor: 'rgba(139, 92, 246, 0.12)',
-        iconColor: '#a78bfa',
         Icon: QuaternityIcon,
     },
 ];

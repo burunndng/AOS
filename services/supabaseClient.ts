@@ -19,6 +19,19 @@ import { Database } from './database.types';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const hasSupabaseConfig = Boolean(supabaseUrl && supabaseAnonKey);
+
+/**
+ * True when `id` is a Supabase auth UID (UUID format).
+ *
+ * The app falls back to a local ID ("user-xxxxxxxx") before auth resolves.
+ * Rows written under that fallback ID can never satisfy row-level security
+ * policies (auth.uid()::text = user_id), so cloud fan-out must wait until a
+ * real auth UID is available. Effects keyed on userId re-run automatically
+ * once auth resolves.
+ */
+const SUPABASE_UID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isSupabaseUserId = (id: string | undefined | null): boolean =>
+  typeof id === 'string' && SUPABASE_UID_RE.test(id);
 const fallbackSupabaseUrl = 'https://auraos-local-development.supabase.co';
 const fallbackSupabaseKey = 'auraos-local-development-key';
 
