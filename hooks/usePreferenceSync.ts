@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { preferenceDatabaseService } from '../services/preferenceDatabaseService';
-import { hasSupabaseConfig } from '../services/supabaseClient';
+import { hasSupabaseConfig, isSupabaseUserId } from '../services/supabaseClient';
 import { AllPractice } from '../types';
 
 /**
@@ -24,6 +24,10 @@ export function usePreferenceSync(
         lastSyncedStack.current = JSON.stringify(practiceStack);
         return;
       }
+      // Auth not resolved yet: userId is still the local fallback ("user-xxx").
+      // Cloud reads return nothing under RLS and cloud writes would violate it.
+      // This effect re-runs once the real auth UID arrives.
+      if (!isSupabaseUserId(userId)) return;
       
       console.log('[PreferenceSync] Checking cloud for stack...');
       const cloudPrefs = await preferenceDatabaseService.getPreferences(userId);
@@ -49,6 +53,8 @@ export function usePreferenceSync(
   useEffect(() => {
     if (isInitialLoad.current) return;
     if (!hasSupabaseConfig) return;
+    // Never push under the local fallback user ID (RLS violation)
+    if (!isSupabaseUserId(userId)) return;
 
     const currentStackJson = JSON.stringify(practiceStack);
     

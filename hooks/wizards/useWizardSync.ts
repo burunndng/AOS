@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { wizardSessionService } from '../../services/wizardSessionService';
-import { hasSupabaseConfig } from '../../services/supabaseClient';
+import { hasSupabaseConfig, isSupabaseUserId } from '../../services/supabaseClient';
 
 export function useWizardSync(userId: string, history: any, setters: any) {
   // --- Initial Sync from Supabase ---
@@ -9,6 +9,10 @@ export function useWizardSync(userId: string, history: any, setters: any) {
     // Supabase is not configured: sessions are already durable in local
     // (IndexedDB + localStorage) storage. Skip the cloud fan-out entirely.
     if (!hasSupabaseConfig) return;
+    // Auth not resolved yet: userId is still the local fallback ("user-xxx").
+    // Inserting under it violates wizard_sessions RLS (42501). This effect
+    // re-runs automatically once the real auth UID arrives.
+    if (!isSupabaseUserId(userId)) return;
 
     const loadHistoryFromSupabase = async () => {
       console.log('[useWizardSessions] Syncing history from Supabase for user:', userId);

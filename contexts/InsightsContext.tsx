@@ -3,7 +3,7 @@ import { StorageManager } from '../.claude/lib/storageManager';
 import { STORAGE_KEYS } from '../.claude/lib/storageSchemas';
 import { IntegratedInsight } from '../types';
 import { insightDatabaseService } from '../services/insightDatabaseService';
-import { hasSupabaseConfig } from '../services/supabaseClient';
+import { hasSupabaseConfig, isSupabaseUserId } from '../services/supabaseClient';
 import { useUserContext } from './UserContext';
 
 interface InsightsContextValue {
@@ -48,8 +48,9 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
     console.timeEnd('[InsightsProvider] Loading integratedInsights (local)');
     setIsLoading(false);
 
-    // 2. Background cloud sync (only when configured)
-    if (userId && hasSupabaseConfig) {
+    // 2. Background cloud sync (only when configured and auth has resolved —
+    // the local fallback user ID would violate RLS on insert)
+    if (isSupabaseUserId(userId) && hasSupabaseConfig) {
       console.time('[InsightsProvider] Syncing integratedInsights (cloud)');
       try {
         const dbInsights = await insightDatabaseService.getInsights(userId);
@@ -99,8 +100,8 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
       // 1. Persist to localStorage (cache/offline fallback)
       StorageManager.set(STORAGE_KEYS.INTEGRATED_INSIGHTS, newValue);
 
-      // 2. Persist to Supabase if userId is available (async, non-blocking)
-      if (userId) {
+      // 2. Persist to Supabase once the real auth UID is available (async, non-blocking)
+      if (isSupabaseUserId(userId)) {
         // Fire-and-forget database persistence (doesn't block state update)
         (async () => {
           try {

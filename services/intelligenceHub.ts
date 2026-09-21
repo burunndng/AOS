@@ -994,6 +994,14 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
       return fallbackGuidance;
     }
 
+    // Model ignored the JSON-only instruction and answered in prose/markdown —
+    // salvage the analysis instead of discarding it.
+    const markdownGuidance = extractMarkdownGuidance(text);
+    if (markdownGuidance) {
+      console.warn('[IntelligenceHub] Recovered guidance from markdown response');
+      return markdownGuidance;
+    }
+
     // Return minimal fallback guidance
     return {
       synthesis: 'Unable to generate comprehensive guidance at this time. This may be due to limited data or a technical issue.',
@@ -1082,6 +1090,83 @@ function extractFallbackGuidance(text: string): Omit<IntelligentGuidance, 'gener
     // Ignore and return null
   }
   return null;
+}
+
+/**
+ * Salvage guidance from a prose/markdown response when the model ignored the
+ * JSON-only instruction (e.g. it answers with "# Integral Practice Synthesis …").
+ * Maps headings and bullets onto the guidance shape so the user still sees the
+ * analysis instead of a generic failure message.
+ */
+function extractMarkdownGuidance(text: string): Omit<IntelligentGuidance, 'generatedAt'> | null {
+  if (!text || !text.includes('#')) return null;
+
+  const lines = text.split('\n');
+  const sections: { title: string; body: string[] }[] = [];
+  let current: { title: string; body: string[] } | null = null;
+  let firstHeadingIndex = -1;
+
+  lines.forEach((line, index) => {
+    const heading = line.match(/^#{1,6}\s+(.*)/);
+    if (heading) {
+      if (index >= 0 && firstHeadingIndex === -1) firstHeadingIndex = index;
+      if (current) sections.push(current);
+      current = { title: heading[1].trim(), body: [] };
+    } else if (current) {
+      current.body.push(line);
+    }
+  });
+  if (current) sections.push(current);
+
+  if (sections.length === 0) return null;
+
+  const findSection = (pattern: RegExp) =>
+    sections.find(s => pattern.test(s.title));
+
+  const prose = (body: string[] | undefined): string =>
+    (body ?? []).join(' ').replace(/\s+/g, ' ').trim();
+
+  const bullets = (body: string[] | undefined): string[] =>
+    (body ?? [])
+      .map(l => l.replace(/^[-*•]\s*/, '').replace(/\s+/g, ' ').trim())
+      .filter(l => l.length > 0 && !l.startsWith('#'));
+
+  // Synthesis: text before the first heading, else the first section's prose
+  const preamble = prose(firstHeadingIndex === -1 ? [] : lines.slice(0, firstHeadingIndex));
+  const synthesis =
+    preamble ||
+    prose(sections[0].body) ||
+    text.replace(/\s+/g, ' ').trim().substring(0, 400);
+
+  const focusSection = findSection(/primary\s*focus|focus/i);
+  const primaryFocus =
+    prose(focusSection?.body) ||
+    prose(sections[1]?.body) ||
+    'Continue with your current practices.';
+
+  if (!synthesis || !primaryFocus) return null;
+
+  const noticed = bullets(findSection(/noticed|finding|observation/i)?.body);
+  const connections = bullets(findSection(/connect|synthesis|pattern/i)?.body);
+  const cautions = bullets(findSection(/caution|warning|care|note/i)?.body).slice(0, 2);
+
+  return {
+    synthesis,
+    primaryFocus,
+    recommendations: {
+      practiceChanges: { add: [], remove: [], modify: [] },
+      predictiveAlerts: [],
+    },
+    reasoning: {
+      whatINoticed: noticed.length > 0 ? noticed.slice(0, 3) : ['Full analysis recovered from a prose response.'],
+      whyThisMatters: [],
+      howItConnects: connections.slice(0, 2),
+    },
+    cautions: cautions.length > 0
+      ? cautions
+      : ['The response arrived as prose rather than structured guidance; recommendations may be incomplete.'],
+    rawMarkdown: text,
+  };
 }
 
 /**
