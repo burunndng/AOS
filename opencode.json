@@ -5,8 +5,7 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "OpenRouter (Free)",
       "options": {
-        "baseURL": "https://openrouter.ai/api/v1",
-        "apiKey": "{env:OPENROUTER_API_KEY}"
+        "baseURL": "https://openrouter.ai/api/v1"
       },
       "models": {
         "deepseek/deepseek-v4.1-flash": {
@@ -28,51 +27,6 @@
         "google/gemma-4-26b-a4b-it:free": {
           "name": "Gemma 4 26B MoE (Free)",
           "limit": { "context": 262144, "output": 65535 }
-        }
-      }
-    },
-    "zen": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "OpenCode Zen",
-      "options": {
-        "baseURL": "https://opencode.ai/zen/v1"
-      },
-      "models": {
-        "mimo-v2.5-free": {
-          "name": "MiMo-V2.5 Free"
-        },
-        "ling-3.0-flash-fin-free": {
-          "name": "Ling 3.0 Flash Fin Free"
-        },
-        "nemotron-3-ultra-free": {
-          "name": "Nemotron 3 Ultra Free"
-        },
-        "nemotron-3.5-lightning-free": {
-          "name": "Nemotron 3.5 Lightning Free"
-        }
-      }
-    },
-    "zen-anthropic": {
-      "npm": "@ai-sdk/anthropic",
-      "name": "OpenCode Zen (Anthropic)",
-      "options": {
-        "baseURL": "https://opencode.ai/zen/v1"
-      },
-      "models": {
-        "union-alpha": {
-          "name": "Union Alpha Free"
-        }
-      }
-    },
-    "zen-responses": {
-      "npm": "@ai-sdk/openai",
-      "name": "OpenCode Zen (Responses)",
-      "options": {
-        "baseURL": "https://opencode.ai/zen/v1"
-      },
-      "models": {
-        "muse-spark-1.3-contributor-free": {
-          "name": "Muse Spark 1.3 Contributor Free"
         }
       }
     }
