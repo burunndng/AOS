@@ -67,8 +67,8 @@ export function useWizardHandlers(
     setIntegralBodyPlanHistory, setPlanProgressByDay, setDecisionWizardHistory, setExaminingCoreBeliefHistory,
     setBioenergeneticsHistory, setMeditationWizardHistory, setPsychedelicJourneyHistory, setImmunityToChangeHistory,
     setContextAIHistory, setDraft321, setDraftIFS, setDraftBias, setDraftBiasFinder, setDraftSO, setDraftPS,
-    setDraftPM, setDraftKegan, setDraftAttachment, setDraftRoleAlignment,
-    setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftAdaptiveCycle, setDraftBioenergetics, setDraftMeditation,
+    setDraftPM, setDraftKegan, setDraftRoleAlignment,
+    setDraftBigMind, setDraftEightZones, setDraftSchemaSession,
     setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftMemoryRecon,
     setLifeArchHistory, setDraftLifeArch,
     setRealityTunnelHistory, setDraftRealityTunnel,
@@ -425,7 +425,6 @@ ${session.stressTest ? `- Stress test response: ${session.stressTest.userRespons
 
   const handleSaveAttachmentAssessment = useCallback(async (session: coreTypes.AttachmentAssessmentSession) => {
     setHistoryAttachment(prev => [...prev.filter(s => s.id !== session.id), session]);
-    setDraftAttachment(null);
     navigateBack();
 
     if (userId) {
@@ -472,7 +471,7 @@ ${session.notes ? `- Notes: ${session.notes}` : ''}`;
     } catch (err) {
       console.error('[Attachment Assessment] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryAttachment, setDraftAttachment, setIntegratedInsights, historyAttachment, integratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistoryAttachment, setIntegratedInsights, historyAttachment, integratedInsights]);
 
   const handleSaveRoleAlignmentSession = useCallback(async (session: coreTypes.RoleAlignmentSession) => {
     setHistoryRoleAlignment(prev => [...prev.filter(s => s.id !== session.id), session]);
@@ -964,7 +963,6 @@ ${session.synthesisReport || ''}`.trim();
 
   const handleSaveAdaptiveCycleSession = useCallback(async (session: coreTypes.AdaptiveCycleSession) => {
     setAdaptiveCycleHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
-    setDraftAdaptiveCycle(null);
     navigateBack();
     const report = session.fullReport ||
       `# Adaptive Cycle Map: ${session.systemToAnalyze}
@@ -995,7 +993,7 @@ ${session.synthesisReport || ''}`.trim();
     } catch (err) {
       console.error('[Adaptive Cycle] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setAdaptiveCycleHistory, setDraftAdaptiveCycle, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setAdaptiveCycleHistory, setIntegratedInsights]);
 
   const handleSaveWorkoutProgram = useCallback(async (program: coreTypes.WorkoutProgram) => {
     setWorkoutPrograms(prev => [...prev.filter(p => p.id !== program.id), program]);
@@ -1184,7 +1182,6 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
 
   const handleSaveBioenergetics = useCallback(async (session: coreTypes.BioenergeneticsSession) => {
     setBioenergeneticsHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
-    setDraftBioenergetics(null);
     navigateBack();
     const report = `# Bioenergetic Practice Session\n- Exercise: ${session.practiceName || 'Custom Exercise'}\n- Duration: ${session.durationMinutes || 'Not specified'}`;
     const summary = `Completed bioenergetic practice: ${session.practiceName || 'Custom Exercise'}`;
@@ -1211,11 +1208,10 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
     } catch (err) {
       console.error('[Bioenergetics] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setBioenergeneticsHistory, setDraftBioenergetics, setIntegratedInsights, bioenergeneticsHistory, integratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setBioenergeneticsHistory, setIntegratedInsights, bioenergeneticsHistory, integratedInsights]);
 
   const handleSaveMeditationWizard = useCallback(async (session: any) => {
     setMeditationWizardHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
-    setDraftMeditation(null);
     navigateBack();
 
     // 'Meditation Finder' is a utility wizard per WIZARD_INSIGHT_POLICY — no insight generation.
@@ -1232,7 +1228,7 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
         console.error('[Meditation Finder] Failed to save session:', error);
       }
     }
-  }, [userId, navigateBack, setMeditationWizardHistory, setDraftMeditation]);
+  }, [userId, navigateBack, setMeditationWizardHistory]);
 
   const handleSaveImmunityToChange = useCallback(async (session: any) => {
     // Store session in history

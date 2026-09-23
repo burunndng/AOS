@@ -1,7 +1,7 @@
 # Audit-Driven Refinement — Fix Plan
 
 **Date:** 2026-09-23
-**Status:** P1 ✅ committed · P2 ✅ committed · P3 ⏳ pending · Deferred items listed
+**Status:** P1 ✅ committed · P2 ✅ committed · P3 ✅ validated · Deferred items listed
 **Source audit:** repo-wide refinement audit (wizard inventory / insight generation / persistence grounding), delivered in-session 2026-09-23
 **Branch:** `claude/audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak`
 
@@ -29,7 +29,7 @@
 | Stale closure | `hooks/wizards/useWizardHandlers.ts` | `handleSaveShadowSession` deps += `shadowSessionHistory, integratedInsights, corePractices` |
 | Tests | `services/__tests__/insightGenerator.test.ts` | updated to truthful contract (27 passing) |
 
-## Phase 3 — Persistence hygiene ⏳ pending
+## Phase 3 — Persistence hygiene ✅
 
 1. **Dead draft keys** — remove from `hooks/wizards/useWizardState.ts`:
    - `draftMeditation` (handlers only null it; MeditationWizard has no draft)
@@ -37,9 +37,9 @@
    - `_draftAdaptiveCycle` (unused; wizard uses `'adaptive-cycle'` key)
    - Also remove matching defaults in `contexts/WizardContext.tsx` and any dead setters in `useWizardHandlers.ts` destructures/returns.
 2. **PRODUCT.md module table** — replace invented counts with registry-derived truth:
-   - Shadow 11 · Mind 9 · Body 1 · Spirit 6 (wizardKey counts from `constants.ts` practices)
+   - Shadow 11 · Mind 9 · Body 1 · Spirit 6 (distinct `wizardKey` values from `constants.ts` practices; Mind's `ps` is shared, and `aqal` opens a tab)
    - Meditation listed under **Spirit** (registry wins over PRODUCT.md's Body placement)
-3. Gates: `npm run type-check` + `npm run build` + targeted vitest, then commit.
+3. Gates: `npm run type-check` passed; `npm run build` passed after each edit; targeted vitest passed (32 tests). Commit the validated phase.
 
 ## Deferred (need owner decision — do not fix silently)
 

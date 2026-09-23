@@ -20,12 +20,14 @@ The interface must feel meaningful at both first glance and hundredth use.
 
 ## Core Modules
 
-| Module | Color | Focus | Wizards |
+| Module | Color | Focus | Distinct practice `wizardKey`s |
 |--------|-------|-------|---------|
-| **Shadow** | Purple `oklch(0.58 0.18 290deg)` | Depth, transformation | 8 tools (IFS, ShadowJournaling, ThreeTwoOne, etc.) |
-| **Mind** | Blue `oklch(0.62 0.16 240deg)` | Clarity, discernment | Mind tools (SubjectObject, PolarityMapper, KeganAssessment, etc.) |
-| **Body** | Emerald `oklch(0.72 0.17 160deg)` | Vitality, groundedness | 9 tools (Bioenergetics, Meditation, JhanaTracker, etc.) |
-| **Spirit** | Golden-bronze `oklch(0.72 0.10 65deg)` | Luminosity, transcendence | 9 tools (StatesTraining, ContemplativeInquiry, TreeOfLife, etc.) |
+| **Shadow** | Purple `oklch(0.58 0.18 290deg)` | Depth, transformation | 11 (3-2-1 Process, Parts Dialogue / IFS, Shadow Journaling, etc.) |
+| **Mind** | Blue `oklch(0.62 0.16 240deg)` | Clarity, discernment | 9 (Bias Detective, Subject-Object Explorer, Polarity Mapper, etc.) |
+| **Body** | Emerald `oklch(0.72 0.17 160deg)` | Vitality, groundedness | 1 (Interoception Training) |
+| **Spirit** | Golden-bronze `oklch(0.72 0.10 65deg)` | Luminosity, transcendence | 6 (Daily Meditation, States Training, Contemplative Inquiry, etc.) |
+
+Counts are unique `wizardKey` values in `constants.ts` practice entries, not totals of all wizard routes. Two Mind practices share `ps`; Mind's `aqal` key opens a tab.
 
 Each module is a different room in the same temple — tonally and visually distinct via the module color system while sharing the same underlying design language.
 
@@ -35,7 +37,7 @@ Each module is a different room in the same temple — tonally and visually dist
 - **AI Insights** — Per-wizard insight generation via `insightGenerator.ts`, saved to Supabase with localStorage fallback. Zod schemas in `services/ai/wizardSchemas.ts` validate all AI outputs.
 - **Draft Persistence** — All wizard state persists to localStorage via `useWizardDraft` with `aura-*` prefixed keys. Auto-trim at 75 sessions.
 - **Crisis Detection** — Grief and crisis flows use elevated spring damping (≥28), no auto-dismiss toasts, and purple Shadow fade for error states. Never red.
-- **Meditation** — Body module practices including JhanaTracker and Bioenergetics with contemplative pacing and generative geometry loading states.
+- **Meditation** — Daily Meditation belongs to Spirit in the practice registry; Body's Bioenergetics is a separate embodied practice.
 - **Journal** — Reflective writing and integration steps within wizard arcs, supporting cross-module connections.
 
 ## Tech Stack

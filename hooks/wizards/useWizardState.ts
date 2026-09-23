@@ -12,15 +12,11 @@ export function useWizardState() {
   const [draftPS, setDraftPS] = useLocalStorage<coreTypes.PerspectiveShifterSession | null>('draftPS', null);
   const [draftPM, setDraftPM] = useLocalStorage<coreTypes.PolarityMapDraft | null>('draftPM', null);
   const [draftKegan, setDraftKegan] = useLocalStorage<coreTypes.KeganAssessmentSession | null>('draftKegan', null);
-  const [draftAttachment, setDraftAttachment] = useLocalStorage<coreTypes.AttachmentAssessmentSession | null>('draftAttachment', null);
   const [draftRoleAlignment, setDraftRoleAlignment] = useLocalStorage<coreTypes.RoleAlignmentSession | null>('draftRoleAlignment', null);
   const [draftBigMind, setDraftBigMind] = useLocalStorage<Partial<coreTypes.BigMindSession> | null>('draftBigMind', null);
   const [draftMemoryRecon, setDraftMemoryRecon] = useLocalStorage<coreTypes.MemoryReconsolidationDraft | null>('memoryReconDraft', null);
   const [draftEightZones, setDraftEightZones] = useLocalStorage<coreTypes.EightZonesDraft | null>('draftEightZones', null);
   const [draftSchemaSession, setDraftSchemaSession] = useLocalStorage<coreTypes.SchemaSession | null>('draftSchemaSession', null);
-  const [_draftAdaptiveCycle, setDraftAdaptiveCycle] = useLocalStorage<coreTypes.AdaptiveCycleSession | null>('draftAdaptiveCycle', null);
-  const [draftBioenergetics, setDraftBioenergetics] = useLocalStorage<coreTypes.BioenergeneticsSession | null>('draftBioenergetics', null);
-  const [draftMeditation, setDraftMeditation] = useLocalStorage<any | null>('draftMeditation', null);
   const [draftDecision, setDraftDecision] = useLocalStorage<coreTypes.DecisionSession | null>('draftDecision', null);
   const [draftExaminingCoreBelief, setDraftExaminingCoreBelief] = useLocalStorage<coreTypes.ExaminingCoreBeliefSession | null>('draftExaminingCoreBelief', null);
   const [draftEnneagramCompass, setDraftEnneagramCompass] = useLocalStorage<coreTypes.EnneagramCompassDraft | null>('draftEnneagramCompass', null);
@@ -73,10 +69,9 @@ export function useWizardState() {
       draft321, setDraft321, draftIFS, setDraftIFS, draftBias, setDraftBias,
       draftBiasFinder, setDraftBiasFinder, draftSO, setDraftSO, draftPS, setDraftPS,
       draftPM, setDraftPM, draftKegan, setDraftKegan,
-      draftAttachment, setDraftAttachment, draftRoleAlignment, setDraftRoleAlignment,
+      draftRoleAlignment, setDraftRoleAlignment,
       draftBigMind, setDraftBigMind, draftMemoryRecon, setDraftMemoryRecon,
       draftEightZones, setDraftEightZones, draftSchemaSession, setDraftSchemaSession,
-      draftAdaptiveCycle: _draftAdaptiveCycle, setDraftAdaptiveCycle, draftBioenergetics, setDraftBioenergetics, draftMeditation, setDraftMeditation,
       draftDecision, setDraftDecision, draftExaminingCoreBelief, setDraftExaminingCoreBelief,
       draftEnneagramCompass, setDraftEnneagramCompass,
       draftPsychedelicJourney, setDraftPsychedelicJourney, draftCoherenceAudit, setDraftCoherenceAudit,
@@ -107,8 +102,8 @@ export function useWizardState() {
       setIntegralBodyPlanHistory, setPlanProgressByDay, setDecisionWizardHistory, setExaminingCoreBeliefHistory,
       setBioenergeneticsHistory, setMeditationWizardHistory, setPsychedelicJourneyHistory, setImmunityToChangeHistory,
       setContextAIHistory, setLifeArchHistory, setDraft321, setDraftIFS, setDraftBias, setDraftBiasFinder, setDraftSO, setDraftPS,
-      setDraftPM, setDraftKegan, setDraftAttachment, setDraftRoleAlignment,
-      setDraftBigMind, setDraftEightZones, setDraftSchemaSession, setDraftAdaptiveCycle, setDraftBioenergetics, setDraftMeditation,
+      setDraftPM, setDraftKegan, setDraftRoleAlignment,
+      setDraftBigMind, setDraftEightZones, setDraftSchemaSession,
       setDraftDecision, setDraftExaminingCoreBelief, setDraftPsychedelicJourney, setDraftCoherenceAudit, setDraftLifeArch,
       setDraftRealityTunnel, setRealityTunnelHistory,
       setDailyCheckinHistory,
