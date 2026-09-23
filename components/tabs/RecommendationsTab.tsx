@@ -25,6 +25,7 @@ interface RecommendationsTabProps {
   onRefreshGuidance?: () => void;
   onClearGuidanceCache?: () => void;
   isRefreshing?: boolean;
+  onNavigateToInsight?: (insightId: string) => void;
   integratedInsights: IntegratedInsight[];
   allPractices: AllPractice[];
   addToStack: (practice: AllPractice) => void;
@@ -65,6 +66,7 @@ export default function RecommendationsTab({
   onRefreshGuidance,
   onClearGuidanceCache,
   isRefreshing,
+  onNavigateToInsight,
   integratedInsights,
   allPractices,
   addToStack,
@@ -118,6 +120,14 @@ export default function RecommendationsTab({
 
   const pendingInsights = useMemo(() => getPendingInsights(integratedInsights), [integratedInsights]);
   const highImpactPractices = useMemo(() => getHighImpactPractices(integratedInsights, allPractices, 2), [integratedInsights, allPractices]);
+
+  // Insights cited as evidence by the current reading (evidence chips).
+  const evidenceInsights = useMemo(() => {
+    const ids = intelligentGuidance?.evidenceInsightIds ?? [];
+    return ids
+      .map((id) => integratedInsights.find((insight) => insight.id === id))
+      .filter((insight): insight is IntegratedInsight => Boolean(insight));
+  }, [intelligentGuidance, integratedInsights]);
 
   const handleAddPracticeToStack = (practice: AllPractice) => {
     addToStack(practice);
@@ -248,6 +258,11 @@ export default function RecommendationsTab({
             >
               {stripCitations(intelligentGuidance.synthesis)}
             </motion.p>
+            {evidenceInsights.length > 0 && (
+              <p className="text-xs text-slate-600 mt-1">
+                Drawn from {evidenceInsights.length} {evidenceInsights.length === 1 ? 'insight' : 'insights'}
+              </p>
+            )}
           </motion.section>
 
           {/* 2. Primary Focus */}
@@ -584,6 +599,25 @@ export default function RecommendationsTab({
                           </li>
                         ))}
                       </ul>
+                      {evidenceInsights.length > 0 ? (
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5 pl-4">
+                          {evidenceInsights.map((insight) => (
+                            <button
+                              key={insight.id}
+                              type="button"
+                              onClick={() => onNavigateToInsight?.(insight.id)}
+                              title={insight.mindToolShortSummary}
+                              className="text-xs text-slate-400 border border-slate-700/60 hover:border-amber-500/40 hover:text-amber-300 rounded-full px-2.5 py-1 transition-colors"
+                            >
+                              {insight.detectedPattern}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        intelligentGuidance.reasoning.whatINoticed.length > 0 && (
+                          <p className="mt-3 pl-4 text-xs italic text-slate-600">Sources not cited for this reading</p>
+                        )
+                      )}
                     </div>
                   )}
                   {intelligentGuidance.reasoning.howItConnects.length > 0 && (
