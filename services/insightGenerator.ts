@@ -117,7 +117,7 @@ interface ParsedInsightResponse {
 
 /**
  * Generate a comprehensive insight from any wizard session
- * Uses Grok 4.1 (primary) with Qwen 3 30B fallback
+ * Uses DEEPSEEK_V41_FLASH with one retry on failure
  * Incorporates user profile for adaptive recommendations
  *
  * Note: userId is passed for potential future audit/analytics use
@@ -174,17 +174,13 @@ export async function generateInsightFromSession(
     );
 
     let response: string;
-    let usedGrok = false;
 
-    // Try Grok 4.1 first (primary)
-    try {
-      console.log('[InsightGenerator] Attempting Grok 4.1 for insight generation');
+    const requestInsight = async (): Promise<string> => {
       const messages = buildMessagesWithSystem(
         'You are an expert at analyzing personal development sessions and suggesting transformative practices.',
         [{ role: 'user' as const, content: prompt }]
       );
-
-      const grokResponse = await generateOpenRouterResponse(
+      const result = await generateOpenRouterResponse(
         messages,
         undefined,
         {
@@ -195,46 +191,21 @@ export async function generateInsightFromSession(
           reasoning: { enabled: true }
         }
       );
+      if (result.success && result.text) return result.text;
+      throw new Error('Insight model response was not successful');
+    };
 
-      if (grokResponse.success && grokResponse.text) {
-        response = grokResponse.text;
-        usedGrok = true;
-        console.log('[InsightGenerator] Successfully used Grok 4.1');
-      } else {
-        throw new Error('Grok response was not successful');
-      }
-    } catch (grokError) {
-      console.warn('[InsightGenerator] Grok 4.1 failed, falling back to Qwen:', grokError);
-
-      // Fallback to Qwen 3 30B via OpenRouter
+    // Primary attempt with a single retry on transient failure
+    try {
+      response = await requestInsight();
+      console.log('[InsightGenerator] Insight generated');
+    } catch (primaryError) {
+      console.warn('[InsightGenerator] Primary attempt failed, retrying once:', primaryError);
       try {
-        console.log('[InsightGenerator] Using Qwen 3 30B fallback');
-        const messages = buildMessagesWithSystem(
-          'You are an expert at analyzing personal development sessions and suggesting transformative practices.',
-          [{ role: 'user' as const, content: prompt }]
-        );
-
-        const qwenResponse = await generateOpenRouterResponse(
-          messages,
-          undefined,
-          {
-            model: DEEPSEEK_V41_FLASH,
-            maxTokens: 3600,
-            temperature: 0.3,
-            // Insight analysis: full-depth internal reasoning
-            reasoning: { enabled: true }
-          }
-        );
-
-        if (qwenResponse.success && qwenResponse.text) {
-          response = qwenResponse.text;
-          usedGrok = false; // Using Qwen
-          console.log('[InsightGenerator] Successfully used Qwen fallback');
-        } else {
-          throw new Error('Qwen fallback failed');
-        }
-      } catch (qwenError) {
-        console.error('[InsightGenerator] Both Grok and Qwen failed — returning static fallback insight:', qwenError);
+        response = await requestInsight();
+        console.log('[InsightGenerator] Insight generated on retry');
+      } catch (retryError) {
+        console.error('[InsightGenerator] Both attempts failed — returning static fallback insight:', retryError);
         // Static fallback: return a minimal valid IntegratedInsight so the UI never crashes.
         // confidenceScore: 0 signals to consumers that this is a placeholder, not real pattern analysis.
         const fallbackId = uuidv4();
@@ -273,7 +244,7 @@ export async function generateInsightFromSession(
       suggestedNextSteps: nextSteps,
       dateCreated: new Date().toISOString(),
       status: 'pending',
-      generatedBy: usedGrok ? 'grok' : 'qwen',
+      generatedBy: 'ai',
       confidenceScore: dataConfidence, // Use calculated confidence from data volume
     };
 
@@ -291,7 +262,7 @@ export async function generateInsightFromSession(
 
     // Track lineage for transparency
     try {
-      createInsightLineage(insight, insight.generatedBy as 'grok' | 'qwen');
+      createInsightLineage(insight, 'ai');
       insight.lineageId = insightId; // Use insight ID as lineage ID
     } catch (lineageError) {
       console.warn('[InsightGenerator] Failed to create lineage record:', lineageError);
@@ -299,7 +270,7 @@ export async function generateInsightFromSession(
     }
 
     console.log(
-      `[InsightGenerator] Successfully generated insight with ${shadowWork.length} shadow work and ${nextSteps.length} next steps (${usedGrok ? 'Grok' : 'AI'})`
+      `[InsightGenerator] Successfully generated insight with ${shadowWork.length} shadow work and ${nextSteps.length} next steps`
     );
 
     return insight;
@@ -344,6 +315,12 @@ Available Practices (use these EXACT names only):
 ${practiceList}
 
 IMPORTANT: When recommending practices, you MUST use the practice names EXACTLY as listed above. Do not invent, abbreviate, or rephrase practice names — only choose from the list provided.
+
+STATES vs STAGES (required discipline):
+- Treat everything in this session report as state data: temporary, fluid patterns of mind, body, affect, and shadow.
+- NEVER infer, assign, confirm, or update the user's developmental stage from session content. Stage is only measured by formal assessment.
+- If a Developmental Stage is provided in the context below, use it only as stable background — this session neither establishes nor changes it.
+- Phrase observations as states ("you are currently noticing...", "this session shows a pattern of..."), never as stage claims ("you are at/about to reach...").
 
 ${toneInstructions}`;
 

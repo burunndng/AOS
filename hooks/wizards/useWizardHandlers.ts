@@ -1136,7 +1136,7 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
     } catch (err) {
       console.error('[Shadow Journaling] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setShadowSessionHistory, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setShadowSessionHistory, setIntegratedInsights, shadowSessionHistory, integratedInsights, corePractices]);
 
   const handleSaveSchemaSession = useCallback(async (session: coreTypes.SchemaSession) => {
     setSchemaDetectiveSessions(prev => [...prev.filter(s => s.sessionId !== session.sessionId), session]);
@@ -1217,43 +1217,22 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
     setMeditationWizardHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     setDraftMeditation(null);
     navigateBack();
-    const meditationType = session.selectedMeditation?.name || 'Meditation Practice';
-    const report = [
-      `# Meditation Finder Assessment`,
-      `- Selected practice: ${meditationType}`,
-      `- Tradition: ${session.selectedMeditation?.tradition || 'Not specified'}`,
-      `- Recommended duration: ${session.selectedMeditation?.duration || 'Not specified'}`,
-      `- Experience level: ${session.experienceLevel || 'Not specified'}`,
-      `- Assessment date: ${session.date}`,
-      session.selectedMeditation?.description ? `- Description: ${session.selectedMeditation.description}` : null,
-      session.userGoals ? `- User goals: ${Array.isArray(session.userGoals) ? session.userGoals.join(', ') : session.userGoals}` : null,
-      session.obstacles ? `- Obstacles noted: ${Array.isArray(session.obstacles) ? session.obstacles.join(', ') : session.obstacles}` : null,
-      session.insights ? `- Insights: ${session.insights}` : null,
-    ].filter(Boolean).join('\n');
-    const summary = `Selected meditation practice: ${meditationType}${session.selectedMeditation?.tradition ? ` (${session.selectedMeditation.tradition})` : ''}`;
-    try {
-      const insight = await generateInsightAndRefreshGuidance({
-        wizardType: 'Meditation Finder',
-        sessionId: session.id,
-        sessionName: `Meditation Practice Selection: ${meditationType}`,
-        sessionReport: report,
-        sessionSummary: summary,
-        userId,
-        availablePractices: Object.values(corePractices).flat(),
-        userProfile,
-        dataContext: {
-          totalSessions: meditationWizardHistory.length,
-          sessionsInLastWeek: meditationWizardHistory.filter((s: any) =>
-            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
-          ).length,
-          existingInsights: integratedInsights.length,
-        }
-      });
-      setIntegratedInsights(prev => [...prev, insight]);
-    } catch (err) {
-      console.error('[Meditation Finder] Failed to generate insight:', err);
+
+    // 'Meditation Finder' is a utility wizard per WIZARD_INSIGHT_POLICY — no insight generation.
+    if (userId) {
+      try {
+        await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'meditation_finder',
+          content: session,
+          created_at: session.date,
+        });
+      } catch (error) {
+        console.error('[Meditation Finder] Failed to save session:', error);
+      }
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setMeditationWizardHistory, setDraftMeditation, setIntegratedInsights, meditationWizardHistory, integratedInsights]);
+  }, [userId, navigateBack, setMeditationWizardHistory, setDraftMeditation]);
 
   const handleSaveImmunityToChange = useCallback(async (session: any) => {
     // Store session in history

@@ -12,7 +12,6 @@ import CelestialRoseIcon from '../visualizations/SacredGeometryIcons/CelestialRo
 import EngramArchiveIcon from '../visualizations/SacredGeometryIcons/EngramArchiveIcon';
 import { SHADOW_EXERCISES } from '../../services/shadowExercises';
 import { getShadowReflection, normalizeUserEntry } from '../../services/shadowGuideService';
-import { generateInsightFromSession } from '../../services/insightGenerator';
 import { detectCrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { DisclaimerBanner } from '../shared/DisclaimerBanner';
@@ -195,27 +194,6 @@ export default function ShadowJournalingWizard({
 
     void recordWizardSession();
     clearDraft();
-
-    // Generate insight from session (graceful degradation if it fails)
-    try {
-      await generateInsightFromSession({
-        wizardType: 'Shadow Journaling',
-        sessionId: session.id,
-        sessionName: `${selectedExercise.name} (${selectedExercise.phase})`,
-        sessionReport: `Exercise: ${selectedExercise.name}\n\nUser Entry:\n${normalizedEntry}\n\nGuide Reflection:\n${reflection}`,
-        sessionSummary: `Shadow journaling session: ${selectedExercise.name} phase`,
-        userId: '', // Anonymous users supported
-        availablePractices: [],
-        dataContext: {
-          totalSessions: 1,
-          sessionsInLastWeek: 1,
-          existingInsights: 0,
-        },
-      });
-    } catch (err) {
-      console.error('[ShadowJournalingWizard] Insight generation failed:', err);
-      // Continue regardless — insight generation is non-blocking
-    }
 
     onComplete(session);
 

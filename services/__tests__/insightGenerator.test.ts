@@ -205,20 +205,21 @@ describe('generateInsightFromSession', () => {
     expect(result.mindToolSessionId).toBe(BASE_INPUT.sessionId);
   });
 
-  it('falls back to Qwen when Grok returns unsuccessful response', async () => {
+  it('retries once and succeeds when the first attempt fails', async () => {
     vi.mocked(generateOpenRouterResponse)
-      // First call (Grok) returns failure
+      // First attempt returns failure
       .mockResolvedValueOnce({ success: false, text: '' })
-      // Second call (Qwen) succeeds
+      // Retry succeeds
       .mockResolvedValueOnce({ success: true, text: buildValidLLMResponse() });
 
     const result = await generateInsightFromSession(BASE_INPUT);
 
     expect(result).toBeDefined();
-    expect(result.generatedBy).toBe('qwen');
+    expect(generateOpenRouterResponse).toHaveBeenCalledTimes(2);
+    expect(result.generatedBy).toBe('ai');
   });
 
-  it('returns static fallback when Grok and Qwen both return unsuccessful responses', async () => {
+  it('returns static fallback when both attempts return unsuccessful responses', async () => {
     vi.mocked(generateOpenRouterResponse)
       .mockResolvedValueOnce({ success: false, text: '' })
       .mockResolvedValueOnce({ success: false, text: '' });
@@ -296,10 +297,10 @@ describe('generateInsightFromSession', () => {
   });
 
   // 6. generatedBy field
-  it('sets generatedBy to grok when Grok call succeeds', async () => {
+  it("sets generatedBy to 'ai' when generation succeeds", async () => {
     const result = await generateInsightFromSession(BASE_INPUT);
 
-    expect(result.generatedBy).toBe('grok');
+    expect(result.generatedBy).toBe('ai');
   });
 });
 

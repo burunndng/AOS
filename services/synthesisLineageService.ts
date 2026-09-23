@@ -45,7 +45,7 @@ export interface RecommendationLineage {
 
   // Metadata
   generatedAt: string;
-  generatedBy: 'grok' | 'gemini' | 'qwen';
+  generatedBy: 'grok' | 'gemini' | 'qwen' | 'ai';
   confidenceScore: number; // 0-1
   supportingDataPoints?: string[];
 }
@@ -73,7 +73,7 @@ export interface SynthesisLineage {
 
   // Metadata
   generatedAt: string;
-  generatedBy: 'grok' | 'gemini' | 'qwen';
+  generatedBy: 'grok' | 'gemini' | 'qwen' | 'ai';
 
   // Traceability
   rawInput?: {
@@ -134,7 +134,7 @@ export function recordRecommendationLineage(
     recommendationType: 'shadow-work' | 'next-step' | 'high-impact' | 'sequential';
     sequenceOrder?: number;
     integrationTiming?: 'immediate' | 'after-shadow' | 'after-foundation' | 'ongoing';
-    generatedBy: 'grok' | 'gemini' | 'qwen';
+    generatedBy: 'grok' | 'gemini' | 'qwen' | 'ai';
     confidenceScore?: number;
     supportingDataPoints?: string[];
   }
@@ -174,7 +174,7 @@ export function recordSynthesisLineage(
     synthesisReasoning: string;
     overallContext: string;
     developmentalEdge: string;
-    generatedBy: 'grok' | 'gemini' | 'qwen';
+    generatedBy: 'grok' | 'gemini' | 'qwen' | 'ai';
     rawInput?: {
       insightSummaries: string[];
       userProfileContext?: string;
@@ -358,7 +358,7 @@ function formatConfidence(score: number): string {
  */
 export function createInsightLineage(
   insight: IntegratedInsight,
-  generatedBy: 'grok' | 'qwen'
+  generatedBy: 'grok' | 'qwen' | 'ai'
 ): {
   shadowWorkLineages: RecommendationLineage[];
   nextStepsLineages: RecommendationLineage[];
