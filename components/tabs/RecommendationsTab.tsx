@@ -22,8 +22,9 @@ interface RecommendationsTabProps {
   intelligentGuidance?: IntelligentGuidance;
   isGuidanceLoading?: boolean;
   guidanceError?: string | null;
-  onGenerateGuidance?: () => void;
+  onRefreshGuidance?: () => void;
   onClearGuidanceCache?: () => void;
+  isRefreshing?: boolean;
   integratedInsights: IntegratedInsight[];
   allPractices: AllPractice[];
   addToStack: (practice: AllPractice) => void;
@@ -61,8 +62,9 @@ export default function RecommendationsTab({
   intelligentGuidance,
   isGuidanceLoading,
   guidanceError,
-  onGenerateGuidance,
+  onRefreshGuidance,
   onClearGuidanceCache,
+  isRefreshing,
   integratedInsights,
   allPractices,
   addToStack,
@@ -186,8 +188,8 @@ export default function RecommendationsTab({
             )}
 
             <button
-              onClick={onGenerateGuidance}
-              disabled={isGuidanceLoading}
+              onClick={onRefreshGuidance}
+              disabled={isGuidanceLoading || isRefreshing}
               type="button"
               className="border border-purple-500/60 hover:border-purple-400 text-slate-100 text-sm font-medium py-2.5 px-5 rounded-lg flex items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-purple-500/5"
             >
@@ -195,6 +197,11 @@ export default function RecommendationsTab({
                 <>
                   <div className="w-3.5 h-3.5 border-2 border-slate-300 border-t-transparent rounded-full animate-spin" />
                   Analyzing your journey…
+                </>
+              ) : isRefreshing ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-slate-300 border-t-transparent rounded-full animate-spin" />
+                  Updating analysis…
                 </>
               ) : (
                 <>

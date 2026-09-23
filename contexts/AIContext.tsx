@@ -1,11 +1,14 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useAIServices } from '../hooks/useAIServices';
+import { useIntelligenceGuidance } from '../hooks/useIntelligenceGuidance';
 import { usePracticeContext } from './PracticeContext';
 import { useUserContext } from './UserContext';
 import { useInsightsContext } from './InsightsContext';
 import { practices as corePractices } from '../constants';
 
-const AIContext = createContext<ReturnType<typeof useAIServices> | undefined>(undefined);
+type AIContextValue = ReturnType<typeof useAIServices> & ReturnType<typeof useIntelligenceGuidance>;
+
+const AIContext = createContext<AIContextValue | undefined>(undefined);
 
 export function AIProvider({ children }: { children: ReactNode }) {
   const { practiceStack, practiceNotes, completedToday } = usePracticeContext();
@@ -21,9 +24,19 @@ export function AIProvider({ children }: { children: ReactNode }) {
     userProfile,
     userId
   );
+  const guidance = useIntelligenceGuidance(
+    userId,
+    userProfile,
+    practiceStack,
+    practiceNotes,
+    integratedInsights,
+    completedToday
+  );
+
+  const value = { ...aiServices, ...guidance };
 
   return (
-    <AIContext.Provider value={aiServices}>
+    <AIContext.Provider value={value}>
       {children}
     </AIContext.Provider>
   );

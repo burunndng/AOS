@@ -3,7 +3,6 @@ import { useWizardSessions } from '../hooks/useWizardSessions';
 import { useUserContext } from './UserContext';
 import { useInsightsContext } from './InsightsContext';
 import { usePracticeContext } from './PracticeContext';
-import { useAIContext } from './AIContext';
 import { useNavigationContext } from './NavigationContext';
 
 const WizardContext = createContext<ReturnType<typeof useWizardSessions> | undefined>(undefined);
@@ -11,7 +10,6 @@ const WizardContext = createContext<ReturnType<typeof useWizardSessions> | undef
 export function WizardProvider({ children }: { children: ReactNode }) {
   const { userId, userProfile } = useUserContext();
   const { practiceStack, practiceNotes, completedToday } = usePracticeContext();
-  const { setIntelligentGuidance } = useAIContext();
   const { integratedInsights, setIntegratedInsights } = useInsightsContext();
   const { navigateBack, setActiveTab, setActiveWizard } = useNavigationContext();
 
@@ -21,7 +19,6 @@ export function WizardProvider({ children }: { children: ReactNode }) {
     practiceNotes,
     completedToday,
     userProfile,
-    setIntelligentGuidance,
     setIntegratedInsights,
     integratedInsights,
     navigateBack,
