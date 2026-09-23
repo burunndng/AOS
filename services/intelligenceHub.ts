@@ -530,6 +530,14 @@ Only include stackBalance percentages that sum to ~100. Keep every string tight;
 }
 
 /**
+ * Cap a prompt section to maxChars, keeping the most recent (tail) content.
+ */
+function capSection(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  return '[older entries trimmed to fit the context budget]\n' + text.slice(-maxChars);
+}
+
+/**
  * Build user-specific prompt from context
  */
 function buildUserPrompt(
@@ -540,6 +548,13 @@ function buildUserPrompt(
   contradictions: string[] = [],
   crossModalPatterns: string[] = []
 ): string {
+  // Context budget caps — the proxy hard-limits prompts at 30k chars, and an
+  // oversized prompt gets tail-truncated (losing the citation IDs).
+  recurringThemes = recurringThemes.slice(0, 12);
+  crossPracticeConnections = crossPracticeConnections.slice(0, 12);
+  contradictions = contradictions.slice(0, 8);
+  crossModalPatterns = crossModalPatterns.slice(0, 8);
+
   const parts: string[] = [];
 
   // Inject first-session intake context if present (shapes synthesis without being quoted back)
@@ -599,7 +614,8 @@ function buildUserPrompt(
       const module = (practice as any).module || 'unknown';
       parts.push(`- **${practice.name}** (${module} module)`);
       if (note) {
-        parts.push(`  Note: "${note}"`);
+        const cappedNote = note.length > 240 ? note.slice(0, 240) + '…' : note;
+        parts.push(`  Note: "${cappedNote}"`);
       }
     }
   }
@@ -607,9 +623,13 @@ function buildUserPrompt(
   parts.push(`Completion Rate: ${completionRate}% (last 30 days)`);
   parts.push('');
 
-  // Wizard sessions
+  // Wizard sessions — capped: full session dumps blow past the proxy's
+  // 30k-char prompt limit (observed 40k+ prompts with long histories).
   parts.push('## Wizard Work Completed');
-  const wizardSummary = summarizeWizardSessionsForAI(context.wizardSessions);
+  const wizardSummary = capSection(
+    summarizeWizardSessionsForAI(context.wizardSessions),
+    12_000
+  );
   parts.push(wizardSummary);
   parts.push('');
 
@@ -762,7 +782,19 @@ function buildUserPrompt(
 
   parts.push('If insufficient data (fewer than 2 insights), acknowledge this limitation clearly.');
 
-  return parts.join('\n');
+  // Final budget guard — the proxy truncates at 30k chars; keep the head
+  // (intake/stack) and tail (recent data + directives), drop the middle.
+  let prompt = parts.join('\n');
+  if (prompt.length > 26_000) {
+    console.warn(
+      `[IntelligenceHub] userPrompt over context budget (${prompt.length} chars); middle-trimming`
+    );
+    prompt =
+      prompt.slice(0, 4_000) +
+      '\n[…middle trimmed to fit the context budget…]\n' +
+      prompt.slice(-21_800);
+  }
+  return prompt;
 }
 
 /**

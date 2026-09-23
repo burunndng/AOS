@@ -191,16 +191,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(500).json({ error: 'Zen gateway not configured' });
     }
 
-    // Prepare OpenRouter request
-    const upstreamUrl = isZenModel
-      ? 'https://opencode.ai/zen/v1/chat/completions'
-      : 'https://openrouter.ai/api/v1/chat/completions';
+    // Prepare upstream request. Some Zen families (Muse Spark, GPT) use the
+    // OpenAI Responses API (/v1/responses) instead of chat completions — the
+    // proxy converts so the client always speaks chat-completions shape.
     const upstreamKey = isZenModel ? zenApiKey : openRouterApiKey;
     const upstreamModel = isZenModel ? parsed.model.replace(/^opencode\//, '') : parsed.model;
+    const useResponsesApi = isZenModel && /^(muse-spark|gpt-)/.test(upstreamModel);
+    const upstreamUrl = useResponsesApi
+      ? 'https://opencode.ai/zen/v1/responses'
+      : isZenModel
+        ? 'https://opencode.ai/zen/v1/chat/completions'
+        : 'https://openrouter.ai/api/v1/chat/completions';
     const openRouterUrl = upstreamUrl;
-    const requestBody = {
-      model: upstreamModel,
-      messages: parsed.messages,
+    const requestBody: Record<string, unknown> = useResponsesApi
+      ? {
+          model: upstreamModel,
+          input: parsed.messages,
+          ...(parsed.max_tokens && { max_output_tokens: parsed.max_tokens }),
+          ...(parsed.temperature !== undefined && { temperature: parsed.temperature }),
+        }
+      : {
+          model: upstreamModel,
+          messages: parsed.messages,
       ...(parsed.temperature !== undefined && { temperature: parsed.temperature }),
       ...(parsed.max_tokens && { max_tokens: parsed.max_tokens }),
       ...(parsed.stream !== undefined && { stream: parsed.stream }),
@@ -242,6 +254,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         status: response.status,
         details: errorText,
       });
+    }
+
+    // Zen Responses-API models: convert the Responses payload into
+    // chat-completions shape so the client never sees the difference.
+    if (useResponsesApi) {
+      const data = await response.json();
+      const text: string =
+        (typeof data.output_text === 'string' && data.output_text) ||
+        (Array.isArray(data.output)
+          ? data.output
+              .flatMap((o: any) => (Array.isArray(o?.content) ? o.content : []))
+              .map((c: any) => (typeof c?.text === 'string' ? c.text : ''))
+              .join('')
+          : '') ||
+        '';
+      if (parsed.stream) {
+        res.setHeader('Content-Type', 'text/event-stream');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('Connection', 'keep-alive');
+        res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`);
+        res.write('data: [DONE]\n\n');
+        res.end();
+      } else {
+        res.setHeader('Content-Type', 'application/json');
+        res.status(200).json({ choices: [{ message: { role: 'assistant', content: text } }] });
+      }
+      return;
     }
 
     // Pipe SSE stream or return JSON
