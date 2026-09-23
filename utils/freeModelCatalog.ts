@@ -81,6 +81,10 @@ function orderByPriority(ids: string[]): string[] {
   }
   const rest = [...set].filter((id) => id !== OPENROUTER_FREE).sort();
   ordered.push(...rest);
+  // The Zen free model is served outside the OpenRouter catalog — keep it in
+  // the chain even when the live catalog doesn't list it (proxy routes it).
+  const zenModel = FREE_MODEL_FALLBACK_CHAIN.find((id) => id.startsWith('opencode/'));
+  if (zenModel && !ordered.includes(zenModel)) ordered.unshift(zenModel);
   // The shared free router stays available as the final last resort.
   if (!ordered.includes(OPENROUTER_FREE)) ordered.push(OPENROUTER_FREE);
   return ordered;

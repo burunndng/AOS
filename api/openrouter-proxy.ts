@@ -182,10 +182,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(500).json({ error: 'Server configuration error' });
     }
 
+    // OpenCode Zen routing: models prefixed with "opencode/" are served by the
+    // Zen gateway (https://opencode.ai/zen) with its own key, not OpenRouter.
+    const isZenModel = parsed.model.startsWith('opencode/');
+    const zenApiKey = process.env.ZEN_API_KEY;
+    if (isZenModel && !zenApiKey) {
+      console.error('[openrouter-proxy] Zen model requested but ZEN_API_KEY is not configured');
+      return res.status(500).json({ error: 'Zen gateway not configured' });
+    }
+
     // Prepare OpenRouter request
-    const openRouterUrl = 'https://openrouter.ai/api/v1/chat/completions';
+    const upstreamUrl = isZenModel
+      ? 'https://opencode.ai/zen/v1/chat/completions'
+      : 'https://openrouter.ai/api/v1/chat/completions';
+    const upstreamKey = isZenModel ? zenApiKey : openRouterApiKey;
+    const upstreamModel = isZenModel ? parsed.model.replace(/^opencode\//, '') : parsed.model;
+    const openRouterUrl = upstreamUrl;
     const requestBody = {
-      model: parsed.model,
+      model: upstreamModel,
       messages: parsed.messages,
       ...(parsed.temperature !== undefined && { temperature: parsed.temperature }),
       ...(parsed.max_tokens && { max_tokens: parsed.max_tokens }),
@@ -207,7 +221,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${openRouterApiKey}`,
+          Authorization: `Bearer ${upstreamKey}`,
         },
         body: JSON.stringify(requestBody),
         signal: controller.signal,

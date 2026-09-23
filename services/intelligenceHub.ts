@@ -620,11 +620,12 @@ function buildUserPrompt(
   parts.push(`Dormant: ${patternEvolution.dormant.join(', ') || 'none'}`);
   parts.push('');
 
-  // Integrated insights — cap at 50 most recent to prevent unbounded prompt growth
+  // Integrated insights — cap at 15 most recent; larger caps blow past the
+  // proxy's 30k-char prompt limit and get tail-truncated (IDs lost mid-list).
   const insightsToSend = [...context.integratedInsights]
     .sort((a, b) => new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime())
-    .slice(0, 50);
-  parts.push(`## Integrated Insights (${insightsToSend.length} most recent${context.integratedInsights.length > 50 ? ` of ${context.integratedInsights.length} total` : ''})`);
+    .slice(0, 15);
+  parts.push(`## Integrated Insights (${insightsToSend.length} most recent${context.integratedInsights.length > 15 ? ` of ${context.integratedInsights.length} total` : ''})`);
   if (insightsToSend.length === 0) {
     parts.push('No insights available.');
   } else {

@@ -35,6 +35,10 @@ export const OPENROUTER_FREE = 'openrouter/free';
  * The shared router stays last as the final last resort.
  */
 export const FREE_MODEL_FALLBACK_CHAIN: string[] = [
+  // OpenCode Zen free model — first fallback when the primary (paid) model
+  // fails (e.g. 402 out-of-credits). Served by the Zen gateway via the proxy
+  // (requires ZEN_API_KEY server-side); not part of the OpenRouter catalog.
+  'opencode/muse-spark-1.3-contributor-free',
   'openai/gpt-oss-120b:free',
   'openai/gpt-oss-20b:free',
   'deepseek/deepseek-chat-v3.1:free',
