@@ -2,7 +2,19 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 // FIX: Add file extension to import path.
 import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary, CrossModalPattern, ActiveTab } from '../../types.ts';
-import { CheckCircle, ArrowRight, Clock, Target, AlertTriangle, RefreshCw, Zap, ChevronDown, ChevronUp, MessageSquare, Sparkles, UserPlus } from 'lucide-react';
+import {
+  AOSConfirmIcon as CheckCircle,
+  AOSArrowIcon as ArrowRight,
+  AOSClockIcon as Clock,
+  AOSConfirmIcon as Target,
+  AOSRejectIcon as AlertTriangle,
+  MerkabaIcon as RefreshCw,
+  LightningPathIcon as Zap,
+  AetherBreathIcon as MessageSquare,
+  SeedOfLifeIcon as Sparkles,
+  AetherBreathIcon as UserPlus,
+  AOSArrowIcon,
+} from '../visualizations/SacredGeometryIcons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
@@ -583,7 +595,7 @@ export default function RecommendationsTab({
                 onClick={() => setReasoningOpen(v => !v)}
                 className="flex items-center gap-2 text-xs uppercase tracking-widest text-slate-500 hover:text-slate-300 transition-colors"
               >
-                {reasoningOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                <AOSArrowIcon size={13} className={reasoningOpen ? '-rotate-90' : 'rotate-90'} />
                 How It All Connects
               </button>
               {reasoningOpen && (
