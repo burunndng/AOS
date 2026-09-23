@@ -40,6 +40,7 @@ export const FREE_MODEL_FALLBACK_CHAIN: string[] = [
   // (requires ZEN_API_KEY server-side); not part of the OpenRouter catalog.
   'opencode/muse-spark-1.3-contributor-free',
   'opencode/nemotron-3.5-lightning-free',
+  'opencode/mimo-v2.6-flash-free',
   'openai/gpt-oss-120b:free',
   'openai/gpt-oss-20b:free',
   'deepseek/deepseek-chat-v3.1:free',

@@ -70,13 +70,16 @@ function shouldTryNextModel(err: unknown): boolean {
   const status = (err as ProxyAttemptError)?.proxyStatus ?? null;
   const body = ((err as ProxyAttemptError)?.proxyBody ?? String(err)).toLowerCase();
   if (status === null) return true; // network failure / timeout
+  if (status === 402) return true; // out of credits on the primary — walk the free chain
   if (status === 429 || status === 502 || status === 503 || status === 504) return true;
   if (status >= 500) return true;
   if (status === 404) return true; // unknown / decommissioned model id
   if (status === 400) {
     // Upstream "no endpoints" for a dead id → try next; validation errors → fail fast.
     if (body.includes('no endpoints') || body.includes('not found') || body.includes('no longer')) return true;
-    return false;
+    if (body.includes('prompt too long')) return false; // our guard — same fate on every model
+    // Other 400s (route/shape mismatches, e.g. a gateway's native API) → try next.
+    return true;
   }
   if (status === 401 || status === 403) return false; // key / config problem
   return true;
@@ -95,6 +98,9 @@ function buildAttemptList(requested: string, chain: string[]): string[] {
     if (!list.includes(m)) list.push(m);
     if (list.length >= MAX_ATTEMPTS) break;
   }
+  // The shared free router is the terminal last resort — always attempt it,
+  // regardless of the cap (observed: a 3-model cap could exclude it entirely).
+  if (!list.includes(OPENROUTER_FREE)) list.push(OPENROUTER_FREE);
   return list;
 }
 
