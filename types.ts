@@ -2195,6 +2195,9 @@ export interface IntelligentGuidance {
   openQuestion?: string; // A genuine question back to the user that proves the AI is thinking
   generatedAt: string;
   rawMarkdown?: string; // Full markdown response for UI rendering
+
+  /** Insight IDs that ground this reading — rendered as evidence chips. */
+  evidenceInsightIds?: string[];
 }
 
 export interface CachedGuidance {
