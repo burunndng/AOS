@@ -79,16 +79,33 @@ const BASE_INPUT = {
   availablePractices: AVAILABLE_PRACTICES,
 };
 
-/** Build a well-formed LLM response in the expected pipe-delimited format. */
+/** Build a well-formed LLM response in the JSON contract format. */
 const buildValidLLMResponse = () =>
-  `PATTERN: The inner critic acts as a protective part guarding against perceived failure.
----
-SHADOW WORK:
-- Shadow Journaling | Rationale: Journal about the inner critic's origin | Micro-Habit: Write one sentence about it each morning
-- IFS Session | Rationale: Dialog with the protective part directly | Micro-Habit: Spend 2 min noticing where it lives in the body
----
-NEXT STEPS:
-- Body Scan | Rationale: Ground the insights somatically | Micro-Habit: 60-second scan before bed`;
+  JSON.stringify({
+    detectedPattern: 'The inner critic acts as a protective part guarding against perceived failure.',
+    suggestedShadowWork: [
+      {
+        practiceId: 'shadow-journaling',
+        practiceName: 'Shadow Journaling',
+        rationale: "Journal about the inner critic's origin",
+        microHabit: 'Write one sentence about it each morning',
+      },
+      {
+        practiceId: 'ifs-session',
+        practiceName: 'IFS Session',
+        rationale: 'Dialog with the protective part directly',
+        microHabit: 'Spend 2 min noticing where it lives in the body',
+      },
+    ],
+    suggestedNextSteps: [
+      {
+        practiceId: 'body-scan',
+        practiceName: 'Body Scan',
+        rationale: 'Ground the insights somatically',
+        microHabit: '60-second scan before bed',
+      },
+    ],
+  });
 
 // --- Tests ---
 
@@ -154,14 +171,70 @@ describe('generateInsightFromSession', () => {
     expect(first).toHaveProperty('rationale');
   });
 
-  it('sets detectedPattern to the PATTERN line from the LLM response', async () => {
+  it('maps schema-valid JSON recommendations to the practice library and drops unknown practices', async () => {
+    vi.mocked(generateOpenRouterResponse).mockResolvedValue({
+      success: true,
+      text: JSON.stringify({
+        detectedPattern: 'The inner critic acts as a protective part guarding against perceived failure.',
+        suggestedShadowWork: [
+          {
+            practiceId: 'shadow-journaling',
+            practiceName: 'Renamed Shadow Journaling',
+            rationale: "Journal about the inner critic's origin",
+            microHabit: 'Write one sentence about it each morning',
+          },
+          {
+            practiceId: 'unknown-practice',
+            practiceName: 'Unknown Practice',
+            rationale: 'Should be dropped',
+          },
+        ],
+        suggestedNextSteps: [
+          {
+            practiceId: 'wrong-id',
+            practiceName: 'Body Scan',
+            rationale: 'Ground the insights somatically',
+            microHabit: '60-second scan before bed',
+          },
+        ],
+      }),
+    });
+
     const result = await generateInsightFromSession(BASE_INPUT);
 
-    expect(result.detectedPattern).toContain('inner critic');
+    expect(result.detectedPattern).toBe('The inner critic acts as a protective part guarding against perceived failure.');
+    expect(result.suggestedShadowWork).toEqual([
+      {
+        practiceId: 'shadow-journaling',
+        practiceName: 'Shadow Journaling',
+        rationale: "Journal about the inner critic's origin",
+        microHabit: 'Write one sentence about it each morning',
+      },
+    ]);
+    expect(result.suggestedNextSteps).toEqual([
+      {
+        practiceId: 'body-scan',
+        practiceName: 'Body Scan',
+        rationale: 'Ground the insights somatically',
+        microHabit: '60-second scan before bed',
+      },
+    ]);
   });
 
-  // 2. LLM returns malformed / unparseable response
-  it('returns IntegratedInsight with fallback pattern when LLM returns malformed response', async () => {
+  // 2. LLM returns malformed / schema-invalid response
+  it('retries once and succeeds when the first response is schema-invalid', async () => {
+    vi.mocked(generateOpenRouterResponse)
+      .mockResolvedValueOnce({ success: true, text: 'This is not the expected JSON format at all.' })
+      .mockResolvedValueOnce({ success: true, text: buildValidLLMResponse() });
+
+    const result = await generateInsightFromSession(BASE_INPUT);
+
+    expect(generateOpenRouterResponse).toHaveBeenCalledTimes(2);
+    expect(result.detectedPattern).toContain('inner critic');
+    expect(result.generatedBy).toBe('ai');
+  });
+
+  it('returns IntegratedInsight with fallback pattern when both responses are schema-invalid', async () => {
     vi.mocked(generateOpenRouterResponse).mockResolvedValue({
       success: true,
       text: 'This is not the expected format at all. No delimiters here.',
@@ -174,19 +247,31 @@ describe('generateInsightFromSession', () => {
     expect(result.id).toMatch(UUID_REGEX);
     expect(typeof result.detectedPattern).toBe('string');
     expect(result.status).toBe('pending');
+    expect(result.confidenceScore).toBe(0);
   });
 
-  it('returns IntegratedInsight with empty arrays when LLM response has no parseable practices', async () => {
+  it('returns IntegratedInsight with arrays when schema-valid JSON has empty shadow work', async () => {
     vi.mocked(generateOpenRouterResponse).mockResolvedValue({
       success: true,
-      text: 'PATTERN: Some vague insight\n---\nSHADOW WORK:\n---\nNEXT STEPS:\n',
+      text: JSON.stringify({
+        detectedPattern: 'The session shows a short but recognizable state-level pattern.',
+        suggestedShadowWork: [],
+        suggestedNextSteps: [
+          {
+            practiceId: 'body-scan',
+            practiceName: 'Body Scan',
+            rationale: 'Ground the insight somatically',
+            microHabit: '60-second scan before bed',
+          },
+        ],
+      }),
     });
 
     const result = await generateInsightFromSession(BASE_INPUT);
 
     expect(result).toBeDefined();
-    expect(Array.isArray(result.suggestedShadowWork)).toBe(true);
-    expect(Array.isArray(result.suggestedNextSteps)).toBe(true);
+    expect(result.suggestedShadowWork).toEqual([]);
+    expect(result.suggestedNextSteps).toHaveLength(1);
   });
 
   // 3. LLM call throws — static fallback returned (never crashes)

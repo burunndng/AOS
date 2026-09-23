@@ -1,7 +1,7 @@
 # Audit-Driven Refinement — Fix Plan
 
 **Date:** 2026-09-23
-**Status:** P1 ✅ committed · P2 ✅ committed · P3 ✅ committed · Shadow follow-up validated locally · Remaining decisions deferred
+**Status:** P1 ✅ committed · P2 ✅ committed · P3 ✅ committed · Shadow follow-up committed · Insight JSON contract validated · Remaining decisions deferred
 **Source audit:** repo-wide refinement audit (wizard inventory / insight generation / persistence grounding), delivered in-session 2026-09-23
 **Branch:** `claude/audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak`
 
@@ -46,13 +46,20 @@
 - **Owner decision:** No crisis gate. Continue generating IntegratedInsights regardless of `crisisLevel`.
 - **Persistence:** Save the session before insight generation so AI failures cannot prevent the local-first session save; count recent sessions by `createdAt`.
 - **Safety feedback:** Keep the existing support information visible from detection through closing and draft resume, with Shadow-purple containment.
-- **Verification:** Shadow handler and wizard regression tests pass (37 targeted tests total); build and type-check pass.
+- **Verification:** Shadow handler and wizard regression tests pass (37 targeted tests total); build and type-check pass. Committed as `f7556199`.
+
+## Shared insight JSON contract — 2026-09-24
+
+- `generateInsightFromSession` now requests and parses raw JSON against `wizardInsightSchema` (`services/ai/wizardSchemas.ts`).
+- Prompt supplies exact practice `id: name` pairs and forbids confidence scores and markdown fencing; schema-invalid responses retry once, then use the static fallback.
+- Recommendation IDs/names are canonicalized against the supplied practice library; unknown practices are dropped.
+- `confidenceScore` remains data-derived via `calculateConfidenceFromDataVolume` (or the 0.65 no-context default); fallback remains 0.
+- Verification: build and type-check pass; 43 targeted tests pass, including JSON happy path, canonicalization/unknown-practice drop, invalid-JSON retry, and double-failure fallback.
 
 ## Deferred (need owner decision — do not fix silently)
 
 | Item | Why deferred |
 |---|---|
-| Zod/JSON validation of insight output + `confidence` field in `wizardInsightSchema` | Format change (free-text → JSON) ripples through prompt + parser + tests; CLAUDE.md contract question, not a one-liner |
 | `'aqal'` wizardKey → tab route | Routing semantics choice (open tab vs. wizard) |
 | Draft-key renames to `aura-*` convention (`adaptive-cycle`, `advaita-master-coach`, `attachment-assessment`, `*-draft` suffix style) | Would orphan existing user drafts without a migration shim |
 | `wizard_sessions` baseline schema missing from repo migrations | Schema lives outside repo; verify with DB owner before any migration work |
@@ -66,4 +73,5 @@ npm run type-check
 npm run build
 npx vitest run data/wizardRegistry.test.ts services/__tests__/insightGenerator.test.ts
 npx vitest run hooks/wizards/useWizardHandlers.shadow.test.tsx tests/components/ShadowJournalingWizard.safety.test.tsx tests/components/ShadowJournalingWizard.smoke.test.tsx services/__tests__/insightGenerator.test.ts
+npx vitest run services/__tests__/insightGenerator.test.ts hooks/wizards/useWizardHandlers.shadow.test.tsx tests/components/ShadowJournalingWizard.safety.test.tsx tests/components/ShadowJournalingWizard.smoke.test.tsx data/wizardRegistry.test.ts
 ```

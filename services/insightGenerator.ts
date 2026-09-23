@@ -19,6 +19,7 @@ import type { UserProfile } from '../utils/contextAggregator.ts';
 import { buildToneInstructions } from './tonalShifter.ts';
 import { validateConfidence, calculateConfidenceFromDataVolume } from './confidenceValidator.ts';
 import { WIZARD_INSIGHT_POLICY } from '../constants.ts';
+import { wizardInsightSchema, type WizardInsight } from './ai/wizardSchemas';
 
 interface InsightGenerationInput {
   wizardType:
@@ -161,7 +162,7 @@ export async function generateInsightFromSession(
       : 0.65; // Default moderate confidence if no data context
 
     // Prepare context for AI
-    const practiceList = availablePractices.map((p) => `- ${p.name}`).join('\n');
+    const practiceList = availablePractices.map((p) => `- ${p.id}: ${p.name}`).join('\n');
 
     // Build adaptive prompt with user profile context
     const prompt = buildAdaptivePrompt(
@@ -173,9 +174,7 @@ export async function generateInsightFromSession(
       dataConfidence
     );
 
-    let response: string;
-
-    const requestInsight = async (): Promise<string> => {
+    const requestInsight = async (): Promise<ParsedInsightResponse> => {
       const messages = buildMessagesWithSystem(
         'You are an expert at analyzing personal development sessions and suggesting transformative practices.',
         [{ role: 'user' as const, content: prompt }]
@@ -191,18 +190,26 @@ export async function generateInsightFromSession(
           reasoning: { enabled: true }
         }
       );
-      if (result.success && result.text) return result.text;
-      throw new Error('Insight model response was not successful');
+      if (!result.success || !result.text) {
+        throw new Error('Insight model response was not successful');
+      }
+
+      const parsed = parseInsightResponse(result.text, availablePractices);
+      if (!parsed) {
+        throw new Error('Insight model response did not match the JSON insight schema');
+      }
+      return parsed;
     };
 
-    // Primary attempt with a single retry on transient failure
+    // Primary attempt with a single retry on transport or schema failure
+    let parsedResponse: ParsedInsightResponse;
     try {
-      response = await requestInsight();
+      parsedResponse = await requestInsight();
       console.log('[InsightGenerator] Insight generated');
     } catch (primaryError) {
       console.warn('[InsightGenerator] Primary attempt failed, retrying once:', primaryError);
       try {
-        response = await requestInsight();
+        parsedResponse = await requestInsight();
         console.log('[InsightGenerator] Insight generated on retry');
       } catch (retryError) {
         console.error('[InsightGenerator] Both attempts failed — returning static fallback insight:', retryError);
@@ -227,8 +234,7 @@ export async function generateInsightFromSession(
       }
     }
 
-    // Parse response
-    const { pattern, shadowWork, nextSteps } = parseInsightResponse(response, availablePractices);
+    const { pattern, shadowWork, nextSteps } = parsedResponse;
 
     // Create insight
     const insightId = uuidv4();
@@ -372,167 +378,105 @@ EMOTIONAL TONE GUIDANCE:
 - **High Data/High Compliance:** Move to "Structural Work." Suggest integrated practices that challenge the user's current developmental stage.
 - **SOUNDNESS OVER DEPTH:** If the session report is minimal or vague, reflect that back: "This session was brief, but I noticed a hint of X. We can explore this deeper in future work."
 
-Please analyze this session and provide:
+Analyze the session and return ONLY a JSON object with exactly this shape:
+{
+  "detectedPattern": "1-2 sentence core pattern or insight (50-500 characters)",
+  "suggestedShadowWork": [
+    {
+      "practiceId": "exact-id-from-the-list",
+      "practiceName": "exact-name-from-the-list",
+      "rationale": "specific link to session data",
+      "microHabit": "optional <2 minute version"
+    }
+  ],
+  "suggestedNextSteps": [
+    {
+      "practiceId": "exact-id-from-the-list",
+      "practiceName": "exact-name-from-the-list",
+      "rationale": "specific link to session data",
+      "microHabit": "optional <2 minute version"
+    }
+  ]
+}
 
-1. DETECTED PATTERN (1-2 sentences): What core pattern or insight emerged from this session?
-
-2. SHADOW WORK RECOMMENDATIONS (reflection/inquiry practices to understand the pattern deeper):
-   - List 2-3 shadow work practices that would help explore this pattern
-   - For each: [Practice Name] | Rationale: [Specific link to session data] | Micro-Habit: [Tiny version]
-
-3. NEXT STEPS (action practices to work with this pattern):
-   - List 2-3 action practices that would help move forward
-   - For each: [Practice Name] | Rationale: [Specific link to session data] | Micro-Habit: [Tiny version]
-
-Format your response EXACTLY as:
-PATTERN: [detected pattern]
----
-SHADOW WORK:
-- [Practice Name] | Rationale: [rationale] | Micro-Habit: [micro-habit]
-- [Practice Name] | Rationale: [rationale] | Micro-Habit: [micro-habit]
----
-NEXT STEPS:
-- [Practice Name] | Rationale: [rationale] | Micro-Habit: [micro-habit]
-- [Practice Name] | Rationale: [rationale] | Micro-Habit: [micro-habit]`;
+CONTRACT:
+- suggestedShadowWork: 0-3 reflection/inquiry practices.
+- suggestedNextSteps: 1-3 action practices.
+- Use only exact practice IDs and names from the list above.
+- Return raw JSON only: no markdown fence, commentary, or confidence score.`;
 
   return basePrompt;
 }
 
 /**
- * Parse AI response into structured insight components
+ * Parse and validate an AI JSON response into structured insight components
  */
 function parseInsightResponse(
   response: string,
   availablePractices: Array<{ id: string; name: string }>
-): ParsedInsightResponse {
-  // Validate response format before parsing
+): ParsedInsightResponse | null {
   if (!response || response.trim().length < 10) {
     console.warn('[InsightGenerator] Response too short or empty for parsing');
-    return {
-      pattern: 'Unable to extract pattern from response',
-      shadowWork: [],
-      nextSteps: []
-    };
+    return null;
   }
 
-  // Split by --- with validation and recovery
-  const sections = response.split(/\s*-{3,}\s*/).filter(s => s.trim());
-
-  if (sections.length < 3) {
-    console.warn(`[InsightGenerator] Expected 3+ sections, got ${sections.length}. Attempting recovery...`);
-    // Fallback: try to extract by regex patterns instead
-    return parseInsightResponseFallback(response, availablePractices);
+  const jsonMatch = response.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    console.warn('[InsightGenerator] No JSON object found in insight response');
+    return null;
   }
 
-  let pattern = 'No pattern detected';
-  let shadowWork: PracticeRecommendation[] = [];
-  let nextSteps: PracticeRecommendation[] = [];
-
-  // Extract pattern
-  if (sections[0]) {
-    const patternMatch = sections[0].match(/PATTERN:\s*(.+?)(?:\n|$)/i);
-    if (patternMatch) {
-      pattern = patternMatch[1].trim();
-    } else {
-      // Fallback: use first 100 chars if no explicit pattern
-      pattern = sections[0].substring(0, 100).trim();
-    }
+  let rawJson: unknown;
+  try {
+    rawJson = JSON.parse(jsonMatch[0]);
+  } catch (parseError) {
+    console.warn('[InsightGenerator] Insight response was not valid JSON:', parseError);
+    return null;
   }
 
-  // Extract shadow work
-  if (sections[1]) {
-    shadowWork = parsePracticeRecommendations(sections[1], availablePractices);
+  const validated = wizardInsightSchema.safeParse(rawJson);
+  if (!validated.success) {
+    const issues = validated.error.issues
+      .map((issue) => `${issue.path.join('.') || 'root'}: ${issue.message}`)
+      .join('; ');
+    console.warn('[InsightGenerator] Insight response failed schema validation:', issues);
+    return null;
   }
 
-  // Extract next steps
-  if (sections[2]) {
-    nextSteps = parsePracticeRecommendations(sections[2], availablePractices);
-  }
+  const shadowWork = validated.data.suggestedShadowWork
+    .map((recommendation) => canonicalizeRecommendation(recommendation, availablePractices))
+    .filter((recommendation): recommendation is PracticeRecommendation => recommendation !== null);
+  const nextSteps = validated.data.suggestedNextSteps
+    .map((recommendation) => canonicalizeRecommendation(recommendation, availablePractices))
+    .filter((recommendation): recommendation is PracticeRecommendation => recommendation !== null);
 
-  return { pattern, shadowWork, nextSteps };
+  return {
+    pattern: validated.data.detectedPattern,
+    shadowWork,
+    nextSteps,
+  };
 }
 
-/**
- * Fallback parser when standard delimiter parsing fails
- */
-function parseInsightResponseFallback(
-  response: string,
+function canonicalizeRecommendation(
+  recommendation: WizardInsight['suggestedShadowWork'][number],
   availablePractices: Array<{ id: string; name: string }>
-): ParsedInsightResponse {
-  // Extract pattern via regex
-  const patternMatch = response.match(/PATTERN:\s*(.+?)(?:\n\n|$)/is);
-  const pattern = patternMatch ? patternMatch[1].trim().substring(0, 200) : 'Pattern extraction failed';
+): PracticeRecommendation | null {
+  const practice = availablePractices.find((p) => p.id === recommendation.practiceId)
+    ?? availablePractices.find((p) => p.name.toLowerCase() === recommendation.practiceName.trim().toLowerCase());
 
-  // Extract shadow work via regex
-  const shadowWorkMatch = response.match(/SHADOW\s*WORK:\s*([\s\S]*?)(?:NEXT\s*STEPS:|$)/i);
-  const shadowWork = shadowWorkMatch
-    ? parsePracticeRecommendations(shadowWorkMatch[1], availablePractices)
-    : [];
-
-  // Extract next steps via regex
-  const nextStepsMatch = response.match(/NEXT\s*STEPS:\s*([\s\S]*?)$/i);
-  const nextSteps = nextStepsMatch
-    ? parsePracticeRecommendations(nextStepsMatch[1], availablePractices)
-    : [];
-
-  return { pattern, shadowWork, nextSteps };
-}
-
-/**
- * Parse practice recommendations from text
- */
-function parsePracticeRecommendations(
-  text: string,
-  availablePractices: Array<{ id: string; name: string }>
-): PracticeRecommendation[] {
-  const recommendations: PracticeRecommendation[] = [];
-
-  // Split by lines that start with - or •
-  const lines = text.split('\n').filter((line) => /^[\s]*[-•]/.test(line));
-
-  for (const line of lines) {
-    // Regex matches: Name | Rationale: ... | Micro-Habit: ... (optional)
-    const match = line.match(/^[\s]*[-•]\s*(.+?)\s*\|\s*Rationale:\s*(.+?)(?:\s*\|\s*Micro-Habit:\s*(.+))?$/i);
-    if (match) {
-      const practiceName = match[1].trim();
-      const rationale = match[2].trim();
-      const microHabit = match[3] ? match[3].trim() : undefined;
-
-      // Find matching practice by name
-      // Use exact match first, then check for single-word matches
-      let practice = availablePractices.find((p) =>
-        p.name.toLowerCase() === practiceName.toLowerCase()
-      );
-
-      // If no exact match, try single word match (more conservative than includes)
-      if (!practice) {
-        const practiceWords = practiceName.toLowerCase().split(/\s+/);
-        practice = availablePractices.find((p) => {
-          const pWords = p.name.toLowerCase().split(/\s+/);
-          // Match if all practice words are in the practice name
-          return practiceWords.every(word => pWords.some(pword => pword === word));
-        });
-      }
-
-      if (practice) {
-        recommendations.push({
-          practiceId: practice.id,
-          practiceName: practice.name,
-          rationale,
-          microHabit,
-        });
-      } else {
-        // AI returned a practice name that doesn't match the library — silently dropped.
-        // Fix: add the exact practice ID to the prompt context so the AI uses correct names.
-        console.warn(
-          `[InsightGenerator] Practice "${practiceName}" not found in library — recommendation dropped. ` +
-          `If this recurs, inject practice IDs into the prompt so the AI returns exact names.`
-        );
-      }
-    }
+  if (!practice) {
+    console.warn(
+      `[InsightGenerator] Practice "${recommendation.practiceName}" (${recommendation.practiceId}) not found in library — recommendation dropped.`
+    );
+    return null;
   }
 
-  return recommendations;
+  return {
+    practiceId: practice.id,
+    practiceName: practice.name,
+    rationale: recommendation.rationale,
+    microHabit: recommendation.microHabit,
+  };
 }
 
 /**
