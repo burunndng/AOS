@@ -1090,6 +1090,23 @@ ${session.sessionNotes ? `Notes: ${session.sessionNotes}` : ''}`.trim();
   const handleSaveShadowSession = useCallback(async (session: coreTypes.ShadowSessionResult) => {
     setShadowSessionHistory(prev => [...prev.filter(s => s.id !== session.id), session]);
     navigateBack();
+    if (userId) {
+      try {
+        const saved = await wizardSessionService.saveSession({
+          user_id: userId,
+          session_id: session.id,
+          type: 'shadow_journaling',
+          content: session,
+          created_at: session.createdAt,
+        });
+        if (saved.ok === false) {
+          console.error('[Shadow Journaling] Failed to save session:', saved.message);
+        }
+      } catch (error) {
+        console.error('[Shadow Journaling] Failed to save session:', error);
+      }
+    }
+
     const report = `# Shadow Journaling: ${session.exerciseName}
 Phase: ${session.exercisePhase}
 User entry: ${session.normalizedEntry}
@@ -1110,27 +1127,12 @@ ${session.selfCompassionStatement ? `Self-compassion: ${session.selfCompassionSt
         dataContext: {
           totalSessions: shadowSessionHistory.length,
           sessionsInLastWeek: shadowSessionHistory.filter(s =>
-            Date.now() - new Date(s.date).getTime() < 7 * 24 * 60 * 60 * 1000
+            Date.now() - new Date(s.createdAt).getTime() < 7 * 24 * 60 * 60 * 1000
           ).length,
           existingInsights: integratedInsights.length,
         }
       });
       setIntegratedInsights(prev => [...prev, insight]);
-
-      // Persist session to Supabase
-      if (userId) {
-        try {
-          await wizardSessionService.saveSession({
-            user_id: userId,
-            session_id: session.id,
-            type: 'shadow_journaling',
-            content: session,
-            created_at: session.createdAt,
-          });
-        } catch (error) {
-          console.error('[Shadow Journaling] Failed to save session:', error);
-        }
-      }
     } catch (err) {
       console.error('[Shadow Journaling] Failed to generate insight:', err);
     }

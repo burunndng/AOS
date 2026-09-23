@@ -1,7 +1,7 @@
 # Audit-Driven Refinement — Fix Plan
 
 **Date:** 2026-09-23
-**Status:** P1 ✅ committed · P2 ✅ committed · P3 ✅ validated · Deferred items listed
+**Status:** P1 ✅ committed · P2 ✅ committed · P3 ✅ committed · Shadow follow-up validated locally · Remaining decisions deferred
 **Source audit:** repo-wide refinement audit (wizard inventory / insight generation / persistence grounding), delivered in-session 2026-09-23
 **Branch:** `claude/audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak`
 
@@ -29,7 +29,7 @@
 | Stale closure | `hooks/wizards/useWizardHandlers.ts` | `handleSaveShadowSession` deps += `shadowSessionHistory, integratedInsights, corePractices` |
 | Tests | `services/__tests__/insightGenerator.test.ts` | updated to truthful contract (27 passing) |
 
-## Phase 3 — Persistence hygiene ✅
+## Phase 3 — Persistence hygiene ✅ (commit `16c96b30`)
 
 1. **Dead draft keys** — remove from `hooks/wizards/useWizardState.ts`:
    - `draftMeditation` (handlers only null it; MeditationWizard has no draft)
@@ -39,14 +39,20 @@
 2. **PRODUCT.md module table** — replace invented counts with registry-derived truth:
    - Shadow 11 · Mind 9 · Body 1 · Spirit 6 (distinct `wizardKey` values from `constants.ts` practices; Mind's `ps` is shared, and `aqal` opens a tab)
    - Meditation listed under **Spirit** (registry wins over PRODUCT.md's Body placement)
-3. Gates: `npm run type-check` passed; `npm run build` passed after each edit; targeted vitest passed (32 tests). Commit the validated phase.
+3. Gates: `npm run type-check` passed; `npm run build` passed after each edit; targeted vitest passed (32 tests). Committed as `16c96b30`.
+
+## Shadow Journaling follow-up — 2026-09-24
+
+- **Owner decision:** No crisis gate. Continue generating IntegratedInsights regardless of `crisisLevel`.
+- **Persistence:** Save the session before insight generation so AI failures cannot prevent the local-first session save; count recent sessions by `createdAt`.
+- **Safety feedback:** Keep the existing support information visible from detection through closing and draft resume, with Shadow-purple containment.
+- **Verification:** Shadow handler and wizard regression tests pass (37 targeted tests total); build and type-check pass.
 
 ## Deferred (need owner decision — do not fix silently)
 
 | Item | Why deferred |
 |---|---|
 | Zod/JSON validation of insight output + `confidence` field in `wizardInsightSchema` | Format change (free-text → JSON) ripples through prompt + parser + tests; CLAUDE.md contract question, not a one-liner |
-| Crisis-level gating of insight generation (Shadow Journaling records `crisisLevel`) | Product/safety decision under `ritual-voice-safety.md`; invitational, agency-preserving framing required |
 | `'aqal'` wizardKey → tab route | Routing semantics choice (open tab vs. wizard) |
 | Draft-key renames to `aura-*` convention (`adaptive-cycle`, `advaita-master-coach`, `attachment-assessment`, `*-draft` suffix style) | Would orphan existing user drafts without a migration shim |
 | `wizard_sessions` baseline schema missing from repo migrations | Schema lives outside repo; verify with DB owner before any migration work |
@@ -59,4 +65,5 @@
 npm run type-check
 npm run build
 npx vitest run data/wizardRegistry.test.ts services/__tests__/insightGenerator.test.ts
+npx vitest run hooks/wizards/useWizardHandlers.shadow.test.tsx tests/components/ShadowJournalingWizard.safety.test.tsx tests/components/ShadowJournalingWizard.smoke.test.tsx services/__tests__/insightGenerator.test.ts
 ```

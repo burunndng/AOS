@@ -1,14 +1,14 @@
 # AuraOS — Context
 
 ## Current Task
-Audit-driven refinement: P1 (3-2-1) and P2 (insights) committed; P3 persistence hygiene implemented and validated.
+Audit-driven refinement: P1–P3 committed; Shadow Journaling persistence and safety-feedback follow-up verified.
 
 ## Key Decisions
-- 3-2-1: practice wizardKey '3-2-1' → '321'; setActiveWizard canonicalizes via resolveWizardId (identity for valid ids); wizard resumes from 'aura-draft-321', not dead 'draft321' (405b3dec)
-- Insight pipeline: single model retry path, generatedBy 'ai' (lineage union widened); STATES vs STAGES rule in prompt; ShadowJournaling duplicate + Meditation policy-dead insight calls removed, Meditation now persists to Supabase as 'meditation_finder' (e557b1ce)
-- P3: removed four unused draft hooks, defaults, and handler clears; PRODUCT.md counts distinct practice wizardKeys (Shadow 11 / Mind 9 / Body 1 / Spirit 6) and places Meditation in Spirit. Mind's 'ps' is shared; 'aqal' opens a tab.
+- P1/P2: 3-2-1 routing/resume repaired; insight pipeline has truthful model attribution and separates states from stages (`405b3dec`, `e557b1ce`).
+- P3: removed unused draft wiring; registry-derived counts and Spirit Meditation documented (`16c96b30`).
+- Owner chose **no crisis gate** for Shadow insights; save sessions before AI and retain Shadow-purple safety feedback through closing and draft resume.
 
 ## Next Steps
-- Owner decisions: insight JSON/Zod validation and confidence field; crisis-level insight gating.
+- Confirm insight JSON/Zod validation and confidence-field contract with owner.
 - Decide 'aqal' routing and migration before renaming legacy draft keys.
 - Verify schema ownership, logout draft clearing, and Reality Tunnel dual-store before changing them (see saved plan).

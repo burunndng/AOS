@@ -83,7 +83,9 @@ export default function ShadowJournalingWizard({
 
   // Reflection phase state
   const [reflection, setReflection] = useState<string>(draft.reflection);
-  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>(() =>
+    selectedExercise ? detectCrisisLevel(normalizeUserEntry(selectedExercise.id, draft.userEntry)) : 'none'
+  );
   const [wordToCarry, setWordToCarry] = useState<string>(draft.wordToCarry);
   const [selfCompassionStatement, setSelfCompassionStatement] = useState<string>(draft.selfCompassionStatement);
 
@@ -304,12 +306,17 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
     }
   };
 
-  // Insight context banner for headerSlot
-  const headerSlot = insightContext ? (
-    <div className="bg-purple-900/20 border border-purple-700/50 rounded-lg p-4">
-      <p className="text-sm text-purple-200">
-        <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
-      </p>
+  // Keep safety feedback visible throughout the wizard, including loading and closing.
+  const headerSlot = crisisLevel !== 'none' || insightContext ? (
+    <div className="space-y-3">
+      {crisisLevel !== 'none' && <SafetyBanner crisisLevel={crisisLevel} tone="shadow" />}
+      {insightContext && (
+        <div className="bg-purple-900/20 border border-purple-700/50 rounded-lg p-4">
+          <p className="text-sm text-purple-200">
+            <strong>Working with pattern:</strong> "{insightContext.detectedPattern}"
+          </p>
+        </div>
+      )}
     </div>
   ) : undefined;
 
@@ -429,10 +436,6 @@ ${wordToCarry ? `WORD TO CARRY: ${wordToCarry}\n\n` : ''}${selfCompassionStateme
       case 'reflection':
         return selectedExercise ? (
           <div className="space-y-6 max-w-3xl mx-auto" data-module="shadow">
-            {crisisLevel !== 'none' && (
-              <SafetyBanner crisisLevel={crisisLevel} />
-            )}
-
             <div className="bg-neutral-800/50 border border-neutral-700 rounded-lg p-6 space-y-4">
               <div className="flex items-center gap-3 mb-4">
                 <NigredoIcon size={24} className="text-[var(--module-accent)]" />
