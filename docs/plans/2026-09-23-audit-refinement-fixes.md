@@ -1,0 +1,62 @@
+# Audit-Driven Refinement — Fix Plan
+
+**Date:** 2026-09-23
+**Status:** P1 ✅ committed · P2 ✅ committed · P3 ⏳ pending · Deferred items listed
+**Source audit:** repo-wide refinement audit (wizard inventory / insight generation / persistence grounding), delivered in-session 2026-09-23
+**Branch:** `claude/audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak`
+
+---
+
+## Phase 1 — 3-2-1 launch + resume fixes ✅ (commit `405b3dec`)
+
+| Fix | File | Change |
+|---|---|---|
+| Broken launch | `constants.ts:1445` | practice `wizardKey: '3-2-1'` → `'321'` (was hitting `UnknownWizardRoute`) |
+| Alias canonicalization | `hooks/useNavigation.ts` | `setActiveWizard` resolves ids via `resolveWizardId` (identity for valid route ids) |
+| Dead-key resume | `components/wizards/ThreeTwoOneWizard.tsx` | resume step + per-step state derived from persisted `'aura-draft-321'` session, not the never-written `'draft321'` prop |
+| Stale closure | `hooks/wizards/useWizardHandlers.ts` | `handleSave321Session` deps += `history321, integratedInsights, corePractices` |
+| Regression test | `data/wizardRegistry.test.ts` | every practice `wizardKey` resolves to a wizard definition (`'aqal'` documented tab exception) |
+
+## Phase 2 — Insight pipeline conformance ✅ (commit `e557b1ce`)
+
+| Fix | File | Change |
+|---|---|---|
+| Truthful model labels | `services/insightGenerator.ts` | Grok/Qwen fiction removed (both attempts called `DEEPSEEK_V41_FLASH`); single `requestInsight` helper + one retry; `generatedBy: 'ai'` |
+| Lineage union | `services/synthesisLineageService.ts` | `generatedBy` unions widened to include `'ai'` |
+| States vs stages | `services/insightGenerator.ts` | prompt rule: session content is state data; never infer/confirm/revise developmental stage; provided stage is background only; phrase as states, never stage claims |
+| Duplicate AI call | `components/wizards/ShadowJournalingWizard.tsx` | removed wizard-level `generateInsightFromSession` whose result was discarded (`handleSaveShadowSession` already generates + stores + persists) |
+| Dead policy call | `hooks/wizards/useWizardHandlers.ts` | `handleSaveMeditationWizard`: removed policy-skipped insight call (utility wizard; could append `null` on skip); added Supabase persistence, type `'meditation_finder'` (round-trips via `useWizardSync`) |
+| Stale closure | `hooks/wizards/useWizardHandlers.ts` | `handleSaveShadowSession` deps += `shadowSessionHistory, integratedInsights, corePractices` |
+| Tests | `services/__tests__/insightGenerator.test.ts` | updated to truthful contract (27 passing) |
+
+## Phase 3 — Persistence hygiene ⏳ pending
+
+1. **Dead draft keys** — remove from `hooks/wizards/useWizardState.ts`:
+   - `draftMeditation` (handlers only null it; MeditationWizard has no draft)
+   - `draftAttachment`, `draftBioenergetics` (only WizardContext defaults; no readers)
+   - `_draftAdaptiveCycle` (unused; wizard uses `'adaptive-cycle'` key)
+   - Also remove matching defaults in `contexts/WizardContext.tsx` and any dead setters in `useWizardHandlers.ts` destructures/returns.
+2. **PRODUCT.md module table** — replace invented counts with registry-derived truth:
+   - Shadow 11 · Mind 9 · Body 1 · Spirit 6 (wizardKey counts from `constants.ts` practices)
+   - Meditation listed under **Spirit** (registry wins over PRODUCT.md's Body placement)
+3. Gates: `npm run type-check` + `npm run build` + targeted vitest, then commit.
+
+## Deferred (need owner decision — do not fix silently)
+
+| Item | Why deferred |
+|---|---|
+| Zod/JSON validation of insight output + `confidence` field in `wizardInsightSchema` | Format change (free-text → JSON) ripples through prompt + parser + tests; CLAUDE.md contract question, not a one-liner |
+| Crisis-level gating of insight generation (Shadow Journaling records `crisisLevel`) | Product/safety decision under `ritual-voice-safety.md`; invitational, agency-preserving framing required |
+| `'aqal'` wizardKey → tab route | Routing semantics choice (open tab vs. wizard) |
+| Draft-key renames to `aura-*` convention (`adaptive-cycle`, `advaita-master-coach`, `attachment-assessment`, `*-draft` suffix style) | Would orphan existing user drafts without a migration shim |
+| `wizard_sessions` baseline schema missing from repo migrations | Schema lives outside repo; verify with DB owner before any migration work |
+| Logout draft clearing (no targeted `aura-draft-*` cleanup found) | Privacy/UX decision; `StorageManager.clearAll()` is the only bulk clear |
+| Reality Tunnel dual-store (`useWizardState` + wizard share one key, no sync) | Possible race; needs runtime confirmation before refactor |
+
+## Validation commands
+
+```
+npm run type-check
+npm run build
+npx vitest run data/wizardRegistry.test.ts services/__tests__/insightGenerator.test.ts
+```
