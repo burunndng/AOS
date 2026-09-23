@@ -1,9 +1,9 @@
 import { useState, useCallback } from 'react';
 import * as aiService from '../services/aiService';
 import { generateEnhancedRecommendationsForApp } from '../services/enhancedRecommendationHelper';
-import { getIntelligentGuidance, clearGuidanceCache } from '../services/intelligenceHub';
+import { clearGuidanceCache } from '../services/intelligenceHub';
 import { aggregateUserContext } from '../utils/contextAggregator';
-import { AllPractice, IntegratedInsight, EnhancedRecommendationSet, IntelligentGuidance, AqalReportData, Practice } from '../types';
+import { AllPractice, IntegratedInsight, EnhancedRecommendationSet, AqalReportData, Practice } from '../types';
 
 export function useAIServices(
 
@@ -26,12 +26,6 @@ export function useAIServices(
   const [recommendations, setRecommendations] = useState<string[]>([]);
 
   const [enhancedRecommendations, setEnhancedRecommendations] = useState<EnhancedRecommendationSet | null>(null);
-
-  const [intelligentGuidance, setIntelligentGuidance] = useState<IntelligentGuidance | null>(null);
-
-  const [isGuidanceLoading, setIsGuidanceLoading] = useState(false);
-
-  const [guidanceError, setGuidanceError] = useState<string | null>(null);
 
   const [aqalReport, setAqalReport] = useState<AqalReportData | null>(null); // Note: Could be persistent if needed
 
@@ -110,50 +104,6 @@ export function useAIServices(
     }
 
   }, [practiceStack, integratedInsights, corePractices, practiceNotes, completedToday]);
-
-
-
-  const handleGenerateIntelligentGuidance = useCallback(async () => {
-
-    setIsGuidanceLoading(true);
-
-    setGuidanceError(null);
-
-    try {
-
-      const context = aggregateUserContext(
-
-        practiceStack,
-
-        practiceNotes,
-
-        integratedInsights,
-
-        completedToday
-
-      );
-
-      // DEBUG: Log extracted sessions
-      if (import.meta.env.DEV) {
-        console.log('[useAIServices] Wizard sessions extracted:', context.wizardSessions.length);
-        console.log('[useAIServices] Session types:', context.wizardSessions.map(s => s.type).join(', '));
-      }
-
-      const guidance = await getIntelligentGuidance(userId, context, userProfile); // Pass userId
-
-      setIntelligentGuidance(guidance);
-
-    } catch (e) {
-
-      setGuidanceError(e instanceof Error ? e.message : "Failed to generate intelligent guidance.");
-
-    } finally {
-
-      setIsGuidanceLoading(false);
-
-    }
-
-  }, [practiceStack, practiceNotes, integratedInsights, completedToday, userProfile, userId]); // Add userId to dependency array
 
 
 
@@ -253,14 +203,6 @@ export function useAIServices(
 
     enhancedRecommendations,
 
-    intelligentGuidance,
-
-    setIntelligentGuidance,
-
-    isGuidanceLoading,
-
-    guidanceError,
-
     aqalReport,
 
     setAqalReport,
@@ -272,8 +214,6 @@ export function useAIServices(
     generateRecommendations,
 
     handleGenerateEnhancedRecommendations,
-
-    handleGenerateIntelligentGuidance,
 
     generateAqalReport,
 

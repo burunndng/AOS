@@ -39,9 +39,8 @@ test_save*
 *.jsonl
 datalab-output*
 
-# AI tool internals (local only, never share)
-.claude/*
-!.claude/lib/
+# AI tool config: docs/rules/lib are shared; local settings stay local
+.claude/settings.local.json
 .agents/
 .beads/
 .superpowers/
@@ -99,6 +98,7 @@ coverage/
 
 # Editor state
 *.swp
+*.kate-swp
 *.swo
 .history/
 *.orig

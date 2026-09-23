@@ -1,5 +1,8 @@
 # AuraOS — Product Documentation
 
+## Agent identity & domain expertise
+@.claude/agent-prompt.md
+
 > **Status:** Current product reference. For setup and repository navigation, see [README.md](README.md). Historical audits and implementation plans live under [docs/](docs/).
 
 ## Overview

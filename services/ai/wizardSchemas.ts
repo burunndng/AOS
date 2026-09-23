@@ -767,3 +767,85 @@ export const tetrarArisingSynthesisSchema = z.object({
   synthesis: z.string().min(50),
   keyInsight: z.string().min(10),
 });
+
+// ============================================================================
+// Intelligence Hub — Intelligent Guidance Schema
+// Validates the single JSON object returned by services/intelligenceHub.ts.
+// Lenient on optional sub-shapes (AI variance), strict on required ones.
+// ============================================================================
+
+export const guidancePracticeChangeSchema = z.object({
+  practiceId: z.string().optional(),
+  practiceName: z.string().optional(),
+  reason: z.string().optional(),
+  priority: z.string().optional(),
+  startTiming: z.string().optional(),
+  timeCommitment: z.string().optional(),
+  integration: z.string().optional(),
+  sequenceWeek: z.number().optional(),
+  sequenceGuidance: z.string().optional(),
+  expectedBenefits: z.string().optional(),
+  integrationTips: z.string().optional(),
+});
+
+export const guidanceNextWizardSchema = z.object({
+  type: z.string().optional(),
+  name: z.string().optional(),
+  reason: z.string().optional(),
+  focus: z.string().optional(),
+  priority: z.string().optional(),
+  confidence: z.number().optional(),
+  evidence: z.array(z.string()).optional(),
+  timing: z.string().optional(),
+});
+
+export const guidanceStackBalanceSchema = z.object({
+  body: z.union([z.string(), z.number()]).optional(),
+  mind: z.union([z.string(), z.number()]).optional(),
+  spirit: z.union([z.string(), z.number()]).optional(),
+  shadow: z.union([z.string(), z.number()]).optional(),
+});
+
+export const guidanceRecommendationsSchema = z.object({
+  nextWizard: guidanceNextWizardSchema.optional(),
+  practiceChanges: z
+    .object({
+      add: z.array(guidancePracticeChangeSchema).optional(),
+      remove: z.array(z.union([z.string(), z.record(z.string(), z.unknown())])).optional(),
+      modify: z.array(z.record(z.string(), z.unknown())).optional(),
+    })
+    .optional(),
+  insightWork: z
+    .object({ pattern: z.string(), approachSuggestion: z.string() })
+    .optional(),
+  stackBalance: guidanceStackBalanceSchema.optional(),
+  predictiveAlerts: z.array(z.unknown()).optional(),
+});
+
+export const guidanceReasoningSchema = z.object({
+  whatINoticed: z
+    .array(z.string())
+    .describe('4-6 specific observations, each a complete sentence grounded in the data'),
+  whyThisMatters: z
+    .array(z.string())
+    .optional()
+    .describe('Kept for cached-response compatibility'),
+  howItConnects: z
+    .array(z.string())
+    .describe('2-4 cross-practice or cross-module connections'),
+});
+
+export const intelligentGuidanceSchema = z.object({
+  synthesis: z.string().min(1).describe('Short synthesis headline (max ~240 chars)'),
+  primaryFocus: z.string().min(1).describe('The single growth edge to focus on'),
+  recommendations: guidanceRecommendationsSchema,
+  reasoning: guidanceReasoningSchema,
+  cautions: z.array(z.string()),
+  openQuestion: z.string().optional(),
+  evidenceInsightIds: z
+    .array(z.string())
+    .optional()
+    .describe('Insight IDs (from the "ID:" lines provided) that support the reading'),
+});
+
+export type IntelligentGuidancePayload = z.infer<typeof intelligentGuidanceSchema>;

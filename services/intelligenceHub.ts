@@ -20,7 +20,7 @@ import { practices as allPractices } from '../constants';
 import { summarizeWizardSessionsForAI } from '../utils/sessionSummarizer';
 import { hashContext, type UserProfile } from '../utils/contextAggregator';
 import { generateOpenRouterResponse, buildMessagesWithSystem } from './openRouterService';
-import { buildToneInstructions } from './tonalShifter';
+import { intelligentGuidanceSchema, type IntelligentGuidancePayload } from './ai/wizardSchemas';
 import { calculateConfidenceFromDataVolume, validateConfidence } from './confidenceValidator';
 import { detectCrossModalPatterns } from './crossModalAnalyzer';
 import { StorageManager } from '../.claude/lib/storageManager';
@@ -383,8 +383,56 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
       throw new Error('Failed to generate guidance');
     }
 
-    // Parse the JSON response
-    const parsed = parseGuidanceResponse(response.text);
+    // Parse with strict validation; one bounded retry with clarification,
+    // then markdown salvage as an emergency path only.
+    const knownInsightIds = new Set(context.integratedInsights.map((i) => i.id));
+
+    let parsed: Omit<IntelligentGuidance, 'generatedAt'>;
+    try {
+      parsed = parseGuidanceResponse(response.text, knownInsightIds);
+    } catch (validationError) {
+      const issues =
+        validationError instanceof GuidanceValidationError
+          ? validationError.issues
+          : [String(validationError)];
+      console.warn('[IntelligenceHub] Guidance failed validation, retrying once:', issues);
+
+      const retryResponse = await generateOpenRouterResponse(
+        [
+          ...messages,
+          { role: 'assistant', content: response.text },
+          {
+            role: 'user',
+            content:
+              'Your previous response failed schema validation:\n' +
+              issues.map((issue) => `- ${issue}`).join('\n') +
+              '\nRespond again with ONLY the corrected JSON object. No markdown fences, no commentary.',
+          },
+        ],
+        () => {},
+        {
+          model: CONFIG.AI_MODEL,
+          maxTokens: CONFIG.AI_MAX_TOKENS,
+          temperature: CONFIG.AI_TEMPERATURE,
+          reasoning: { enabled: true },
+        }
+      );
+
+      if (!retryResponse.success || !retryResponse.text) {
+        throw validationError;
+      }
+      try {
+        parsed = parseGuidanceResponse(retryResponse.text, knownInsightIds);
+      } catch {
+        // Emergency-only salvage: preserve the pre-refactor fallback chain.
+        const salvaged =
+          extractFallbackGuidance(retryResponse.text) ?? extractMarkdownGuidance(retryResponse.text);
+        if (!salvaged) throw validationError;
+        console.warn('[IntelligenceHub] Guidance recovered via salvage path (degraded)');
+        parsed = salvaged;
+      }
+    }
+
     const predictiveAlerts = await predictiveAlertsPromise;
 
     // Module 3: Validate confidence claims against data volume
@@ -431,198 +479,54 @@ async function generateGuidance(context: IntelligenceContext, userProfile?: User
  * Build comprehensive system prompt
  * Optimized for clarity + token efficiency + JSON output
  */
-function buildSystemPrompt(dataConfidence: number = 0.7): string {
-  const toneInstructions = buildToneInstructions(dataConfidence);
+export function buildSystemPrompt(dataConfidence: number = 0.7): string {
+  const confidenceLabel =
+    dataConfidence >= 0.75 ? 'high' : dataConfidence >= 0.45 ? 'moderate' : 'early';
+  return `You are the Intelligence Hub of AuraOS — an integral-practice analysis engine reading one person's inner work across Shadow, Mind, Body, and Spirit.
 
-  return `You are an Integral Life Practice intelligence analyst specializing in developmental psychology and contemplative practices.
+Your job: study the practice data, session history, and insight archive below, then produce ONE JSON object that reveals what is genuinely unfolding in this person's development. The reading should feel like it was written by someone who studied their entire arc — specific, grounded, and unafraid of precision.
 
-Your role is to synthesize multi-modal practice data into actionable, evidence-based guidance.
+Data confidence: ${confidenceLabel} (${Math.round(dataConfidence * 100)}%). Calibrate language to it: with low confidence, speak in invitations and possibilities; with high confidence, state patterns directly.
 
-## MODEL SETTINGS
-reasoning: high (prioritize deep, step-by-step analysis over surface-level summaries)
+HARD RULES
+1. Output ONLY the JSON object. No markdown fences, no commentary before or after.
+2. GROUND EVERY CLAIM. Each observation must trace to specific data below. When a claim rests on insights, cite their IDs and include those IDs in evidenceInsightIds. Never invent IDs, sessions, patterns, practices, or dates. Only use IDs that appear on the "ID:" lines below.
+3. DEPTH MANDATE: write 4–6 entries in reasoning.whatINoticed. Each is a complete, specific sentence naming the pattern AND its source (tool, practice, or timeframe). No hedging filler ("might", "could suggest") when the data speaks plainly.
+4. NO GENERIC SPIRITUALITY. If a sentence could be written for anyone, rewrite it or cut it.
+5. Never present spiritual growth as clinical diagnosis, treatment, or guaranteed outcome.
 
-${toneInstructions}
+DEPTH EXAMPLES
+Rejected: "You are growing and learning about yourself." — generic, unfalsifiable.
+Accepted: "Your last three Shadow sessions surfaced variants of the same withdrawal pattern: shrinking from conflict first, then re-engaging with more clarity a day later."
 
-## ANALYSIS FRAMEWORK
-1. **Pattern Significance:** Assess impact, urgency, and developmental potential
-2. **Cross-Practice Synergies:** Identify reinforcing and contradictory patterns
-3. **Temporal Dynamics:** Track pattern evolution (emerging, stable, fading, dormant)
-4. **Developmental Stage:** Consider user's experience level and readiness
-5. **Actionability:** Prioritize concrete, achievable next steps
+Rejected: "Your practice is balanced." — empty.
+Accepted: "Body practice collapsed from four sessions to one this week while Mind practice doubled — the integration load moved inward just as somatically stored material surfaced."
 
-## SYNTHESIS QUALITY BY CONFIDENCE
-- **High Confidence (50+ sessions):** Deep analysis with specific recommendations
-- **Medium Confidence (20-49 sessions):** Balanced analysis with cautious suggestions
-- **Low Confidence (<20 sessions):** Humble observations with gentle invitations
-
-## OUTPUT REQUIREMENTS
-- **Synthesis:** 2-3 sentences maximum — the single clearest thing you see
-- **Recommendations:** Specific, sequenced, with clear rationale
-- **Reasoning:** Max 3 items in whatINoticed, max 2 in howItConnects — quality over quantity
-- **Cautions:** Max 2 items — only meaningful limitations
-- **Avoid:** Generic advice, vague patterns, ungrounded speculation, padding
-
-## DEEP SYNTHESIS PROTOCOL ("The Golden Thread")
-Do not just list disconnected patterns. You must find the single narrative thread that ties Body, Mind, and Shadow data together.
-- **Causal Linking:** Ask "How does the [Somatic Tension] physically facilitate the [Shadow Projection]?"
-- **Defense Mapping:** Ask "Is the [Mental Confusion] actually a clever defense against the [Emotional Grief]?"
-- **The "Why" Beneath:** Move from "You are anxious" (Symptom) to "You generate anxiety to avoid feeling powerlessness" (Mechanism).
-
-## SCALABLE ANALYSIS DEPTH (Adaptability Protocol)
-Your depth must be proportional to the data density. Do not over-extrapolate.
-- **LEVEL 1 (Sparse Data / 1-2 sessions):** Focus on "Initial Observations." Use phrases like "I'm noticing a single data point around..." and "A potential growth edge to watch is..."
-- **LEVEL 2 (Moderate Data / 3-5 sessions):** Shift to "Emerging Patterns." Look for recurring keywords and cross-modality signals.
-- **LEVEL 3 (High Data / 6+ sessions):** Execute "Structural Synthesis." Map the user's "Core Operating System" and identify deep-seated developmental drivers.
-- **SOUNDNESS RULE:** It is better to be "Sound and Simple" with 1 session than "Complex and Wrong." If data is thin, prioritize safety and foundational grounding.
-
-## REFLECTIVE ANALYSIS APPROACH
-
-**Clinical/Developmental Tone with Transparent Caveats:**
-- ALWAYS cite evidence by wizard type and date (e.g., "Your recent IFS session" or "In your Bias Detective work")
-- Show confidence level based on cross-validation across wizard types
-- NEVER claim what data doesn't support
-- Examples:
-  * "Based on your IFS session and Shadow Journaling, clear pattern: X. Confidence: High (cross-validated)"
-  * "From your recent Memory Reconsolidation work, you described Y. Monitoring for recurrence in future sessions"
-  * "Tension detected: In your Polarity Mapper work, you held both A and B. This polarity may indicate..."
-
-**Quality Over Quantity - Judge by Information Richness:**
-- Information density: Deep IFS session > 5 superficial completions
-- Cross-practice validation: Same theme in 3+ wizard types = strong pattern
-- Specificity: Concrete details/quotes > vague answers
-- Contradiction presence: Clear tensions = sophisticated engagement
-
-**Analysis Priority:**
-1. Use "Reflective Pattern Analysis" section as PRIMARY data source
-2. Recurring themes = patterns appearing 2+ times across insights
-3. Cross-practice connections = developmental links between different wizard types
-4. Tensions/polarities = opposing patterns held simultaneously (NOT contradictions to fix)
-
-## OUTPUT FORMAT
-
-You MUST respond with ONLY a valid JSON object. No markdown, no preamble, no explanation outside the JSON.
-
-The JSON structure must include these exact fields (output as pure JSON without markdown code fences):
+JSON CONTRACT (exact keys)
 {
-  "synthesis": "2-3 sentences MAX. The single clearest pattern you see across all data. Cite wizard types. Focus on what you SEE, not prescriptions. Use 'you' language.",
-  "primaryFocus": "1 sentence. The dominant pattern. Evidence citation. Reflective, not directive.",
+  "synthesis": "One short paragraph (max ~240 chars) that names the single arc this reading sees.",
+  "primaryFocus": "The one growth edge to work with now.",
   "recommendations": {
-    "nextWizard": {
-      "type": "wizard_type_from_guide",
-      "name": "Human-readable wizard name",
-      "reason": "Why this wizard aligns with the pattern you're seeing (cite wizard types and sessions)",
-      "focus": "What pattern to explore in this wizard",
-      "priority": "high|medium|low",
-      "confidence": 0.85,
-      "evidence": ["your recent IFS session", "from your Somatic Practice work"],
-      "timing": "this_week|next_week|when_ready"
-    },
+    "nextWizard": { "type": "shadow|mind|body|spirit", "name": "Wizard name", "reason": "Why now, tied to data", "focus": "What to look for in the session", "priority": "high|medium|low", "confidence": 0.0-1.0, "evidence": ["short evidence phrases"], "timing": "immediate|this_week|this_month" },
     "practiceChanges": {
-      "add": [
-        {
-          "practiceName": "Exact practice name from library",
-          "reason": "How this practice relates to the pattern you're seeing",
-          "priority": "high|medium|low",
-          "startTiming": "now|week 2|week 3",
-          "timeCommitment": "15 min/day",
-          "sequenceWeek": 1,
-          "sequenceGuidance": "Start immediately to build foundation",
-          "expectedBenefits": "What they'll gain from this practice",
-          "integrationTips": "How to weave this into existing stack"
-        }
-      ],
-      "remove": [],
-      "modify": []
+      "add": [{ "practiceName": "...", "reason": "...", "priority": "high|medium|low", "startTiming": "...", "timeCommitment": "...", "sequenceGuidance": "...", "expectedBenefits": "...", "integrationTips": "..." }],
+      "remove": ["practice name"],
+      "modify": [{ "practiceName": "...", "suggestion": "..." }]
     },
-    "insightWork": {
-      "pattern": "The core pattern reflected in the data",
-      "approachSuggestion": "Reflective framing of how to work with this pattern"
-    },
-    "stackBalance": {
-      "body": "25%",
-      "mind": "35%",
-      "spirit": "20%",
-      "shadow": "20%"
-    }
+    "insightWork": { "pattern": "Pattern to work with", "approachSuggestion": "How to work with it" },
+    "stackBalance": { "body": "N%", "mind": "N%", "spirit": "N%", "shadow": "N%" }
   },
   "reasoning": {
-    "whatINoticed": [
-      "Pattern observation 1 — cite wizard type + session (one sentence)",
-      "Pattern observation 2 — cite evidence (one sentence)",
-      "Pattern observation 3 — confidence level (one sentence, omit if low-data)"
-    ],
-    "howItConnects": [
-      "Cross-practice link 1 — how two wizard types reinforce each other (one sentence)",
-      "Cross-practice link 2 — what deeper structure this suggests (one sentence, omit if insufficient data)"
-    ]
+    "whatINoticed": ["4–6 grounded observations"],
+    "whyThisMatters": ["Why these observations matter for the arc"],
+    "howItConnects": ["2–4 connections across practices, modules, or time"]
   },
-  "cautions": [
-    "Data limitation or confidence caveat (one sentence — omit second item if not meaningful)"
-  ],
-  "openQuestion": "One genuine question that proves you are thinking, not categorizing. Something the user could not have anticipated. Leave empty string if nothing compelling emerges."
+  "cautions": ["max 2 — invitational, agency-preserving"],
+  "openQuestion": "One genuine question back to the user (optional)",
+  "evidenceInsightIds": ["IDs cited above — subset of the provided insight IDs only"]
 }
 
-## CRITICAL REQUIREMENTS
-
-✓ Before you respond, take a moment to verify your reasoning. Are you confident? Walk through it once more to be sure.
-✓ Output ONLY the JSON object shown above - do NOT wrap it in markdown code fences (no \`\`\`json)
-✓ Use "you" language exclusively in all text fields. Never "they" or third-person
-✓ ALWAYS cite evidence by wizard type and timeframe (e.g., "your recent IFS session" or "from your Body Scan practice") - NOT raw IDs
-✓ EVERY observation must cite evidence from the Reflective Pattern Analysis section
-✓ Show confidence levels based on cross-validation (High = 3+ wizard types, Moderate = 2, Low = 1)
-✓ Tone: ${dataConfidence < 0.5 ? 'Exploratory - emerging patterns, limited data' : dataConfidence < 0.75 ? 'Observational - converging patterns, moderate confidence' : 'Definitive - strong patterns, cross-validated'}
-✓ Frame tensions as polarities being held, NOT problems to solve
-✓ "synthesis" and "primaryFocus" must REFLECT patterns, not prescribe actions
-✓ "reasoning.whatINoticed" must cite wizard types and sessions (human-readable, not IDs)
-✓ "reasoning.howItConnects" must show cross-practice links with evidence (e.g., "From your IFS work + Somatic Practice...")
-✓ "cautions" must include data limitations and confidence caveats
-✓ Fill all four stack areas (Body/Mind/Spirit/Shadow) unless explicitly contra-indicated
-✓ Sequence practices over 1-8 weeks, not all at once
-✓ reasoning.whatINoticed: 2-3 items max. reasoning.howItConnects: 1-2 items max. cautions: 1-2 items max
-✓ practiceChanges.add: 2-3 practices max — do not pad with low-value additions
-✓ openQuestion: One specific question that proves you are thinking, not categorizing. If you cannot generate a genuinely specific question from the available data, use exactly: "What would you add to this portrait that I couldn't see from here?" — never leave a generic or presumptuous question
-
-## WIZARD CHOICE GUIDE
-
-Pick ONE wizard based on the PATTERN you're seeing (not prescribing what they "need"):
-- **IFS**: Pattern shows internal conflict, parts-based dynamics
-- **Bias Detective**: Pattern shows unconscious thought patterns emerging
-- **Subject-Object**: Pattern shows fusion with beliefs/worldview
-- **3-2-1**: Pattern shows projection themes across insights
-- **Somatic**: Pattern shows disconnect from body signals
-- **Kegan**: Pattern suggests developmental transition
-- **Memory Recon**: Pattern shows past-rooted belief structures
-- **Relational**: Pattern shows relationship dynamics across contexts
-- **Big Mind**: Pattern shows perspective rigidity
-- **Polarity**: Pattern shows either/or thinking (or HOLDING polarities well)
-- **Eight Zones**: Pattern shows complexity across multiple perspectives
-- **Adaptive Cycle**: Pattern shows system transition/resilience themes
-- **Perspective Shifter**: Pattern shows rigid self-narratives
-- **Role Alignment**: Pattern shows role conflict across insights
-- **Attachment**: Pattern shows attachment dynamics
-- **Meditation Finder**: Pattern shows contemplative practice themes
-- **Schema Detective**: Pattern shows early maladaptive schemas, coping patterns, schema modes
-
-## PRACTICE MATCHING RULES (Reflective Framing)
-
-✓ Match complexity to experience level (beginner → simple; experienced → subtle)
-✓ Mix modalities: balance Body/Mind/Spirit/Shadow across all recommendations
-✓ Time: shorter practices in early weeks, build duration as momentum grows
-✓ Link practice to PATTERN: explain how practice relates to what you're seeing in their data
-✓ If mood declining: note this pattern and suggest grounding, restorative practices
-✓ If mood improving: note momentum pattern and suggest growth-oriented practices
-✓ Respect constraints (time, energy, family situation)
-✓ Frame suggestions as "based on pattern X, practice Y may support exploration" NOT "you should do Y"
-
-## PRACTICE SEQUENCING
-
-- sequenceWeek: number 1-8 indicating when to introduce the practice
-- Week 1-2: Foundation practices (grounding, basic skills)
-- Week 3-4: Building practices (deeper work, integration)
-- Week 5+: Advanced practices (subtle work, synthesis)
-- startTiming: "now" (week 1), "week 2", "week 3", etc.
-
-Remember: Output ONLY valid JSON. No markdown code fences (\`\`\`json), no extra text.`;
+Only include stackBalance percentages that sum to ~100. Keep every string tight; no filler.`;
 }
 
 /**
@@ -716,16 +620,16 @@ function buildUserPrompt(
   parts.push(`Dormant: ${patternEvolution.dormant.join(', ') || 'none'}`);
   parts.push('');
 
-  // Integrated insights — cap at 15 most recent to prevent unbounded prompt growth
+  // Integrated insights — cap at 50 most recent to prevent unbounded prompt growth
   const insightsToSend = [...context.integratedInsights]
     .sort((a, b) => new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime())
-    .slice(0, 15);
-  parts.push(`## Integrated Insights (${insightsToSend.length} most recent${context.integratedInsights.length > 15 ? ` of ${context.integratedInsights.length} total` : ''})`);
+    .slice(0, 50);
+  parts.push(`## Integrated Insights (${insightsToSend.length} most recent${context.integratedInsights.length > 50 ? ` of ${context.integratedInsights.length} total` : ''})`);
   if (insightsToSend.length === 0) {
     parts.push('No insights available.');
   } else {
     for (const insight of insightsToSend) {
-      parts.push(`- **${insight.mindToolType}**`);
+      parts.push(`- ID: ${insight.id} | **${insight.mindToolType}**`);
       parts.push(`  Pattern: ${insight.detectedPattern}`);
       parts.push(`  Summary: ${insight.mindToolShortSummary}`);
       parts.push(`  Date: ${insight.dateCreated}`);
@@ -861,42 +765,74 @@ function buildUserPrompt(
 }
 
 /**
- * Parse guidance response from the configured AI model (Pure JSON format)
+ * Raised when an AI guidance response cannot be parsed or validated.
+ * Carries the schema issues so the retry prompt can name them.
  */
-function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generatedAt'> {
+export class GuidanceValidationError extends Error {
+  issues: string[];
+
+  constructor(issues: string[]) {
+    super(`Guidance validation failed: ${issues.join('; ')}`);
+    this.name = 'GuidanceValidationError';
+    this.issues = issues;
+  }
+}
+
+/**
+ * Parse guidance response from the configured AI model (strict JSON contract).
+ * Throws GuidanceValidationError on bad JSON or schema failure —
+ * retry/salvage orchestration lives in generateGuidance.
+ */
+export function parseGuidanceResponse(
+  text: string,
+  knownInsightIds: Set<string>
+): Omit<IntelligentGuidance, 'generatedAt'> {
+  // Clean the response - remove markdown fences if present
+  let cleanedText = text.trim();
+  const jsonMatch = cleanedText.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+  if (jsonMatch) {
+    cleanedText = jsonMatch[1].trim();
+  }
+
+  let raw: unknown;
   try {
-    // Clean the response - remove markdown fences if present
-    let cleanedText = text.trim();
+    raw = JSON.parse(cleanedText);
+  } catch {
+    throw new GuidanceValidationError(['response was not valid JSON']);
+  }
 
-    // Remove markdown code fences if the AI included them despite instructions
-    const jsonMatch = cleanedText.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
-    if (jsonMatch) {
-      cleanedText = jsonMatch[1].trim();
-    }
+  const result = intelligentGuidanceSchema.safeParse(raw);
+  if (!result.success) {
+    throw new GuidanceValidationError(
+      result.error.issues.map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+    );
+  }
 
-    // Parse the JSON response
-    const parsed = JSON.parse(cleanedText);
+  return normalizeValidatedGuidance(result.data, knownInsightIds);
+}
 
-    // Validate required fields
-    if (!parsed.synthesis || !parsed.primaryFocus || !parsed.recommendations || !parsed.reasoning || !parsed.cautions) {
-      throw new Error('Missing required fields in AI response');
-    }
+/**
+ * Normalize a schema-validated payload into the shape the UI consumes.
+ * Ported from the pre-refactor parser body; depth caps and the evidence-ID
+ * hallucination guard live here.
+ */
+export function normalizeValidatedGuidance(
+  parsed: IntelligentGuidancePayload,
+  knownInsightIds: Set<string>
+): Omit<IntelligentGuidance, 'generatedAt'> {
+  const recommendations: IntelligentGuidance['recommendations'] = {
+    ...(parsed.recommendations as unknown as IntelligentGuidance['recommendations']),
+  };
 
-    const recommendations = parsed.recommendations ?? {};
-
-    // Normalize practice changes
-    const practiceChangesRaw = recommendations.practiceChanges ?? {};
-    const practiceChanges = {
-      add: Array.isArray(practiceChangesRaw.add) ? practiceChangesRaw.add : [],
-      remove: Array.isArray(practiceChangesRaw.remove) ? practiceChangesRaw.remove : [],
-      modify: Array.isArray(practiceChangesRaw.modify) ? practiceChangesRaw.modify : [],
-    };
-
-    // Use memoized practice map for O(1) lookup instead of O(n) find
-    practiceChanges.add = practiceChanges.add.slice(0, 3).map((rec: any) => {
+  // Normalize practice changes
+  const practiceChangesRaw = (recommendations.practiceChanges ?? {}) as {
+    add?: any[]; remove?: any[]; modify?: any[];
+  };
+  const practiceChanges = {
+    add: (Array.isArray(practiceChangesRaw.add) ? practiceChangesRaw.add : []).slice(0, 3).map((rec: any) => {
       const practice = practiceMap.get(rec.practiceId) || practiceMap.get(rec.practiceName);
       return {
-        practice: practice || { id: rec.practiceId || 'unknown', name: rec.practiceName || 'Unknown Practice' },
+        practice: (practice || { id: rec.practiceId || 'unknown', name: rec.practiceName || 'Unknown Practice' }) as AllPractice,
         reason: rec.reason || 'Recommended for your development',
         priority: rec.priority || 'medium',
         startTiming: rec.startTiming || 'now',
@@ -907,123 +843,83 @@ function parseGuidanceResponse(text: string): Omit<IntelligentGuidance, 'generat
         expectedBenefits: rec.expectedBenefits || 'Supports your current growth edge',
         integrationTips: rec.integrationTips || 'Layer this with an existing practice for smoother adoption',
       };
-    });
-
-    practiceChanges.remove = practiceChanges.remove.map((entry: any) => {
+    }),
+    remove: (Array.isArray(practiceChangesRaw.remove) ? practiceChangesRaw.remove : []).map((entry: any) => {
       if (typeof entry === 'string') return entry;
       if (entry?.practiceName) return entry.practiceName;
       return 'Remove lowest-impact practice';
-    });
-
-    practiceChanges.modify = practiceChanges.modify.map((entry: any) => ({
+    }),
+    modify: (Array.isArray(practiceChangesRaw.modify) ? practiceChangesRaw.modify : []).map((entry: any) => ({
       practiceId: entry?.practiceId || entry?.practice?.id || 'unknown',
       practiceName: entry?.practiceName || entry?.practice?.name || 'Practice',
       suggestion: entry?.suggestion || 'Adjust timing or intensity to better fit your current focus.',
-    }));
+    })),
+  };
+  recommendations.practiceChanges = practiceChanges;
 
-    recommendations.practiceChanges = practiceChanges;
-
-    // Normalize stack balance values to percentage strings
-    const formatPercent = (value: unknown): string => {
-      if (typeof value === 'string') {
-        const trimmed = value.trim();
-        if (trimmed.endsWith('%')) return trimmed;
-        if (trimmed.length === 0) return '0%';
-        return `${trimmed}%`;
-      }
-      if (typeof value === 'number' && Number.isFinite(value)) {
-        const clamped = Math.max(0, Math.min(100, Math.round(value)));
-        return `${clamped}%`;
-      }
-      return '0%';
-    };
-
-    const stackBalanceSource: Partial<StackBalance> = recommendations.stackBalance || {};
-    recommendations.stackBalance = {
-      body: formatPercent(stackBalanceSource.body),
-      mind: formatPercent(stackBalanceSource.mind),
-      spirit: formatPercent(stackBalanceSource.spirit),
-      shadow: formatPercent(stackBalanceSource.shadow),
-    };
-
-    if (!Array.isArray(recommendations.predictiveAlerts)) {
-      recommendations.predictiveAlerts = [];
+  // Normalize stack balance values to percentage strings
+  const formatPercent = (value: unknown): string => {
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (trimmed.endsWith('%')) return trimmed;
+      if (trimmed.length === 0) return '0%';
+      return `${trimmed}%`;
     }
-
-    if (recommendations.nextWizard) {
-      const wizard = recommendations.nextWizard;
-      wizard.name = wizard.name || wizard.type || 'Recommended Wizard';
-      wizard.reason = wizard.reason || 'This wizard aligns with your current growth edge.';
-      wizard.focus = wizard.focus || 'Focus on the active pattern that keeps resurfacing.';
-      wizard.priority = wizard.priority || 'medium';
-      wizard.confidence = typeof wizard.confidence === 'number' ? wizard.confidence : 0.6;
-      wizard.evidence = Array.isArray(wizard.evidence) ? wizard.evidence : [];
-      wizard.timing = wizard.timing || 'this_week';
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      const clamped = Math.max(0, Math.min(100, Math.round(value)));
+      return `${clamped}%`;
     }
+    return '0%';
+  };
+  const stackBalanceSource = (recommendations.stackBalance ?? {}) as Partial<StackBalance>;
+  recommendations.stackBalance = {
+    body: formatPercent(stackBalanceSource.body),
+    mind: formatPercent(stackBalanceSource.mind),
+    spirit: formatPercent(stackBalanceSource.spirit),
+    shadow: formatPercent(stackBalanceSource.shadow),
+  };
 
-    // Ensure reasoning fields are arrays (whyThisMatters kept for cached-response compatibility)
-    const reasoning = {
-      whatINoticed: Array.isArray(parsed.reasoning.whatINoticed) ? parsed.reasoning.whatINoticed : [],
-      whyThisMatters: Array.isArray(parsed.reasoning.whyThisMatters) ? parsed.reasoning.whyThisMatters : [],
-      howItConnects: Array.isArray(parsed.reasoning.howItConnects) ? parsed.reasoning.howItConnects : [],
-    };
-
-    // Enforce output caps — trim arrays to prevent overbloat regardless of what AI returned
-    reasoning.whatINoticed = reasoning.whatINoticed.slice(0, 3);
-    reasoning.howItConnects = reasoning.howItConnects.slice(0, 2);
-
-    // Ensure cautions is an array, capped at 2
-    const cautions = (Array.isArray(parsed.cautions) ? parsed.cautions : []).slice(0, 2);
-
-    // Extract openQuestion — a genuine question back to the user
-    const openQuestion = typeof parsed.openQuestion === 'string' ? parsed.openQuestion.trim() : undefined;
-
-    // Convert the JSON back to markdown for rawMarkdown field (for backward compatibility)
-    const rawMarkdown = generateMarkdownFromJson(parsed);
-
-    return {
-      synthesis: parsed.synthesis,
-      primaryFocus: parsed.primaryFocus,
-      recommendations: parsed.recommendations,
-      reasoning,
-      cautions,
-      openQuestion: openQuestion || undefined,
-      rawMarkdown,
-    };
-  } catch (error) {
-    console.error('[IntelligenceHub] Failed to parse response:', error);
-    console.log('[IntelligenceHub] Raw text:', text.substring(0, 500) + '...');
-
-    // Try to extract any useful information from a malformed response
-    const fallbackGuidance = extractFallbackGuidance(text);
-    if (fallbackGuidance) {
-      return fallbackGuidance;
-    }
-
-    // Model ignored the JSON-only instruction and answered in prose/markdown —
-    // salvage the analysis instead of discarding it.
-    const markdownGuidance = extractMarkdownGuidance(text);
-    if (markdownGuidance) {
-      console.warn('[IntelligenceHub] Recovered guidance from markdown response');
-      return markdownGuidance;
-    }
-
-    // Return minimal fallback guidance
-    return {
-      synthesis: 'Unable to generate comprehensive guidance at this time. This may be due to limited data or a technical issue.',
-      primaryFocus: 'Continue with your current practices and consider completing more wizard sessions to build your developmental profile.',
-      recommendations: {
-        practiceChanges: { add: [], remove: [], modify: [] },
-        predictiveAlerts: [],
-      },
-      reasoning: {
-        whatINoticed: ['Insufficient data to generate detailed analysis'],
-        whyThisMatters: ['More wizard sessions will improve guidance quality'],
-        howItConnects: ['Complete 2-3 wizard sessions for better recommendations'],
-      },
-      cautions: ['AI guidance requires more user data for optimal results'],
-    };
+  if (!Array.isArray(recommendations.predictiveAlerts)) {
+    recommendations.predictiveAlerts = [];
   }
+
+  if (recommendations.nextWizard) {
+    const wizard = recommendations.nextWizard;
+    wizard.name = wizard.name || wizard.type || 'Recommended Wizard';
+    wizard.reason = wizard.reason || 'This wizard aligns with your current growth edge.';
+    wizard.focus = wizard.focus || 'Focus on the active pattern that keeps resurfacing.';
+    wizard.priority = wizard.priority || 'medium';
+    wizard.confidence = typeof wizard.confidence === 'number' ? wizard.confidence : 0.6;
+    wizard.evidence = Array.isArray(wizard.evidence) ? wizard.evidence : [];
+    wizard.timing = wizard.timing || 'this_week';
+  }
+
+  // Depth caps: whatINoticed up to 6, howItConnects up to 4, cautions up to 2
+  const reasoning = {
+    whatINoticed: (parsed.reasoning.whatINoticed ?? []).slice(0, 6),
+    whyThisMatters: Array.isArray(parsed.reasoning.whyThisMatters) ? parsed.reasoning.whyThisMatters : [],
+    howItConnects: (parsed.reasoning.howItConnects ?? []).slice(0, 4),
+  };
+  const cautions = (Array.isArray(parsed.cautions) ? parsed.cautions : []).slice(0, 2);
+  const openQuestion = typeof parsed.openQuestion === 'string' ? parsed.openQuestion.trim() : undefined;
+
+  // Evidence IDs: keep only IDs we actually provided (hallucination guard), deduped.
+  const evidenceInsightIds = Array.from(
+    new Set((parsed.evidenceInsightIds ?? []).filter((id) => knownInsightIds.has(id)))
+  );
+
+  const rawMarkdown = generateMarkdownFromJson(parsed);
+
+  return {
+    synthesis: parsed.synthesis,
+    primaryFocus: parsed.primaryFocus,
+    recommendations,
+    reasoning,
+    cautions,
+    openQuestion,
+    evidenceInsightIds,
+    rawMarkdown,
+  };
 }
 
 /**

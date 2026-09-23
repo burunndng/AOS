@@ -13,12 +13,14 @@ interface MyInsightsTabProps {
   integratedInsights: IntegratedInsight[];
   userId: string;
   allPractices: AllPractice[];
+  highlightInsightId?: string | null;
 }
 
 export default function MyInsightsTab({
   integratedInsights,
   userId,
   allPractices,
+  highlightInsightId,
 }: MyInsightsTabProps) {
   const [tracking, setTracking] = useState<Map<string, InsightTracking>>(new Map());
   const [isLoading, setIsLoading] = useState(true);
@@ -56,6 +58,14 @@ export default function MyInsightsTab({
       return new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime();
     });
   }, [visibleInsights, tracking]);
+
+  // Highlight navigation: scroll to a cited insight when requested
+  // from the reading view (evidence chips).
+  useEffect(() => {
+    if (!highlightInsightId) return;
+    const el = document.getElementById(`insight-${highlightInsightId}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [highlightInsightId, sortedInsights.length]);
 
   // Priority coloring (simple)
   const getPriorityColor = (insight: IntegratedInsight, index: number) => {
@@ -147,9 +157,10 @@ export default function MyInsightsTab({
             return (
               <div
                 key={insight.id}
+                id={`insight-${insight.id}`}
                 className={`border-l-4 rounded-lg p-4 transition-all ${getPriorityColor(insight, index)} ${
                   isAddressed ? 'opacity-60' : 'opacity-100'
-                }`}
+                } ${highlightInsightId === insight.id ? 'ring-2 ring-amber-400/70' : ''}`}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">

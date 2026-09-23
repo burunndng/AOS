@@ -78,7 +78,8 @@ export default function TabRoutes() {
     aiLoading,
     intelligentGuidance,
     isGuidanceLoading,
-    handleGenerateIntelligentGuidance,
+    isRefreshing,
+    refresh,
     aqalReport,
     generateAqalReport,
     aiError,
@@ -91,6 +92,8 @@ export default function TabRoutes() {
     setIntegratedInsights,
     markInsightAsAddressedByPractice,
     markInsightAsAddressed,
+    highlightInsightId,
+    setHighlightInsightId,
   } = useInsightsContext();
 
   const {
@@ -258,9 +261,9 @@ export default function TabRoutes() {
     case 'insights-hub':
       return <InsightsHubTab setActiveTab={setActiveTab} />;
     case 'my-insights':
-      return <MyInsightsTab integratedInsights={integratedInsights} userId={userId} allPractices={allPractices} />;
+      return <MyInsightsTab integratedInsights={integratedInsights} userId={userId} allPractices={allPractices} highlightInsightId={highlightInsightId} />;
     case 'recommendations':
-      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} guidanceError={guidanceError} onGenerateGuidance={async () => { await handleGenerateIntelligentGuidance(); }} onClearGuidanceCache={() => handleClearGuidanceCache(userId)} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} onLaunchWizard={setActiveWizardAndLink} />;
+      return <RecommendationsTab userId={userId} starterStacks={starterStacks} applyStarterStack={applyStarterStack} isLoading={aiLoading} error={aiError} intelligentGuidance={intelligentGuidance} isGuidanceLoading={isGuidanceLoading} isRefreshing={isRefreshing} guidanceError={guidanceError} onRefreshGuidance={() => refresh()} onClearGuidanceCache={() => handleClearGuidanceCache(userId)} integratedInsights={integratedInsights} allPractices={allPractices} addToStack={addToStack} personalizationSummary={personalizationSummary} setActiveTab={setActiveTab} onLaunchWizard={setActiveWizardAndLink} onNavigateToInsight={(id) => { setHighlightInsightId(id); setActiveTab('my-insights'); }} />;
     case 'aqal':
       return <AqalTab report={aqalReport} isLoading={aiLoading} error={aiError} onGenerate={generateAqalReport} />;
     case 'aqal-learning':

@@ -13,6 +13,8 @@ interface InsightsContextValue {
   syncWithDatabase: () => Promise<void>;
   markInsightAsAddressed: (insightId: string, toolType: string, sessionId: string) => void;
   markInsightAsAddressedByPractice: (insightId: string, practiceId: string, practiceName: string) => void;
+  highlightInsightId: string | null;
+  setHighlightInsightId: (id: string | null) => void;
 }
 
 const InsightsContext = createContext<InsightsContextValue | undefined>(undefined);
@@ -20,6 +22,7 @@ const InsightsContext = createContext<InsightsContextValue | undefined>(undefine
 export function InsightsProvider({ children }: { children: ReactNode }) {
   const [integratedInsights, setIntegratedInsightsState] = useState<IntegratedInsight[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [highlightInsightId, setHighlightInsightId] = useState<string | null>(null);
 
   // We'll get userId from useUserContext inside a nested component or via a side effect
   // Since InsightsProvider is often a parent of UserProvider, we might need to handle this carefully.
@@ -167,7 +170,9 @@ export function InsightsProvider({ children }: { children: ReactNode }) {
       isLoading,
       syncWithDatabase,
       markInsightAsAddressed,
-      markInsightAsAddressedByPractice
+      markInsightAsAddressedByPractice,
+      highlightInsightId,
+      setHighlightInsightId
     }}>
       {children}
     </InsightsContext.Provider>

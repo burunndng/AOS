@@ -2,7 +2,19 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 // FIX: Add file extension to import path.
 import { StarterStack, IntegratedInsight, AllPractice, IntelligentGuidance, PersonalizationSummary, CrossModalPattern, ActiveTab } from '../../types.ts';
-import { CheckCircle, ArrowRight, Clock, Target, AlertTriangle, RefreshCw, Zap, ChevronDown, ChevronUp, MessageSquare, Sparkles, UserPlus } from 'lucide-react';
+import {
+  AOSConfirmIcon as CheckCircle,
+  AOSArrowIcon as ArrowRight,
+  AOSClockIcon as Clock,
+  AOSConfirmIcon as Target,
+  AOSRejectIcon as AlertTriangle,
+  MerkabaIcon as RefreshCw,
+  LightningPathIcon as Zap,
+  AetherBreathIcon as MessageSquare,
+  SeedOfLifeIcon as Sparkles,
+  AetherBreathIcon as UserPlus,
+  AOSArrowIcon,
+} from '../visualizations/SacredGeometryIcons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import { SectionDivider } from '../shared/SectionDivider.tsx';
@@ -22,8 +34,10 @@ interface RecommendationsTabProps {
   intelligentGuidance?: IntelligentGuidance;
   isGuidanceLoading?: boolean;
   guidanceError?: string | null;
-  onGenerateGuidance?: () => void;
+  onRefreshGuidance?: () => void;
   onClearGuidanceCache?: () => void;
+  isRefreshing?: boolean;
+  onNavigateToInsight?: (insightId: string) => void;
   integratedInsights: IntegratedInsight[];
   allPractices: AllPractice[];
   addToStack: (practice: AllPractice) => void;
@@ -61,8 +75,10 @@ export default function RecommendationsTab({
   intelligentGuidance,
   isGuidanceLoading,
   guidanceError,
-  onGenerateGuidance,
+  onRefreshGuidance,
   onClearGuidanceCache,
+  isRefreshing,
+  onNavigateToInsight,
   integratedInsights,
   allPractices,
   addToStack,
@@ -116,6 +132,14 @@ export default function RecommendationsTab({
 
   const pendingInsights = useMemo(() => getPendingInsights(integratedInsights), [integratedInsights]);
   const highImpactPractices = useMemo(() => getHighImpactPractices(integratedInsights, allPractices, 2), [integratedInsights, allPractices]);
+
+  // Insights cited as evidence by the current reading (evidence chips).
+  const evidenceInsights = useMemo(() => {
+    const ids = intelligentGuidance?.evidenceInsightIds ?? [];
+    return ids
+      .map((id) => integratedInsights.find((insight) => insight.id === id))
+      .filter((insight): insight is IntegratedInsight => Boolean(insight));
+  }, [intelligentGuidance, integratedInsights]);
 
   const handleAddPracticeToStack = (practice: AllPractice) => {
     addToStack(practice);
@@ -186,8 +210,8 @@ export default function RecommendationsTab({
             )}
 
             <button
-              onClick={onGenerateGuidance}
-              disabled={isGuidanceLoading}
+              onClick={onRefreshGuidance}
+              disabled={isGuidanceLoading || isRefreshing}
               type="button"
               className="border border-purple-500/60 hover:border-purple-400 text-slate-100 text-sm font-medium py-2.5 px-5 rounded-lg flex items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:bg-purple-500/5"
             >
@@ -195,6 +219,11 @@ export default function RecommendationsTab({
                 <>
                   <div className="w-3.5 h-3.5 border-2 border-slate-300 border-t-transparent rounded-full animate-spin" />
                   Analyzing your journey…
+                </>
+              ) : isRefreshing ? (
+                <>
+                  <div className="w-3.5 h-3.5 border-2 border-slate-300 border-t-transparent rounded-full animate-spin" />
+                  Updating analysis…
                 </>
               ) : (
                 <>
@@ -241,6 +270,11 @@ export default function RecommendationsTab({
             >
               {stripCitations(intelligentGuidance.synthesis)}
             </motion.p>
+            {evidenceInsights.length > 0 && (
+              <p className="text-xs text-slate-600 mt-1">
+                Drawn from {evidenceInsights.length} {evidenceInsights.length === 1 ? 'insight' : 'insights'}
+              </p>
+            )}
           </motion.section>
 
           {/* 2. Primary Focus */}
@@ -561,7 +595,7 @@ export default function RecommendationsTab({
                 onClick={() => setReasoningOpen(v => !v)}
                 className="flex items-center gap-2 text-xs uppercase tracking-widest text-slate-500 hover:text-slate-300 transition-colors"
               >
-                {reasoningOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                <AOSArrowIcon size={13} className={reasoningOpen ? '-rotate-90' : 'rotate-90'} />
                 How It All Connects
               </button>
               {reasoningOpen && (
@@ -577,6 +611,25 @@ export default function RecommendationsTab({
                           </li>
                         ))}
                       </ul>
+                      {evidenceInsights.length > 0 ? (
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5 pl-4">
+                          {evidenceInsights.map((insight) => (
+                            <button
+                              key={insight.id}
+                              type="button"
+                              onClick={() => onNavigateToInsight?.(insight.id)}
+                              title={insight.mindToolShortSummary}
+                              className="text-xs text-slate-400 border border-slate-700/60 hover:border-amber-500/40 hover:text-amber-300 rounded-full px-2.5 py-1 transition-colors"
+                            >
+                              {insight.detectedPattern}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        intelligentGuidance.reasoning.whatINoticed.length > 0 && (
+                          <p className="mt-3 pl-4 text-xs italic text-slate-600">Sources not cited for this reading</p>
+                        )
+                      )}
                     </div>
                   )}
                   {intelligentGuidance.reasoning.howItConnects.length > 0 && (

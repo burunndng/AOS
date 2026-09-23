@@ -12,15 +12,12 @@ import { useWizardSync } from './wizards/useWizardSync';
 import { useWizardHandlers } from './wizards/useWizardHandlers';
 import { useToast } from '../components/shared/ToastContext';
 
-import { useIntelligenceRefresh } from './useIntelligenceRefresh';
-
 export function useWizardSessions(
   userId: string,
   practiceStack: coreTypes.AllPractice[],
   practiceNotes: Record<string, string>,
   completedToday: Record<string, boolean>,
   userProfile: any,
-  setIntelligentGuidance: (guidance: any) => void,
   setIntegratedInsights: React.Dispatch<React.SetStateAction<coreTypes.IntegratedInsight[]>>,
   integratedInsights: coreTypes.IntegratedInsight[],
   navigateBack: () => void,
@@ -30,21 +27,9 @@ export function useWizardSessions(
   const [isPending, startTransition] = useTransition();
   const { addToast } = useToast();
 
-  // Debounced Intelligence Hub refresh.
-  // Auto-fires when integratedInsights / practiceStack / userId change, so
-  // wizard saves trigger a guidance refresh without an explicit call.
-  useIntelligenceRefresh(
-    userId,
-    userProfile,
-    practiceStack,
-    practiceNotes,
-    integratedInsights,
-    completedToday,
-    setIntelligentGuidance
-  );
-
-  // Helper: Generate insight. The Intelligence Hub refresh is fired
-  // automatically by useIntelligenceRefresh when integratedInsights changes.
+  // Helper: Generate insight. Guidance auto-refresh is owned by
+  // useIntelligenceGuidance (composed in AIContext), which watches
+  // integratedInsights / practiceStack / userId.
   const generateInsightAndRefreshGuidance = useCallback(async (
     input: Parameters<typeof generateInsightFromSession>[0]
   ): Promise<coreTypes.IntegratedInsight | null> => {
