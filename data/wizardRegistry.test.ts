@@ -6,6 +6,7 @@ import {
   getWizardSessionType,
   resolveWizardId,
 } from './wizardRegistry';
+import { practices } from '../constants';
 
 describe('wizardRegistry', () => {
   it('resolves every tool card to a canonical definition', () => {
@@ -34,5 +35,19 @@ describe('wizardRegistry', () => {
   it('rejects unknown identifiers instead of inventing routes', () => {
     expect(resolveWizardId('not-a-real-wizard')).toBeNull();
     expect(getWizardDefinition('not-a-real-wizard')).toBeNull();
+  });
+
+  it('resolves every practice wizardKey to a wizard definition (aqal is tab-routed)', () => {
+    for (const modulePractices of Object.values(practices)) {
+      for (const practice of modulePractices) {
+        if (!practice.wizardKey) continue;
+        // 'aqal' opens the AQAL tab, not a wizard route.
+        if (practice.wizardKey === 'aqal') {
+          expect(resolveWizardId('aqal'), practice.id).toBeNull();
+          continue;
+        }
+        expect(getWizardDefinition(practice.wizardKey), `${practice.id} -> ${practice.wizardKey}`).not.toBeNull();
+      }
+    }
   });
 });

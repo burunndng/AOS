@@ -145,7 +145,7 @@ export default function ThreeTwoOneWizard({
   );
 
   const [step, setStep] = useState<Step>(() => {
-    const s = initialSession;
+    const s = session;
     if (!s?.trigger) return 'ONBOARDING';
     if (!s?.faceItAnalysis) return 'FACE_IT';
     if (!s?.dialogueTranscript?.length) return 'TALK_TO_IT';
@@ -158,23 +158,23 @@ export default function ThreeTwoOneWizard({
   const [isLoadingProbe, setIsLoadingProbe] = useState(false);
 
   const [faceItAnalysis, setFaceItAnalysis] = useState<Partial<FaceItAnalysis>>(
-    initialSession?.faceItAnalysis || { intensityRating: 5 }
+    session?.faceItAnalysis || { intensityRating: 5 }
   );
   const [dialogueTranscript, setDialogueTranscript] = useState<DialogueEntry[]>(
-    initialSession?.dialogueTranscript || []
+    session?.dialogueTranscript || []
   );
   const [embodimentAnalysis, setEmbodimentAnalysis] = useState<Partial<EmbodimentAnalysis>>(
-    initialSession?.embodimentAnalysis || { intensityRating: 5 }
+    session?.embodimentAnalysis || { intensityRating: 5 }
   );
   const [integrationPlan, setIntegrationPlan] = useState<Partial<IntegrationPlan>>(
-    initialSession?.integrationPlan || {}
+    session?.integrationPlan || {}
   );
 
-  const [faceItProbe, setFaceItProbe] = useState(initialSession?.faceItProbe || '');
-  const [beItSomaticPrompt, setBeItSomaticPrompt] = useState(initialSession?.beItSomaticPrompt || '');
+  const [faceItProbe, setFaceItProbe] = useState(session?.faceItProbe || '');
+  const [beItSomaticPrompt, setBeItSomaticPrompt] = useState(session?.beItSomaticPrompt || '');
   const [dialogueInput, setDialogueInput] = useState('');
   const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
-  const [initialIntensity, setInitialIntensity] = useState(initialSession?.initialIntensity || 5);
+  const [initialIntensity, setInitialIntensity] = useState(session?.initialIntensity || 5);
   const [dialogueOpeners, setDialogueOpeners] = useState<string[]>([
     'What do you want for me?', 'Why are you here?', 'What are you trying to protect?'
   ]);

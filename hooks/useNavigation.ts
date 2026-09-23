@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useStorage as useLocalStorage } from './useStorage';
 import { ActiveTab, NavigationEntry } from '../types';
+import { resolveWizardId } from '../data/wizardRegistry';
 
 export function useNavigation() {
   const [activeTab, setActiveTab] = useLocalStorage<ActiveTab>('activeTab', 'dashboard');
@@ -15,7 +16,9 @@ export function useNavigation() {
     if (wizardId === null && activeWizard !== null) {
       setLastClosedWizard(activeWizard);
     }
-    _setActiveWizard(wizardId);
+    // Canonicalize legacy/aliased ids (e.g. '3-2-1' -> '321') before storing;
+    // identity for ids that already match a route.
+    _setActiveWizard(wizardId === null ? null : resolveWizardId(wizardId) ?? wizardId);
   }, [activeWizard, _setActiveWizard]);
 
   const navigateTo = useCallback((

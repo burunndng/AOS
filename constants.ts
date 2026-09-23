@@ -1442,7 +1442,7 @@ export const practices: PracticesData = {
       roi: 'VERY HIGH',
       difficulty: 'Medium',
       affectsSystem: ['awareness', 'reactivity', 'compassion', 'integration'],
-      wizardKey: '3-2-1',
+      wizardKey: '321',
       how: [
         '═══ SETUP ═══',
         'Choose a person/situation that triggers an emotional charge.',

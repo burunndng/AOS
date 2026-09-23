@@ -640,7 +640,7 @@ ${session.aiSummary || ''}`.trim();
     } catch (err) {
       console.error('[3-2-1 Reflection] Failed to generate insight:', err);
     }
-  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistory321, setDraft321, setIntegratedInsights]);
+  }, [userId, userProfile, generateInsightAndRefreshGuidance, navigateBack, setHistory321, setDraft321, setIntegratedInsights, history321, integratedInsights, corePractices]);
 
   const handleSaveIFSSession = useCallback(async (session: coreTypes.IFSSession) => {
     setHistoryIFS(prev => [...prev.filter(s => s.id !== session.id), session]);
