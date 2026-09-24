@@ -340,10 +340,9 @@ export async function generateFlabbergasterResponse(
       fullMessages,
       onStreamChunk,
       {
-        model: DEEPSEEK_MODEL,
+        model: `${DEEPSEEK_MODEL}@preset/antmlthinking`,
         maxTokens: 500,
-        temperature: 0.95, // Higher temperature for more creative/mystical responses
-        preset: '@preset/gddeep'
+        temperature: 0.95 // Higher temperature for more creative/mystical responses
       }
     );
 
