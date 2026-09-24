@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
+import { getGateRenderDpr } from './renderQuality';
 
 interface DissolveSignal {
   progress: number;
@@ -47,8 +48,9 @@ void main() {
   }
 
   float baseAlpha = 0.04 + uProgress * 0.12;
-  float ring = (1.0 - smoothstep(0.0, LINE_T, d)) * baseAlpha;
-  float glow = (1.0 - smoothstep(0.0, GLOW_T, d)) * baseAlpha * 0.3;
+  float aa = max(fwidth(d), 0.0001);
+  float ring = (1.0 - smoothstep(LINE_T - aa, LINE_T + aa, d)) * baseAlpha;
+  float glow = (1.0 - smoothstep(0.0, GLOW_T + aa, d)) * baseAlpha * 0.3;
   float alpha = max(ring, glow);
 
   vec3 goldMid   = vec3(0.863, 0.765, 0.502);
@@ -68,7 +70,6 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
   useEffect(() => {
     if (reducedMotion) return;
     const canvas = canvasRef.current!;
-    const isMobile = window.innerWidth < 640;
     let disposed = false;
     let renderer: Renderer | null = null;
     let program: Program | null = null;
@@ -76,11 +77,19 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
     let lastT = 0;
     let slowCount = 0;
 
-    const onResize = () => {
+    const syncResolution = () => {
       if (!renderer || !program) return;
-      renderer.dpr = window.innerWidth < 640 ? 1.5 : Math.min(window.devicePixelRatio || 1, 3);
+      program.uniforms.uResolution.value = [
+        renderer.gl.drawingBufferWidth,
+        renderer.gl.drawingBufferHeight,
+      ];
+    };
+
+    const onResize = () => {
+      if (!renderer) return;
+      renderer.dpr = getGateRenderDpr();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      program.uniforms.uResolution.value = [window.innerWidth, window.innerHeight];
+      syncResolution();
     };
     window.addEventListener('resize', onResize);
 
@@ -89,7 +98,8 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
         canvas,
         alpha: true,
         premultipliedAlpha: false,
-        dpr: isMobile ? 1.5 : Math.min(window.devicePixelRatio || 1, 3),
+        antialias: true,
+        dpr: getGateRenderDpr(),
       });
     } catch (err) {
       console.error('[GateSeedOfLife3D] WebGL context could not be created:', err);
@@ -105,11 +115,13 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
       uniforms: {
         uTime:       { value: 0 },
         uProgress:   { value: 0 },
-        uResolution: { value: [window.innerWidth, window.innerHeight] },
+        uResolution: { value: [1, 1] },
       },
       transparent: true,
       depthTest: false,
     });
+
+    syncResolution();
 
     const mesh = new Mesh(renderer.gl, { geometry, program });
 
@@ -118,7 +130,12 @@ export default function GateSeedOfLife3D({ dissolveSignal }: GateSeedOfLife3DPro
       const delta = t - lastT;
       lastT = t;
       if (delta > 50) {
-        if (++slowCount > 10) renderer.dpr = 1;
+        if (++slowCount > 10 && renderer.dpr > 1) {
+          renderer.dpr = 1;
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          syncResolution();
+          slowCount = 0;
+        }
       } else {
         slowCount = Math.max(0, slowCount - 1);
       }

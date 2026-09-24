@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback, Suspense, lazy } from 
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { gsap } from 'gsap';
 import AethonGatewayIcon from './visualizations/SacredGeometryIcons/AethonGatewayIcon';
+import { getGateRenderDpr } from './visualizations/renderQuality';
 import { mediaUrl } from '../lib/mediaUrl';
 
 const GateSeedOfLife3D = lazy(() => import('./visualizations/GateSeedOfLife3D'));
@@ -21,7 +22,7 @@ const HOLD_FRAMES = 30;       // ~0.5s pause before rays spawn
 const DISSOLVE_FRAMES = 240;  // ~4s at 60fps — sacred geometry dissolution
 const INHALE_FRAMES = 24;     // ~0.4s contraction before dissolution burst
 const PARALLAX_PX = 8;        // max mouse-parallax offset in pixels
-const IDLE_THROTTLE = 1;      // render every frame for smooth shimmer (was 3)
+const IDLE_THROTTLE = 2;      // settled shimmer runs at ~30fps; formation remains full-rate
 const OCTAGRAM_SCALE = 0.16;  // radius as fraction of min(W,H)
 const OCTAGRAM_Y_OFFSET = 0.44; // vertical center as fraction of height
 const RAYS_PER_VERTEX = 4;
@@ -53,8 +54,6 @@ const GOLD = {
   WHITE: { r: 255, g: 248, b: 220 },   // glint, peak luminance
 };
 
-// Pitch black void background
-const DARK_BG = { r: 2, g: 2, b: 2 };
 const DARK_VIGNETTE_BASE = { r: 1, g: 1, b: 1 };
 
 // Deny tone base frequency (Tier 3: technical)
@@ -255,14 +254,20 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     const ctx = canvas.getContext('2d')!;
 
     let rafId: number;
-    const dpr = window.devicePixelRatio || 1; // Full native resolution for crisp geometry
+    let dpr = getGateRenderDpr();
+    let renderRequired = true;
+    let lastRenderedPhase: Phase = 'animating';
 
     const resize = () => {
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
+      dpr = getGateRenderDpr();
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
       canvas.style.width = window.innerWidth + 'px';
       canvas.style.height = window.innerHeight + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      renderRequired = true;
     };
     window.addEventListener('resize', resize);
     resize();
@@ -304,6 +309,33 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       return { up, down };
     };
 
+    const strokeGeometry = (
+      c: CanvasRenderingContext2D,
+      drawPath: () => void,
+      width: number,
+      color: { r: number; g: number; b: number },
+      alpha: number,
+    ) => {
+      const safeAlpha = Math.max(0, Math.min(1, alpha));
+      c.save();
+      c.beginPath();
+      drawPath();
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.shadowBlur = 0;
+      c.shadowColor = 'transparent';
+
+      // Draw a quiet halo first, then a crisp core to preserve the edge.
+      c.lineWidth = width + 0.8;
+      c.strokeStyle = `rgba(${color.r},${color.g},${color.b},${safeAlpha * 0.12})`;
+      c.stroke();
+
+      c.lineWidth = width;
+      c.strokeStyle = `rgba(${color.r},${color.g},${color.b},${safeAlpha})`;
+      c.stroke();
+      c.restore();
+    };
+
     const drawMerkaba = (
       c: CanvasRenderingContext2D,
       cx: number, cy: number, r: number,
@@ -311,45 +343,33 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     ) => {
       const { up, down } = merkabaTriPts(cx, cy, r, rotOffset);
       const col = GOLD.DARK;
-      c.save();
-      c.lineWidth = 0.6;
-      c.strokeStyle = `rgba(${col.r},${col.g},${col.b},${alpha})`;
-      c.shadowBlur = 8 * alpha;
-      c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${alpha * 0.4})`;
-      // Ascending triangle
-      c.beginPath();
-      c.moveTo(up[0].x, up[0].y);
-      c.lineTo(up[1].x, up[1].y);
-      c.lineTo(up[2].x, up[2].y);
-      c.closePath();
-      c.stroke();
-      // Descending triangle
-      c.beginPath();
-      c.moveTo(down[0].x, down[0].y);
-      c.lineTo(down[1].x, down[1].y);
-      c.lineTo(down[2].x, down[2].y);
-      c.closePath();
-      c.stroke();
+      const drawTriangle = (points: { x: number; y: number }[]) => {
+        strokeGeometry(c, () => {
+          c.moveTo(points[0].x, points[0].y);
+          c.lineTo(points[1].x, points[1].y);
+          c.lineTo(points[2].x, points[2].y);
+          c.closePath();
+        }, 0.8, col, alpha);
+      };
+
+      drawTriangle(up);
+      drawTriangle(down);
       // Spin horizon ellipse (like MerkabaIcon)
-      c.lineWidth = 0.4;
-      c.strokeStyle = `rgba(${col.r},${col.g},${col.b},${alpha * 0.5})`;
-      c.shadowBlur = 0;
-      c.beginPath();
-      c.ellipse(cx, cy, r * 0.82, r * 0.22, rotOffset, 0, TAU);
-      c.stroke();
-      c.restore();
+      strokeGeometry(c, () => {
+        c.ellipse(cx, cy, r * 0.82, r * 0.22, rotOffset, 0, TAU);
+      }, 0.6, col, alpha * 0.55);
     };
 
     const buildEdges = (): RichEdge[] => {
       const e: RichEdge[] = [];
       // {8/3} star polygon — skip-3 connections
-      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 3) % 8, tier: 'star', width: 1.2, alpha: 1.0, blur: 10, color: GOLD.MID });
+      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 3) % 8, tier: 'star', width: 1.5, alpha: 1.0, blur: 2.5, color: GOLD.MID });
       // Outer ring
-      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 1) % 8, tier: 'ring', width: 0.9, alpha: 0.85, blur: 6, color: GOLD.LIGHT });
+      for (let i = 0; i < 8; i++) e.push({ a: i, b: (i + 1) % 8, tier: 'ring', width: 1.1, alpha: 0.9, blur: 1.75, color: GOLD.LIGHT });
       // Inner ring (indices 8–15 map to innerPts)
-      for (let i = 0; i < 8; i++) e.push({ a: 8 + i, b: 8 + ((i + 1) % 8), tier: 'inner-ring', width: 0.6, alpha: 0.65, blur: 4, color: GOLD.LIGHT });
+      for (let i = 0; i < 8; i++) e.push({ a: 8 + i, b: 8 + ((i + 1) % 8), tier: 'inner-ring', width: 0.85, alpha: 0.75, blur: 1.25, color: GOLD.LIGHT });
       // Spokes: outer vertices to center (index 16 = center sentinel)
-      for (let i = 0; i < 8; i++) e.push({ a: i, b: 16, tier: 'spoke', width: 0.4, alpha: 0.35, blur: 2, color: GOLD.DARK });
+      for (let i = 0; i < 8; i++) e.push({ a: i, b: 16, tier: 'spoke', width: 0.65, alpha: 0.45, blur: 0.75, color: GOLD.DARK });
       return e;
     };
 
@@ -370,6 +390,33 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
     const W = () => window.innerWidth;
     const H = () => window.innerHeight;
 
+    const drawRayStroke = (
+      c: CanvasRenderingContext2D,
+      x1: number, y1: number,
+      x2: number, y2: number,
+      gradient: CanvasGradient,
+      width: number,
+      shadowBlur: number,
+    ) => {
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.lineCap = 'round';
+      c.shadowBlur = shadowBlur;
+      c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.12)`;
+      c.strokeStyle = gradient;
+      c.lineWidth = width + 0.7;
+      c.globalAlpha = 0.16;
+      c.stroke();
+      c.globalAlpha = 1;
+      c.lineWidth = width;
+      c.shadowBlur = shadowBlur * 0.5;
+      c.stroke();
+      c.restore();
+    };
+
     // ── Ray class ─────────────────────────────────────────────
     class Ray {
       x: number; y: number; angle: number;
@@ -381,9 +428,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         this.speed = Math.random() * 4 + 2;
         this.maxLen = Math.random() * Math.max(W(), H()) * 0.5 + 80;
         this.opacity = Math.random() * 0.5 + 0.3;
-        // Tier 2, item 10: Third ray width for depth perception (70% thin, 22% mid, 8% thick)
+        // Keep a readable three-tier width while preserving the original mix.
         const r = Math.random();
-        this.width = r < 0.7 ? 0.4 : r < 0.92 ? 0.8 : 1.2;
+        this.width = r < 0.7 ? 0.6 : r < 0.92 ? 1.0 : 1.4;
       }
 
       update() {
@@ -394,20 +441,12 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       drawIdle(c: CanvasRenderingContext2D, shimmer: number) {
         const ex = this.x + Math.cos(this.angle) * this.maxLen;
         const ey = this.y + Math.sin(this.angle) * this.maxLen;
-        const a = this.opacity * shimmer * 0.6;
+        const a = this.opacity * shimmer * 0.72;
         const g = c.createLinearGradient(this.x, this.y, ex, ey);
         g.addColorStop(0, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${a})`);
         g.addColorStop(0.5, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${a * 0.4})`);
         g.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
-        c.beginPath();
-        c.moveTo(this.x, this.y);
-        c.lineTo(ex, ey);
-        c.strokeStyle = g;
-        c.lineWidth = this.width;
-        c.shadowBlur = 2;
-        c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.12)`;
-        c.stroke();
-        c.shadowBlur = 0;
+        drawRayStroke(c, this.x, this.y, ex, ey, g, this.width, 0.75);
       }
 
       draw(c: CanvasRenderingContext2D) {
@@ -417,40 +456,29 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         g.addColorStop(0, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${this.opacity})`);
         g.addColorStop(0.5, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${this.opacity * 0.5})`);
         g.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
-        c.beginPath();
-        c.moveTo(this.x, this.y);
-        c.lineTo(ex, ey);
-        c.strokeStyle = g;
-        c.lineWidth = this.width;
-        c.shadowBlur = 4;
-        c.shadowColor = `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},0.15)`;
-        c.stroke();
-        c.shadowBlur = 0;
+        drawRayStroke(c, this.x, this.y, ex, ey, g, this.width, 1.5);
       }
 
       drawDissolve(c: CanvasRenderingContext2D, progress: number) {
         const extendedLen = this.maxLen * (1 + progress * 2);
         const ex = this.x + Math.cos(this.angle) * extendedLen;
         const ey = this.y + Math.sin(this.angle) * extendedLen;
-        const a = this.opacity * (1 - progress) * 0.8;
+        const a = this.opacity * (1 - progress) * 0.9;
         if (a <= 0) return;
         const g = c.createLinearGradient(this.x, this.y, ex, ey);
         g.addColorStop(0, `rgba(${GOLD.MID.r},${GOLD.MID.g},${GOLD.MID.b},${a})`);
         g.addColorStop(0.5, `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${a * 0.3})`);
         g.addColorStop(1, `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0)`);
-        c.beginPath();
-        c.moveTo(this.x, this.y);
-        c.lineTo(ex, ey);
-        c.strokeStyle = g;
-        c.lineWidth = this.width;
-        c.stroke();
+        drawRayStroke(c, this.x, this.y, ex, ey, g, this.width, 0.5);
       }
     }
 
     // ── Animation state ───────────────────────────────────────
     let rays: Ray[] = [];
     let raysSpawned = false;
+    let formationComplete = false;
     let idleFrame = 0;
+    let idleTick = 0;
     let holdFrame = 0;
 
     const edges = buildEdges();
@@ -488,13 +516,44 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
       const cy = baseCy + mouse.current.y * PARALLAX_PX;
 
       // Phase-aware modulation
-      const inInput = phaseRef.current === 'input';
+      const currentPhase = phaseRef.current;
+      const inInput = currentPhase === 'input';
+      if (currentPhase !== lastRenderedPhase) {
+        lastRenderedPhase = currentPhase;
+        renderRequired = true;
+      }
 
-      // ── Full clear each frame for crisp, HD rendering ──────────────────
-      ctx.clearRect(0, 0, W(), H());
-      // Lay down the dark background
-      ctx.fillStyle = `rgb(${DARK_BG.r},${DARK_BG.g},${DARK_BG.b})`;
-      ctx.fillRect(0, 0, W(), H());
+      // Keep the settled shimmer responsive to pointer movement without redrawing
+      // every idle frame when the geometry is already at rest.
+      const mouseMoving =
+        Math.abs(mouse.current.x - mouse.current.targetX) > 0.001 ||
+        Math.abs(mouse.current.y - mouse.current.targetY) > 0.001;
+      if (mouseMoving) renderRequired = true;
+
+      const settledIdle =
+        formationComplete &&
+        !dissolveRef.current.active &&
+        currentPhase !== 'granted';
+      if (settledIdle) {
+        idleTick++;
+        idleFrame++;
+      }
+
+      const shouldRender =
+        !settledIdle ||
+        renderRequired ||
+        errorFlashRef.current.active ||
+        idleTick % IDLE_THROTTLE === 0;
+      if (!shouldRender) {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+      renderRequired = false;
+
+      // Clear only the transparent Canvas 2D layer so the composited layers show through.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // ── Drawing phase ───────────────────────────────────────
       if (frame <= DRAW_FRAMES) {
@@ -509,27 +568,18 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         // Merkaba underlayer — fades in as octagram draws on
         drawMerkaba(ctx, cx, cy, r, progress * 0.12);
 
-        // Helper: draw an edge with optional bloom pass
+        // Draw an edge with a crisp core and a quiet halo.
         const drawEdge = (pA: { x: number; y: number }, pB: { x: number; y: number }, edge: RichEdge, alphaMul: number) => {
-          const c = edge.color;
-          const a = edge.alpha * alphaMul;
-          // Main stroke
-          ctx.lineWidth = edge.width;
-          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a})`;
-          ctx.shadowBlur = edge.blur;
-          ctx.shadowColor = `rgba(${c.r},${c.g},${c.b},${a * 0.35})`;
-          ctx.beginPath();
-          ctx.moveTo(pA.x, pA.y);
-          ctx.lineTo(pB.x, pB.y);
-          ctx.stroke();
-          // Bloom pass — subtle glow halo, tighter spread for HD clarity
-          ctx.lineWidth = edge.width + 1;
-          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a * 0.1})`;
-          ctx.shadowBlur = edge.blur * 0.6;
-          ctx.beginPath();
-          ctx.moveTo(pA.x, pA.y);
-          ctx.lineTo(pB.x, pB.y);
-          ctx.stroke();
+          strokeGeometry(
+            ctx,
+            () => {
+              ctx.moveTo(pA.x, pA.y);
+              ctx.lineTo(pB.x, pB.y);
+            },
+            edge.width,
+            edge.color,
+            edge.alpha * alphaMul,
+          );
         };
 
         ctx.save();
@@ -548,20 +598,21 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           const circAlpha1 = 0.2 * innerRingProgress;
           const circAlpha2 = 0.1 * innerRingProgress;
           // First inscribed circle at r × φ⁻¹
-          ctx.beginPath();
-          ctx.arc(cx, cy, r * PHI_INV, 0, TAU);
-          ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${circAlpha1})`;
-          ctx.lineWidth = 0.4;
-          ctx.shadowBlur = 4;
-          ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${circAlpha1 * 0.3})`;
-          ctx.stroke();
+          strokeGeometry(
+            ctx,
+            () => ctx.arc(cx, cy, r * PHI_INV, 0, TAU),
+            0.65,
+            GOLD.LIGHT,
+            circAlpha1,
+          );
           // Second inscribed circle at r × φ⁻²
-          ctx.beginPath();
-          ctx.arc(cx, cy, r * PHI_INV * PHI_INV, 0, TAU);
-          ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${circAlpha2})`;
-          ctx.lineWidth = 0.3;
-          ctx.shadowBlur = 3;
-          ctx.stroke();
+          strokeGeometry(
+            ctx,
+            () => ctx.arc(cx, cy, r * PHI_INV * PHI_INV, 0, TAU),
+            0.5,
+            GOLD.LIGHT,
+            circAlpha2,
+          );
         }
 
         // Draw vertex jewels at completed vertices
@@ -605,14 +656,16 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           const pB = resolvePoint(edge.b, outerV, innerV, cx, cy);
           const ex = pA.x + (pB.x - pA.x) * frac;
           const ey = pA.y + (pB.y - pA.y) * frac;
-          ctx.lineWidth = 1.0;
-          ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.95)`;
-          ctx.shadowBlur = 8;
-          ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.35)`;
-          ctx.beginPath();
-          ctx.moveTo(pA.x, pA.y);
-          ctx.lineTo(ex, ey);
-          ctx.stroke();
+          strokeGeometry(
+            ctx,
+            () => {
+              ctx.moveTo(pA.x, pA.y);
+              ctx.lineTo(ex, ey);
+            },
+            1.1,
+            GOLD.LIGHT,
+            0.95,
+          );
 
           // Glint dot
           ctx.beginPath();
@@ -649,14 +702,14 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         }
 
         // Tier 2, item 5: Interpolate dimming over 600ms when input is visible
-        const targetPulseMod = inInput ? 0.65 : 1.0;
+        const targetPulseMod = inInput ? 0.8 : 1.0;
         const targetScaleMod = inInput ? 0.95 : 1.0;
         dimRef.current.pulse += (targetPulseMod - dimRef.current.pulse) * 0.06; // lerp over ~36 frames
         dimRef.current.scale += (targetScaleMod - dimRef.current.scale) * 0.06;
 
         let pulseMod = dimRef.current.pulse;
         let scaleMod = dimRef.current.scale;
-        const rayDim = inInput ? 0.5 : 1.0;
+        const rayDim = inInput ? 0.72 : 1.0;
 
         // Tier 1, item 4: Contract octagram on error flash
         if (errorFlashRef.current.active) {
@@ -677,41 +730,33 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         for (const edge of edges) {
           const pA = resolvePoint(edge.a, outerV, innerV, cx, cy);
           const pB = resolvePoint(edge.b, outerV, innerV, cx, cy);
-          const c = edge.color;
-          const a = edge.alpha * pulse;
-          // Main stroke
-          ctx.lineWidth = edge.width;
-          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a})`;
-          ctx.shadowBlur = edge.blur * pulse;
-          ctx.shadowColor = `rgba(${c.r},${c.g},${c.b},${a * 0.35})`;
-          ctx.beginPath();
-          ctx.moveTo(pA.x, pA.y);
-          ctx.lineTo(pB.x, pB.y);
-          ctx.stroke();
-          // Bloom pass — tighter for HD clarity
-          ctx.lineWidth = edge.width + 1;
-          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a * 0.1})`;
-          ctx.shadowBlur = edge.blur * 0.6;
-          ctx.beginPath();
-          ctx.moveTo(pA.x, pA.y);
-          ctx.lineTo(pB.x, pB.y);
-          ctx.stroke();
+          strokeGeometry(
+            ctx,
+            () => {
+              ctx.moveTo(pA.x, pA.y);
+              ctx.lineTo(pB.x, pB.y);
+            },
+            edge.width,
+            edge.color,
+            edge.alpha * pulse,
+          );
         }
 
         // Inscribed circles (idle)
-        ctx.lineWidth = 0.5;
-        ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.5 * pulse})`;
-        ctx.shadowBlur = 3;
-        ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.06 * pulse})`;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r * scaleMod * PHI_INV, 0, TAU);
-        ctx.stroke();
-        ctx.lineWidth = 0.4;
-        ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.3 * pulse})`;
-        ctx.shadowBlur = 3;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r * scaleMod * PHI_INV * PHI_INV, 0, TAU);
-        ctx.stroke();
+        strokeGeometry(
+          ctx,
+          () => ctx.arc(cx, cy, r * scaleMod * PHI_INV, 0, TAU),
+          0.65,
+          GOLD.LIGHT,
+          0.5 * pulse,
+        );
+        strokeGeometry(
+          ctx,
+          () => ctx.arc(cx, cy, r * scaleMod * PHI_INV * PHI_INV, 0, TAU),
+          0.5,
+          GOLD.LIGHT,
+          0.3 * pulse,
+        );
 
         // Vertex jewel dots — pulsing subtly offset per vertex
         for (let vi = 0; vi < 8; vi++) {
@@ -797,11 +842,15 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             if (!ray.done) allDone = false;
           }
 
+          // Reveal the primary interaction as soon as the rays begin. The
+          // remaining rays can finish behind the form instead of blocking it.
+          if (!transitionedRef.current && phaseRef.current === 'animating') {
+            transitionedRef.current = true;
+            setTimeout(() => setPhase('input'), 300);
+          }
+
           if (allDone) {
-            if (!transitionedRef.current && phaseRef.current === 'animating') {
-              transitionedRef.current = true;
-              setTimeout(() => setPhase('input'), 300);
-            }
+            formationComplete = true;
 
             // ── Dissolution ceremony (granted phase) ──────────────
             if (dissolveRef.current.active) {
@@ -825,36 +874,39 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                 for (const edge of edges) {
                   const pA = resolvePoint(edge.a, iPts, iInner, cx, cy);
                   const pB = resolvePoint(edge.b, iPts, iInner, cx, cy);
-                  const c = edge.color;
-                  const a = edge.alpha * inhaleGlowMul;
-                  ctx.lineWidth = edge.width;
-                  ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a})`;
-                  ctx.shadowBlur = edge.blur * inhaleGlowMul;
-                  ctx.shadowColor = `rgba(${c.r},${c.g},${c.b},${a * 0.4})`;
-                  ctx.beginPath();
-                  ctx.moveTo(pA.x, pA.y);
-                  ctx.lineTo(pB.x, pB.y);
-                  ctx.stroke();
+                  strokeGeometry(
+                    ctx,
+                    () => {
+                      ctx.moveTo(pA.x, pA.y);
+                      ctx.lineTo(pB.x, pB.y);
+                    },
+                    edge.width,
+                    edge.color,
+                    edge.alpha * inhaleGlowMul,
+                  );
                 }
                 // Inscribed circles contract too
-                ctx.lineWidth = 0.4;
-                ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.3 * inhaleGlowMul})`;
-                ctx.shadowBlur = 6;
-                ctx.beginPath();
-                ctx.arc(cx, cy, r * scaleMod * inhaleScale * PHI_INV, 0, TAU);
-                ctx.stroke();
-                ctx.lineWidth = 0.3;
-                ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${0.15 * inhaleGlowMul})`;
-                ctx.beginPath();
-                ctx.arc(cx, cy, r * scaleMod * inhaleScale * PHI_INV * PHI_INV, 0, TAU);
-                ctx.stroke();
+                strokeGeometry(
+                  ctx,
+                  () => ctx.arc(cx, cy, r * scaleMod * inhaleScale * PHI_INV, 0, TAU),
+                  0.65,
+                  GOLD.LIGHT,
+                  0.3 * inhaleGlowMul,
+                );
+                strokeGeometry(
+                  ctx,
+                  () => ctx.arc(cx, cy, r * scaleMod * inhaleScale * PHI_INV * PHI_INV, 0, TAU),
+                  0.5,
+                  GOLD.LIGHT,
+                  0.15 * inhaleGlowMul,
+                );
                 // Intensified vertex jewels
                 for (let vi = 0; vi < 8; vi++) {
                   const p = iPts[vi];
                   ctx.beginPath();
                   ctx.arc(p.x, p.y, 1.4, 0, TAU);
                   ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${0.9 * inhaleGlowMul})`;
-                  ctx.shadowBlur = 12 * inhaleGlowMul;
+                  ctx.shadowBlur = 4 * inhaleGlowMul;
                   ctx.shadowColor = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.5)`;
                   ctx.fill();
                 }
@@ -881,14 +933,16 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                   const c = edge.color;
                   const alpha = edge.alpha * (1 - eased);
                   if (alpha <= 0.001) continue;
-                  ctx.lineWidth = edge.width;
-                  ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${alpha})`;
-                  ctx.shadowBlur = (1 - eased) * 14;
-                  ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},0.3)`;
-                  ctx.beginPath();
-                  ctx.moveTo(pA.x + driftX, pA.y + driftY);
-                  ctx.lineTo(pB.x + driftX, pB.y + driftY);
-                  ctx.stroke();
+                  strokeGeometry(
+                    ctx,
+                    () => {
+                      ctx.moveTo(pA.x + driftX, pA.y + driftY);
+                      ctx.lineTo(pB.x + driftX, pB.y + driftY);
+                    },
+                    edge.width,
+                    c,
+                    alpha,
+                  );
                 }
 
                 // Vertex spark particles trailing along spiral paths
@@ -903,25 +957,27 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                   ctx.beginPath();
                   ctx.arc(sx, sy, 1.2 * (1 - eased * 0.5), 0, TAU);
                   ctx.fillStyle = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},${sparkAlpha})`;
-                  ctx.shadowBlur = 8 * (1 - eased);
+                  ctx.shadowBlur = 2 * (1 - eased);
                   ctx.shadowColor = `rgba(${GOLD.WHITE.r},${GOLD.WHITE.g},${GOLD.WHITE.b},0.4)`;
                   ctx.fill();
                 }
 
                 // Shockwave rings from inscribed circles expanding
                 const ringAlpha = 0.2 * (1 - eased);
-                ctx.lineWidth = 0.5;
-                ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${ringAlpha})`;
-                ctx.shadowBlur = 6 * (1 - eased);
-                ctx.shadowColor = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${ringAlpha * 0.5})`;
-                ctx.beginPath();
-                ctx.arc(cx, cy, r * PHI_INV * (1 + eased * SHOCKWAVE_INNER_EXPANSION), 0, TAU);
-                ctx.stroke();
-                ctx.lineWidth = 0.3;
-                ctx.strokeStyle = `rgba(${GOLD.LIGHT.r},${GOLD.LIGHT.g},${GOLD.LIGHT.b},${ringAlpha * 0.5})`;
-                ctx.beginPath();
-                ctx.arc(cx, cy, r * PHI_INV * PHI_INV * (1 + eased * SHOCKWAVE_OUTER_EXPANSION), 0, TAU);
-                ctx.stroke();
+                strokeGeometry(
+                  ctx,
+                  () => ctx.arc(cx, cy, r * PHI_INV * (1 + eased * SHOCKWAVE_INNER_EXPANSION), 0, TAU),
+                  0.65,
+                  GOLD.LIGHT,
+                  ringAlpha,
+                );
+                strokeGeometry(
+                  ctx,
+                  () => ctx.arc(cx, cy, r * PHI_INV * PHI_INV * (1 + eased * SHOCKWAVE_OUTER_EXPANSION), 0, TAU),
+                  0.5,
+                  GOLD.LIGHT,
+                  ringAlpha * 0.5,
+                );
 
                 ctx.shadowBlur = 0;
                 ctx.restore();
@@ -974,8 +1030,6 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                 ray.drawDissolve(ctx, overallEased);
               }
             } else {
-            idleFrame++;
-
             // Continuous rendering with time-smoothed shimmer
             const idleT2 = idleFrame * IDLE_TIME_FACTOR;
             for (const ray of rays) {
@@ -1183,7 +1237,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         .gate-root {
           position: fixed;
           inset: 0;
-          background: oklch(0.05 0 0);
+           background: #020202;
           display: flex;
           justify-content: center;
           align-items: center;
@@ -1197,22 +1251,22 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         .gate-canvas {
           position: absolute;
           inset: 0;
-          z-index: 1;
-          will-change: transform;
+          z-index: 3;
+          pointer-events: none;
         }
 
         .gate-vignette {
           position: absolute;
           inset: 0;
-          z-index: 3;
+          z-index: 4;
           pointer-events: none;
-          /* Tier 1: cool countertemperature + Tier 2, item 9: vignette mid-stop for smoother falloff */
+          /* Black-only falloff keeps the neutral void from turning blue-gray. */
           background: radial-gradient(
             ellipse at center,
             transparent 25%,
-            rgba(4, 5, 12, 0.2) 45%,
-            rgba(4, 5, 12, 0.5) 65%,
-            rgba(4, 5, 12, 0.85) 100%
+            rgba(0, 0, 0, 0.24) 45%,
+            rgba(0, 0, 0, 0.56) 65%,
+            rgba(0, 0, 0, 0.9) 100%
           );
         }
 
@@ -1221,7 +1275,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           inset: 0;
           z-index: 2;
           pointer-events: none;
-          opacity: 0.04;
+          opacity: 0.005;
+          filter: grayscale(1);
           background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
 
@@ -1244,12 +1299,12 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           inset: -28px -48px;
           z-index: -1;
           pointer-events: none;
-          /* Radial veil with cool temperature — UI floats in a pool of shadow */
+          /* Black-only veil — preserves focus without lifting the neutral black. */
           background: radial-gradient(
             ellipse 400px 200px at center,
-            rgba(4, 5, 12, 0.15) 0%,
-            rgba(4, 5, 12, 0.35) 40%,
-            rgba(4, 5, 12, 0.6) 100%
+            rgba(0, 0, 0, 0.12) 0%,
+            rgba(0, 0, 0, 0.32) 40%,
+            rgba(0, 0, 0, 0.58) 100%
           );
           backdrop-filter: blur(3px);
           -webkit-backdrop-filter: blur(3px);

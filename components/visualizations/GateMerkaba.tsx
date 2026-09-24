@@ -1,8 +1,8 @@
 import React, { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { MeshTransmissionMaterial } from '@react-three/drei';
-import { EffectComposer, Bloom, ChromaticAberration, Vignette } from '@react-three/postprocessing';
-import { BlendFunction } from 'postprocessing';
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
+import { getGateRenderDpr } from './renderQuality';
 import { motion } from 'framer-motion';
 import * as THREE from 'three';
 
@@ -67,7 +67,7 @@ function MerkabaGeometry() {
           roughness={0.02}
           transmission={0.97}
           ior={1.6}
-          chromaticAberration={0.04}
+           chromaticAberration={0}
           anisotropicBlur={0.1}
           temporalDistortion={0.05}
           color="#c8b8e8"
@@ -83,7 +83,7 @@ function MerkabaGeometry() {
           roughness={0.02}
           transmission={0.97}
           ior={1.6}
-          chromaticAberration={0.04}
+           chromaticAberration={0}
           anisotropicBlur={0.1}
           temporalDistortion={0.05}
           color="#c8b8e8"
@@ -96,7 +96,7 @@ function MerkabaGeometry() {
 }
 
 export default function GateMerkaba() {
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const renderDpr = getGateRenderDpr();
 
   return (
     <motion.div
@@ -115,11 +115,11 @@ export default function GateMerkaba() {
         camera={{ position: [0, 0, 5], fov: 40 }}
         gl={{
           alpha: true,
-          antialias: !isMobile,
+           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 0.9,
         }}
-        dpr={isMobile ? 1.5 : Math.min(window.devicePixelRatio, 3)}
+         dpr={renderDpr}
         style={{ width: '100%', height: '100%' }}
       >
         <ambientLight intensity={0.6} />
@@ -128,12 +128,6 @@ export default function GateMerkaba() {
         <MerkabaGeometry />
         <EffectComposer>
           <Bloom mipmapBlur luminanceThreshold={0.1} intensity={0.4} />
-          <ChromaticAberration
-            blendFunction={BlendFunction.NORMAL}
-            offset={[0.003, 0.003]}
-            radialModulation={false}
-            modulationOffset={0}
-          />
           <Vignette eskil={false} offset={0.4} darkness={0.8} />
         </EffectComposer>
       </Canvas>

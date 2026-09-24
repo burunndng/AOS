@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 // Side-effect import: registers the unsafe-eval renderer, avoiding CSP eval block
 import 'pixi.js/unsafe-eval';
 import { Application, Graphics, Container } from 'pixi.js';
+import { getGateRenderDpr } from './renderQuality';
 
 // ── Gold palette (matches GateScreen constants) ─────────────────────────────
 const GOLD_MID   = 0xDCC382; // rgba(220,195,130)
@@ -68,9 +69,9 @@ export default function GateDust({ phase }: { phase?: string }) {
       await instance.init({
         backgroundAlpha: 0,          // transparent — gate-root dark bg shows through
         resizeTo: window,
-        antialias: false,
+        antialias: true,
         autoDensity: true,
-        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        resolution: getGateRenderDpr(),
       });
 
       initDone = true;
@@ -169,7 +170,7 @@ export default function GateDust({ phase }: { phase?: string }) {
       style={{
         position: 'absolute',
         inset: 0,
-        zIndex: 0,        // behind octagram canvas (z-index: 1), in front of R3F (z-index: -1 fixed)
+        zIndex: 1,        // behind the hero canvas, in front of the OGL seed
         pointerEvents: 'none',
         overflow: 'hidden',
       }}
