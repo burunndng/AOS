@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, ChevronRight, ChevronLeft, Save, AlertTriangle, Info, Loader2, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import {
+    AetherBreathIcon,
+    AOSArrowIcon,
+    AOSClockIcon,
+    AOSRejectIcon,
+} from '../visualizations/SacredGeometryIcons';
 import { WizardFrame } from '../shared/WizardFrame';
 import { v4 as uuidv4 } from 'uuid';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
-import { useWizardDraft } from '../../hooks/useWizardDraft';
 import {
     originSynthesisSchema, counterModelSchema, realityTunnelIntegrationSchema,
     type OriginSynthesis, type CounterModel, type RealityTunnelIntegration
@@ -25,6 +29,7 @@ interface RealityTunnelWizardProps {
     onClose: () => void;
     onSave: (session: RealityTunnelSession) => void;
     draft: RealityTunnelDraft | null;
+    setDraft: React.Dispatch<React.SetStateAction<RealityTunnelDraft | null>>;
     userId?: string;
 }
 
@@ -162,11 +167,13 @@ function CertaintySlider({ value, onChange, label }: { value: number; onChange: 
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClose, onSave, draft, userId }) => {
+const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClose, onSave, draft, setDraft, userId }) => {
     const [step, setStep] = useState(0);
-
-    // Auto-save draft
-    const [d, updateDraft] = useWizardDraft<RealityTunnelDraft>('aura-draft-reality-tunnel', draft ?? buildEmptyDraft());
+    const emptyDraft = useMemo(buildEmptyDraft, []);
+    const d = draft ?? emptyDraft;
+    const updateDraft = useCallback((patch: Partial<RealityTunnelDraft>) => {
+        setDraft(prev => ({ ...(prev ?? emptyDraft), ...patch }));
+    }, [emptyDraft, setDraft]);
 
     const [aiLoading, setAiLoading] = useState(false);
     const [aiError, setAiError] = useState<string | null>(null);
@@ -175,15 +182,10 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
     const [userStuck, setUserStuck] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
 
-    // Persist draft to localStorage via parent
+    // Reset scroll position when the wizard advances.
     useEffect(() => {
         if (scrollRef.current) scrollRef.current.scrollTop = 0;
     }, [step]);
-
-    // Sync session state to draft on changes
-    useEffect(() => {
-        updateDraft(d);
-    }, [d.belief, d.tunnelName, d.certaintyBefore, d.certaintyAfter, d.beliefOriginWhen, d.beliefOriginSource, d.beliefOriginContext, d.counterTunnelName, d.counterExperience, d.counterArgument, d.originalBodyArea, d.counterBodyArea, d.surpriseReflection, d.relationshipShift]);
 
     // Crisis detection debounced
     const crisisFields = [d.belief, d.beliefOriginWhen, d.beliefOriginSource, d.beliefOriginContext, d.counterExperience, d.counterArgument, d.surpriseReflection].join(' ');
@@ -193,9 +195,8 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
     }, [crisisFields]);
 
     const upd = useCallback((patch: Partial<RealityTunnelDraft>) => {
-        const newDraft = { ...d, ...patch };
-        updateDraft(newDraft);
-    }, [d, updateDraft]);
+        updateDraft(patch);
+    }, [updateDraft]);
 
     if (!isOpen) return null;
 
@@ -439,7 +440,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                 {flag === 'both-distressed' && (
                     <div className="bg-purple-950/30 border border-purple-500/30 rounded-xl p-4 space-y-3">
                         <div className="flex items-start gap-2">
-                            <AlertTriangle size={16} className="text-[var(--module-accent)] shrink-0 mt-0.5" />
+                            <AOSRejectIcon size={16} className="text-[var(--module-accent)] shrink-0 mt-0.5" />
                             <div>
                                 <p className="text-sm font-semibold text-[var(--module-accent)] mb-1">High distress on both maps</p>
                                 <p className="text-xs text-purple-200/70 leading-relaxed">Both the original and counter-tunnel are showing significant somatic distress. This inquiry may benefit from a slower, supported approach. You can save your progress and return, or continue.</p>
@@ -453,7 +454,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                 )}
                 {flag === 'protective-tunnel' && (
                     <div className="bg-amber-950/20 border border-amber-500/20 rounded-xl p-3 flex items-start gap-2">
-                        <Info size={14} className="text-amber-400 shrink-0 mt-0.5" />
+                        <AetherBreathIcon size={14} className="text-amber-400 shrink-0 mt-0.5" />
                         <p className="text-xs text-amber-200/80 leading-relaxed">Your body responds more easily to the original belief. This often means the tunnel is serving a protective function — providing safety, structure, or identity. The guide will honor this in the synthesis.</p>
                     </div>
                 )}
@@ -542,7 +543,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                             <SectionLabel>Where to go next</SectionLabel>
                             {suggestions.map((s, i) => (
                                 <div key={i} className="flex items-center gap-3 bg-stone-900/40 border border-stone-700/30 rounded-xl px-4 py-3">
-                                    <ArrowRight size={14} className="text-amber-400 shrink-0" />
+                                    <AOSArrowIcon size={14} className="text-amber-400 shrink-0 rotate-90" />
                                     <p className="text-sm text-stone-300 flex-1">{s.label}</p>
                                 </div>
                             ))}
@@ -657,7 +658,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all" aria-label="Close">
-                        <X size={18} />
+                        <AOSRejectIcon size={18} />
                     </button>
                 </header>
 
@@ -666,7 +667,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                     <div className="max-w-2xl mx-auto px-5 py-8">
                         {crisisLevel !== 'none' && (
                             <div className="mb-5 bg-red-950/40 border border-red-600/30 rounded-xl p-3 flex items-center gap-2">
-                                <AlertTriangle size={14} className="text-red-400 shrink-0" />
+                                <AOSRejectIcon size={14} className="text-red-400 shrink-0" />
                                 <p className="text-xs text-red-300">If you're experiencing distress beyond philosophical inquiry, please reach out to a trusted person or a crisis line (988 in the US).</p>
                             </div>
                         )}
@@ -683,7 +684,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                         onClick={() => step > 0 && setStep(s => s - 1)}
                         disabled={step === 0 || aiLoading}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-                        <ChevronLeft size={16} /> Back
+                        <AOSArrowIcon size={16} className="-rotate-90" /> Back
                     </button>
 
                     <div className="flex items-center gap-3">
@@ -692,7 +693,7 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                                 onClick={handleSave}
                                 disabled={saving || !d.integration}
                                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/30">
-                                {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                                {saving ? <AetherBreathIcon size={16} className="animate-pulse-gentle" /> : <AOSClockIcon size={16} />}
                                 Save session
                             </button>
                         ) : (
@@ -700,8 +701,8 @@ const RealityTunnelWizard: React.FC<RealityTunnelWizardProps> = ({ isOpen, onClo
                                 onClick={handleNext}
                                 disabled={!canAdvance() || aiLoading}
                                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20">
-                                {aiLoading ? <Loader2 size={16} className="animate-spin" /> : (step === 1 || step === 2 || step === 4) ? 'Synthesise' : 'Continue'}
-                                {!aiLoading && <ChevronRight size={16} />}
+                                {aiLoading ? <AetherBreathIcon size={16} className="animate-pulse-gentle" /> : (step === 1 || step === 2 || step === 4) ? 'Synthesise' : 'Continue'}
+                                {!aiLoading && <AOSArrowIcon size={16} className="rotate-90" />}
                             </button>
                         )}
                     </div>

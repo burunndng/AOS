@@ -1,15 +1,14 @@
 # AuraOS — Context
 
 ## Current Task
-Audit-driven refinement: P1–P3, Shadow follow-up, insight JSON contract, and AQAL routing committed; logout draft cleanup implemented and verified.
+Local persistence hardening is implemented: Reality Tunnel has one draft owner, and stale queued `aura-draft-*` writes are invalidated by cleanup. Remote schema drift remains unresolved.
 
 ## Key Decisions
-- P1/P2: 3-2-1 routing/resume repaired; insight pipeline has truthful model attribution and separates states from stages (`405b3dec`, `e557b1ce`).
-- P3: removed unused draft wiring; registry-derived counts and Spirit Meditation documented (`16c96b30`).
-- Owner chose **no crisis gate** for Shadow insights; save sessions before AI and retain Shadow-purple safety feedback through closing and draft resume.
-- Shared insights now use raw JSON validated by `wizardInsightSchema`; unknown practices are dropped and confidence stays data-derived.
-- AQAL practice launches now open the existing AQAL tab instead of an unknown wizard overlay.
-- Successful logout now removes only unfinished `aura-draft-*` keys; history, preferences, and legacy draft keys remain.
+- Reality Tunnel is parent-controlled through `useWizardState`; the child no longer creates a second `useWizardDraft` owner.
+- `StorageManager` tracks a draft epoch; `useStorage` skips only stale deferred writes for `aura-draft-*` keys.
+- No Supabase DDL was applied; remote `wizard_sessions` still requires schema-owner coordination and deduplication.
 
 ## Next Steps
-- Verify schema ownership, logout draft clearing, and Reality Tunnel dual-store before changing them (see saved plan).
+- Review the local persistence diff and regression tests.
+- Coordinate schema ownership before constraining remote `session_id`.
+- Separate pre-existing full-suite and repository-wide lint failures from this change.

@@ -126,6 +126,7 @@ function safeJsonStringify(value: unknown, context: string): string | null {
 
 export class StorageManager {
   private static _totalUsedBytes: number | null = null;
+  private static _wizardDraftEpoch = 0;
   private static readonly META_SIZE_KEY = 'aura-meta-size';
 
   // Initialize total size cache
@@ -491,7 +492,12 @@ export class StorageManager {
     }
   }
 
+  static getWizardDraftEpoch(): number {
+    return this._wizardDraftEpoch;
+  }
+
   static clearWizardDrafts(): void {
+    this._wizardDraftEpoch += 1;
     const draftKeys: string[] = [];
     for (let index = 0; index < localStorage.length; index += 1) {
       const key = localStorage.key(index);
@@ -507,6 +513,7 @@ export class StorageManager {
 
   // Clear all data
   static clearAll(): void {
+    this._wizardDraftEpoch += 1;
     localStorage.clear();
     this._totalUsedBytes = 0;
     console.log('[StorageManager] All data cleared.');

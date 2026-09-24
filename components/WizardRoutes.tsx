@@ -690,6 +690,7 @@ export default React.memo(function WizardRoutes(props: WizardRoutesProps) {
                   isOpen={true}
                   onClose={() => navigateBack()}
                   draft={drafts.draftRealityTunnel ?? null}
+                  setDraft={drafts.setDraftRealityTunnel}
                   onSave={handlers.handleSaveRealityTunnelSession}
                   userId={userId}
                 />
