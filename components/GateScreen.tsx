@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback, Suspense, lazy } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { gsap } from 'gsap';
 import AethonGatewayIcon from './visualizations/SacredGeometryIcons/AethonGatewayIcon';
 import { mediaUrl } from '../lib/mediaUrl';
@@ -78,7 +78,6 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const transitionedRef = useRef(false);
   const mouse = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const frameControl = useRef({ frame: 0, skip: false });
@@ -89,6 +88,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   const [phase, setPhase] = useState<Phase>('animating');
   const [inputVal, setInputVal] = useState('enter');
   const [error, setError] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   // Keep phase accessible in animation closure
   const phaseRef = useRef(phase);
@@ -208,7 +208,6 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
   // ── Cleanup pending timers and AudioContext on unmount ──────────────────
   useEffect(() => {
     return () => {
-      clearTimeout(timerRef.current);
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
         audioCtxRef.current.close().catch(() => {});
       }
@@ -1101,43 +1100,35 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
             initial={{ opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 1.02 }}
-            transition={{
-              type: 'spring',
-              stiffness: 220,
-              damping: 26,
-              mass: 0.9,
-            }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : {
+                    type: 'spring',
+                    stiffness: 220,
+                    damping: 26,
+                    mass: 0.9,
+                  }
+            }
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
             <div className="gate-backdrop" />
             <motion.p
               className="gate-label"
               initial={{ opacity: 0, letterSpacing: '2px' }}
-              animate={{ opacity: [0.75, 1, 0.75], letterSpacing: '5px' }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+              animate={
+                shouldReduceMotion
+                  ? { opacity: 1, letterSpacing: '5px' }
+                  : { opacity: [0.75, 1, 0.75], letterSpacing: '5px' }
+              }
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }
+              }
             >
               Enter Code
             </motion.p>
-            {/* Ethereal golden/silver letters — not super solid, ghostly entry text */}
-            <div
-              className="ethereal-enter"
-              style={{
-                letterSpacing: '0.35em',
-                fontFamily: "'Cormorant Garamond', 'Playfair Display', serif",
-                fontSize: '0.7rem',
-                textTransform: 'uppercase',
-                color: 'rgba(220, 195, 130, 0.22)', // GOLD.MID at 22% opacity — ethereal
-                textShadow: '0 0 18px rgba(240, 225, 165, 0.15), 0 0 4px rgba(210, 185, 115, 0.1)',
-                opacity: 0.55,
-                pointerEvents: 'none',
-                userSelect: 'none',
-                marginBottom: '6px',
-                textAlign: 'center',
-                lineHeight: 1,
-              }}
-            >
-              ENTER
-            </div>
             <form onSubmit={handleSubmit} className="gate-form">
               <motion.input
                 ref={inputRef}
@@ -1157,7 +1148,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                     ? { scale: [1, 0.98, 1] }
                     : { scale: 1 }
                 }
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeInOut' }}
               />
               <button
                 ref={submitRef}
@@ -1175,10 +1166,10 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
                   id="gate-code-error"
                   role="alert"
                   aria-live="assertive"
-                  initial={{ opacity: 0, y: -4 }}
+                  initial={{ opacity: 0, y: shouldReduceMotion ? 0 : -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
                 >
                   Access code not recognized. Try again.
                 </motion.p>
@@ -1230,7 +1221,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           inset: 0;
           z-index: 2;
           pointer-events: none;
-          opacity: 0.03;
+          opacity: 0.04;
           background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
 
@@ -1242,8 +1233,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           flex-direction: column;
           align-items: center;
           gap: 18px;
-          /* Octagram sits at 44vh — UI clears it with generous breathing room */
-          margin-top: calc(44vh + 140px);
+          /* Octagram sits at 44vh — UI clears it with generous breathing room.
+             min() caps the offset so the form never falls below the fold on short viewports. */
+          margin-top: min(calc(44vh + 140px), calc(100vh - 240px));
         }
 
         /* Tier 1, item 3: Sacred geometry backdrop — elliptical veil, no visible boundary */
@@ -1272,6 +1264,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           text-transform: uppercase;
           color: rgba(240, 230, 200, 0.95);
           margin: 0;
+          /* Preserve pre-ghost-removal rhythm: label→form ≈ 32px */
+          margin-bottom: 14px;
           user-select: none;
           text-shadow: 0 0 20px rgba(220, 195, 130, 0.3);
           pointer-events: none;
@@ -1309,6 +1303,11 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           border-color: rgba(220, 195, 130, 0.65);
           box-shadow: 0 0 20px rgba(220, 195, 130, 0.1);
         }
+        /* Keyboard focus ring — mirrors .gate-submit:focus-visible */
+        .gate-input:focus-visible {
+          outline: 1px solid rgba(220, 195, 130, 0.6);
+          outline-offset: 2px;
+        }
         /* Tier 3, item 13: Remove !important — increase specificity naturally */
         .gate-form .gate-input.gate-input--error {
           border-color: rgba(190, 90, 70, 0.65);
@@ -1320,7 +1319,8 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           background: none;
           border: none;
           cursor: pointer;
-          padding: 6px;
+          /* 28px icon + 2×10px = 48px hit target (≥44px floor) */
+          padding: 10px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -1345,9 +1345,9 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         /* ── Denied Message ───────────────────────────────────── */
         .gate-denied {
           font-family: 'Cormorant Garamond', Georgia, serif;
-          font-size: 11px;
+          font-size: 13px;
           font-weight: 300;
-          letter-spacing: 5px;
+          letter-spacing: 2.5px;
           color: rgba(200, 100, 80, 0.8);
           margin: 0;
           text-transform: lowercase;
@@ -1356,7 +1356,7 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
         /* ── Responsive ───────────────────────────────────────── */
         @media (max-width: 640px) {
           .gate-ui {
-            margin-top: calc(44vh + 100px);
+            margin-top: min(calc(44vh + 100px), calc(100vh - 240px));
           }
           .gate-input {
             width: 160px;
@@ -1369,70 +1369,10 @@ export default function GateScreen({ onAccessGranted }: GateScreenProps) {
           }
         }
 
-        /* ── Wrong-password strobe overlay ───────────────────── */
-        .gate-strobe {
-          position: fixed;
-          inset: 0;
-          z-index: 50;
-          pointer-events: none;
-          overflow: hidden;
-        }
-
-        .gate-strobe-light {
-          position: absolute;
-          inset: 0;
-          animation: gate-strobe-flash 2.2s ease-out forwards;
-        }
-
-        /* White-gold radial burst — centered on the octagram */
-        .gate-strobe-light::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: radial-gradient(
-            ellipse 90% 72% at 50% 44%,
-            rgba(255, 254, 250, 1)    0%,
-            rgba(255, 244, 195, 0.92) 16%,
-            rgba(255, 222, 118, 0.66) 42%,
-            rgba(232, 184, 62,  0.26) 68%,
-            transparent               88%
-          );
-        }
-
-        /* Octagon tessellation — thin amber lines, barely perceptible through the light */
-        .gate-strobe-light::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpolygon points='5.86,0 14.14,0 20,5.86 20,14.14 14.14,20 5.86,20 0,14.14 0,5.86' fill='none' stroke='%23c8991e' stroke-width='0.4'%2F%3E%3C%2Fsvg%3E");
-          background-size: 20px 20px;
-          opacity: 0.18;
-        }
-
-        /* 5 flashes (~2.3 Hz — below photosensitivity threshold), diminishing */
-        @keyframes gate-strobe-flash {
-          0%   { opacity: 0    }
-          3%   { opacity: 1    }
-          9%   { opacity: 0.03 }
-          18%  { opacity: 0.97 }
-          24%  { opacity: 0.04 }
-          34%  { opacity: 0.91 }
-          41%  { opacity: 0.08 }
-          52%  { opacity: 0.78 }
-          60%  { opacity: 0.18 }
-          72%  { opacity: 0.56 }
-          82%  { opacity: 0.24 }
-          92%  { opacity: 0.32 }
-          100% { opacity: 0    }
-        }
-
         /* ── Reduced motion ───────────────────────────────────── */
         @media (prefers-reduced-motion: reduce) {
           .gate-root {
             transition: opacity 400ms ease;
-          }
-          .gate-strobe {
-            display: none;
           }
         }
       `}</style>
