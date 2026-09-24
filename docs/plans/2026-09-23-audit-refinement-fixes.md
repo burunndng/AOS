@@ -56,11 +56,17 @@
 - `confidenceScore` remains data-derived via `calculateConfidenceFromDataVolume` (or the 0.65 no-context default); fallback remains 0.
 - Verification: build and type-check pass; 43 targeted tests pass, including JSON happy path, canonicalization/unknown-practice drop, invalid-JSON retry, and double-failure fallback.
 
+## AQAL routing — 2026-09-24
+
+- **Decision:** The `aqal` practice `wizardKey` opens the existing AQAL tab; it is not a wizard overlay.
+- `hooks/useNavigation.ts:67` routes `setActiveWizardAndLink('aqal')` to the `aqal` tab and clears the wizard state, while regular wizard keys retain the existing overlay behavior.
+- Added `hooks/useNavigation.test.tsx` covering AQAL and regular wizard launches.
+- Verification: build, type-check, and the 7 targeted navigation/registry tests pass.
+
 ## Deferred (need owner decision — do not fix silently)
 
 | Item | Why deferred |
 |---|---|
-| `'aqal'` wizardKey → tab route | Routing semantics choice (open tab vs. wizard) |
 | Draft-key renames to `aura-*` convention (`adaptive-cycle`, `advaita-master-coach`, `attachment-assessment`, `*-draft` suffix style) | Would orphan existing user drafts without a migration shim |
 | `wizard_sessions` baseline schema missing from repo migrations | Schema lives outside repo; verify with DB owner before any migration work |
 | Logout draft clearing (no targeted `aura-draft-*` cleanup found) | Privacy/UX decision; `StorageManager.clearAll()` is the only bulk clear |
@@ -74,4 +80,5 @@ npm run build
 npx vitest run data/wizardRegistry.test.ts services/__tests__/insightGenerator.test.ts
 npx vitest run hooks/wizards/useWizardHandlers.shadow.test.tsx tests/components/ShadowJournalingWizard.safety.test.tsx tests/components/ShadowJournalingWizard.smoke.test.tsx services/__tests__/insightGenerator.test.ts
 npx vitest run services/__tests__/insightGenerator.test.ts hooks/wizards/useWizardHandlers.shadow.test.tsx tests/components/ShadowJournalingWizard.safety.test.tsx tests/components/ShadowJournalingWizard.smoke.test.tsx data/wizardRegistry.test.ts
+npx vitest run hooks/useNavigation.test.tsx data/wizardRegistry.test.ts
 ```

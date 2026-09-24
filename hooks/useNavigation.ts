@@ -65,6 +65,10 @@ export function useNavigation() {
   }, [navigationStack, setActiveTab, setActiveWizard]);
 
   const setActiveWizardAndLink = useCallback((wizardName: string | null, insightId?: string) => {
+    if (wizardName === 'aqal') {
+      navigateTo('aqal', null, insightId);
+      return;
+    }
     navigateTo(activeTab, wizardName, insightId);
   }, [activeTab, navigateTo]);
 
