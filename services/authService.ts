@@ -17,6 +17,7 @@
  */
 
 import { supabase, getAuthRedirectURL } from './supabaseClient';
+import { StorageManager } from '../.claude/lib/storageManager';
 import type {
   AuthResult,
   AuthUser,
@@ -187,6 +188,8 @@ export const signOut = async (): Promise<AuthResult> => {
         error: error.message,
       };
     }
+
+    StorageManager.clearWizardDrafts();
 
     return {
       success: true,

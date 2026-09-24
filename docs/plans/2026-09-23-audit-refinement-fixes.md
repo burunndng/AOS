@@ -61,7 +61,14 @@
 - **Decision:** The `aqal` practice `wizardKey` opens the existing AQAL tab; it is not a wizard overlay.
 - `hooks/useNavigation.ts:67` routes `setActiveWizardAndLink('aqal')` to the `aqal` tab and clears the wizard state, while regular wizard keys retain the existing overlay behavior.
 - Added `hooks/useNavigation.test.tsx` covering AQAL and regular wizard launches.
-- Verification: build, type-check, and the 7 targeted navigation/registry tests pass.
+- Verification: build, type-check, and the 7 targeted navigation/registry tests pass. Committed as `98e6ed06`.
+
+## Logout draft cleanup — 2026-09-24 (local changes)
+
+- **Owner decision:** Clear unfinished `aura-draft-*` keys after successful Supabase sign-out; preserve history, preferences, and legacy non-prefixed draft keys.
+- `services/authService.ts:180` now calls `StorageManager.clearWizardDrafts()` only after sign-out succeeds.
+- `StorageManager` uses the standard `length`/`key` Storage API to remove targeted draft keys; the test mock now implements the same API.
+- Verification: build, type-check, and 2 targeted auth tests pass; included in the logout cleanup commit.
 
 ## Deferred (need owner decision — do not fix silently)
 
@@ -69,7 +76,6 @@
 |---|---|
 | Draft-key renames to `aura-*` convention (`adaptive-cycle`, `advaita-master-coach`, `attachment-assessment`, `*-draft` suffix style) | Would orphan existing user drafts without a migration shim |
 | `wizard_sessions` baseline schema missing from repo migrations | Schema lives outside repo; verify with DB owner before any migration work |
-| Logout draft clearing (no targeted `aura-draft-*` cleanup found) | Privacy/UX decision; `StorageManager.clearAll()` is the only bulk clear |
 | Reality Tunnel dual-store (`useWizardState` + wizard share one key, no sync) | Possible race; needs runtime confirmation before refactor |
 
 ## Validation commands
@@ -81,4 +87,5 @@ npx vitest run data/wizardRegistry.test.ts services/__tests__/insightGenerator.t
 npx vitest run hooks/wizards/useWizardHandlers.shadow.test.tsx tests/components/ShadowJournalingWizard.safety.test.tsx tests/components/ShadowJournalingWizard.smoke.test.tsx services/__tests__/insightGenerator.test.ts
 npx vitest run services/__tests__/insightGenerator.test.ts hooks/wizards/useWizardHandlers.shadow.test.tsx tests/components/ShadowJournalingWizard.safety.test.tsx tests/components/ShadowJournalingWizard.smoke.test.tsx data/wizardRegistry.test.ts
 npx vitest run hooks/useNavigation.test.tsx data/wizardRegistry.test.ts
+npx vitest run services/__tests__/authService.draftCleanup.test.ts
 ```

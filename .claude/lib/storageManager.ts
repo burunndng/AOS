@@ -491,6 +491,20 @@ export class StorageManager {
     }
   }
 
+  static clearWizardDrafts(): void {
+    const draftKeys: string[] = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key?.startsWith('aura-draft-')) draftKeys.push(key);
+    }
+    for (const key of draftKeys) {
+      localStorage.removeItem(key);
+    }
+    if (draftKeys.length > 0) {
+      this._totalUsedBytes = null;
+    }
+  }
+
   // Clear all data
   static clearAll(): void {
     localStorage.clear();
