@@ -7,7 +7,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
 >
   <button
     aria-label="Close"
-    class="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/60 hover:bg-purple-800 text-purple-400 hover:text-purple-300 transition-colors min-h-[44px] min-w-[44px]"
+    class="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/60 hover:bg-purple-800 text-[var(--module-accent)] hover:text-[var(--module-accent)] transition-colors min-h-[44px] min-w-[44px]"
   >
     <svg
       aria-hidden="true"
@@ -46,7 +46,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
             class="absolute inset-0 bg-purple-500/20 blur-3xl rounded-full animate-pulse"
           />
           <svg
-            class="relative text-purple-400 drop-shadow-[0_0_20px_rgba(168,85,247,0.4)]"
+            class="relative text-[var(--module-accent)] drop-shadow-[0_0_20px_rgba(168,85,247,0.4)]"
             fill="none"
             height="72"
             stroke="currentColor"
@@ -136,7 +136,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
       >
         <div>
           <h3
-            class="text-sm sm:text-base font-serif font-semibold text-purple-300 mb-2 flex items-center gap-2"
+            class="text-sm sm:text-base font-serif font-semibold text-[var(--module-accent)] mb-2 flex items-center gap-2"
           >
             <span
               class="text-purple-500"
@@ -153,7 +153,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
         </div>
         <div>
           <h3
-            class="text-sm sm:text-base font-serif font-semibold text-purple-300 mb-3 flex items-center gap-2"
+            class="text-sm sm:text-base font-serif font-semibold text-[var(--module-accent)] mb-3 flex items-center gap-2"
           >
             <span
               class="text-purple-500"
@@ -170,7 +170,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
               style="animation-delay: 0ms;"
             >
               <span
-                class="text-purple-400 font-bold text-xs"
+                class="text-[var(--module-accent)] font-bold text-xs"
               >
                 1
               </span>
@@ -185,7 +185,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
               style="animation-delay: 80ms;"
             >
               <span
-                class="text-purple-400 font-bold text-xs"
+                class="text-[var(--module-accent)] font-bold text-xs"
               >
                 2
               </span>
@@ -200,7 +200,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
               style="animation-delay: 160ms;"
             >
               <span
-                class="text-purple-400 font-bold text-xs"
+                class="text-[var(--module-accent)] font-bold text-xs"
               >
                 3
               </span>
@@ -215,7 +215,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
               style="animation-delay: 240ms;"
             >
               <span
-                class="text-purple-400 font-bold text-xs"
+                class="text-[var(--module-accent)] font-bold text-xs"
               >
                 4
               </span>
@@ -230,7 +230,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
               style="animation-delay: 320ms;"
             >
               <span
-                class="text-purple-400 font-bold text-xs"
+                class="text-[var(--module-accent)] font-bold text-xs"
               >
                 5
               </span>
@@ -245,7 +245,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
               style="animation-delay: 400ms;"
             >
               <span
-                class="text-purple-400 font-bold text-xs"
+                class="text-[var(--module-accent)] font-bold text-xs"
               >
                 6
               </span>
@@ -294,7 +294,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
           </span>
         </label>
         <textarea
-          class="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl p-3.5 text-stone-100 placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500/40 resize-none text-sm transition-all"
+          class="w-full bg-stone-950/80 border border-stone-700/50 rounded-xl p-3.5 text-stone-100 placeholder-stone-400 focus-ring-module focus:border-purple-500/40 resize-none text-sm transition-all"
           placeholder="A feeling, a tension, a part that keeps showing up..."
           rows="3"
         />
@@ -316,7 +316,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
           class="flex gap-1.5"
         >
           <button
-            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-400 hover:border-purple-700/40 hover:text-stone-300"
           >
             1
             <br />
@@ -327,7 +327,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
             </span>
           </button>
           <button
-            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-400 hover:border-purple-700/40 hover:text-stone-300"
           >
             2
             <br />
@@ -338,7 +338,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
             </span>
           </button>
           <button
-            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-400 hover:border-purple-700/40 hover:text-stone-300"
           >
             3
             <br />
@@ -349,7 +349,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
             </span>
           </button>
           <button
-            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-400 hover:border-purple-700/40 hover:text-stone-300"
           >
             4
             <br />
@@ -360,7 +360,7 @@ exports[`IFSWizard > matches intro screen snapshot 1`] = `
             </span>
           </button>
           <button
-            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-500 hover:border-purple-700/40 hover:text-stone-300"
+            class="flex-1 py-2.5 rounded-xl text-[11px] font-medium transition-all text-center leading-tight bg-stone-900/60 border border-stone-800/50 text-stone-400 hover:border-purple-700/40 hover:text-stone-300"
           >
             5
             <br />
