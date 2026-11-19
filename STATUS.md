@@ -1,3 +1,28 @@
+## 2026-11-19 — Full Lucide → sacred-geometry icon sweep (lint:strict now green)
+
+### Changed
+- **Swept every `lucide-react` import out of the codebase** (owner-approved): **146 files rewritten** (118 `components/`, 28 `src/`) — 666 JSX tags renamed, 70 object-property/registry value refs, 1 type ref (`LucideIcon` → `SacredIconComponent`), 79 `size={24}` insertions (Lucide's default; sacred geo icons default to 64px). Executed via an AST codemod (TypeScript compiler API), then hand-fixed the prop-contract fallout. **0 references to `lucide-react` remain.**
+- **`docs/icon-mapping.md` rewritten** from the validated 135-name mapping (generated from the sweep's mapping table): removes the six stale target exports the old file referenced (`HeartIcon`, `BellIcon`, `GridIcon`, `PinIcon`, `MenuIcon`, `Box` — none exist), documents both libraries' default sizes/props and the migration rules.
+- **11 Sacred Geo icon components gained `style?: React.CSSProperties`** (`AOSReject`, `AOSArrow`, `AOSConfirm`, `AOSBrain`, `ThirdEyeIcon`, `AetherBreathIcon`, `SeedOfLifeIcon`, `LightningPathIcon`, `CipherWeaveIcon`, `VesselFrameIcon`, `AscensionFlameIcon`) so they conform to the shared `IconProps` contract in `types.ts`, which already declared `style?`.
+- **Prop-contract adaptations at call sites** (contract respected, not widened): 2 `strokeWidth` dropped (geo icons don't stroke-tune; the sacred stroke width is the design), 4 `fill` moved into `style={{ fill }}`, 2 `onClick` on icons wrapped in `<button type="button" aria-label>` (a11y improvement over Lucide's clickable-SVG pattern).
+- **`TabTheme.icon`** now typed `SacredIconComponent` (from `.claude/lib/iconMap.ts`, the pre-existing `LucideIcon` replacement).
+- **Test timeout headroom:** `ModerationQueue > displays all flags` and `ForumTab > filters threads by category` raised to 15000ms — 30 rows of sacred-geometry SVGs are substantially heavier than Lucide glyphs in jsdom (measured 1559ms → 2739ms isolated for ModerationQueue); rationale documented inline in both tests.
+- **2 snapshots refreshed** (`IFSWizard`, `PolarityMapperWizard`): diffs verified icon-only (`class="lucide lucide-x"` + `aria-hidden` → sacred `<line>`/`<circle>` markup).
+
+### Verification (all four gates green)
+- `npm run lint:strict` — ✅ EXIT=0 (**was 147 warnings / 146 files — now 0**, the sweep's primary goal)
+- `npm run type-check` — ✅ EXIT=0 (34 → 8 → 0 errors through three fix rounds)
+- `npm run build` — ✅ EXIT=0 (PWA precache 280 entries / 9138.46 KiB)
+- `npm run test:run` — ✅ EXIT=0: 97 files / 695 tests
+- **Structural spot-check** (no Playwright in repo): every registry consumer passes explicit `size` (`AXISWizard` 16, `RelationalBlueprintWizard` 16, `AXISActivityPicker` 16, `SchemaReflectionWizard` 18, `AnimatedMerkabaCoach` 15, `ExportDataWizard` 24, `LearnHubTab`/`ForumTab`/`Body/Mind/ShadowTools`/`ProfileTab` node registries all carry `size={…}` or spread `{ size: 24 }`); `TabShell`/`PrintReportTab` sized via Tailwind `w-* h-*` (CSS overrides the SVG width attribute). Programmatic audits found **0** size-less renders of sacred icons.
+
+### Notes / follow-ups
+- **a11y nit:** Lucide emitted `aria-hidden="true"` by default; sacred icons don't. Purely decorative SVGs are now theoretically visible to screen readers — repo convention (`role="img"`/`aria-label` where meaningful) still applies; no test or lint regression.
+- **jsdom perf:** sacred SVGs are much heavier than Lucide glyphs in tests; real-browser impact expected negligible (static SVG markup). If suite time creeps up further, consider mock-shaving icons in render-heavy tests.
+- Sweep performed module by module via codemod with structural spot-checks; visual QA in a browser still recommended post-deploy.
+
+---
+
 ## 2026-11-19 — Re-entry: canonical checkout, baseline catalog, documentation refresh
 
 ### Changed

@@ -76,7 +76,7 @@ Each module is a different room in the same temple — tonally and visually dist
 
 ### Iconography
 
-106+ sacred geometry icons. Stroke 1.5px, `currentColor`, geometry-based construction (triangle = grounding, circle = wholeness, line = will). Never Lucide or Heroicons in new or changed code — a legacy inventory of 146 files (118 in `components/`, 28 in `src/`) still imports Lucide and is pending an icon sweep (count as of 2026-11-19).
+106+ sacred geometry icons. Stroke 1.5px, `currentColor`, geometry-based construction (triangle = grounding, circle = wholeness, line = will). Never Lucide or Heroicons in new or changed code — the codebase is fully Lucide-free as of 2026-11-19 (swept 146 files; mapping in `docs/icon-mapping.md`).
 
 ### Quality Gates
 
