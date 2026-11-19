@@ -1,14 +1,14 @@
 # AuraOS — Context
 
 ## Current Task
-Re-entry after ~2 months idle (2026-11-19): canonical checkout confirmed (this branch @ `97a9db4d`; stale intel-reading worktree renamed `-OLD`, merged via PR #1183). Documentation refresh + baseline catalog complete; no source-code changes yet.
+Re-entry sprint (2026-11-19) complete: canonical checkout confirmed (branch @ `97a9db4d` + 4 new commits), docs refreshed, baseline cataloged, admin test cluster fixed. Full suite green (97 files / 695 tests); build + type-check pass.
 
 ## Key Decisions
-- Canonical workspace is this checkout; worktree and Sep-20 zip carry OLD markers; root audits live in `docs/audits/`.
-- Baseline recorded in STATUS.md: type-check/build pass; `lint:strict` = 147 Lucide warnings (146 files); 18 failing tests in 9 files (3 stale snapshots + 15 admin).
-- `PRODUCT.md` AI row now matches `config/modelConfig.ts` (proxy → DeepSeek V4.1 Flash + free/Zen chain); package name is `auraos`.
+- Orphaned `components/admin/tabs/` (dead since audit `3a9c54bc`) deleted; `AdminPanel.test.tsx` rewritten against the live monolith; 3 stale wizard snapshots refreshed (cosmetic diffs verified).
+- 10 root audit reports now live in `docs/audits/` with historical banners; package name is `auraos`; stale worktree + zip carry OLD markers.
+- Remaining red: `lint:strict` = 147 `lucide-react` warnings across 146 files (118 `components/`, 28 `src/`) — sweep vs exception undecided.
 
 ## Next Steps
-- Phase B: triage 15 admin test failures; refresh 3 wizard snapshots; decide Lucide sweep (146 files) vs documented exception.
-- Supabase remote `wizard_sessions` schema drift — coordinate with DB owner after A+B.
+- Owner decision: Lucide icon sweep (146 files, mechanical, `docs/icon-mapping.md` exists) vs documented exception.
+- Supabase remote `wizard_sessions` schema drift — coordinate with DB owner (dedup before uniqueness migration).
 - Draft-key `aura-*` renames stay deferred pending migration-shim decision.

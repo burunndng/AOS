@@ -17,6 +17,13 @@
   - Admin suite (6 files, 15 tests): `AdminPanel` (4), `InsightsTab` (3), `BotTab` (2), `CodesTab` (2), `StatsTab` (2), `UsersTab` (2); `UsersTab > expands user row and fetches details` also throws unhandled react-dom `throwOnInvalidObjectType`.
 - `.env.local` absent locally; model references verified against canonical `config/modelConfig.ts` instead (repo doc hierarchy per CLAUDE.md).
 
+### Fixed (same day, 2026-11-19)
+- **Admin cluster root cause:** `3a9c54bc` (UI/UX audit, 2026-09-21) replaced `components/admin/AdminPanel.tsx` with a monolith of inline tabs, orphaning `components/admin/tabs/` (zero production importers) and leaving 7 stale tests mocking paths the monolith never imported.
+- **Removed dead code:** `components/admin/tabs/{Users,Insights,Forum,Stats,Bot,Codes}Tab.tsx` + their 6 test files (bundle unaffected — nothing imported them).
+- **Rewrote `components/admin/__tests__/AdminPanel.test.tsx`** against the live monolith: dialog shell + `AOS Admin Console` header, default Users tab population, Stats nav switch, tier-select update (stubs `updateUserSubscription` truthy), empty state, close/backdrop/Escape. Dropped the body-overflow assertion — that scroll-lock behavior never existed in this component.
+- **Refreshed 3 wizard smoke snapshots** (`IFSWizard`, `PolarityMapperWizard`, `SubjectObjectWizard`): diffs verified cosmetic-only (`data-module="mind"` attributes, `text-purple-*` → `text-[var(--module-accent)]`).
+- **Verification:** `npm run test:run` ✅ 97 files / 695 tests green (was 9 failing files / 18 failing); `npm run build` ✅; `npm run type-check` ✅. `lint:strict` still fails on the 146-file Lucide inventory (decision pending: sweep vs documented exception).
+
 ---
 
 ## 2026-04-01 — Fix tarot images + size increase in ArchetypalContemplationWizard
