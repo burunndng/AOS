@@ -1,4 +1,7 @@
 # AnimatePresence mode="wait" Audit Report
+
+> **Status:** historical audit (2026-09-21), retained for reference. Current facts live in README.md, PRODUCT.md, and CLAUDE.md.
+
 **Date:** 2026-09-21
 **Scope:** Verify all wizard step transitions use mode="wait"
 

@@ -1,6 +1,6 @@
 # AI Intelligence Hub: Technical Audit & Risk Mitigation Report
 
-> **Historical audit:** This report is an architecture snapshot, not a current implementation specification. It references model names and service paths that have since changed. Use [README.md](README.md), [CLAUDE.md](CLAUDE.md), `.env.example`, and `config/modelConfig.ts` for current architecture and model-routing facts.
+> **Historical audit:** This report is an architecture snapshot, not a current implementation specification. It references model names and service paths that have since changed. Use [README.md](../../README.md), [CLAUDE.md](../../CLAUDE.md), `.env.example`, and `config/modelConfig.ts` for current architecture and model-routing facts.
 
 **Date:** November 16, 2025
 **Scope:** Analysis of intelligence synthesis, data transparency, and therapeutic integrity

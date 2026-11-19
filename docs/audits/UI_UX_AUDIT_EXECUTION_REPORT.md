@@ -1,4 +1,7 @@
 # UI/UX Audit Execution Report
+
+> **Status:** historical audit (2026-09-21), retained for reference. Current facts live in README.md, PRODUCT.md, and CLAUDE.md.
+
 **Date:** 2026-09-21  
 **Scope:** Top 5 P1/P2 recommendations from UI_UX_AUDIT_PLAN.md  
 **Exclusions:** GateDust.tsx, Dashboard components (per user request)

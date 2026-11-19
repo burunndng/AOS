@@ -1,6 +1,6 @@
 # Therapeutic Integrity & Agency: Technical Improvements
 
-> **Historical proposal:** This document records a design proposal and should not be read as a statement that the app is LocalStorage-only or that every proposed field/API exists today. Current persistence and AI-routing guidance is documented in [README.md](README.md), [CLAUDE.md](CLAUDE.md), `.env.example`, and `config/modelConfig.ts`.
+> **Historical proposal:** This document records a design proposal and should not be read as a statement that the app is LocalStorage-only or that every proposed field/API exists today. Current persistence and AI-routing guidance is documented in [README.md](../../README.md), [CLAUDE.md](../../CLAUDE.md), `.env.example`, and `config/modelConfig.ts`.
 
 **Scope:** Three focused improvements to shift from prescriptive diagnosis to facilitative inquiry, grounded in therapeutic best practices (IFS, Shadow Work, Polarity Mapping).
 

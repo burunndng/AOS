@@ -1,4 +1,7 @@
 # Mobile Responsive Layout Verification Report
+
+> **Status:** historical audit (2026-09-21), retained for reference. Current facts live in README.md, PRODUCT.md, and CLAUDE.md.
+
 **Date:** 2026-09-21
 **Viewport Target:** 375px (iPhone SE, iPhone 12/13 mini baseline)
 

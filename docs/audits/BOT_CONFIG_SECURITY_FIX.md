@@ -1,5 +1,7 @@
 # Bot Config Security Fix
 
+> **Status:** historical fix note (2026-09-21), retained for reference. Current facts live in README.md, PRODUCT.md, and CLAUDE.md.
+
 ## Issue
 Bot configuration (posts per day, active personas) was stored in **localStorage**, allowing any user to manipulate bot behavior by editing their browser storage. This could lead to spam or unintended forum activity.
 

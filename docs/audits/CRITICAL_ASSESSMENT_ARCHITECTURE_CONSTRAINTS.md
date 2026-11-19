@@ -1,6 +1,6 @@
 # Critical Assessment: Architecture Constraints & Recommendation Validity
 
-> **Historical assessment:** This document resolves an earlier architecture debate. It is retained for decision history; it is not the current source of truth. Current persistence, API, and model-routing facts belong in [README.md](README.md), [CLAUDE.md](CLAUDE.md), `.env.example`, and `config/modelConfig.ts`.
+> **Historical assessment:** This document resolves an earlier architecture debate. It is retained for decision history; it is not the current source of truth. Current persistence, API, and model-routing facts belong in [README.md](../../README.md), [CLAUDE.md](../../CLAUDE.md), `.env.example`, and `config/modelConfig.ts`.
 
 **Question:** GEMINI claimed the app uses "LocalStorage exclusively, with no persistent backend." Is this accurate?
 

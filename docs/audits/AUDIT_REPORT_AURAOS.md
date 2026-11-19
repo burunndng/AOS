@@ -1,5 +1,7 @@
 # AuraOS UI/UX Audit Report
 
+> **Status:** historical audit (2026-09-21), retained for reference. Current facts live in README.md, PRODUCT.md, and CLAUDE.md.
+
 **Date**: 2026-09-21  
 **Auditor**: Impeccable Design System Analysis  
 **Build Status**: ✅ Passes (1.96MB main chunk, 27.09s build time)  
