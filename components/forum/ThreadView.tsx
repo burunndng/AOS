@@ -13,7 +13,7 @@ import { flagPost } from '../../services/forumModerationService';
 import { detectCrisisLevel, CrisisLevel } from '../../utils/crisisDetection';
 import SafetyBanner from '../shared/SafetyBanner';
 import { useAuth } from '../../contexts/AuthContext';
-import { MessageCircle, Eye, Clock, Edit2, Trash2, X, EyeIcon } from 'lucide-react';
+import { AOSArrowIcon, AOSClockIcon, AOSRejectIcon, AetherBreathIcon, ThirdEyeIcon } from '../visualizations/SacredGeometryIcons';
 import PostCard from './PostCard';
 import FlagPostModal from './FlagPostModal';
 import InlineReplyForm from './InlineReplyForm';
@@ -340,7 +340,7 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
           onClick={onClose}
           className="mb-6 flex items-center gap-2 text-stone-400 hover:text-stone-200 transition-colors"
         >
-          <X size={20} />
+          <AOSRejectIcon size={20} />
           <span>Back to Forum</span>
         </button>
 
@@ -372,15 +372,15 @@ export default function ThreadView({ threadId, onClose }: ThreadViewProps) {
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-4 text-sm text-stone-500">
               <div className="flex items-center gap-1">
-                <MessageCircle size={14} />
+                <AetherBreathIcon size={14} />
                 <span>{thread.reply_count} replies</span>
               </div>
               <div className="flex items-center gap-1">
-                <Eye size={14} />
+                <ThirdEyeIcon size={14} />
                 <span>{thread.view_count} views</span>
               </div>
               <div className="flex items-center gap-1">
-                <Clock size={14} />
+                <AOSClockIcon size={14} />
                 <span>{formatTimeAgo(thread.created_at)}</span>
               </div>
             </div>

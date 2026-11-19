@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { select } from 'd3-selection';
 import * as d3 from 'd3';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from './SacredGeometryIcons';
 import { ModuleKey } from '../../types';
 
 interface PracticeFrequencyHeatmapProps {
@@ -304,7 +304,7 @@ export default function PracticeFrequencyHeatmap({
             className="text-slate-400 hover:text-slate-100 transition-colors"
             aria-label="Close heatmap"
           >
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
 

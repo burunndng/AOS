@@ -1,6 +1,6 @@
 import React from 'react';
 import { DailyChallenge } from '../../../.claude/lib/dailyChallenge';
-import { ChevronRight } from 'lucide-react';
+import { AOSArrowIcon } from '../../../components/visualizations/SacredGeometryIcons';
 import { typography } from '../../../theme';
 import {
   OctagramIcon,
@@ -66,7 +66,7 @@ export const DailyChallengeCard: React.FC<DailyChallengeCardProps> = ({ challeng
                 {/* CTA */}
                 <div className="w-full py-3 bg-stone-800 hover:bg-stone-700 border border-stone-700 group-hover:border-stone-600 rounded-lg flex items-center justify-center gap-2 text-sm font-medium text-stone-200 transition-all duration-200">
                     {isCompleted ? 'Practice Again' : 'Begin Practice'}
-                    <ChevronRight size={16} />
+                    <AOSArrowIcon size={16} />
                 </div>
             </div>
         </div>

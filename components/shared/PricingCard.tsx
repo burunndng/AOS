@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import { AOSConfirmIcon } from '../visualizations/SacredGeometryIcons';
 import { STRIPE_PLANS } from '../../services/stripeService';
 
 interface PricingCardProps {
@@ -42,7 +42,7 @@ export default function PricingCard({
       <ul className="mb-6 space-y-3">
         {plan.features.map((feature, idx) => (
           <li key={idx} className="flex items-start gap-3">
-            <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-emerald-400" />
+            <AOSConfirmIcon size={24} className="mt-0.5 h-5 w-5 flex-shrink-0 text-emerald-400" />
             <span className="text-sm text-slate-300">{feature}</span>
           </li>
         ))}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 // Note: callGrokThenAIJson uses Grok 4.1 → Qwen fallback (not Gemini)
 import { callInceptionMercuryJson } from '../../services/ai/aiCore';
@@ -399,7 +399,7 @@ ${recommendations}
             className="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-lg transition-colors"
             aria-label="Close wizard"
           >
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
           <h1 className="text-3xl font-serif font-bold tracking-tight" style={{ fontFamily: 'Crimson Pro, serif' }}>
             Context AI Root Cause Analysis
@@ -564,7 +564,7 @@ ${recommendations}
                                     onClick={() => updateCause(cause.id, editText)}
                                     className="p-1 hover:bg-green-100 rounded"
                                   >
-                                    <Check size={16} className="text-green-600" />
+                                    <AOSConfirmIcon size={16} className="text-green-600" />
                                   </button>
                                 </div>
                               ) : (
@@ -665,7 +665,7 @@ ${recommendations}
           {currentStep === 'COMPLETE' && (
             <div className="text-center space-y-6 max-w-2xl mx-auto py-12">
               <div className="w-16 h-16 bg-[#E67E22] rounded-full flex items-center justify-center mx-auto">
-                <Check size={32} className="text-white" />
+                <AOSConfirmIcon size={32} className="text-white" />
               </div>
               <h2 className="text-3xl font-serif font-bold text-[#1A2332]" style={{ fontFamily: 'Crimson Pro, serif' }}>
                 Analysis Complete!
@@ -696,7 +696,7 @@ ${recommendations}
             className="px-6 py-2 border border-[#1A2332] text-[#1A2332] rounded-lg hover:bg-[#1A2332]/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2 font-sans"
             style={{ fontFamily: 'Source Sans 3, sans-serif' }}
           >
-            <ArrowLeft size={16} />
+            <AOSArrowIcon size={16} />
             Back
           </button>
 
@@ -707,7 +707,7 @@ ${recommendations}
             style={{ fontFamily: 'Source Sans 3, sans-serif' }}
           >
             {currentStep === 'COMPLETE' ? 'Close' : 'Next'}
-            <ArrowRight size={16} />
+            <AOSArrowIcon size={16} />
           </button>
         </div>
       </div>

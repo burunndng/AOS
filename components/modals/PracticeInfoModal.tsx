@@ -2,7 +2,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Practice, ModuleKey } from '../../types.ts';
-import { X, Plus, Clock, BarChart3, Zap, Sparkles, Lightbulb, CheckCircle2, Info, BookOpen, Play, Wand2 } from 'lucide-react';
+import { AOSClockIcon, AOSConfirmIcon, AOSRejectIcon, AbrahadabraIcon, AetherBreathIcon, AscensionFlameIcon, LightningPathIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
+import { ScrollIcon } from '../shared/SacredNavIcons';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import PracticeSession from '../shared/practice-interactive/PracticeSession.tsx';
 
@@ -111,7 +112,7 @@ export default function PracticeInfoModal({
             <h2 className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white">{practice.name}</h2>
           </div>
           <button onClick={onClose} className="text-slate-500 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-all">
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
 
@@ -129,17 +130,17 @@ export default function PracticeInfoModal({
 
           <div className="grid grid-cols-3 gap-3 sm:gap-4">
             <div className="bg-slate-800/50 p-4 rounded-2xl border border-slate-800/50 text-center group hover:bg-slate-800 transition-colors">
-              <Clock size={20} className="mx-auto text-teal-400 mb-2 group-hover:scale-110 transition-transform" />
+              <AOSClockIcon size={20} className="mx-auto text-teal-400 mb-2 group-hover:scale-110 transition-transform" />
               <p className="font-bold text-slate-100">{practice.timePerWeek}h</p>
               <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mt-1">Per Week</p>
             </div>
             <div className="bg-slate-800/50 p-4 rounded-2xl border border-slate-800/50 text-center group hover:bg-slate-800 transition-colors">
-              <BarChart3 size={20} className="mx-auto text-purple-400 mb-2 group-hover:scale-110 transition-transform" />
+              <AscensionFlameIcon size={20} className="mx-auto text-purple-400 mb-2 group-hover:scale-110 transition-transform" />
               <p className="font-bold text-slate-100">{practice.difficulty}</p>
               <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mt-1">Difficulty</p>
             </div>
             <div className="bg-slate-800/50 p-4 rounded-2xl border border-slate-800/50 text-center group hover:bg-slate-800 transition-colors">
-              <Zap size={20} className="mx-auto text-amber-400 mb-2 group-hover:scale-110 transition-transform" />
+              <LightningPathIcon size={20} className="mx-auto text-amber-400 mb-2 group-hover:scale-110 transition-transform" />
               <p className="font-bold text-slate-100">{practice.roi}</p>
               <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mt-1">ROI Rank</p>
             </div>
@@ -147,7 +148,7 @@ export default function PracticeInfoModal({
 
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-slate-100 text-lg font-bold font-mono">
-              <Info size={18} className="text-accent" />
+              <AetherBreathIcon size={18} className="text-accent" />
               <h3>The "Why"</h3>
             </div>
             <p className="text-slate-400 leading-relaxed text-sm sm:text-base bg-slate-800/20 p-4 rounded-2xl border border-slate-800/30">
@@ -157,7 +158,7 @@ export default function PracticeInfoModal({
 
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-slate-100 text-lg font-bold font-mono">
-              <Sparkles size={18} className="text-purple-400" />
+              <SeedOfLifeIcon size={18} className="text-purple-400" />
               <h3>Protocol Steps</h3>
             </div>
             <ul className="space-y-3">
@@ -183,7 +184,7 @@ export default function PracticeInfoModal({
           {practice.evidence && (
             <div className="space-y-4 pt-4 border-t border-slate-800">
               <div className="flex items-center gap-2 text-slate-400 text-sm font-bold font-mono uppercase tracking-wider">
-                <BookOpen size={16} />
+                <ScrollIcon size={16} />
                 <span>Evidence & Origins</span>
               </div>
               <p className="text-slate-500 text-xs italic leading-relaxed">
@@ -205,7 +206,7 @@ export default function PracticeInfoModal({
                   onClick={() => setSessionActive(true)}
                   className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 text-sm"
                 >
-                  <Play size={16} /> Begin Practice
+                  <AetherBreathIcon size={16} /> Begin Practice
                 </button>
               )}
               {practice.wizardKey && onLaunchWizard && (
@@ -213,7 +214,7 @@ export default function PracticeInfoModal({
                   onClick={() => { onLaunchWizard(practice.wizardKey!); onClose(); }}
                   className="flex-1 bg-accent/20 hover:bg-accent/30 text-accent border border-accent/40 font-bold py-2.5 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 text-sm"
                 >
-                  <Wand2 size={16} /> Launch Wizard
+                  <AbrahadabraIcon size={16} /> Launch Wizard
                 </button>
               )}
             </div>
@@ -224,14 +225,14 @@ export default function PracticeInfoModal({
                 onClick={handleExplain}
                 className="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 border border-slate-700"
               >
-                <Lightbulb size={18} /> <span>Explain</span>
+                <SeedOfLifeIcon size={18} /> <span>Explain</span>
               </button>
               {practice.customizationQuestion && (
                 <button
                   onClick={handlePersonalize}
                   className="flex-1 btn-luminous font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95"
                 >
-                  <Sparkles size={18} /> <span>Personalize</span>
+                  <SeedOfLifeIcon size={18} /> <span>Personalize</span>
                 </button>
               )}
             </div>
@@ -247,20 +248,20 @@ export default function PracticeInfoModal({
                 }`}
                 title={!hasAttachmentAssessment ? 'Complete an Attachment Assessment first' : undefined}
               >
-                <Sparkles size={18} /> <span>Practice with AI</span>
+                <SeedOfLifeIcon size={18} /> <span>Practice with AI</span>
               </button>
             )}
 
             {isInStack ? (
               <div className="sm:flex-[0.6] bg-green-500/10 border border-green-500/30 text-green-400 font-bold py-3 rounded-2xl flex items-center justify-center gap-2">
-                <CheckCircle2 size={18} /> <span>In Stack</span>
+                <AOSConfirmIcon size={18} /> <span>In Stack</span>
               </div>
             ) : (
               <button
                 onClick={() => onAdd(practice)}
                 className="sm:flex-[0.6] bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-900/20 active:scale-95"
               >
-                <Plus size={18} /> <span>Add to Stack</span>
+                <SeedOfLifeIcon size={18} /> <span>Add to Stack</span>
               </button>
             )}
           </div>

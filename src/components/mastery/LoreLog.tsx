@@ -1,5 +1,5 @@
 import React from 'react';
-import { Lock, FileText } from 'lucide-react';
+import { SacredLockIcon, ScrollIcon } from '../../../components/shared/SacredNavIcons';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { typography, getButtonClass } from '../../../theme';
 
@@ -78,7 +78,7 @@ export const LoreLog: React.FC<LoreLogProps> = ({ userLevel }) => {
     return (
         <div className="space-y-6">
             <div className="flex items-center gap-3 mb-8">
-                <FileText className="text-stone-400" size={20} />
+                <ScrollIcon className="text-stone-400" size={20} />
                 <div>
                     <h2 className={`text-stone-200 ${typography.h4}`}>The Pioneer Logs</h2>
                     <p className={`${typography.label} text-stone-500 uppercase tracking-widest mt-1`}>Archives of the Integral Frontier</p>
@@ -101,7 +101,7 @@ export const LoreLog: React.FC<LoreLogProps> = ({ userLevel }) => {
                         >
                             {isLocked && (
                                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/20 backdrop-blur-[2px] rounded-xl z-10">
-                                    <Lock className="text-stone-600 mb-2" size={24} />
+                                    <SacredLockIcon className="text-stone-600 mb-2" size={24} />
                                     <span className={`${typography.caption} font-mono text-stone-500 uppercase tracking-tighter`}>
                                         Requires Level {entry.levelRequired}
                                     </span>

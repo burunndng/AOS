@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Loader2, Save, Users } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
+import { SealedDocumentIcon } from '../shared/SacredNavIcons';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import DyadBridgeIcon from '../visualizations/SacredGeometryIcons/DyadBridgeIcon';
@@ -287,7 +288,7 @@ ${draft.integrationReflection}
           {isLoading && (
             <div className="flex justify-start">
               <div className="bg-neutral-800/80 border border-neutral-700/40 rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-2">
-                <Loader2 size={14} className="text-purple-500 animate-spin" />
+                <AetherBreathIcon size={14} className="text-purple-500 animate-spin" />
                 <span className="text-xs text-slate-500 italic">Reflecting…</span>
               </div>
             </div>
@@ -315,7 +316,7 @@ ${draft.integrationReflection}
               className="px-4 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-purple-900/20 flex items-center justify-center min-w-[50px]"
               aria-label="Send message"
             >
-              <Send size={16} />
+              <AOSArrowIcon size={16} />
             </button>
           </form>
           <div className="mt-2 text-center">

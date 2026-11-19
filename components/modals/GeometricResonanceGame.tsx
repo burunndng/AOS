@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Volume2, VolumeX, RotateCw } from 'lucide-react';
+import { AOSRejectIcon, MerkabaIcon, ResonatorIcon } from '../visualizations/SacredGeometryIcons';
 import * as THREE from 'three';
 import { StorageManager } from '../../.claude/lib/storageManager';
 
@@ -1682,7 +1682,7 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
             className="bg-purple-900/40 hover:bg-purple-800/60 border border-purple-500/30 rounded-full p-3 transition-all pointer-events-auto"
             aria-label="Close game"
           >
-            <X className="text-purple-200" size={24} />
+            <AOSRejectIcon className="text-purple-200" size={24} />
           </button>
         </div>
 
@@ -1764,7 +1764,7 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
                   onClick={resetGame}
                   className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-purple-600/40 hover:bg-purple-600/60 border border-purple-500/30 rounded text-purple-200 text-xs font-mono transition-all"
                 >
-                  <RotateCw size={14} />
+                  <MerkabaIcon size={14} />
                   Menu
                 </button>
                 <button
@@ -1773,9 +1773,9 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
                   aria-label="Toggle sound"
                 >
                   {isSoundEnabled ? (
-                    <Volume2 className="text-purple-200" size={16} />
+                    <ResonatorIcon className="text-purple-200" size={16} />
                   ) : (
-                    <VolumeX className="text-purple-200" size={16} />
+                    <ResonatorIcon className="text-purple-200" size={16} />
                   )}
                 </button>
               </div>
@@ -1850,7 +1850,7 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
                   onClick={resetGame}
                   className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-purple-600/40 hover:bg-purple-600/60 border border-purple-500/30 rounded text-purple-200 text-xs font-mono transition-all"
                 >
-                  <RotateCw size={14} />
+                  <MerkabaIcon size={14} />
                   Menu
                 </button>
                 <button
@@ -1859,9 +1859,9 @@ const GeometricResonanceGame: React.FC<GeometricResonanceGameProps> = React.memo
                   aria-label="Toggle sound"
                 >
                   {isSoundEnabled ? (
-                    <Volume2 className="text-purple-200" size={16} />
+                    <ResonatorIcon className="text-purple-200" size={16} />
                   ) : (
-                    <VolumeX className="text-purple-200" size={16} />
+                    <ResonatorIcon className="text-purple-200" size={16} />
                   )}
                 </button>
               </div>

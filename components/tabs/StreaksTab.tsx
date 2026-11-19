@@ -3,7 +3,7 @@ import React, { lazy, Suspense, useState } from 'react';
 import { AllPractice, ModuleKey } from '../../types.ts';
 // FIX: Add file extension to import path.
 import { modules } from '../../constants.ts';
-import { Zap, Calendar } from 'lucide-react';
+import { ChronolithIcon, LightningPathIcon } from '../visualizations/SacredGeometryIcons';
 
 const PracticeFrequencyHeatmap = lazy(() => import('../visualizations/PracticeFrequencyHeatmap.tsx'));
 
@@ -130,7 +130,7 @@ export default function StreaksTab({ practiceStack, completionHistory, findModul
           onClick={() => setShowHeatmap(true)}
           className="flex items-center gap-2 px-4 py-2 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/50 rounded-lg text-purple-300 transition-colors"
         >
-          <Calendar size={20} />
+          <ChronolithIcon size={20} />
           <span className="font-semibold">View Heatmap</span>
         </button>
       </header>
@@ -184,7 +184,7 @@ export default function StreaksTab({ practiceStack, completionHistory, findModul
                     <div className="flex flex-col items-center">
                       <div style={{ transform: `scale(${currentScale})` }} className="transition-transform duration-300">
                         <p className={`text-4xl font-black flex items-center gap-2 ${getCurrentColor()}`}>
-                          <Zap size={24} className={streaks.current > 0 ? 'animate-pulse' : ''} />
+                          <LightningPathIcon size={24} className={streaks.current > 0 ? 'animate-pulse' : ''} />
                           {streaks.current}
                         </p>
                       </div>

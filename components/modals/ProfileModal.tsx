@@ -12,7 +12,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { X, User, Lock, LogOut, Loader2 } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
+import { SacredLockIcon } from '../shared/SacredNavIcons';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
 
@@ -167,7 +168,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
           className="absolute top-4 right-4 text-stone-400 hover:text-amber-400 transition-colors z-10"
           aria-label="Close modal"
         >
-          <X size={24} />
+          <AOSRejectIcon size={24} />
         </button>
 
         {/* Header */}
@@ -192,7 +193,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                 : 'text-stone-400 hover:text-stone-300'
             }`}
           >
-            <User size={16} className="inline mr-2" />
+            <AetherBreathIcon size={16} className="inline mr-2" />
             Profile
           </button>
           <button
@@ -207,7 +208,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                 : 'text-stone-400 hover:text-stone-300'
             }`}
           >
-            <Lock size={16} className="inline mr-2" />
+            <SacredLockIcon size={16} className="inline mr-2" />
             Password
           </button>
         </div>
@@ -307,7 +308,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                 disabled={isLoading}
                 className="w-full py-3 bg-amber-600 hover:bg-amber-500 disabled:bg-stone-700 disabled:text-stone-500 text-stone-950 font-medium rounded-md transition-colors flex items-center justify-center gap-2"
               >
-                {isLoading && <Loader2 size={16} className="animate-spin" />}
+                {isLoading && <AetherBreathIcon size={16} className="animate-spin" />}
                 {isLoading ? 'Saving...' : 'Save Changes'}
               </button>
             </form>
@@ -353,7 +354,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                 disabled={isLoading}
                 className="w-full py-3 bg-amber-600 hover:bg-amber-500 disabled:bg-stone-700 disabled:text-stone-500 text-stone-950 font-medium rounded-md transition-colors flex items-center justify-center gap-2"
               >
-                {isLoading && <Loader2 size={16} className="animate-spin" />}
+                {isLoading && <AetherBreathIcon size={16} className="animate-spin" />}
                 {isLoading ? 'Changing...' : 'Change Password'}
               </button>
             </form>
@@ -366,7 +367,7 @@ export default function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
             onClick={handleSignOut}
             className="w-full py-3 bg-rose-900/20 hover:bg-rose-900/30 border border-rose-600/30 text-rose-400 font-medium rounded-md transition-colors flex items-center justify-center gap-2"
           >
-            <LogOut size={16} />
+            <AOSArrowIcon size={16} />
             Sign Out
           </button>
         </div>

@@ -3,7 +3,8 @@
  */
 
 import React, { useState } from 'react';
-import { Flag, X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
+import { TriquetraIcon } from '../shared/SacredNavIcons';
 
 interface FlagPostModalProps {
   isOpen: boolean;
@@ -41,14 +42,14 @@ export default function FlagPostModal({ isOpen, onClose, onSubmit, isLoading }: 
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-stone-800">
           <div className="flex items-center gap-3">
-            <Flag size={18} className="text-rose-400" />
+            <TriquetraIcon size={18} className="text-rose-400" />
             <h2 className="text-lg font-serif text-stone-200">Flag Post</h2>
           </div>
           <button
             onClick={handleClose}
             className="p-1 text-stone-400 hover:text-stone-200 transition-colors"
           >
-            <X size={20} />
+            <AOSRejectIcon size={20} />
           </button>
         </div>
 

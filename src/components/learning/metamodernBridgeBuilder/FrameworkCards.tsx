@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle, AlertTriangle, Wrench } from 'lucide-react';
+import { AOSConfirmIcon, AOSRejectIcon, AetherBreathIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { typography } from '../../../../theme';
 import type { MetamodernFramework } from './bridgeData';
 
@@ -33,7 +33,7 @@ export const FrameworkCards: React.FC<FrameworkCardsProps> = ({ frameworks, onDe
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm">
             <div className="bg-slate-950/50 rounded-lg p-4">
               <div className="font-semibold text-green-300 mb-2">
-                <CheckCircle size={12} className="inline mr-1.5" aria-hidden="true" /> Core Moves:
+                <AOSConfirmIcon size={12} className="inline mr-1.5" aria-hidden="true" /> Core Moves:
               </div>
               <ul className="space-y-1 text-slate-300">
                 {framework.pillars.map((pillar, index) => (
@@ -43,7 +43,7 @@ export const FrameworkCards: React.FC<FrameworkCardsProps> = ({ frameworks, onDe
             </div>
             <div className="bg-slate-950/50 rounded-lg p-4">
               <div className="font-semibold text-rose-300 mb-2">
-                <AlertTriangle size={12} className="inline mr-1.5" aria-hidden="true" /> Watch For:
+                <AOSRejectIcon size={12} className="inline mr-1.5" aria-hidden="true" /> Watch For:
               </div>
               <ul className="space-y-1 text-slate-300">
                 {framework.tensions.map((tension, index) => (
@@ -53,7 +53,7 @@ export const FrameworkCards: React.FC<FrameworkCardsProps> = ({ frameworks, onDe
             </div>
             <div className="bg-slate-950/50 rounded-lg p-4">
               <div className="font-semibold text-teal-300 mb-2">
-                <Wrench size={12} className="inline mr-1.5" aria-hidden="true" /> Bridge Moves:
+                <AetherBreathIcon size={12} className="inline mr-1.5" aria-hidden="true" /> Bridge Moves:
               </div>
               <ul className="space-y-1 text-slate-300">
                 {framework.bridgeMoves.map((move, index) => (

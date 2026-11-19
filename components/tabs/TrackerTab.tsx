@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { AllPractice, ModuleKey } from '../../types.ts';
 import { modules } from '../../constants.ts';
-import { Check, Edit, ChevronDown, ChevronUp } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon } from '../visualizations/SacredGeometryIcons';
 
 interface PracticeTrackerItemProps {
   practice: AllPractice;
@@ -33,7 +33,7 @@ const PracticeTrackerItem: React.FC<PracticeTrackerItemProps> = ({ practice, isC
           onClick={onToggle}
           className={`w-10 h-10 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-300 ${isComplete ? 'bg-gradient-to-br from-green-500 to-emerald-600 border-green-400 shadow-lg shadow-green-500/50 scale-110' : 'border-slate-500 hover:border-green-500 hover:shadow-md hover:shadow-green-500/30'}`}
         >
-          {isComplete && <Check size={20} className="text-white animate-pop-in" />}
+          {isComplete && <AOSConfirmIcon size={20} className="text-white animate-pop-in" />}
         </button>
         <div className="ml-5 flex-grow">
           <h3 className={`font-medium font-mono text-base transition-all ${isComplete ? 'line-through text-slate-300 font-light' : 'text-slate-100'}`}>{practice.name}</h3>
@@ -43,7 +43,7 @@ const PracticeTrackerItem: React.FC<PracticeTrackerItemProps> = ({ practice, isC
           onClick={() => setIsNoteOpen(!isNoteOpen)}
           className="text-slate-300 hover:text-accent p-2 ml-4 transition-colors rounded-lg hover:bg-slate-700/30"
         >
-          {isNoteOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+          {isNoteOpen ? <AOSArrowIcon size={20} /> : <AOSArrowIcon size={20} />}
         </button>
       </div>
       {isNoteOpen && (

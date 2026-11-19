@@ -4,6 +4,7 @@ interface AOSRejectProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -20,6 +21,7 @@ interface AOSRejectProps {
 export default function AOSReject({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: AOSRejectProps) {
   const phi = 1.618;
@@ -36,6 +38,7 @@ export default function AOSReject({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* PRIMARY - Main X: diagonal from top-left */}
       <line

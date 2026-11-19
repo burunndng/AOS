@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { Eye } from 'lucide-react';
+import { ThirdEyeIcon } from '../../visualizations/SacredGeometryIcons';
 import { SchemaDefinition } from './schemaContent';
 
 interface SchemaReflectionProps {
@@ -28,7 +28,7 @@ export default function SchemaReflection({
       {/* Chapter framing */}
       <div className="text-center mb-4">
         <div className="inline-block text-amber-400/60 mb-2">
-          <Eye size={40} />
+          <ThirdEyeIcon size={40} />
         </div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">
           Reflect on {schema.plain_name}

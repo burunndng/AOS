@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Loader2, Eye } from 'lucide-react';
+import { AetherBreathIcon, ThirdEyeIcon } from '../../../visualizations/SacredGeometryIcons';
 import type { AXISSession, AXISAnchor, AXISMetaSynthesis as AXISMetaSynthesisType } from '../../../../types';
 import { generateMetaSynthesis } from '../../../../services/AXISService';
 
@@ -62,7 +62,7 @@ export default function AXISMetaSynthesisView({
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <Loader2 size={28} className="text-amber-500 animate-spin" />
+        <AetherBreathIcon size={28} className="text-amber-500 animate-spin" />
         <p className="text-sm text-stone-400 italic">Synthesising your trajectory report…</p>
       </div>
     );
@@ -96,7 +96,7 @@ export default function AXISMetaSynthesisView({
     <div className="space-y-5">
       {/* Chapter heading */}
       <div className="text-center mb-2">
-        <div className="inline-block text-violet-400/60 mb-3"><Eye size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><ThirdEyeIcon size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Trajectory Report</h2>
         <p className="text-xs text-stone-400">Meta-mirror across your last sessions</p>
       </div>

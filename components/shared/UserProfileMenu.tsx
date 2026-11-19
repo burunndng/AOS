@@ -10,7 +10,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { User, LogOut, LogIn, ChevronDown, Settings } from 'lucide-react';
+import { AOSArrowIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 import { useAuth } from '../../contexts/AuthContext';
 
 // Lazy load ProfileModal to prevent blocking
@@ -65,7 +65,7 @@ export default function UserProfileMenu() {
         className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-teal-400 hover:bg-teal-900/30 hover:border hover:border-teal-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
         style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
       >
-        <LogIn size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+        <AOSArrowIcon size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
         <span>Sign In</span>
       </button>
     );
@@ -79,11 +79,11 @@ export default function UserProfileMenu() {
         className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-xs font-medium font-sans text-neutral-400 hover:text-amber-400 hover:bg-amber-900/30 hover:border hover:border-amber-500/40 transition-all duration-500 group shadow-sm hover:shadow-md touch-target"
         style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.03)', backdropFilter: 'blur(8px)' }}
       >
-        <User size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
+        <AetherBreathIcon size={16} className="group-hover:scale-110 transition-transform duration-500 flex-shrink-0" />
         <span className="flex-1 text-left">
           {user?.displayName || user?.email || 'User'}
         </span>
-        <ChevronDown
+        <AOSArrowIcon
           size={14}
           className={`transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`}
         />
@@ -109,7 +109,7 @@ export default function UserProfileMenu() {
               }}
               className="flex items-center gap-2 w-full px-3 py-2 text-sm text-stone-300 hover:text-amber-400 hover:bg-stone-800/50 transition-colors"
             >
-              <Settings size={16} />
+              <AetherBreathIcon size={16} />
               <span>Edit Profile</span>
             </button>
 
@@ -117,7 +117,7 @@ export default function UserProfileMenu() {
               onClick={handleSignOut}
               className="flex items-center gap-2 w-full px-3 py-2 text-sm text-rose-400 hover:text-rose-300 hover:bg-stone-800/50 transition-colors"
             >
-              <LogOut size={16} />
+              <AOSArrowIcon size={16} />
               <span>Sign Out</span>
             </button>
           </div>

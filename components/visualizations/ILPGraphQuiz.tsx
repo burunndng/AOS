@@ -15,7 +15,7 @@ import {
 import { StorageManager } from '../../.claude/lib/storageManager';
 import { calculateStreak, processSessionGamification, Achievement } from '../../.claude/lib/quizGamification';
 import { generateId } from '../../utils/helpers';
-import { ChevronRight, ChevronLeft } from 'lucide-react';
+import { AOSArrowIcon } from './SacredGeometryIcons';
 import { TabShell } from '../shared/TabShell';
 import { MissionControlHub } from '../../src/components/mastery/MissionControlHub';
 import { ThemedQuizEnvironment } from '../../src/components/mastery/ThemedQuizEnvironment';
@@ -465,7 +465,7 @@ export const ILPGraphQuiz: React.FC = () => {
                       ) : (
                         <>
                           Continue
-                          <ChevronRight size={18} />
+                          <AOSArrowIcon size={18} />
                         </>
                       )}
                     </button>
@@ -506,7 +506,7 @@ export const ILPGraphQuiz: React.FC = () => {
                 disabled={reviewIndex === 0}
                 className="flex items-center gap-1 disabled:opacity-30 hover:text-stone-300 transition-colors"
               >
-                <ChevronLeft size={16} />
+                <AOSArrowIcon size={16} />
                 Previous
               </button>
               <span>Question {reviewIndex + 1} of {results.answers.length}</span>
@@ -516,7 +516,7 @@ export const ILPGraphQuiz: React.FC = () => {
                 className="flex items-center gap-1 disabled:opacity-30 hover:text-stone-300 transition-colors"
               >
                 Next
-                <ChevronRight size={16} />
+                <AOSArrowIcon size={16} />
               </button>
             </div>
 

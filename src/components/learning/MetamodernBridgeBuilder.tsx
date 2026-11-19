@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon } from '../../../components/visualizations/SacredGeometryIcons';
 import { useNavigationContext } from '../../../contexts/NavigationContext';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { typography } from '../../../theme';
@@ -103,7 +103,7 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
             <p className={typography.label + ' mt-0.5'}>{subtitle}</p>
           </div>
         </div>
-        <ChevronDown
+        <AOSArrowIcon
           size={24}
           className={`text-slate-400 transition-transform duration-300 ${
             isOpen ? 'rotate-180' : ''
@@ -304,7 +304,7 @@ export default function MetamodernBridgeBuilder() {
                       aria-label="Close bridge detail"
                       className="text-slate-400 hover:text-white transition-colors p-1 hover:bg-white/10 rounded-lg"
                     >
-                      <X size={16} aria-hidden="true" />
+                      <AOSRejectIcon size={16} aria-hidden="true" />
                     </button>
                   </div>
 

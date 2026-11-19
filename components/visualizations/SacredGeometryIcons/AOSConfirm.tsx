@@ -4,6 +4,7 @@ interface AOSConfirmProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -20,6 +21,7 @@ interface AOSConfirmProps {
 export default function AOSConfirm({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: AOSConfirmProps) {
   // The check proportions based on φ
@@ -38,6 +40,7 @@ export default function AOSConfirm({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* PRIMARY - Main check stroke */}
       <path

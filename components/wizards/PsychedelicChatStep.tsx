@@ -11,7 +11,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, X, ArrowRight } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { generateOpenRouterResponse } from '../../services/openRouterService';
 import {
   generateOpeningMessage,
@@ -228,7 +228,7 @@ export function PsychedelicChatStep({
             className="text-stone-400 hover:text-stone-200 transition p-2 hover:bg-stone-800 rounded-lg"
             aria-label="Go back"
           >
-            <X size={20} />
+            <AOSRejectIcon size={20} />
           </button>
         )}
       </div>
@@ -317,7 +317,7 @@ export function PsychedelicChatStep({
               }`}
               aria-label="Send message"
             >
-              <Send size={18} />
+              <AOSArrowIcon size={18} />
             </button>
           </div>
 
@@ -342,7 +342,7 @@ export function PsychedelicChatStep({
               aria-label="Finish and save conversation"
             >
               <span>{isSaving ? 'Saving...' : 'Finish'}</span>
-              {!isSaving && <ArrowRight size={16} />}
+              {!isSaving && <AOSArrowIcon size={16} />}
             </button>
           </div>
 

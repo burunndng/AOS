@@ -3,7 +3,8 @@ import { AttachmentStyle, attachmentProfiles } from '../../data/attachmentMappin
 import { attachmentPracticeSequences, calculatePhaseCompletion } from '../../data/attachmentPracticeSequences.ts';
 import { Practice, AllPractice } from '../../types.ts';
 import { practices } from '../../constants.ts';
-import { Heart, Sparkles, Check, Lock } from 'lucide-react';
+import { AOSConfirmIcon, BodhicittaBloomIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
+import { SacredLockIcon } from './SacredNavIcons';
 import * as aiService from '../../services/aiService.ts';
 import PracticeChatbot from './PracticeChatbot.tsx';
 
@@ -67,7 +68,7 @@ export default function AttachmentRecommendations({
     <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700 rounded-lg p-6 space-y-6">
       {/* Header */}
       <div className="flex items-start gap-3">
-        <Heart className={`${profile.color} flex-shrink-0 mt-1`} size={24} />
+        <BodhicittaBloomIcon className={`${profile.color} flex-shrink-0 mt-1`} size={24} />
         <div>
           <h3 className="text-xl font-bold text-slate-100">{profile.label}</h3>
           <p className="text-sm text-slate-400 mt-1">{profile.description}</p>
@@ -77,7 +78,7 @@ export default function AttachmentRecommendations({
       {/* Explanation */}
       {loading ? (
         <div className="flex items-center gap-2 text-slate-400">
-          <Sparkles size={16} className="animate-spin" />
+          <SeedOfLifeIcon size={16} className="animate-spin" />
           <span className="text-sm">Personalizing your recommendations...</span>
         </div>
       ) : (
@@ -153,7 +154,7 @@ export default function AttachmentRecommendations({
                         }`}
                       >
                         <div className="flex items-start gap-2">
-                          {isInStack && <Check size={14} className="text-green-500 flex-shrink-0 mt-0.5" />}
+                          {isInStack && <AOSConfirmIcon size={14} className="text-green-500 flex-shrink-0 mt-0.5" />}
                           <div className="flex-1 min-w-0">
                             <p className="font-semibold text-slate-200">{p.name}</p>
                             <p className={`text-xs mt-0.5 ${isInStack ? 'text-slate-500' : 'text-slate-500'}`}>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, Medal, Users, ArrowUp } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AetherBreathIcon } from '../../../components/visualizations/SacredGeometryIcons';
 import { typography } from '../../../theme';
 
 interface Pioneer {
@@ -61,7 +61,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userXP, userName = 'Yo
         <div className="space-y-6">
             <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-3">
-                    <Trophy className="text-amber-500" size={20} />
+                    <AOSConfirmIcon className="text-amber-500" size={20} />
                     <div>
                         <h2 className={typography.h4}>The Pioneer Arena</h2>
                         <p className={`${typography.label} text-stone-500 mt-1`}>Integral Field Rankings</p>
@@ -104,9 +104,9 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userXP, userName = 'Yo
                 `}
                             >
                                 <div className="col-span-1">
-                                    {rank === 1 ? <Medal size={18} className="text-amber-500" /> :
-                                        rank === 2 ? <Medal size={18} className="text-stone-400" /> :
-                                            rank === 3 ? <Medal size={18} className="text-amber-700" /> :
+                                    {rank === 1 ? <AOSConfirmIcon size={18} className="text-amber-500" /> :
+                                        rank === 2 ? <AOSConfirmIcon size={18} className="text-stone-400" /> :
+                                            rank === 3 ? <AOSConfirmIcon size={18} className="text-amber-700" /> :
                                                 <span className="text-sm font-mono text-stone-600">#{rank}</span>}
                                 </div>
 
@@ -115,7 +115,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userXP, userName = 'Yo
                     w-8 h-8 rounded-full flex items-center justify-center border
                     ${pioneer.isUser ? 'bg-amber-900/30 border-amber-500/50' : 'bg-stone-800 border-stone-700'}
                   `}>
-                                        <Users size={14} className={pioneer.isUser ? 'text-amber-500' : 'text-stone-500'} />
+                                        <AetherBreathIcon size={14} className={pioneer.isUser ? 'text-amber-500' : 'text-stone-500'} />
                                     </div>
                                     <div>
                                         <p className={`${typography.body} font-medium ${pioneer.isUser ? 'text-amber-500' : 'text-stone-300'}`}>
@@ -137,7 +137,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userXP, userName = 'Yo
                                     </p>
                                     {pioneer.isUser && (
                                         <div className={`flex items-center justify-end gap-1 ${typography.caption} text-green-500 mt-1`}>
-                                            <ArrowUp size={8} /> Active Explorer
+                                            <AOSArrowIcon size={8} /> Active Explorer
                                         </div>
                                     )}
                                 </div>

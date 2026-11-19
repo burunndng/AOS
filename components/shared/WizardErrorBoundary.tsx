@@ -10,7 +10,7 @@
  */
 
 import React, { ReactNode, ErrorInfo } from 'react';
-import { AlertTriangle, RefreshCw, X } from 'lucide-react';
+import { AOSRejectIcon, MerkabaIcon } from '../visualizations/SacredGeometryIcons';
 
 interface Props {
     children: ReactNode;
@@ -51,7 +51,7 @@ export default class WizardErrorBoundary extends React.Component<Props, State> {
                         <div className="flex items-start justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 bg-red-500/10 rounded-full flex items-center justify-center flex-shrink-0">
-                                    <AlertTriangle className="text-red-400" size={20} />
+                                    <AOSRejectIcon className="text-red-400" size={20} />
                                 </div>
                                 <div>
                                     <h2 className="text-base font-bold text-slate-100">
@@ -68,7 +68,7 @@ export default class WizardErrorBoundary extends React.Component<Props, State> {
                                     className="text-slate-500 hover:text-slate-300 transition-colors ml-2 flex-shrink-0"
                                     aria-label="Close wizard"
                                 >
-                                    <X size={20} />
+                                    <AOSRejectIcon size={20} />
                                 </button>
                             )}
                         </div>
@@ -97,7 +97,7 @@ export default class WizardErrorBoundary extends React.Component<Props, State> {
                                 onClick={this.handleRetry}
                                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-sm font-medium transition-colors"
                             >
-                                <RefreshCw size={15} />
+                                <MerkabaIcon size={15} />
                                 Try Again
                             </button>
                             {this.props.onClose && (

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Shield } from 'lucide-react';
+import { AOSRejectIcon, AegisIcon } from '../visualizations/SacredGeometryIcons';
 import ReactMarkdown from 'react-markdown';
 
 interface PrivacyPolicyModalProps {
@@ -34,14 +34,14 @@ export default function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyMod
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-stone-800 bg-stone-900/50 sticky top-0 z-10">
                     <div className="flex items-center gap-3 text-emerald-400">
-                        <Shield size={24} />
+                        <AegisIcon size={24} />
                         <h2 className="text-xl font-bold font-serif italic text-white">Privacy Policy</h2>
                     </div>
                     <button
                         onClick={onClose}
                         className="p-2 text-stone-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors"
                     >
-                        <X size={20} />
+                        <AOSRejectIcon size={20} />
                     </button>
                 </div>
 

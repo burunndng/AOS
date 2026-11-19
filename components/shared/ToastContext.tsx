@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from 'lucide-react';
+import { AOSConfirmIcon, AOSRejectIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -59,10 +59,10 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
             `}
             role="alert"
           >
-            {toast.type === 'success' && <CheckCircle size={20} className="text-emerald-400" />}
-            {toast.type === 'error' && <AlertCircle size={20} className="text-red-400" />}
-            {toast.type === 'info' && <Info size={20} className="text-teal-400" />}
-            {toast.type === 'warning' && <AlertTriangle size={20} className="text-amber-400" />}
+            {toast.type === 'success' && <AOSConfirmIcon size={20} className="text-emerald-400" />}
+            {toast.type === 'error' && <AOSRejectIcon size={20} className="text-red-400" />}
+            {toast.type === 'info' && <AetherBreathIcon size={20} className="text-teal-400" />}
+            {toast.type === 'warning' && <AOSRejectIcon size={20} className="text-amber-400" />}
             
             <p className="text-sm font-medium">{toast.message}</p>
             
@@ -71,7 +71,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
               className="ml-2 hover:opacity-70 transition-opacity"
               aria-label="Close notification"
             >
-              <X size={16} />
+              <AOSRejectIcon size={16} />
             </button>
           </div>
         ))}

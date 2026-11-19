@@ -4,6 +4,7 @@ interface AOSArrowProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -20,6 +21,7 @@ interface AOSArrowProps {
 export default function AOSArrow({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: AOSArrowProps) {
   // Golden ratio division of the shaft
@@ -39,6 +41,7 @@ export default function AOSArrow({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* PRIMARY - Main shaft: the axis mundi */}
       <line

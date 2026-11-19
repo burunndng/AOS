@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
-import { X } from "lucide-react"
+import { AOSRejectIcon } from './SacredGeometryIcons';
 
 // ============================================================================
 // Spiral Dynamics Data
@@ -142,7 +142,7 @@ function StageModal({
           onClick={onClose}
           className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
         >
-          <X className="w-6 h-6" />
+          <AOSRejectIcon size={24} className="w-6 h-6" />
         </button>
 
         <div className="flex items-center gap-2 mb-4">
@@ -665,7 +665,7 @@ export const SpiralDynamicsVisualization: React.FC<
           onClick={onClose}
           className="absolute top-8 left-8 z-20 text-white/60 hover:text-white transition-colors"
         >
-          <X className="w-6 h-6" />
+          <AOSRejectIcon size={24} className="w-6 h-6" />
         </button>
       )}
 

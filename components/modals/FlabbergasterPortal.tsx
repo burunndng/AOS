@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Sparkles, Zap, Send, Loader, Volume2, VolumeX, Wand2, Trash2, Zap as ZapIcon } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AbrahadabraIcon, AetherBreathIcon, LightningPathIcon, ResonatorIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
 import { generateFlabbergasterResponse, getFlabbergasterGreeting, FlabbergasterMessage, OracleMode } from '../../services/flabbergasterChatService.ts';
 import TarotCardGenerator from './TarotCardGenerator.tsx';
 import LanguageLabPortal from './LanguageLabPortal.tsx';
@@ -345,7 +345,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
         <div className="relative z-10 flex items-center justify-between p-6 border-b border-purple-500/30 flex-shrink-0">
           <div className="flex items-center gap-4">
             <div className="relative">
-              <Sparkles 
+              <SeedOfLifeIcon 
                 size={40} 
                 className="text-purple-300"
                 style={{ 
@@ -353,7 +353,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
                   animation: 'spin 8s linear infinite'
                 }} 
               />
-              <Zap 
+              <LightningPathIcon 
                 size={20} 
                 className="text-yellow-300 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-pulse"
                 style={{ filter: 'drop-shadow(0 0 10px rgba(253, 224, 71, 0.8))' }}
@@ -428,7 +428,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
               aria-label="Clear history"
               title="Clear history"
             >
-              <Trash2 size={20} />
+              <AOSRejectIcon size={20} />
             </button>
             <button
               onClick={() => setIsSoundEnabled(!isSoundEnabled)}
@@ -436,14 +436,14 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
               aria-label="Toggle sound"
               title={isSoundEnabled ? "Mute oracle" : "Unmute oracle"}
             >
-              {isSoundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+              {isSoundEnabled ? <ResonatorIcon size={20} /> : <ResonatorIcon size={20} />}
             </button>
             <button
               onClick={onClose}
               className="text-purple-300 hover:text-purple-100 p-2 rounded-full hover:bg-purple-800/30 transition-all duration-200"
               aria-label="Close portal"
             >
-              <X size={24} />
+              <AOSRejectIcon size={24} />
             </button>
           </div>
         </div>
@@ -513,9 +513,9 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
               }}
             >
               {isLoading ? (
-                <Loader size={20} className="animate-spin" />
+                <AetherBreathIcon size={20} className="animate-spin" />
               ) : (
-                <Send size={20} />
+                <AOSArrowIcon size={20} />
               )}
               <span className="hidden sm:inline">Send</span>
             </button>
@@ -576,7 +576,7 @@ export default function FlabbergasterPortal({ isOpen, onClose, hasUnlocked, onHi
                 boxShadow: '0 4px 15px rgba(217, 119, 6, 0.2)'
               }}
             >
-              <Wand2 size={18} />
+              <AbrahadabraIcon size={18} />
               Create Tarot Card
             </button>
           </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Languages, Loader, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon, CipherWeaveIcon, MerkabaIcon } from '../visualizations/SacredGeometryIcons';
 import { LanguageKey, LanguageLabResult } from '../../types.ts';
 import { generateLanguage, loadHistory } from '../../services/languageLabService.ts';
 
@@ -73,14 +73,14 @@ export default function LanguageLabPortal({ isOpen, onClose }: Props) {
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-indigo-500/20 flex-shrink-0">
           <div className="flex items-center gap-3">
-            <Languages size={28} className="text-indigo-300" style={{ filter: 'drop-shadow(0 0 10px rgba(165,180,252,0.6))' }} />
+            <CipherWeaveIcon size={28} className="text-indigo-300" style={{ filter: 'drop-shadow(0 0 10px rgba(165,180,252,0.6))' }} />
             <div>
               <h2 className="text-xl font-bold font-mono text-indigo-100">Language Lab</h2>
               <p className="text-indigo-400/70 text-xs">Neo-revival & speculative linguistics</p>
             </div>
           </div>
           <button onClick={onClose} className="text-indigo-400 hover:text-indigo-100 p-2 rounded-full hover:bg-indigo-800/30 transition-all">
-            <X size={20} />
+            <AOSRejectIcon size={20} />
           </button>
         </div>
 
@@ -121,7 +121,7 @@ export default function LanguageLabPortal({ isOpen, onClose }: Props) {
                 disabled={isLoading || !inputPhrase.trim()}
                 className="bg-indigo-600/60 hover:bg-indigo-600/80 disabled:opacity-40 border border-indigo-500/30 rounded-xl px-4 py-2.5 text-indigo-100 text-sm font-medium transition-all flex items-center gap-1.5 flex-shrink-0"
               >
-                {isLoading ? <Loader size={16} className="animate-spin" /> : <Languages size={16} />}
+                {isLoading ? <AetherBreathIcon size={16} className="animate-spin" /> : <CipherWeaveIcon size={16} />}
                 Generate
               </button>
             </div>
@@ -145,7 +145,7 @@ export default function LanguageLabPortal({ isOpen, onClose }: Props) {
                   onClick={() => { setResult(null); handleGenerate(); }}
                   className="text-indigo-400 hover:text-indigo-200 flex items-center gap-1 text-xs transition-all"
                 >
-                  <RefreshCw size={12} /> Regenerate
+                  <MerkabaIcon size={12} /> Regenerate
                 </button>
               </div>
 
@@ -197,7 +197,7 @@ export default function LanguageLabPortal({ isOpen, onClose }: Props) {
               onClick={handleToggleHistory}
               className="flex items-center gap-1.5 text-indigo-400/60 hover:text-indigo-300 text-xs transition-all"
             >
-              {showHistory ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              {showHistory ? <AOSArrowIcon size={14} /> : <AOSArrowIcon size={14} />}
               Recent generations
             </button>
             {showHistory && (

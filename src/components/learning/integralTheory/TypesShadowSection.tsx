@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Users, Ghost, ArrowRight, AlertCircle } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon, UmbraFragmentIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { typography, getButtonClass } from '../../../../theme';
 
 interface ShadowProcess {
@@ -60,7 +60,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
       {/* Left: Types */}
       <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-8 rounded-3xl border border-slate-700/50">
         <div className="flex items-center gap-3 mb-6">
-          <Users className="text-teal-400" />
+          <AetherBreathIcon size={24} className="text-teal-400" />
           <h3 className={typography.h4}>Types</h3>
         </div>
 
@@ -136,7 +136,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
         <div className="absolute top-0 right-0 w-64 h-64 bg-purple-900/10 rounded-full blur-3xl -z-10" />
 
         <div className="flex items-center gap-3 mb-6">
-          <Ghost className="text-purple-400" />
+          <UmbraFragmentIcon size={24} className="text-purple-400" />
           <h3 className={typography.h4}>{data.title}</h3>
         </div>
 
@@ -146,7 +146,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
 
         {/* Safety note */}
         <div className="mb-6 p-4 rounded-xl bg-amber-900/20 border border-amber-500/30 flex gap-3">
-          <AlertCircle className="text-amber-400 shrink-0 mt-0.5" size={16} />
+          <AOSRejectIcon className="text-amber-400 shrink-0 mt-0.5" size={16} />
           <div className="space-y-2">
             <p className="text-sm font-semibold text-amber-200">A note before you begin</p>
             <p className="text-sm text-slate-300 leading-relaxed">
@@ -183,7 +183,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
               className={`${getButtonClass('lg', 'primary')} w-full flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               Begin 3-2-1 Process
-              <ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />
+              <AOSArrowIcon className="group-hover:translate-x-1 transition-transform" size={16} />
             </button>
 
             {/* Preview steps */}
@@ -276,7 +276,7 @@ export const TypesShadowSection: React.FC<TypesShadowProps> = ({ data }) => {
                       className={`${getButtonClass('lg', 'primary')} flex-1 flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       Continue to Step {currentStep + 2}
-                      <ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />
+                      <AOSArrowIcon className="group-hover:translate-x-1 transition-transform" size={16} />
                     </button>
                   </>
                 ) : (

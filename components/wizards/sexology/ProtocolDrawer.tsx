@@ -1,5 +1,5 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../../visualizations/SacredGeometryIcons';
 import { SEXOLOGY_PROTOCOLS } from '../../../data/sexologyProtocols';
 import type { SexologyProtocol, ProtocolStepType } from '../../../data/sexologyProtocols';
 
@@ -62,7 +62,7 @@ export default function ProtocolDrawer({ onSelectProtocol, onClose }: ProtocolDr
           className="p-2 hover:bg-stone-800/60 rounded-xl transition-all duration-150"
           aria-label="Close"
         >
-          <X size={18} className="text-stone-600 hover:text-stone-400 transition-colors duration-150" />
+          <AOSRejectIcon size={18} className="text-stone-600 hover:text-stone-400 transition-colors duration-150" />
         </button>
       </div>
 

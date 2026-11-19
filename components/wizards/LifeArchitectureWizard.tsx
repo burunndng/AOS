@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, memo } from 'react';
-import { X, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { architectureAuditSchema, type ArchitectureAudit } from '../../services/ai/wizardSchemas';
@@ -1120,7 +1120,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
         return (
           <SectionBox className="text-center">
             <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-6">
-              <Check className="w-6 h-6 text-emerald-400" />
+              <AOSConfirmIcon size={24} className="w-6 h-6 text-emerald-400" />
             </div>
             <h2 className="font-serif text-2xl text-emerald-300 mb-3">Architecture mapped.</h2>
             <p className="text-stone-400 text-sm leading-relaxed mb-6">
@@ -1183,7 +1183,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
           className="w-9 h-9 flex items-center justify-center rounded-lg text-stone-400 hover:text-stone-300 hover:bg-stone-800/50 transition-all min-h-[44px] min-w-[44px]"
           aria-label="Close"
         >
-          <X className="w-5 h-5" />
+          <AOSRejectIcon size={24} className="w-5 h-5" />
         </button>
       </div>
 
@@ -1209,7 +1209,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm text-stone-400 hover:text-stone-200
                 disabled:opacity-30 disabled:cursor-not-allowed transition-all min-h-[44px]"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <AOSArrowIcon size={24} className="w-4 h-4" />
               Back
             </button>
 
@@ -1231,7 +1231,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):
                 hover:bg-emerald-500 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all min-h-[44px]"
             >
               {nextLabel()}
-              {!isSaving && !isLastStep && <ChevronRight className="w-4 h-4" />}
+              {!isSaving && !isLastStep && <AOSArrowIcon size={24} className="w-4 h-4" />}
             </button>
           </div>
         </div>

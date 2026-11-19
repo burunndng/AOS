@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Wind } from 'lucide-react';
+import { AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 
 interface BreathingTransitionProps {
   label: string;
@@ -75,7 +75,7 @@ export const BreathingTransition: React.FC<BreathingTransitionProps> = ({
             'scale-100 bg-purple-500/10'
           }`}
         >
-          <Wind className={`text-purple-400 transition-opacity duration-500 ${phase === 'hold' ? 'opacity-100' : 'opacity-50'}`} size={32} />
+          <AetherBreathIcon className={`text-purple-400 transition-opacity duration-500 ${phase === 'hold' ? 'opacity-100' : 'opacity-50'}`} size={32} />
         </div>
 
         {/* Phase Text */}

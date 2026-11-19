@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { X, Sparkles, Loader, Download } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
 import { generateTarotCard, getAvailableTarotStyles, type TarotCardRequest } from '../../services/tarotCardService.ts';
 
 interface TarotCardGeneratorProps {
@@ -85,7 +85,7 @@ export default function TarotCardGenerator({ isOpen, onClose, title = "Tarot Car
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-purple-500/30 flex-shrink-0">
           <div className="flex items-center gap-3">
-            <Sparkles size={28} className="text-violet-400" />
+            <SeedOfLifeIcon size={28} className="text-violet-400" />
             <h2 className="text-2xl font-bold font-mono tracking-tight bg-gradient-to-r from-purple-200 to-violet-200 bg-clip-text text-transparent">
               {title}
             </h2>
@@ -95,7 +95,7 @@ export default function TarotCardGenerator({ isOpen, onClose, title = "Tarot Car
             className="text-purple-300 hover:text-purple-100 p-2 rounded-full hover:bg-purple-800/30 transition-all duration-200"
             aria-label="Close"
           >
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
 
@@ -183,12 +183,12 @@ export default function TarotCardGenerator({ isOpen, onClose, title = "Tarot Car
               >
                 {isGenerating ? (
                   <>
-                    <Loader size={18} className="animate-spin" />
+                    <AetherBreathIcon size={18} className="animate-spin" />
                     Channeling the Oracle...
                   </>
                 ) : (
                   <>
-                    <Sparkles size={18} />
+                    <SeedOfLifeIcon size={18} />
                     Generate Tarot Card
                   </>
                 )}
@@ -227,12 +227,12 @@ export default function TarotCardGenerator({ isOpen, onClose, title = "Tarot Car
                       className="absolute top-3 right-3 p-2 bg-purple-600/60 hover:bg-purple-600/80 rounded-full text-purple-100 transition-all"
                       title="Download card"
                     >
-                      <Download size={18} />
+                      <AOSArrowIcon size={18} />
                     </button>
                   </div>
                 ) : (
                   <div className="text-center text-purple-400/60">
-                    <Sparkles size={32} className="mx-auto mb-2 opacity-40" />
+                    <SeedOfLifeIcon size={32} className="mx-auto mb-2 opacity-40" />
                     <p className="text-sm font-mono">Awaiting your creation...</p>
                   </div>
                 )}

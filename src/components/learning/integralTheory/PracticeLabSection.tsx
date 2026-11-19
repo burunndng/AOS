@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, RefreshCw, Download } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, MerkabaIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { typography, getButtonClass } from '../../../../theme';
 import { getIconComponent } from '../../../../.claude/lib/iconMap';
 
@@ -152,7 +152,7 @@ export const PracticeLabSection: React.FC = () => {
           onClick={clearAll}
           className={`${getButtonClass('sm', 'secondary')} flex items-center gap-2`}
         >
-          <RefreshCw size={14} />
+          <MerkabaIcon size={14} />
           Clear All
         </button>
         {selectedModules.size > 0 && (
@@ -160,7 +160,7 @@ export const PracticeLabSection: React.FC = () => {
             onClick={exportPractice}
             className={`${getButtonClass('sm', 'success')} flex items-center gap-2`}
           >
-            <Download size={14} />
+            <AOSArrowIcon size={14} />
             Export ({selectedModules.size})
           </button>
         )}
@@ -294,7 +294,7 @@ export const PracticeLabSection: React.FC = () => {
                             ? 'bg-white border-white'
                             : 'border-slate-600'
                         }`}>
-                          {isSelected && <Check size={14} className="text-slate-900" />}
+                          {isSelected && <AOSConfirmIcon size={14} className="text-slate-900" />}
                         </div>
                       </div>
                       <div className="text-xs text-slate-400 leading-relaxed">
@@ -341,7 +341,7 @@ export const PracticeLabSection: React.FC = () => {
                 onClick={exportPractice}
                 className={`${getButtonClass('lg', 'primary')} rounded-full flex items-center gap-2 mx-auto`}
               >
-                <Download size={16} />
+                <AOSArrowIcon size={16} />
                 Export Your Practice
               </button>
             </div>

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 // FIX: Correct import paths for types and services.
 import { Practice } from '../../types.ts';
 import { getPersonalizedHowTo } from '../../services/aiService.ts';
-import { X, Sparkles, AlertCircle } from 'lucide-react';
+import { AOSRejectIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
 
 interface PracticeCustomizationModalProps {
   practice: Practice;
@@ -65,13 +65,13 @@ export default function PracticeCustomizationModal({ practice, onSave, onClose, 
         <div className="flex justify-between items-start">
             <div>
                 <h2 className="text-2xl font-bold font-mono tracking-tight text-slate-50 flex items-center gap-2">
-                    <Sparkles size={20} className="text-accent"/>
+                    <SeedOfLifeIcon size={20} className="text-accent"/>
                     Personalize Your Practice
                 </h2>
                 <p className="text-slate-400 mt-1">AI-powered customization for <span className="font-semibold text-slate-300">{practice.name}</span></p>
             </div>
           <button onClick={onClose} className="text-slate-500 hover:text-slate-300">
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
         
@@ -93,7 +93,7 @@ export default function PracticeCustomizationModal({ practice, onSave, onClose, 
 
           {error && (
             <div className="flex items-start gap-2 text-red-400 text-sm bg-red-500/10 p-3 rounded border border-red-500/30">
-              <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
+              <AOSRejectIcon size={16} className="mt-0.5 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -111,7 +111,7 @@ export default function PracticeCustomizationModal({ practice, onSave, onClose, 
                 </>
               ) : (
                 <>
-                  <Sparkles size={16} />
+                  <SeedOfLifeIcon size={16} />
                   Personalize Practice
                 </>
               )}

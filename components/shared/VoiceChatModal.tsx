@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X, Mic, MicOff, Loader2, Volume2, AlertCircle } from 'lucide-react';
+import { AOSRejectIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 import { GeminiLiveClient, AUDIO_CONFIG } from '../../services/geminiLiveService';
 import ResonatorIcon from '../visualizations/SacredGeometryIcons/ResonatorIcon';
 
@@ -303,21 +303,21 @@ export const VoiceChatModal: React.FC<VoiceChatModalProps> = ({
             className="p-2 hover:bg-slate-800 rounded-lg transition-colors"
             aria-label="Close"
           >
-            <X size={20} className="text-slate-400" />
+            <AOSRejectIcon size={20} className="text-slate-400" />
           </button>
         </div>
 
         {/* Connection Status */}
         {isConnecting && (
           <div className="p-4 bg-teal-500/10 border-b border-teal-500/20 flex items-center gap-2 text-sm text-teal-400">
-            <Loader2 size={16} className="animate-spin" />
+            <AetherBreathIcon size={16} className="animate-spin" />
             <span>Connecting to AI guide...</span>
           </div>
         )}
 
         {error && (
           <div className="p-4 bg-red-500/10 border-b border-red-500/20 flex items-center gap-2 text-sm text-red-400">
-            <AlertCircle size={16} />
+            <AOSRejectIcon size={16} />
             <span>{error}</span>
           </div>
         )}
@@ -348,7 +348,7 @@ export const VoiceChatModal: React.FC<VoiceChatModalProps> = ({
                     {entry.speaker === 'user' ? 'You' : 'AI Guide'}
                   </span>
                   {entry.speaker === 'ai' && isSpeaking && index === transcript.length - 1 && (
-                    <Volume2 size={12} className="text-teal-400 animate-pulse" />
+                    <ResonatorIcon size={12} className="text-teal-400 animate-pulse" />
                   )}
                 </div>
                 <p className="text-sm leading-relaxed">{entry.text}</p>
@@ -387,9 +387,9 @@ export const VoiceChatModal: React.FC<VoiceChatModalProps> = ({
               aria-label={isRecording ? 'Stop recording' : 'Start recording'}
             >
               {isRecording ? (
-                <MicOff size={32} className="text-white" />
+                <ResonatorIcon size={32} className="text-white" />
               ) : (
-                <Mic size={32} className="text-white" />
+                <ResonatorIcon size={32} className="text-white" />
               )}
             </button>
 

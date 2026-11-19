@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { X, Download } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import type { ShadowSessionResult } from '../../types';
 import SafetyBanner from '../shared/SafetyBanner';
 
@@ -36,7 +36,7 @@ export default function ShadowSessionViewer({ session, onClose }: ShadowSessionV
             <p className="text-slate-400 text-sm">{new Date(session.createdAt).toLocaleString()} • {session.exercisePhase}</p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-100" aria-label="Close viewer">
-            <X size={22} />
+            <AOSRejectIcon size={22} />
           </button>
         </div>
 
@@ -78,7 +78,7 @@ export default function ShadowSessionViewer({ session, onClose }: ShadowSessionV
             onClick={handleDownload}
             className="flex items-center gap-2 text-sm text-slate-300 hover:text-white"
           >
-            <Download size={16} />
+            <AOSArrowIcon size={16} />
             Download Session
           </button>
           <button

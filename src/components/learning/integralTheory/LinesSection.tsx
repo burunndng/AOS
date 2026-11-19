@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TrendingUp } from 'lucide-react';
+import { AscensionFlameIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { typography } from '../../../../theme';
 
 interface Axis {
@@ -64,7 +64,7 @@ export const LinesSection: React.FC<LinesProps> = ({ data }) => {
       {/* Left: Text content */}
       <div className="space-y-6">
         <div className="inline-flex items-center gap-2 text-teal-400 font-semibold uppercase tracking-wider text-sm">
-          <TrendingUp size={16} />
+          <AscensionFlameIcon size={16} />
           {data.concept}
         </div>
         <h2 className={typography.h2}>{data.title}</h2>

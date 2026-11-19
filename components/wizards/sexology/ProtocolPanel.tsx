@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../../visualizations/SacredGeometryIcons';
 import type { SexologyProtocol, ProtocolStep, ProtocolStepType } from '../../../data/sexologyProtocols';
 
 interface ProtocolPanelProps {
@@ -106,7 +106,7 @@ export default function ProtocolPanel({ protocol, onComplete, onDismiss }: Proto
           title="Exit protocol"
           aria-label="Exit protocol"
         >
-          <X size={18} className="text-stone-600 hover:text-stone-400 transition-colors duration-150" />
+          <AOSRejectIcon size={18} className="text-stone-600 hover:text-stone-400 transition-colors duration-150" />
         </button>
       </div>
 

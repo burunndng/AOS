@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Filter, CheckCircle2, Zap, ArrowLeftRight } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, DefusionPrismIcon, LightningPathIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import type {
   AnchorCategory,
   IntegralAnchor,
@@ -47,9 +47,9 @@ export const BridgeMatrix: React.FC<BridgeMatrixProps> = ({
     narratives.find(n => n.anchorId === anchorId && n.frameworkId === frameworkId);
 
   const renderSignalIcon = (signal: BridgeNarrative['signal']) => {
-    if (signal === 'synergy') return <CheckCircle2 size={12} className="mx-auto text-green-400" aria-label="Synergy" />;
-    if (signal === 'tension') return <Zap size={12} className="mx-auto text-rose-400" aria-label="Tension" />;
-    return <ArrowLeftRight size={12} className="mx-auto text-amber-400" aria-label="Translation" />;
+    if (signal === 'synergy') return <AOSConfirmIcon size={12} className="mx-auto text-green-400" aria-label="Synergy" />;
+    if (signal === 'tension') return <LightningPathIcon size={12} className="mx-auto text-rose-400" aria-label="Tension" />;
+    return <AOSArrowIcon size={12} className="mx-auto text-amber-400" aria-label="Translation" />;
   };
 
   const filterButtons = (
@@ -63,7 +63,7 @@ export const BridgeMatrix: React.FC<BridgeMatrixProps> = ({
             : 'bg-slate-800/50 text-slate-300 hover:bg-slate-700/50'
         }`}
       >
-        <Filter size={14} className="inline mr-1.5" />
+        <DefusionPrismIcon size={14} className="inline mr-1.5" />
         All Anchors
       </button>
       {anchorCategories.map(cat => (
@@ -247,17 +247,17 @@ export const BridgeMatrix: React.FC<BridgeMatrixProps> = ({
       <div className="flex flex-wrap gap-4 text-xs text-slate-400 mt-6 pt-6 border-t border-slate-800">
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-green-900/50 border border-green-500/50" />
-          <CheckCircle2 size={12} className="text-green-400" aria-hidden="true" />
+          <AOSConfirmIcon size={12} className="text-green-400" aria-hidden="true" />
           <span>Synergy</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-rose-900/50 border border-rose-500/50" />
-          <Zap size={12} className="text-rose-400" aria-hidden="true" />
+          <LightningPathIcon size={12} className="text-rose-400" aria-hidden="true" />
           <span>Tension</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-amber-900/50 border border-amber-500/50" />
-          <ArrowLeftRight size={12} className="text-amber-400" aria-hidden="true" />
+          <AOSArrowIcon size={12} className="text-amber-400" aria-hidden="true" />
           <span>Translation</span>
         </div>
       </div>

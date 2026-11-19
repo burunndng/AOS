@@ -9,7 +9,7 @@
  */
 
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import { X, ChevronRight, ChevronLeft, Loader2, Info, HelpCircle, Check } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 import DefusionPrismIcon from '../visualizations/SacredGeometryIcons/DefusionPrismIcon';
 import { v4 as uuidv4 } from 'uuid';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
@@ -103,7 +103,7 @@ const ResponseChips = ({
                         : 'bg-stone-800/40 border-stone-700/50 text-stone-400 hover:border-stone-600 hover:text-stone-300'
                         }`}
                 >
-                    {isSelected && <Check size={10} className="inline mr-1" />}
+                    {isSelected && <AOSConfirmIcon size={10} className="inline mr-1" />}
                     {chip}
                 </button>
             );
@@ -500,7 +500,7 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
 
             <div className="bg-stone-900/40 border border-stone-800/40 rounded-lg p-4">
                 <p className="text-xs text-stone-400 leading-relaxed">
-                    <Info size={12} className="inline mr-1 text-amber-600" />
+                    <AetherBreathIcon size={12} className="inline mr-1 text-amber-600" />
                     This tool never tells you a thought is "wrong" or "irrational." Thoughts are thoughts —
                     the question is whether you're stuck to them or free to move.
                 </p>
@@ -524,7 +524,7 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
 
             {crisisLevel && crisisLevel !== 'none' && (
                 <div className="bg-red-950/30 border border-red-800/30 rounded-lg p-3 text-xs text-red-300">
-                    <Info size={12} className="inline mr-1" />
+                    <AetherBreathIcon size={12} className="inline mr-1" />
                     If you're in distress, please reach out: <strong>988 Suicide & Crisis Lifeline</strong> (call/text 988).
                 </div>
             )}
@@ -577,7 +577,7 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                                         <div>
                                             <div className="flex items-center gap-2">
                                                 <h3 className="font-medium text-stone-200 text-sm">{meta.title}</h3>
-                                                {done && <Check size={14} className="text-amber-500" />}
+                                                {done && <AOSConfirmIcon size={14} className="text-amber-500" />}
                                             </div>
                                             <p className="text-xs text-stone-400 mt-0.5">{meta.description}</p>
                                         </div>
@@ -593,7 +593,7 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                         onClick={() => setActiveExperiment(null)}
                         className="text-xs text-stone-400 hover:text-stone-300 transition-colors flex items-center gap-1"
                     >
-                        <ChevronLeft size={14} /> Back to experiments
+                        <AOSArrowIcon size={14} /> Back to experiments
                     </button>
                     {renderActiveExperiment()}
                 </div>
@@ -837,7 +837,7 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
             <div className="max-w-xl mx-auto space-y-8 animate-fade-in">
                 <div className="text-center space-y-3">
                     <div className="inline-flex p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20">
-                        <Check size={28} className="text-amber-400" />
+                        <AOSConfirmIcon size={28} className="text-amber-400" />
                     </div>
                     <h2 className="text-xl font-serif text-stone-100">Session Complete</h2>
                 </div>
@@ -922,14 +922,14 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                             className="p-1.5 rounded-lg text-stone-600 hover:text-stone-300 hover:bg-stone-800/50 transition-colors"
                             title="What is this?"
                         >
-                            <HelpCircle size={16} />
+                            <AetherBreathIcon size={16} />
                         </button>
                     )}
                     <button
                         onClick={onClose}
                         className="p-1.5 rounded-lg text-stone-600 hover:text-stone-300 hover:bg-stone-800/50 transition-colors"
                     >
-                        <X size={18} />
+                        <AOSRejectIcon size={18} />
                     </button>
                 </div>
             </header>
@@ -954,7 +954,7 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                                 >
                                     <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono ${isCurrent ? 'bg-amber-600/40 text-amber-200' : isPast ? 'bg-stone-700/40 text-stone-400' : 'bg-stone-800/40 text-stone-600'
                                         }`}>
-                                        {isPast ? <Check size={10} /> : i + 1}
+                                        {isPast ? <AOSConfirmIcon size={10} /> : i + 1}
                                     </span>
                                     <div>
                                         <div className="font-medium">{s.label}</div>
@@ -1002,7 +1002,7 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                     disabled={stepIdx === 0}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm text-stone-400 hover:text-stone-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
-                    <ChevronLeft size={16} /> Back
+                    <AOSArrowIcon size={16} /> Back
                 </button>
 
                 <button
@@ -1012,13 +1012,13 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                 >
                     {loading ? (
                         <>
-                            <Loader2 size={16} className="animate-spin" /> Processing...
+                            <AetherBreathIcon size={16} className="animate-spin" /> Processing...
                         </>
                     ) : step === 'SUMMARY' ? (
                         <>Save & Close</>
                     ) : (
                         <>
-                            {step === 'ORIENTATION' ? 'Begin' : 'Continue'} <ChevronRight size={16} />
+                            {step === 'ORIENTATION' ? 'Begin' : 'Continue'} <AOSArrowIcon size={16} />
                         </>
                     )}
                 </button>
@@ -1031,7 +1031,7 @@ Respond with JSON: { "recurringStory": "...", "mostEffectiveExperiments": ["..."
                         <div className="flex items-center justify-between">
                             <h3 className="font-serif text-stone-100">About Defusion Lab</h3>
                             <button onClick={() => setShowOrientation(false)} className="text-stone-600 hover:text-stone-300">
-                                <X size={16} />
+                                <AOSRejectIcon size={16} />
                             </button>
                         </div>
                         <p className="text-sm text-stone-400 leading-relaxed">

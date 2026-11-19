@@ -4,6 +4,7 @@ interface LightningPathIconProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -19,6 +20,7 @@ interface LightningPathIconProps {
 export default function LightningPathIcon({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: LightningPathIconProps) {
   // Sephiroth positions (mathematically deliberate)
@@ -61,6 +63,7 @@ export default function LightningPathIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* DETAIL - Energy Aura (outer glow) */}
       <path

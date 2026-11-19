@@ -2,9 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { journeyRegions, journeyBadges } from '../../data/journeyContent.ts';
 import { JourneyProgress } from '../../types.ts';
 import LearningCard from '../shared/LearningCard.tsx';
-import {
-  CheckCircle2, Circle, ChevronRight, Menu, X
-} from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon, MerkabaIcon } from '../visualizations/SacredGeometryIcons';
+import { ScrollIcon } from '../shared/SacredNavIcons';
 
 interface JourneyTabProps {
   journeyProgress: JourneyProgress;
@@ -139,7 +138,7 @@ const SacredGeometryIcon: React.FC<{ regionId: string; size?: number; className?
         </svg>
       );
     default:
-      return <Circle size={size} className="text-stone-500" />;
+      return <MerkabaIcon size={size} className="text-stone-500" />;
   }
 };
 
@@ -294,7 +293,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                           {region.cards.filter(c => journeyProgress.completedCards.includes(c.id)).length}/{region.cards.length} complete
                         </span>
                       </div>
-                      {isRegionComplete && <CheckCircle2 size={14} className="flex-shrink-0 text-emerald-400" />}
+                      {isRegionComplete && <AOSConfirmIcon size={14} className="flex-shrink-0 text-emerald-400" />}
                     </button>
 
                     {/* Chapter List (Cards) */}
@@ -316,7 +315,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                                 }`}
                             >
                               <span className="truncate pr-2 flex-1 text-xs">{card.title}</span>
-                              {isCardComplete && <CheckCircle2 size={12} className="flex-shrink-0 text-emerald-400" />}
+                              {isCardComplete && <AOSConfirmIcon size={12} className="flex-shrink-0 text-emerald-400" />}
                             </button>
                           );
                         })}
@@ -350,13 +349,13 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                   aria-label={sidebarOpen ? 'Close navigation sidebar' : 'Open navigation sidebar'}
                   aria-expanded={sidebarOpen}
                 >
-                  {sidebarOpen ? <X size={16} strokeWidth={1.5} /> : <Menu size={16} strokeWidth={1.5} />}
+                  {sidebarOpen ? <AOSRejectIcon size={16} /> : <ScrollIcon size={16} strokeWidth={1.5} />}
                 </button>
                 <div className="flex-shrink-0 opacity-60">
                   <SacredGeometryIcon regionId={selectedRegion} size={18} />
                 </div>
                 <span className={`${colors.primary} font-semibold`}>{currentRegion?.name}</span>
-                <ChevronRight size={10} className="opacity-30" />
+                <AOSArrowIcon size={10} className="opacity-30" />
                 <span>Lesson {selectedCardIndex + 1} of {currentRegion?.cards.length}</span>
               </div>
 
@@ -383,7 +382,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                   disabled={selectedCardIndex === 0}
                   className="text-stone-500 hover:text-stone-300 disabled:opacity-0 transition-colors flex items-center gap-2"
                 >
-                  <ChevronRight size={14} className="rotate-180" /> Previous
+                  <AOSArrowIcon size={14} className="rotate-180" /> Previous
                 </button>
 
                 {selectedCardIndex < (currentRegion?.cards.length || 0) - 1 ? (
@@ -394,7 +393,7 @@ export default function JourneyTab({ journeyProgress, updateJourneyProgress }: J
                     <div className="flex flex-col items-end">
                       <span className="flex items-center gap-1.5">
                         Next Lesson
-                        <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                        <AOSArrowIcon size={14} className="group-hover:translate-x-0.5 transition-transform" />
                       </span>
                       {currentRegion?.cards[selectedCardIndex + 1] && (
                         <span className="text-[10px] text-stone-600 font-normal">

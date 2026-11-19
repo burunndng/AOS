@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, X } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { StorageManager } from '../../.claude/lib/storageManager';
 import {
     HyperTesseractIcon,
@@ -126,7 +126,7 @@ export default function ExtendedOnboarding() {
                     animate={{ rotate: open ? 180 : 0 }}
                     transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1.0] }}
                 >
-                    <ChevronDown size={14} className="text-stone-600 group-hover:text-stone-400 transition-colors" />
+                    <AOSArrowIcon size={14} className="text-stone-600 group-hover:text-stone-400 transition-colors" />
                 </motion.div>
             </motion.button>
 
@@ -166,7 +166,7 @@ export default function ExtendedOnboarding() {
                                     className="p-1.5 -mr-1 -mt-1 rounded-lg text-stone-700 hover:text-stone-400 hover:bg-stone-800/50 transition-colors"
                                     aria-label="Dismiss"
                                 >
-                                    <X size={14} />
+                                    <AOSRejectIcon size={14} />
                                 </motion.button>
                             </div>
 

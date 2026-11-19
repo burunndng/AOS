@@ -5,7 +5,8 @@
  */
 
 import React, { useState } from 'react';
-import { Scan, ChevronDown, Loader2 } from 'lucide-react';
+import { AOSArrowIcon, AetherBreathIcon } from '../../visualizations/SacredGeometryIcons';
+import { EyeOfHorusIcon } from '../../shared/SacredNavIcons';
 import { SchemaDefinition } from './schemaContent';
 import { AIAnalysisResult } from '../../../services/schemaReflectionService';
 
@@ -27,12 +28,12 @@ export default function SchemaAnalysis({
       <div className="space-y-6">
         <div className="text-center mb-4">
           <div className="inline-block text-amber-400/60 mb-2">
-            <Scan size={40} />
+            <EyeOfHorusIcon size={40} />
           </div>
           <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Analysing Responses</h2>
         </div>
         <div className="flex items-center gap-3 p-4 bg-stone-900/60 border border-amber-500/10 rounded-xl">
-          <Loader2 size={16} className="text-amber-500 animate-spin shrink-0" />
+          <AetherBreathIcon size={16} className="text-amber-500 animate-spin shrink-0" />
           <p className="text-xs text-stone-400 italic">Mapping the patterns in your responses to {schema.plain_name}…</p>
         </div>
         <div className="space-y-3 animate-pulse">
@@ -64,7 +65,7 @@ export default function SchemaAnalysis({
       {/* Chapter framing */}
       <div className="text-center mb-4">
         <div className="inline-block text-amber-400/60 mb-2">
-          <Scan size={40} />
+          <EyeOfHorusIcon size={40} />
         </div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Analysis of Your Responses</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
@@ -134,7 +135,7 @@ export default function SchemaAnalysis({
           className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-stone-400 hover:text-stone-300 transition-colors"
         >
           Full Analysis Narrative
-          <ChevronDown className={`w-3 h-3 transition-transform ${expandedNarrative ? 'rotate-180' : ''}`} />
+          <AOSArrowIcon size={24} className={`w-3 h-3 transition-transform ${expandedNarrative ? 'rotate-180' : ''}`} />
         </button>
         {expandedNarrative && (
           <div className="mt-3 bg-stone-950/80 border border-stone-800 rounded-xl p-4">

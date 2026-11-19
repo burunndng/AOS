@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CoherenceAuditSession, CoherenceAuditMessage, IntegratedInsight } from '../../types.ts';
-import { X, Send, ChevronDown, ChevronUp } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { CelticContinuumIcon, DharmaLotusIcon } from '../../components/visualizations/SacredGeometryIcons';
 import * as aiService from '../../services/aiService.ts';
 import { supabase } from '../../services/supabaseClient.ts';
@@ -289,7 +289,7 @@ export default function CoherenceAuditWizard({
             className="p-2 hover:bg-stone-800 rounded-full transition text-stone-400 hover:text-stone-200"
             title="Close"
           >
-            <X className="w-5 h-5" />
+            <AOSRejectIcon size={24} className="w-5 h-5" />
           </button>
         </div>
 
@@ -308,7 +308,7 @@ export default function CoherenceAuditWizard({
                     className="opacity-0 group-hover:opacity-100 transition-opacity text-stone-400 hover:text-amber-400 p-0.5 rounded-full hover:bg-stone-800"
                     title="Remove this value"
                   >
-                    <X className="w-3 h-3" />
+                    <AOSRejectIcon size={24} className="w-3 h-3" />
                   </button>
                 )}
               </div>
@@ -323,7 +323,7 @@ export default function CoherenceAuditWizard({
               onClick={() => setShowBehavioralPanel(!showBehavioralPanel)}
               className="flex items-center gap-2 text-[10px] font-mono tracking-widest text-stone-400 hover:text-stone-300 transition uppercase"
             >
-              {showBehavioralPanel ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              {showBehavioralPanel ? <AOSArrowIcon size={24} className="w-3.5 h-3.5" /> : <AOSArrowIcon size={24} className="w-3.5 h-3.5" />}
               Behavioral Signal ({session.behavioralFindings.length})
             </button>
             {showBehavioralPanel && (
@@ -448,7 +448,7 @@ export default function CoherenceAuditWizard({
               className="px-5 bg-stone-800 hover:bg-stone-700 disabled:bg-stone-900 disabled:text-stone-400 disabled:cursor-not-allowed text-stone-300 rounded-xl transition-all shadow-sm flex items-center justify-center border border-stone-700/50 disabled:border-stone-800"
               title="Send message"
             >
-              <Send className="w-4 h-4" />
+              <AOSArrowIcon size={24} className="w-4 h-4" />
             </button>
           </div>
 

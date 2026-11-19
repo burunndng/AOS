@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layers, AlertCircle } from 'lucide-react';
+import { AOSRejectIcon, IcosahedronIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { typography } from '../../../../theme';
 
 interface PracticeExample {
@@ -66,7 +66,7 @@ export const GoldStarSection: React.FC = () => {
       {/* Section intro */}
       <div className="space-y-4">
         <div className="inline-flex items-center gap-2 text-fuchsia-400 font-semibold uppercase tracking-wider text-sm">
-          <Layers size={16} />
+          <IcosahedronIcon size={16} />
           Practice Design
         </div>
         <h2 className={typography.h2}>Integral Practices</h2>
@@ -145,7 +145,7 @@ export const GoldStarSection: React.FC = () => {
 
       {/* Shadow of optimization */}
       <div className="p-6 rounded-2xl bg-amber-900/20 border border-amber-500/30 flex gap-4">
-        <AlertCircle className="text-amber-400 shrink-0 mt-0.5" size={20} />
+        <AOSRejectIcon className="text-amber-400 shrink-0 mt-0.5" size={20} />
         <div>
           <h4 className={`${typography.h4} text-amber-200 mb-2`}>The Shadow of Optimization</h4>
           <p className={typography.body}>

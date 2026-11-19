@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { HelpCircle } from 'lucide-react';
+import { AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 import ExplanationModal from '../modals/ExplanationModal.tsx';
 import { useExplanation } from '../../hooks/useExplanation.ts';
 import type { ExplanationData } from '../modals/ExplanationModal.tsx';
@@ -57,7 +57,7 @@ export default function TransparencyButton({
           title="Why this recommendation?"
           aria-label="Explanation"
         >
-          <HelpCircle size={16} className={sizeClasses[size]} />
+          <AetherBreathIcon size={16} className={sizeClasses[size]} />
         </button>
 
         <ExplanationModal
@@ -81,7 +81,7 @@ export default function TransparencyButton({
           className={`text-xs font-medium text-purple-400 hover:text-purple-300 transition flex items-center gap-1 ${className}`}
           title="Why this recommendation?"
         >
-          <HelpCircle size={14} />
+          <AetherBreathIcon size={14} />
           Why?
         </button>
 
@@ -106,7 +106,7 @@ export default function TransparencyButton({
         className={`text-sm px-3 py-2 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium transition flex items-center gap-2 ${className}`}
         title="Why this recommendation?"
       >
-        <HelpCircle size={16} />
+        <AetherBreathIcon size={16} />
         Why?
       </button>
 

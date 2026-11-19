@@ -10,7 +10,7 @@ import {
   KeganResponse,
   KeganDomain,
 } from '../../types.ts';
-import { X, ArrowRight, Loader2, ChevronRight } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 import { generateKeganDilemmaOptions, generateKeganStressTest, analyzeKeganSession, KEGAN_FORCED_CHOICE_QUESTIONS } from '../../services/keganService';
 import KeganPostDialogueProbe from '../shared/KeganPostDialogueProbe.tsx';
 
@@ -301,7 +301,7 @@ export default function KeganAssessmentWizard({
             className="text-stone-400 hover:text-stone-300 transition-colors p-1 min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <AOSRejectIcon size={24} className="w-5 h-5" />
           </button>
         </div>
 
@@ -328,7 +328,7 @@ export default function KeganAssessmentWizard({
                 onClick={() => setStep('FORCED_CHOICE')}
                 className="w-full bg-amber-700/80 hover:bg-amber-600/80 text-amber-100 font-medium py-3 px-6 rounded-xl transition-colors flex items-center justify-center gap-2 min-h-[44px]"
               >
-                Begin <ArrowRight className="w-4 h-4" />
+                Begin <AOSArrowIcon size={24} className="w-4 h-4" />
               </button>
             </div>
           )}
@@ -406,11 +406,11 @@ export default function KeganAssessmentWizard({
                 >
                   {loadingOptions ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <AetherBreathIcon size={24} className="w-4 h-4 animate-spin" />
                       Generating options…
                     </>
                   ) : (
-                    <>Generate options <ArrowRight className="w-4 h-4" /></>
+                    <>Generate options <AOSArrowIcon size={24} className="w-4 h-4" /></>
                   )}
                 </button>
               )}
@@ -427,7 +427,7 @@ export default function KeganAssessmentWizard({
                     >
                       {loadingStressTest && selectedOptionIndex === i ? (
                         <span className="flex items-center gap-2">
-                          <Loader2 className="w-3 h-3 animate-spin flex-shrink-0" />
+                          <AetherBreathIcon size={24} className="w-3 h-3 animate-spin flex-shrink-0" />
                           {opt}
                         </span>
                       ) : opt}
@@ -470,7 +470,7 @@ export default function KeganAssessmentWizard({
                 className="w-full bg-amber-700/80 hover:bg-amber-600/80 disabled:opacity-40 disabled:cursor-not-allowed text-amber-100 font-medium py-3 px-6 rounded-xl transition-colors flex items-center justify-center gap-2 min-h-[44px]"
                 title={selectedOptionIndex === null ? 'Select an option above first' : ''}
               >
-                Complete assessment <ArrowRight className="w-4 h-4" />
+                Complete assessment <AOSArrowIcon size={24} className="w-4 h-4" />
               </button>
             </div>
           )}
@@ -478,7 +478,7 @@ export default function KeganAssessmentWizard({
           {/* ── ANALYSIS ─────────────────────────────────────────────────── */}
           {step === 'ANALYSIS' && (
             <div className="flex flex-col items-center justify-center py-16 space-y-4">
-              <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
+              <AetherBreathIcon size={24} className="w-8 h-8 text-amber-500 animate-spin" />
               <p className="font-serif text-stone-300 text-center">Mapping your developmental center of gravity…</p>
               <p className="text-xs text-stone-400 text-center max-w-xs">
                 Evaluating structural complexity, subject-object capacity, and identity differentiation.
@@ -548,7 +548,7 @@ export default function KeganAssessmentWizard({
                   onClick={handleSaveReflection}
                   className="flex-1 bg-amber-700/80 hover:bg-amber-600/80 text-amber-100 font-medium py-3 px-4 rounded-xl transition-colors text-sm flex items-center justify-center gap-2 min-h-[44px]"
                 >
-                  Go deeper <ChevronRight className="w-4 h-4" />
+                  Go deeper <AOSArrowIcon size={24} className="w-4 h-4" />
                 </button>
               </div>
             </div>

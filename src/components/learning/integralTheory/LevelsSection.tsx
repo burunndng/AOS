@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mountain, AlertTriangle } from 'lucide-react';
+import { AOSRejectIcon, IcosahedronIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { typography } from '../../../../theme';
 
 interface Stage {
@@ -93,7 +93,7 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
       {/* Section header */}
       <div className="text-center space-y-4">
         <div className="inline-flex items-center gap-2 text-teal-400 text-sm uppercase tracking-wider font-semibold">
-          <Mountain size={16} />
+          <IcosahedronIcon size={16} />
           {data.concept}
         </div>
         <h2 className={typography.h2}>{data.title}</h2>
@@ -242,7 +242,7 @@ export const LevelsSection: React.FC<LevelsProps> = ({ data }) => {
           <div className="flex items-start gap-4">
             <div className="shrink-0">
               <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
-                <AlertTriangle className="text-amber-400" size={24} />
+                <AOSRejectIcon className="text-amber-400" size={24} />
               </div>
             </div>
             <div className="flex-1">

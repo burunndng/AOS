@@ -13,7 +13,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { X, HelpCircle, AlertCircle, CheckCircle2, TrendingUp, Zap } from 'lucide-react';
+import { AOSConfirmIcon, AOSRejectIcon, AetherBreathIcon, AscensionFlameIcon, LightningPathIcon } from '../visualizations/SacredGeometryIcons';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export interface ExplanationData {
@@ -154,7 +154,7 @@ export default function ExplanationModal({
         {/* Header */}
         <div className="sticky top-0 bg-gradient-to-r from-slate-900 to-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <HelpCircle className="text-purple-400" size={24} />
+            <AetherBreathIcon className="text-purple-400" size={24} />
             <div>
               <h2 className="text-xl font-bold text-slate-100">Why This Recommendation?</h2>
               <p className="text-sm text-slate-400 mt-1">Understanding the app's reasoning</p>
@@ -165,7 +165,7 @@ export default function ExplanationModal({
             className="text-slate-400 hover:text-slate-200 transition p-2 touch-target"
             aria-label="Close"
           >
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
 
@@ -180,7 +180,7 @@ export default function ExplanationModal({
             </div>
           ) : error ? (
             <div className="bg-red-900/30 border border-red-700/50 rounded-lg p-4 flex items-start gap-3">
-              <AlertCircle className="text-red-400 flex-shrink-0 mt-0.5" size={20} />
+              <AOSRejectIcon className="text-red-400 flex-shrink-0 mt-0.5" size={20} />
               <div>
                 <p className="font-semibold text-red-300">Error Loading Explanation</p>
                 <p className="text-sm text-red-400 mt-1">{error}</p>
@@ -197,7 +197,7 @@ export default function ExplanationModal({
               {/* Primary Reasons */}
               <div>
                 <h3 className="text-lg font-semibold text-slate-100 mb-3 flex items-center gap-2">
-                  <Zap className="text-amber-400" size={20} />
+                  <LightningPathIcon className="text-amber-400" size={20} />
                   Why This Practice?
                 </h3>
                 <div className="space-y-2">
@@ -218,7 +218,7 @@ export default function ExplanationModal({
               {/* Contributing Sources */}
               <div>
                 <h3 className="text-lg font-semibold text-slate-100 mb-3 flex items-center gap-2">
-                  <TrendingUp className="text-green-400" size={20} />
+                  <AscensionFlameIcon className="text-green-400" size={20} />
                   Data Sources ({explanation.sources.length})
                 </h3>
                 <div className="space-y-2">
@@ -274,7 +274,7 @@ export default function ExplanationModal({
                 return (
                   <div className={`${colorClass} border rounded-lg p-4`}>
                     <div className="flex items-start gap-3">
-                      <CheckCircle2 className={`${textColor} flex-shrink-0 mt-0.5`} size={20} />
+                      <AOSConfirmIcon className={`${textColor} flex-shrink-0 mt-0.5`} size={20} />
                       <div>
                         <p className={`font-semibold ${textColor.replace('400', '300')} mb-1`}>{confMsg.title}</p>
                         <p className="text-sm opacity-90">{confMsg.message}</p>
@@ -291,9 +291,9 @@ export default function ExplanationModal({
                 >
                   <div className="flex items-start gap-3">
                     {verificationStatus.isValid ? (
-                      <CheckCircle2 className="text-green-400 flex-shrink-0 mt-0.5" size={20} />
+                      <AOSConfirmIcon className="text-green-400 flex-shrink-0 mt-0.5" size={20} />
                     ) : (
-                      <AlertCircle className="text-amber-400 flex-shrink-0 mt-0.5" size={20} />
+                      <AOSRejectIcon className="text-amber-400 flex-shrink-0 mt-0.5" size={20} />
                     )}
                     <div>
                       <p
@@ -342,7 +342,7 @@ export default function ExplanationModal({
               onClick={verifyLineage}
               className="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-medium transition flex items-center gap-2"
             >
-              <HelpCircle size={16} />
+              <AetherBreathIcon size={16} />
               Verify Again
             </button>
           )}

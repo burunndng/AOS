@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Sun, Cloud, Moon, Eye } from 'lucide-react';
+import { AetherBreathIcon, ThirdEyeIcon } from '../../../../components/visualizations/SacredGeometryIcons';
+import { SolarWheelIcon, TripleMoonIcon } from '../../../../components/shared/SacredNavIcons';
 import { typography } from '../../../../theme';
 
 interface Card {
@@ -18,7 +19,7 @@ interface StatesProps {
   };
 }
 
-const stateIcons = [Sun, Cloud, Moon, Eye];
+const stateIcons = [SolarWheelIcon, AetherBreathIcon, TripleMoonIcon, ThirdEyeIcon];
 const stateColors = {
   Gross: { bg: 'from-amber-500 to-orange-600', glow: 'shadow-amber-500/50' },
   Subtle: { bg: 'from-purple-500 to-pink-500', glow: 'shadow-purple-500/50' },

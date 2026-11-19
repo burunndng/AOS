@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { AttachmentAssessmentSession, IntegratedInsight } from '../../types.ts';
 import { attachmentQuestions, calculateAttachmentScores, determineAttachmentStyle, getScoreLabel } from '../../data/attachmentAssessment.ts';
 import CelestialRoseIcon from '../visualizations/SacredGeometryIcons/CelestialRoseIcon';
@@ -112,7 +112,7 @@ export default function AttachmentAssessmentWizard({
           className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-rose-950/60 hover:bg-rose-900 text-rose-400 hover:text-rose-300 transition-colors min-h-[44px] min-w-[44px]"
           aria-label="Close"
         >
-          <X size={20} />
+          <AOSRejectIcon size={20} />
         </button>
 
         <div className="relative max-w-xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-8">
@@ -202,7 +202,7 @@ export default function AttachmentAssessmentWizard({
               className="w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/60 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors min-h-[44px] min-w-[44px]"
               aria-label="Close"
             >
-              <X size={20} />
+              <AOSRejectIcon size={20} />
             </button>
           </div>
 
@@ -312,7 +312,7 @@ export default function AttachmentAssessmentWizard({
           className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/60 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors min-h-[44px] min-w-[44px]"
           aria-label="Close"
         >
-          <X size={20} />
+          <AOSRejectIcon size={20} />
         </button>
 
         <div className="relative max-w-xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-6">

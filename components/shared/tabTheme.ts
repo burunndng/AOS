@@ -5,15 +5,9 @@
  * while maintaining overall design coherence.
  */
 
-import {
-  Compass,
-  Layers,
-  BookOpen,
-  Network,
-  Sprout,
-  Map,
-  type LucideIcon
-} from 'lucide-react';
+import { AstralCompassIcon, IcosahedronIcon } from '../visualizations/SacredGeometryIcons';
+import { CompassRoseIcon, GrowthSpiralIcon, NetworkNodesIcon, ScrollIcon } from './SacredNavIcons';
+import type { SacredIconComponent } from '../../.claude/lib/iconMap';
 
 /**
  * Layout presets define different page structures
@@ -27,8 +21,8 @@ export interface TabTheme {
   /** Display label for the tab */
   label: string;
   
-  /** Icon component (from lucide-react) */
-  icon: LucideIcon;
+  /** Icon component (sacred geometry — see .claude/lib/iconMap SacredIconComponent) */
+  icon: SacredIconComponent;
   
   /** Accent color (Tailwind class) - used for highlights and borders */
   accent: string;
@@ -59,7 +53,7 @@ export interface TabTheme {
 export const TAB_THEMES: Record<string, TabTheme> = {
   'aqal-learning': {
     label: 'AQAL Explorer',
-    icon: Compass,
+    icon: CompassRoseIcon,
     accent: 'purple-400',
     headerBg: 'from-slate-950 via-purple-950/10 to-slate-950',
     pageBg: 'bg-gradient-to-b from-slate-950 via-slate-900/50 to-slate-950',
@@ -71,7 +65,7 @@ export const TAB_THEMES: Record<string, TabTheme> = {
   
   'integral-theory': {
     label: 'Integral Theory',
-    icon: Layers,
+    icon: IcosahedronIcon,
     accent: 'indigo-400',
     headerBg: 'from-indigo-950/40 via-slate-950 to-slate-950',
     pageBg: 'bg-gradient-to-br from-slate-950 via-indigo-950/15 to-slate-950',
@@ -82,7 +76,7 @@ export const TAB_THEMES: Record<string, TabTheme> = {
   
   'integral-history': {
     label: 'Integral History',
-    icon: BookOpen,
+    icon: ScrollIcon,
     accent: 'violet-400',
     headerBg: 'from-violet-950/30 via-slate-950 to-slate-950',
     pageBg: 'bg-gradient-to-br from-slate-950 via-violet-950/10 to-slate-950',
@@ -93,7 +87,7 @@ export const TAB_THEMES: Record<string, TabTheme> = {
   
   'metamodern-bridge': {
     label: 'Metamodern Bridge',
-    icon: Network,
+    icon: NetworkNodesIcon,
     accent: 'fuchsia-400',
     headerBg: 'from-fuchsia-950/30 via-slate-950 to-slate-950',
     pageBg: 'bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950',
@@ -104,7 +98,7 @@ export const TAB_THEMES: Record<string, TabTheme> = {
   
   'practice-ecology': {
     label: 'Practice Ecology',
-    icon: Sprout,
+    icon: GrowthSpiralIcon,
     accent: 'emerald-400',
     headerBg: 'from-emerald-950/30 via-slate-950 to-slate-950',
     pageBg: 'bg-gradient-to-b from-slate-950 via-emerald-950/10 to-slate-950',
@@ -115,7 +109,7 @@ export const TAB_THEMES: Record<string, TabTheme> = {
   
   'journey': {
     label: 'Journey',
-    icon: Map,
+    icon: AstralCompassIcon,
     accent: 'sky-400',
     headerBg: 'from-sky-950/30 via-slate-950 to-slate-950',
     pageBg: 'bg-gradient-to-b from-slate-950 via-sky-950/10 to-slate-950',
@@ -126,7 +120,7 @@ export const TAB_THEMES: Record<string, TabTheme> = {
   
   'quiz': {
     label: 'ILP Knowledge',
-    icon: Compass,
+    icon: CompassRoseIcon,
     accent: 'stone-300',
     headerBg: 'from-stone-950/80 via-stone-950 to-stone-950',
     pageBg: 'bg-stone-950',

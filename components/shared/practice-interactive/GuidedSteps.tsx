@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { AOSArrowIcon } from '../../visualizations/SacredGeometryIcons';
 
 interface Step {
   text: string;
@@ -132,7 +132,7 @@ export default function GuidedSteps({ steps, onStop }: GuidedStepsProps) {
           disabled={index === 0}
           className="flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all active:scale-95"
         >
-          <ChevronLeft size={16} /> Prev
+          <AOSArrowIcon size={16} /> Prev
         </button>
 
         {index === steps.length - 1 ? (
@@ -147,7 +147,7 @@ export default function GuidedSteps({ steps, onStop }: GuidedStepsProps) {
             onClick={goNext}
             className="flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all active:scale-95"
           >
-            Next <ChevronRight size={16} />
+            Next <AOSArrowIcon size={16} />
           </button>
         )}
       </div>

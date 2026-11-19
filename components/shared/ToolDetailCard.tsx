@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { Tool, Module, colorMap } from '../../data/toolsData';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 
@@ -74,7 +74,7 @@ export default function ToolDetailCard({
                 onClick={onClose}
                 className="text-slate-400 hover:text-slate-200 transition-colors p-1"
               >
-                <X size={20} />
+                <AOSRejectIcon size={20} />
               </motion.button>
             </div>
 

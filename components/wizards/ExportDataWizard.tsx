@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
-import { X, Download, Shield, FileJson, FileText, Table, Check, AlertTriangle } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon, AegisIcon, StructuralLatticeIcon } from '../visualizations/SacredGeometryIcons';
+import { ScrollIcon } from '../shared/SacredNavIcons';
 import { dataExportService, ExportOptions } from '../../services/dataExportService';
 import { StorageManager } from '../../.claude/lib/storageManager';
 
@@ -84,7 +85,7 @@ export default function ExportDataWizard({ isOpen, onClose }: ExportDataWizardPr
                 <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-slate-900 to-slate-800">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-purple-500/10 rounded-lg text-[var(--module-accent)]">
-                            <Download size={24} />
+                            <AOSArrowIcon size={24} />
                         </div>
                         <div>
                             <h2 className="text-xl font-bold text-slate-100">Data Management</h2>
@@ -95,7 +96,7 @@ export default function ExportDataWizard({ isOpen, onClose }: ExportDataWizardPr
                         onClick={onClose}
                         className="p-2 hover:bg-slate-800 rounded-full transition-colors text-slate-400 hover:text-slate-100"
                     >
-                        <X size={20} />
+                        <AOSRejectIcon size={20} />
                     </button>
                 </div>
 
@@ -107,9 +108,9 @@ export default function ExportDataWizard({ isOpen, onClose }: ExportDataWizardPr
                                 <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4">1. Choose Format</h3>
                                 <div className="grid grid-cols-3 gap-4">
                                     {[
-                                        { id: 'json', label: 'JSON', icon: FileJson, desc: 'Full Backup' },
-                                        { id: 'csv', label: 'CSV', icon: Table, desc: 'Spreadsheet' },
-                                        { id: 'txt', label: 'TXT', icon: FileText, desc: 'Readable' }
+                                        { id: 'json', label: 'JSON', icon: ScrollIcon, desc: 'Full Backup' },
+                                        { id: 'csv', label: 'CSV', icon: StructuralLatticeIcon, desc: 'Spreadsheet' },
+                                        { id: 'txt', label: 'TXT', icon: ScrollIcon, desc: 'Readable' }
                                     ].map(f => (
                                         <button
                                             key={f.id}
@@ -149,7 +150,7 @@ export default function ExportDataWizard({ isOpen, onClose }: ExportDataWizardPr
                                                     ? 'bg-purple-600 border-purple-400'
                                                     : 'border-slate-600 group-hover:border-slate-500'
                                                 }`}>
-                                                {options.sections[sec.id as keyof ExportOptions['sections']] && <Check size={14} className="text-white" />}
+                                                {options.sections[sec.id as keyof ExportOptions['sections']] && <AOSConfirmIcon size={14} className="text-white" />}
                                             </div>
                                         </button>
                                     ))}
@@ -157,7 +158,7 @@ export default function ExportDataWizard({ isOpen, onClose }: ExportDataWizardPr
                             </div>
 
                             <div className="pt-4 flex items-center gap-2 text-slate-400">
-                                <Shield size={16} className="text-emerald-500" />
+                                <AegisIcon size={16} className="text-emerald-500" />
                                 <span className="text-xs italic">Your data remains locally on your device during this process.</span>
                             </div>
                         </div>
@@ -167,7 +168,7 @@ export default function ExportDataWizard({ isOpen, onClose }: ExportDataWizardPr
                         <div className="space-y-6 text-center py-4 animate-in fade-in scale-in-95 duration-500">
                             <div className="flex flex-col items-center gap-4">
                                 <div className="w-16 h-16 bg-purple-500/10 rounded-full flex items-center justify-center animate-pulse">
-                                    <Download size={32} className="text-[var(--module-accent)]" />
+                                    <AOSArrowIcon size={32} className="text-[var(--module-accent)]" />
                                 </div>
                                 <h3 className="text-lg font-bold text-slate-100">Preparing Your Export</h3>
                                 <p className="text-slate-400 text-sm max-w-xs mx-auto">
@@ -191,7 +192,7 @@ export default function ExportDataWizard({ isOpen, onClose }: ExportDataWizardPr
                                 disabled={isExporting}
                                 className="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-purple-900/20 transition-all transform hover:scale-[1.02] active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
                             >
-                                {isExporting ? <div className="w-5 h-5 border border-white/20 border-t-white rounded-full animate-spin" /> : <Download size={20} />}
+                                {isExporting ? <div className="w-5 h-5 border border-white/20 border-t-white rounded-full animate-spin" /> : <AOSArrowIcon size={20} />}
                                 {isExporting ? 'Processing...' : 'Download My Data'}
                             </button>
                         </div>
@@ -201,7 +202,7 @@ export default function ExportDataWizard({ isOpen, onClose }: ExportDataWizardPr
                         <div className="space-y-6 text-center py-4 animate-in fade-in zoom-in duration-500">
                             <div className="flex flex-col items-center gap-4">
                                 <div className="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center">
-                                    <Check size={32} className="text-emerald-400" />
+                                    <AOSConfirmIcon size={32} className="text-emerald-400" />
                                 </div>
                                 <h3 className="text-lg font-bold text-slate-100">Export Complete!</h3>
                                 <p className="text-slate-400 text-sm">
@@ -216,7 +217,7 @@ export default function ExportDataWizard({ isOpen, onClose }: ExportDataWizardPr
                             </div>
 
                             <div className="bg-slate-800/20 border border-slate-700/50 rounded-xl p-6 text-center">
-                                <AlertTriangle size={24} className="mx-auto text-amber-500 mb-3" />
+                                <AOSRejectIcon size={24} className="mx-auto text-amber-500 mb-3" />
                                 <h4 className="text-sm font-bold text-slate-200 mb-2">Delete Local Data?</h4>
                                 <p className="text-[10px] text-slate-400 mb-4">
                                     If you are on a shared device, you may want to clear your local storage now that you have a backup.

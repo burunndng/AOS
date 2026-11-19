@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { typography } from '../../../theme';
 import { ModulePod, ModuleMastery } from './ModulePod';
-import { ChevronRight, Flame, Target, PlayCircle } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AetherBreathIcon, AscensionFlameIcon } from '../../../components/visualizations/SacredGeometryIcons';
 import {
   CompassRoseIcon,
   HexagramIcon,
@@ -254,7 +254,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
               </div>
               {gamificationState.streakDays > 0 && (
                 <div className="flex items-center gap-1.5 text-[10px] text-orange-500 font-mono">
-                  <Flame size={11} fill="currentColor" />
+                  <AscensionFlameIcon size={11} style={{ fill: 'currentColor' }} />
                   <span>{gamificationState.streakDays} day streak</span>
                 </div>
               )}
@@ -340,7 +340,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
               }}
               className="bg-stone-900/20 border border-stone-800/50 hover:bg-amber-900/20 hover:border-amber-900/50 transition-all rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 group min-h-[80px]"
             >
-              <PlayCircle className="text-stone-600 group-hover:text-amber-500 transition-colors" size={22} />
+              <AetherBreathIcon className="text-stone-600 group-hover:text-amber-500 transition-colors" size={22} />
               <div>
                 <div className="text-[10px] font-bold text-stone-500 group-hover:text-amber-500 uppercase tracking-widest transition-colors">
                   Targeted
@@ -397,7 +397,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
               {/* Difficulty */}
               <div className="space-y-3">
                 <h3 className="text-[11px] font-medium text-stone-400 uppercase tracking-widest flex items-center gap-2">
-                  <Target size={13} className="shrink-0" />
+                  <AOSConfirmIcon size={13} className="shrink-0" />
                   Depth Level
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
@@ -422,7 +422,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
               {/* Session Length */}
               <div className="space-y-3">
                 <h3 className="text-[11px] font-medium text-stone-400 uppercase tracking-widest flex items-center gap-2">
-                  <PlayCircle size={13} className="shrink-0" />
+                  <AetherBreathIcon size={13} className="shrink-0" />
                   Questions
                 </h3>
                 <div className="grid grid-cols-4 gap-2">
@@ -456,7 +456,7 @@ export const MissionControlHub: React.FC<MissionControlHubProps> = ({
                 disabled={availableQuestionCount === 0 || isLoading}
                 className="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-30 disabled:grayscale transition-all text-stone-950 font-semibold uppercase tracking-widest text-sm flex items-center justify-center gap-2"
               >
-                Begin Practice <ChevronRight size={16} />
+                Begin Practice <AOSArrowIcon size={16} />
               </button>
             </div>
           </div>

@@ -6,7 +6,7 @@ import { OrbitControls } from "@react-three/drei"
 import { EffectComposer, Bloom, Vignette, ChromaticAberration } from "@react-three/postprocessing"
 import { BlendFunction } from "postprocessing"
 import * as THREE from "three"
-import { X, RotateCcw, Maximize2 } from "lucide-react"
+import { AOSArrowIcon, AOSRejectIcon, MerkabaIcon } from './SacredGeometryIcons';
 import { useResponsive } from "../../hooks/useResponsive"
 
 // ============================================================================
@@ -473,7 +473,7 @@ function QuadrantModal({ quadrant, onClose }: QuadrantModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <button onClick={onClose} className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors">
-          <X className="w-6 h-6" />
+          <AOSRejectIcon size={24} className="w-6 h-6" />
         </button>
         <div className="flex items-center gap-2 mb-4">
           <div
@@ -591,14 +591,14 @@ export const AQALQuadrantsVisualization: React.FC<AQALQuadrantsVisualizationProp
       <div className="absolute top-4 left-4 flex gap-2">
         {onClose && (
           <button onClick={onClose} className="p-2.5 bg-stone-950/50 hover:bg-stone-950/70 backdrop-blur-md border border-white/20 rounded-lg text-white/80 hover:text-white transition-all" title="Close">
-            <X className="w-5 h-5" />
+            <AOSRejectIcon size={24} className="w-5 h-5" />
           </button>
         )}
         <button onClick={() => cameraResetRef.current()} className="p-2.5 bg-stone-950/50 hover:bg-stone-950/70 backdrop-blur-md border border-white/20 rounded-lg text-white/80 hover:text-white transition-all" title="Reset View">
-          <RotateCcw className="w-5 h-5" />
+          <MerkabaIcon size={24} className="w-5 h-5" />
         </button>
         <button onClick={toggleFullscreen} className="p-2.5 bg-stone-950/50 hover:bg-stone-950/70 backdrop-blur-md border border-white/20 rounded-lg text-white/80 hover:text-white transition-all" title="Toggle Fullscreen">
-          <Maximize2 className="w-5 h-5" />
+          <AOSArrowIcon size={24} className="w-5 h-5" />
         </button>
       </div>
 

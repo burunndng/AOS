@@ -6,7 +6,7 @@ import { select, Selection, BaseType } from 'd3-selection';
 import { zoom, zoomIdentity, ZoomBehavior } from 'd3-zoom';
 import { transition } from 'd3-transition';
 import type * as d3 from 'd3'; // FIX: Added type-only import for d3 namespace
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from './SacredGeometryIcons';
 import { getResponsiveDimensions, createResizeObserver } from '../../utils/responsiveVisualization';
 
 interface Node {
@@ -603,7 +603,7 @@ export const ILPKnowledgeGraph: React.FC = () => {
               </h3>
               <p className="text-xs font-mono uppercase text-slate-400">{activeNode.category}</p>
             </div>
-            <button onClick={() => setActiveNode(null)} className="text-slate-500 hover:text-slate-300"><X size={18} /></button>
+            <button onClick={() => setActiveNode(null)} className="text-slate-500 hover:text-slate-300"><AOSRejectIcon size={18} /></button>
           </div>
           <p className="text-sm text-slate-300 mt-2">{activeNode.description}</p>
         </div>

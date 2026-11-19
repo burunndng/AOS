@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Zap, Settings, RotateCw } from 'lucide-react';
+import { AOSRejectIcon, AetherBreathIcon, LightningPathIcon, MerkabaIcon } from '../visualizations/SacredGeometryIcons';
 import * as THREE from 'three';
 
 interface SOTADashboardProps {
@@ -389,7 +389,7 @@ const SOTADashboard: React.FC<SOTADashboardProps> = ({ onClose }) => {
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-purple-500/20">
           <div className="flex items-center gap-3">
-            <Zap className="w-6 h-6 text-teal-400" />
+            <LightningPathIcon size={24} className="w-6 h-6 text-teal-400" />
             <h2 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-pink-500">
               SOTA Visualization Dashboard
             </h2>
@@ -398,7 +398,7 @@ const SOTADashboard: React.FC<SOTADashboardProps> = ({ onClose }) => {
             onClick={onClose}
             className="p-2 hover:bg-purple-500/20 rounded-lg transition-colors"
           >
-            <X className="w-5 h-5 text-gray-400" />
+            <AOSRejectIcon size={24} className="w-5 h-5 text-gray-400" />
           </button>
         </div>
 
@@ -417,7 +417,7 @@ const SOTADashboard: React.FC<SOTADashboardProps> = ({ onClose }) => {
           <div className="w-64 flex flex-col gap-4">
             <div className="bg-slate-800/50 rounded-xl p-4 border border-purple-500/20 space-y-4">
               <h3 className="font-semibold text-gray-200 flex items-center gap-2">
-                <Settings className="w-4 h-4" />
+                <AetherBreathIcon size={24} className="w-4 h-4" />
                 Controls
               </h3>
 
@@ -489,7 +489,7 @@ const SOTADashboard: React.FC<SOTADashboardProps> = ({ onClose }) => {
                 onClick={handleReset}
                 className="w-full px-4 py-2 bg-slate-700 hover:bg-slate-600 text-gray-300 rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
               >
-                <RotateCw className="w-4 h-4" />
+                <MerkabaIcon size={24} className="w-4 h-4" />
                 Reset
               </button>
             </div>

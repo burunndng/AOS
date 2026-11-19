@@ -5,7 +5,8 @@ import { AllPractice, ModuleKey, Practice, StarterStack } from '../../types.ts';
 
 const PracticeFrequencyHeatmap = lazy(() => import('../visualizations/PracticeFrequencyHeatmap.tsx'));
 import { modules, practices as corePractices } from '../../constants.ts';
-import { X, GripVertical, Edit2, Save, Plus, CheckCircle2, Trash2, MessageSquare, CheckCircle } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon, AetherBreathIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
+import { SealedDocumentIcon, TriadKnotIcon } from '../shared/SacredNavIcons';
 import { AlgorithmIcon, VoidBloomIcon } from '../visualizations/SacredGeometryIcons';
 
 interface StackItemProps {
@@ -61,7 +62,7 @@ const StackItem: React.FC<StackItemProps> = ({ practice, moduleKey, onRemove, no
           className="text-slate-500 hover:text-red-400 p-2 rounded-lg hover:bg-slate-800/50 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
           title="Remove from stack"
         >
-          <Trash2 size={18} />
+          <AOSRejectIcon size={18} />
         </button>
       </div>
 
@@ -85,20 +86,20 @@ const StackItem: React.FC<StackItemProps> = ({ practice, moduleKey, onRemove, no
                 onClick={handleSaveNote}
                 className="bg-accent hover:bg-accent/80 text-white text-xs font-bold py-1.5 px-4 rounded-md flex items-center gap-1 transition-all"
               >
-                <Save size={12} /> Save Note
+                <SealedDocumentIcon size={12} /> Save Note
               </button>
             </div>
           </div>
         ) : (
           <div className="flex items-start justify-between gap-4 group/notes cursor-pointer" onClick={() => setIsEditing(true)}>
             <div className="flex gap-2">
-              <MessageSquare size={14} className="text-slate-600 mt-0.5 flex-shrink-0" />
+              <AetherBreathIcon size={14} className="text-slate-600 mt-0.5 flex-shrink-0" />
               <p className={`text-sm ${note ? 'text-slate-300' : 'text-slate-500 italic'} whitespace-pre-wrap transition-colors group-hover/notes:text-slate-200`}>
                 {note || "Add a personal note, intention, or customization..."}
               </p>
             </div>
             <button className="text-slate-500 hover:text-accent p-1 opacity-0 group-hover/notes:opacity-100 transition-all">
-              <Edit2 size={12} />
+              <AOSArrowIcon size={12} />
             </button>
           </div>
         )}
@@ -178,7 +179,7 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
             onClick={openCustomPracticeModal}
             className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition-all border border-slate-700 hover:border-slate-600 shadow-sm"
           >
-            <Plus size={18} /> <span className="hidden sm:inline">Add Custom</span>
+            <SeedOfLifeIcon size={18} /> <span className="hidden sm:inline">Add Custom</span>
           </button>
           <button
             onClick={openGuidedPracticeGenerator}
@@ -192,7 +193,7 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
       {practiceStack.length > 0 ? (
         <div className="space-y-6">
           <div className="flex items-center gap-3 text-sm text-slate-300 bg-slate-900/50 p-3 rounded-lg border border-slate-800 w-fit">
-            <CheckCircle2 size={16} className="text-accent" />
+            <AOSConfirmIcon size={16} className="text-accent" />
             <span>{practiceStack.length} {practiceStack.length === 1 ? 'practice' : 'practices'} in your active stack</span>
           </div>
 
@@ -290,7 +291,7 @@ export default function StackTab({ practiceStack, removeFromStack, practiceNotes
                   <ul className="space-y-1">
                     {stack.practices.map(pId => (
                       <li key={pId} className="text-xs text-slate-300 flex items-center gap-2">
-                        <CheckCircle size={14} className="text-green-500 flex-shrink-0" /> {pId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        <AOSConfirmIcon size={14} className="text-green-500 flex-shrink-0" /> {pId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                       </li>
                     ))}
                   </ul>

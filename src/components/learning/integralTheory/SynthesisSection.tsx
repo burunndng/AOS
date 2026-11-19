@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { AOSArrowIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { typography } from '../../../../theme';
 import { getIconComponent } from '../../../../.claude/lib/iconMap';
 
@@ -227,7 +227,7 @@ export const SynthesisSection: React.FC<SynthesisProps> = ({ data, onBuildRoutin
 
           {/* Content */}
           <span className="relative text-white">{data.cta}</span>
-          <ArrowRight className="relative text-white group-hover:translate-x-1 transition-transform" />
+          <AOSArrowIcon size={24} className="relative text-white group-hover:translate-x-1 transition-transform" />
         </button>
       </div>
     </section>

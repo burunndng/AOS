@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { motion } from 'framer-motion';
 
 interface ContraindicationScreenProps {
@@ -91,7 +91,7 @@ export default function ContraindicationScreen({
         {/* Header */}
         <div className="sticky top-0 bg-stone-950 border-b border-amber-700/30 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-6 h-6 text-amber-500" />
+            <AOSRejectIcon size={24} className="w-6 h-6 text-amber-500" />
             <h2 className="text-lg font-serif text-amber-50">
               Safety Requirements: {practiceName}
             </h2>
@@ -101,7 +101,7 @@ export default function ContraindicationScreen({
             className="text-stone-400 hover:text-amber-50 transition"
             aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <AOSRejectIcon size={24} className="w-5 h-5" />
           </button>
         </div>
 

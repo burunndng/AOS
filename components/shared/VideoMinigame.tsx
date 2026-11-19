@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 
 interface VideoSource {
   src: string;
@@ -68,7 +68,7 @@ export default function VideoMinigame({ isOpen, onClose, videoUrl, videoSources,
             className="text-purple-300 hover:text-purple-100 p-2 rounded-full hover:bg-purple-800/30 bg-purple-900/40 border border-purple-500/30 transition-all duration-200 pointer-events-auto"
             aria-label="Close"
           >
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
 

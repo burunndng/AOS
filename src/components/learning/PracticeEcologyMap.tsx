@@ -1,14 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  ChevronDown,
-  Grid3x3,
-  Layers,
-  Leaf,
-  Network,
-  Sprout,
-  TrendingUp,
-} from 'lucide-react';
+import { AOSArrowIcon, AscensionFlameIcon, IcosahedronIcon } from '../../../components/visualizations/SacredGeometryIcons';
+import { GrowthSpiralIcon, MandalaIcon, NetworkNodesIcon } from '../../../components/shared/SacredNavIcons';
 import { typography } from '../../../theme';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { TabShell } from '../../../components/shared/TabShell';
@@ -100,7 +92,7 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
             <p className={typography.label + ' mt-0.5'}>{subtitle}</p>
           </div>
         </div>
-        <ChevronDown
+        <AOSArrowIcon
           size={24}
           className={`text-slate-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
         />
@@ -240,7 +232,7 @@ export default function PracticeEcologyMap() {
       id: 'orientation',
       title: 'Practice Ecology',
       subtitle: 'How practices ripple across AQAL quadrants over time',
-      icon: React.createElement(getIconComponent('AetherBreath') || Sprout, { size: 20, className: 'text-emerald-400' }),
+      icon: React.createElement(getIconComponent('AetherBreath') || GrowthSpiralIcon, { size: 20, className: 'text-emerald-400' }),
       accentColor: 'border-emerald-500',
       component: (
         <div className="space-y-8">
@@ -250,7 +242,7 @@ export default function PracticeEcologyMap() {
             <div className="relative p-6 border border-emerald-500/20 rounded-2xl">
               <div className="flex items-start gap-4">
                 <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/20 shrink-0">
-                  <Network size={24} className="text-emerald-400" />
+                  <NetworkNodesIcon size={24} className="text-emerald-400" />
                 </div>
                 <div>
                   <h3 className={typography.h4 + ' mb-2'}>Practices are ecosystems</h3>
@@ -304,7 +296,7 @@ export default function PracticeEcologyMap() {
           {/* How to use callout */}
           <div className="rounded-xl border border-emerald-500/20 bg-gradient-to-r from-emerald-900/15 via-slate-900/30 to-teal-900/15 p-6">
             <div className="flex items-center gap-2 mb-3">
-              <Leaf size={16} className="text-emerald-400" />
+              <GrowthSpiralIcon size={16} className="text-emerald-400" />
               <h3 className={typography.h4 + ' text-slate-200'}>How to use this map</h3>
             </div>
             <ul className={typography.body + ' space-y-2'}>
@@ -333,7 +325,7 @@ export default function PracticeEcologyMap() {
       id: 'heatmap',
       title: 'Practice × Quadrant Matrix',
       subtitle: 'Click any cell to explore effects and complements',
-      icon: <Grid3x3 size={20} className="text-emerald-400" />,
+      icon: <MandalaIcon size={20} className="text-emerald-400" />,
       accentColor: 'border-emerald-500',
       component: (
         <div className="space-y-6">
@@ -408,7 +400,7 @@ export default function PracticeEcologyMap() {
                 />
               ) : (
                 <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-950/30 p-8 text-center">
-                  <Sprout size={32} className="text-slate-600 mx-auto mb-3" />
+                  <GrowthSpiralIcon size={32} className="text-slate-600 mx-auto mb-3" />
                   <p className="text-slate-400">Select a practice cell to see details.</p>
                 </div>
               )}
@@ -421,7 +413,7 @@ export default function PracticeEcologyMap() {
       id: 'dynamics',
       title: 'Cross-Quadrant Dynamics',
       subtitle: 'Direct effects, secondary effects, and propagation pathways',
-      icon: <TrendingUp size={20} className="text-emerald-400" />,
+      icon: <AscensionFlameIcon size={20} className="text-emerald-400" />,
       accentColor: 'border-emerald-500',
       component: (
         <div className="space-y-6">
@@ -502,7 +494,7 @@ export default function PracticeEcologyMap() {
                             <div className="flex items-center gap-2 text-sm text-slate-200">
                               <span className={`w-2 h-2 rounded-full ${fromAccent.dot}`} />
                               <span className="font-bold">{from?.label}</span>
-                              <ArrowRight size={14} className="text-emerald-500/60" />
+                              <AOSArrowIcon size={14} className="text-emerald-500/60" />
                               <span className={`w-2 h-2 rounded-full ${toAccent.dot}`} />
                               <span className="font-bold">{to?.label}</span>
                             </div>
@@ -531,7 +523,7 @@ export default function PracticeEcologyMap() {
             </>
           ) : (
             <div className="rounded-xl border border-dashed border-slate-700 p-8 text-center">
-              <TrendingUp size={32} className="text-slate-600 mx-auto mb-3" />
+              <AscensionFlameIcon size={32} className="text-slate-600 mx-auto mb-3" />
               <p className="text-slate-400">Select a practice to see cross-quadrant dynamics.</p>
             </div>
           )}
@@ -542,7 +534,7 @@ export default function PracticeEcologyMap() {
       id: 'recipes',
       title: 'Practice Ecology Recipes',
       subtitle: 'Example stacks and their "ecology footprints"',
-      icon: <Layers size={20} className="text-emerald-400" />,
+      icon: <IcosahedronIcon size={20} className="text-emerald-400" />,
       accentColor: 'border-emerald-500',
       component: (
         <div className="space-y-6">

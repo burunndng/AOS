@@ -1,10 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Achievement } from '../../../.claude/lib/quizGamification';
-import {
-    Trophy, Star, Medal, Award, Flame, Zap, Crown,
-    Footprints, BookOpen, Brain, TrendingUp, Lightbulb,
-    Library, Network
-} from 'lucide-react';
+import { AOSBrainIcon, AOSConfirmIcon, AscensionFlameIcon, EnneagramStarIcon, LightningPathIcon, SeedOfLifeIcon } from '../../../components/visualizations/SacredGeometryIcons';
+import { GrowthSpiralIcon, NetworkNodesIcon, ScrollIcon } from '../../../components/shared/SacredNavIcons';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
 
 interface AchievementToastProps {
@@ -13,20 +10,20 @@ interface AchievementToastProps {
 }
 
 const iconMap: Record<string, any> = {
-    'Footprints': Footprints,
-    'BookOpen': BookOpen,
-    'Brain': Brain,
-    'Star': Star,
-    'Trophy': Trophy,
-    'Flame': Flame,
-    'Zap': Zap,
-    'Crown': Crown,
-    'TrendingUp': TrendingUp,
-    'Award': Award,
-    'Medal': Medal,
-    'Lightbulb': Lightbulb,
-    'Library': Library,
-    'Network': Network
+    'Footprints': GrowthSpiralIcon,
+    'BookOpen': ScrollIcon,
+    'Brain': AOSBrainIcon,
+    'Star': EnneagramStarIcon,
+    'Trophy': AOSConfirmIcon,
+    'Flame': AscensionFlameIcon,
+    'Zap': LightningPathIcon,
+    'Crown': EnneagramStarIcon,
+    'TrendingUp': AscensionFlameIcon,
+    'Award': AOSConfirmIcon,
+    'Medal': AOSConfirmIcon,
+    'Lightbulb': SeedOfLifeIcon,
+    'Library': ScrollIcon,
+    'Network': NetworkNodesIcon
 };
 
 export const AchievementToast: React.FC<AchievementToastProps> = ({ achievement, onDismiss }) => {

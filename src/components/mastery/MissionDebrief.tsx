@@ -1,6 +1,7 @@
 import React from 'react';
 import { QuizResult, ILPGraphCategory } from '../../../types';
-import { BookOpen, RefreshCw } from 'lucide-react';
+import { MerkabaIcon } from '../../../components/visualizations/SacredGeometryIcons';
+import { ScrollIcon } from '../../../components/shared/SacredNavIcons';
 import { typography, getButtonClass } from '../../../theme';
 
 interface MissionDebriefProps {
@@ -160,7 +161,7 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
           onClick={onReviewAnswers}
           className={`w-full ${getButtonClass('lg', 'primary')} flex items-center justify-center gap-2`}
         >
-          <BookOpen size={18} />
+          <ScrollIcon size={18} />
           Review Explanations
         </button>
 
@@ -168,7 +169,7 @@ export const MissionDebrief: React.FC<MissionDebriefProps> = ({
           onClick={onRetry}
           className={`w-full ${getButtonClass('lg', 'secondary')} flex items-center justify-center gap-2`}
         >
-          <RefreshCw size={18} />
+          <MerkabaIcon size={18} />
           Begin New Session
         </button>
       </div>

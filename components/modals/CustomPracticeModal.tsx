@@ -5,7 +5,8 @@ import { motion } from 'framer-motion';
 // FIX: Add `Practice` to the type imports to resolve errors on lines 29 and 36.
 import { CustomPractice, ModuleKey, Practice } from '../../types.ts';
 import { modules } from '../../constants.ts';
-import { X, Save, Sparkles, AlertCircle, ArrowLeft, ArrowRight } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
+import { SealedDocumentIcon } from '../shared/SacredNavIcons';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import * as aiService from '../../services/aiService.ts';
 import { practices as corePractices } from '../../constants.ts';
@@ -251,7 +252,7 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
         <h3 className="text-lg font-semibold text-slate-100 mb-2">What do you want to accomplish?</h3>
         <p className="text-sm text-slate-400 mb-4">Be specific about the outcome or skill you're building.</p>
         <textarea {...commonProps} rows={3} placeholder="E.g., 'Build mental resilience through deliberate discomfort' or 'Improve my posture and reduce back pain'" className={`${commonProps.className} focus:ring-blue-500`} />
-        {similarPractices.length > 0 && <div className="bg-neutral-900/30 border border-neutral-700 rounded-md p-3 mb-4 text-sm"><p className="font-semibold text-neutral-300 mb-2 flex items-center gap-2"><AlertCircle size={16}/> Similar practices found:</p><ul className="text-neutral-200 space-y-1 list-disc list-inside">{similarPractices.map((p, i) => <li key={i}>{p}</li>)}</ul><p className="text-xs text-neutral-400 mt-2">Consider whether you want to customize one of these instead.</p></div>}
+        {similarPractices.length > 0 && <div className="bg-neutral-900/30 border border-neutral-700 rounded-md p-3 mb-4 text-sm"><p className="font-semibold text-neutral-300 mb-2 flex items-center gap-2"><AOSRejectIcon size={16}/> Similar practices found:</p><ul className="text-neutral-200 space-y-1 list-disc list-inside">{similarPractices.map((p, i) => <li key={i}>{p}</li>)}</ul><p className="text-xs text-neutral-400 mt-2">Consider whether you want to customize one of these instead.</p></div>}
       </>;
     }
   };
@@ -272,7 +273,7 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
             </div>
             {(module === 'body' || module === 'mind') && <div><label className="block text-sm font-medium text-slate-300 mb-2">ROI</label><select value={roi} onChange={(e) => setRoi(e.target.value as any)} className={`w-full text-sm bg-slate-700/50 border border-slate-600 rounded-md p-2 focus:outline-none focus:ring-2 ${ringColor}`}><option>HIGH</option><option>VERY HIGH</option><option>EXTREME</option></select></div>}
         </div>
-        <button onClick={handleGenerateResearch} disabled={isLoading} className="w-full mt-4 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-600 text-white font-medium py-2 rounded-md transition flex items-center justify-center gap-2"><Sparkles size={16}/> {isLoading ? 'Generating...' : 'AI Help Me Articulate'}</button>
+        <button onClick={handleGenerateResearch} disabled={isLoading} className="w-full mt-4 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-600 text-white font-medium py-2 rounded-md transition flex items-center justify-center gap-2"><SeedOfLifeIcon size={16}/> {isLoading ? 'Generating...' : 'AI Help Me Articulate'}</button>
     </>;
   };
 
@@ -294,7 +295,7 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
             </div>
             <div><label className="block text-sm font-medium text-slate-300 mb-2">{module==='shadow' ? 'Psychological Systems' : module==='spirit' ? 'Consciousness Aspects' : 'Systems Affected'}</label><input type="text" value={affectsSystem.join(', ')} onChange={(e) => setAffectsSystem(e.target.value.split(',').map(s => s.trim()))} placeholder="E.g., reactivity, self-awareness, compassion (comma-separated)" className={`w-full text-sm bg-slate-700/50 border border-slate-600 rounded-md p-2 focus:outline-none focus:ring-2 ${ringColor}`} /></div>
         </div>
-        <button onClick={handleGenerateStructure} disabled={isLoading} className="w-full mt-4 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-600 text-white font-medium py-2 rounded-md transition flex items-center justify-center gap-2"><Sparkles size={16}/> {isLoading ? 'Generating...' : 'AI Generate Structure'}</button>
+        <button onClick={handleGenerateStructure} disabled={isLoading} className="w-full mt-4 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-600 text-white font-medium py-2 rounded-md transition flex items-center justify-center gap-2"><SeedOfLifeIcon size={16}/> {isLoading ? 'Generating...' : 'AI Generate Structure'}</button>
     </>;
   };
   
@@ -303,7 +304,7 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
       <h3 className="text-lg font-semibold text-slate-100 mb-4">Refine Your Practice</h3>
       <div className="bg-slate-900/50 p-3 rounded-md mb-4 border border-slate-700 max-h-32 overflow-y-auto"><p className="text-xs text-slate-400 mb-2">Practice Preview:</p><p className="text-sm text-slate-200 font-bold">{name || '(no name yet)'}</p><p className="text-xs text-slate-400 mt-1">{description || '(no description)'}</p></div>
       <textarea value={refinementNotes} onChange={(e) => setRefinementNotes(e.target.value)} placeholder="Add any refinement notes or changes..." rows={4} className="w-full text-sm bg-slate-700/50 border border-slate-600 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-neutral-500 mb-4" />
-      <button onClick={handleGetRefinementSuggestions} disabled={isLoading} className="w-full bg-slate-700 hover:bg-slate-600 disabled:bg-slate-600 text-white font-medium py-2 rounded-md transition flex items-center justify-center gap-2 mb-4"><Sparkles size={16}/> {isLoading ? 'Generating...' : 'Get AI Suggestions'}</button>
+      <button onClick={handleGetRefinementSuggestions} disabled={isLoading} className="w-full bg-slate-700 hover:bg-slate-600 disabled:bg-slate-600 text-white font-medium py-2 rounded-md transition flex items-center justify-center gap-2 mb-4"><SeedOfLifeIcon size={16}/> {isLoading ? 'Generating...' : 'Get AI Suggestions'}</button>
       {aiSuggestions.length > 0 && <div className="bg-neutral-900/30 border border-neutral-700 rounded-md p-3 mb-4"><p className="text-sm text-neutral-300 mb-2 font-medium">💡 Suggestions to improve:</p><div className="space-y-2">{aiSuggestions.map((suggestion, i) => <button key={i} onClick={() => handleApplySuggestion(suggestion)} className="w-full text-left text-xs bg-neutral-800/50 hover:bg-neutral-800 p-2 rounded border border-neutral-600 text-neutral-100 transition">{suggestion}</button>)}</div></div>}
     </>
   );
@@ -362,13 +363,13 @@ export default function CustomPracticeModal({ isOpen, onClose, onSave }: CustomP
         exit={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}
         transition={{ duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
       >
-        <header className="p-3 sm:p-4 border-b border-slate-700"><div className="flex justify-between items-start mb-3 gap-2"><div className="min-w-0 flex-1"><h2 className="text-xl sm:text-2xl font-bold text-slate-50 break-words">Practice Builder</h2><p className="text-xs text-slate-400 mt-1">{getStepLabel()}</p></div><button onClick={onClose} className="text-slate-500 hover:text-slate-300 p-1.5 flex-shrink-0 rounded hover:bg-slate-700/50 transition"><X size={20}/></button></div><div className="w-full bg-slate-700 h-1 rounded-full overflow-hidden"><div className="bg-neutral-500 h-full transition-all" style={{ width: `${((currentStepIndex + 1) / 6) * 100}%` }}/></div></header>
+        <header className="p-3 sm:p-4 border-b border-slate-700"><div className="flex justify-between items-start mb-3 gap-2"><div className="min-w-0 flex-1"><h2 className="text-xl sm:text-2xl font-bold text-slate-50 break-words">Practice Builder</h2><p className="text-xs text-slate-400 mt-1">{getStepLabel()}</p></div><button onClick={onClose} className="text-slate-500 hover:text-slate-300 p-1.5 flex-shrink-0 rounded hover:bg-slate-700/50 transition"><AOSRejectIcon size={20}/></button></div><div className="w-full bg-slate-700 h-1 rounded-full overflow-hidden"><div className="bg-neutral-500 h-full transition-all" style={{ width: `${((currentStepIndex + 1) / 6) * 100}%` }}/></div></header>
         <main className="p-4 sm:p-6 flex-grow overflow-y-auto">{error && <p className="text-red-400 text-sm mb-4 bg-red-900/30 p-2 rounded-md">{error}</p>}{renderStep()}</main>
         <footer className="p-3 sm:p-4 border-t border-slate-700 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
           <button onClick={onClose} className="text-sm text-slate-400 hover:text-white transition order-2 sm:order-1">Close</button>
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 order-1 sm:order-2">
-            {step !== 'MODULE' && <button onClick={handleGoBack} className="bg-slate-700 hover:bg-slate-600 text-white px-3 sm:px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 text-sm sm:text-base touch-target"><ArrowLeft size={16}/> <span className="hidden sm:inline">Back</span></button>}
-            {step !== 'MODULE' && <button onClick={handleNext} disabled={isLoading || (step === 'GOAL' && !goal.trim()) || (step === 'RESEARCH' && (!why.trim() || !evidence.trim())) || (step === 'STRUCTURE' && (!name.trim() || !description.trim() || howSteps.length === 0 || howSteps.some(s => !s.trim())))} className={`${step === 'REVIEW' ? 'bg-green-600 hover:bg-green-700' : 'btn-luminous'} disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 sm:px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 flex-1 sm:flex-none text-sm sm:text-base touch-target`}>{step === 'REVIEW' ? <><Save size={16}/> <span className="hidden sm:inline">Save Practice</span><span className="sm:hidden">Save</span></> : <><span className="hidden sm:inline">Next</span><span className="sm:hidden">→</span> <ArrowRight size={16}/></>}</button>}
+            {step !== 'MODULE' && <button onClick={handleGoBack} className="bg-slate-700 hover:bg-slate-600 text-white px-3 sm:px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 text-sm sm:text-base touch-target"><AOSArrowIcon size={16}/> <span className="hidden sm:inline">Back</span></button>}
+            {step !== 'MODULE' && <button onClick={handleNext} disabled={isLoading || (step === 'GOAL' && !goal.trim()) || (step === 'RESEARCH' && (!why.trim() || !evidence.trim())) || (step === 'STRUCTURE' && (!name.trim() || !description.trim() || howSteps.length === 0 || howSteps.some(s => !s.trim())))} className={`${step === 'REVIEW' ? 'bg-green-600 hover:bg-green-700' : 'btn-luminous'} disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 sm:px-4 py-3 rounded-md font-medium flex items-center justify-center gap-2 flex-1 sm:flex-none text-sm sm:text-base touch-target`}>{step === 'REVIEW' ? <><SealedDocumentIcon size={16}/> <span className="hidden sm:inline">Save Practice</span><span className="sm:hidden">Save</span></> : <><span className="hidden sm:inline">Next</span><span className="sm:hidden">→</span> <AOSArrowIcon size={16}/></>}</button>}
           </div>
         </footer>
       </motion.div>

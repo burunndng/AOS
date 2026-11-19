@@ -1,16 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import {
-  BookOpen,
-  Search,
-  Filter,
-  Calendar,
-  ChevronDown,
-  ChevronUp,
-  BrainCircuit,
-  Lightbulb,
-  CheckCircle,
-  Clock
-} from 'lucide-react';
+import { AOSArrowIcon, AOSBrainIcon, AOSClockIcon, AOSConfirmIcon, ChronolithIcon, DefusionPrismIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
+import { EyeOfHorusIcon, ScrollIcon } from '../shared/SacredNavIcons';
 import { TransformativeArcIcon } from '../visualizations/SacredGeometryIcons';
 import { IntegratedInsight, ActiveTab } from '../../types.ts';
 import { VirtualizedInsightList } from '../shared/VirtualizedInsightList.tsx';
@@ -214,7 +204,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <div className="flex items-center gap-2 sm:gap-3 mb-2">
-          <BookOpen size={28} className="text-accent flex-shrink-0" />
+          <ScrollIcon size={28} className="text-accent flex-shrink-0" />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-slate-100">Insight Journal</h1>
         </div>
         <p className="text-sm sm:text-base text-slate-400">
@@ -246,7 +236,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
       <div className="mb-6 space-y-3">
         {/* Search */}
         <div className="relative">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <EyeOfHorusIcon size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             placeholder="Search patterns, insights, or session names..."
@@ -276,7 +266,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
                 : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800'
                 }`}
             >
-              <Clock size={14} />
+              <AOSClockIcon size={14} />
               Pending
             </button>
             <button
@@ -286,7 +276,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
                 : 'bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:bg-slate-800'
                 }`}
             >
-              <CheckCircle size={14} />
+              <AOSConfirmIcon size={14} />
               Addressed
             </button>
           </div>
@@ -347,7 +337,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
             if (item.type === 'header') {
               return (
                 <div className="flex items-center gap-3 mb-4 mt-8 first:mt-0">
-                  <Calendar size={18} className="text-accent" />
+                  <ChronolithIcon size={18} className="text-accent" />
                   <h2 className="text-xl font-semibold text-slate-200">{item.date}</h2>
                   <div className="flex-1 h-px bg-gradient-to-r from-accent/30 to-transparent"></div>
                 </div>
@@ -380,7 +370,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
                         </span>
                       ) : (
                         <span className="text-xs px-2 py-1 rounded-full bg-green-500/20 text-green-300 border border-green-500/40 flex items-center gap-1">
-                          <CheckCircle size={12} /> Addressed
+                          <AOSConfirmIcon size={12} /> Addressed
                         </span>
                       )}
                     </div>
@@ -390,7 +380,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
                     <p className="text-sm text-slate-400">{insight.mindToolShortSummary}</p>
                   </div>
                   <button className="ml-4 text-slate-400 hover:text-accent transition-colors">
-                    {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                    {isExpanded ? <AOSArrowIcon size={20} /> : <AOSArrowIcon size={20} />}
                   </button>
                 </div>
 
@@ -400,7 +390,7 @@ export default function JournalTab({ integratedInsights, setActiveWizard, setAct
                     {/* Detected Pattern */}
                     <div className="bg-slate-900/60 border border-slate-700/60 rounded-lg p-4">
                       <p className="font-semibold text-slate-300 flex items-center gap-2 mb-2">
-                        <BrainCircuit size={16} className="text-accent" />
+                        <AOSBrainIcon size={16} className="text-accent" />
                         Detected Pattern
                       </p>
                       <p className="text-sm text-slate-200">{insight.detectedPattern}</p>

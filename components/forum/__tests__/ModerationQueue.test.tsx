@@ -220,5 +220,8 @@ describe('ModerationQueue', () => {
       const flagElements = screen.queryAllByRole('button', { name: /dismiss|delete/i });
       expect(flagElements.length).toBeGreaterThan(20); // All 30 flags
     });
-  });
+    // 30 rows of sacred-geometry SVGs are much heavier than the Lucide glyphs
+    // they replaced, so jsdom render time grew (~1.6s -> ~2.7s isolated, and
+    // more under parallel load). Give this case real headroom.
+  }, 15000);
 });

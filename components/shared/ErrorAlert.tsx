@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 
 interface ErrorAlertProps {
   message: string;
@@ -24,7 +24,7 @@ export const ErrorAlert: React.FC<ErrorAlertProps> = ({
 
   return (
     <div className={`${colors[severity]} border rounded-md p-3 text-sm flex items-start gap-2`}>
-      <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
+      <AOSRejectIcon size={16} className="mt-0.5 flex-shrink-0" />
       <div className="flex-1">
         <p>{message}</p>
         {retryable && onRetry && (
@@ -38,7 +38,7 @@ export const ErrorAlert: React.FC<ErrorAlertProps> = ({
       </div>
       {onDismiss && (
         <button onClick={onDismiss} className="flex-shrink-0">
-          <X size={16} />
+          <AOSRejectIcon size={16} />
         </button>
       )}
     </div>

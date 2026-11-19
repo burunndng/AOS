@@ -32,7 +32,8 @@ import { getRandomFeedback } from '../../data/cbmFeedback';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { cbmWeeklyReviewSchema } from '../../services/ai/wizardSchemas';
 import { generateInsightFromSession } from '../../services/insightGenerator';
-import { ChevronRight, Save, X, Clock, Pause, Check } from 'lucide-react';
+import { AOSArrowIcon, AOSClockIcon, AOSConfirmIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
+import { SealedDocumentIcon } from '../shared/SacredNavIcons';
 import {
   FocusApertureIcon,
   PatternMandalaIcon,
@@ -596,7 +597,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
             <button onClick={handleStartOnboarding} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/20 duration-150 focus-ring-module focus:border-amber-500/25">
               <span>Begin Baseline</span>
-              <ChevronRight className="size-4" />
+              <AOSArrowIcon size={24} className="size-4" />
             </button>
           </div>
         )}
@@ -613,7 +614,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
             {isBlocked ? (
               <div className="bg-stone-900/30 border border-stone-700/20 rounded-xl p-5 max-w-md w-full flex flex-col items-center text-center mt-4">
-                <Clock className="size-8 text-stone-400 mb-4" />
+                <AOSClockIcon size={24} className="size-8 text-stone-400 mb-4" />
                 <h3 className="font-serif font-light text-stone-200 mb-2">Consolidation Period</h3>
                 <p className="text-sm text-stone-400 mb-6">
                   You've completed today's session. The brain needs time to consolidate these new pathways. Return tomorrow.
@@ -644,7 +645,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
                 <button onClick={handleStartDrill} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/20 duration-150 focus-ring-module focus:border-amber-500/25">
                   <span>Begin Session</span>
-                  <ChevronRight className="size-4" />
+                  <AOSArrowIcon size={24} className="size-4" />
                 </button>
               </>
             )}
@@ -697,7 +698,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
             <button onClick={() => dispatch({ type: 'READY' })} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/20 duration-150 focus-ring-module focus:border-amber-500/25">
               <span>Begin Training</span>
-              <ChevronRight className="size-4" />
+              <AOSArrowIcon size={24} className="size-4" />
             </button>
           </div>
         )}
@@ -743,7 +744,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-600 text-stone-950 font-semibold hover:bg-amber-500 transition-all shadow-lg shadow-amber-900/20 duration-150 focus-ring-module focus:border-amber-500/25"
               >
                 <span>Save Session</span>
-                <Save className="size-4" />
+                <SealedDocumentIcon size={24} className="size-4" />
               </button>
               <button
                 onClick={() => submitSession('')}
@@ -786,7 +787,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
 
             <button onClick={handleComplete} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-stone-800 text-stone-200 hover:bg-stone-700 transition-all duration-150 focus-ring-module focus:border-amber-500/25">
               <span>Complete</span>
-              <Check className="size-4" />
+              <AOSConfirmIcon size={24} className="size-4" />
             </button>
           </div>
         )}
@@ -857,7 +858,7 @@ export default function InterpretationLensWizard({ onClose, onSave }: WizardProp
             <div className="flex justify-center pb-8">
               <button onClick={() => { clearDraft(); onClose(); }} className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-stone-800 text-stone-200 hover:bg-stone-700 transition-all duration-150 focus-ring-module focus:border-amber-500/25">
                 <span>Close Review</span>
-                <Check className="size-4" />
+                <AOSConfirmIcon size={24} className="size-4" />
               </button>
             </div>
           </div>

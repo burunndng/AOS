@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSubscriptionContext } from '../../contexts/SubscriptionContext';
 import { createCheckoutSession, STRIPE_PLANS } from '../../services/stripeService';
@@ -50,7 +50,7 @@ export default function UpgradeModal() {
           className="absolute top-4 right-4 p-2 rounded-lg hover:bg-slate-800/50 transition-colors text-slate-400 hover:text-slate-300"
           aria-label="Close"
         >
-          <X className="h-5 w-5" />
+          <AOSRejectIcon size={24} className="h-5 w-5" />
         </button>
 
         {/* Header */}

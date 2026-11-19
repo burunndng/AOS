@@ -4,6 +4,7 @@ interface SeedOfLifeIconProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -15,6 +16,7 @@ interface SeedOfLifeIconProps {
 export default function SeedOfLifeIcon({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: SeedOfLifeIconProps) {
   const r = 4.5;
@@ -30,6 +32,7 @@ export default function SeedOfLifeIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* DETAILS (0.5px) — Outer containment: the egg / boundary of potential */}
       <circle cx="12" cy="12" r="10.5" strokeWidth="0.5" opacity="0.3" />

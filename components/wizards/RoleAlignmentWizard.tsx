@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowRight, ArrowLeft, Loader2, AlertCircle, Check } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 import { getIconComponent } from '../../.claude/lib/iconMap.ts';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
@@ -435,7 +435,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
             <div className="bg-rose-900/10 border border-rose-700/30 rounded-xl p-6 space-y-4 animate-fade-in">
               <div className="flex items-center justify-between">
                 <h4 className="font-semibold text-rose-300 flex items-center gap-2">
-                  <AlertCircle size={18} />
+                  <AOSRejectIcon size={18} />
                   Shadow Work Opportunity
                 </h4>
                 <button
@@ -445,7 +445,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                 >
                   {isGeneratingShadow ? (
                     <>
-                      <Loader2 size={14} className="animate-spin" />
+                      <AetherBreathIcon size={14} className="animate-spin" />
                       Generating...
                     </>
                   ) : (
@@ -498,7 +498,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
     <div className="space-y-6 max-w-4xl mx-auto pt-4 pb-8">
       <div className="text-center space-y-2 mb-8">
         <div className="w-16 h-16 bg-gradient-to-br from-neutral-800 to-neutral-700 rounded-full mx-auto flex items-center justify-center border border-neutral-600">
-          <Check size={28} className="text-teal-400" />
+          <AOSConfirmIcon size={28} className="text-teal-400" />
         </div>
         <h2 className="text-2xl font-serif font-bold text-slate-100">Your Alignment Card</h2>
         <p className="text-slate-400">Review your roles and commit to your next steps.</p>
@@ -553,7 +553,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
                       }}
                       className="w-5 h-5 rounded border-neutral-600 bg-neutral-900 text-teal-500 focus:ring-teal-500/30 focus:ring-offset-neutral-800 transition-all cursor-pointer appearance-none checked:bg-teal-500 checked:border-teal-500"
                     />
-                    {draft.commitToActions[index] && <Check size={14} className="absolute text-slate-900 pointer-events-none" />}
+                    {draft.commitToActions[index] && <AOSConfirmIcon size={14} className="absolute text-slate-900 pointer-events-none" />}
                   </div>
                   <span className="text-sm text-slate-300 group-hover:text-slate-200 transition-colors">Commit to this action</span>
                 </label>
@@ -566,7 +566,7 @@ export default function RoleAlignmentWizard({ onClose, onSave, session, setDraft
           {/* AI-Powered Integral Reflection */}
           {isGeneratingIntegral ? (
             <div className="bg-neutral-800/40 border border-neutral-700/50 rounded-xl p-6 flex flex-col items-center justify-center gap-3 h-48">
-              <Loader2 size={24} className="animate-spin text-teal-500" />
+              <AetherBreathIcon size={24} className="animate-spin text-teal-500" />
               <span className="text-slate-400 text-sm">Generating AI integral insight...</span>
             </div>
           ) : draft.aiIntegralReflection ? (

@@ -1,8 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  Zap, Loader, Copy, Download,
-  ArrowRight, Check, X, Shield, Cpu, Terminal
-} from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon, AegisIcon, AetherBreathIcon, AlgorithmIcon, LightningPathIcon, TwinPillarsIcon } from '../visualizations/SacredGeometryIcons';
 import ApophaticFrameIcon from '../visualizations/SacredGeometryIcons/ApophaticFrameIcon';
 import { NoosphereNodeIcon } from '../visualizations/SacredGeometryIcons';
 import StyledIconBox from '../shared/StyledIconBox';
@@ -116,7 +113,7 @@ export default function PrintReportTab() {
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-blue-600 p-[1px]">
                 <div className="w-full h-full rounded-lg bg-stone-950 flex items-center justify-center">
-                  <Terminal className="w-5 h-5 text-purple-400" />
+                  <AlgorithmIcon size={24} className="w-5 h-5 text-purple-400" />
                 </div>
               </div>
               <div>
@@ -127,7 +124,7 @@ export default function PrintReportTab() {
 
             <div className="flex items-center gap-3">
               <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/5 bg-white/5 backdrop-blur-sm">
-                <Shield className="w-3.5 h-3.5 text-emerald-400" />
+                <AegisIcon size={24} className="w-3.5 h-3.5 text-emerald-400" />
                 <span className="text-[10px] font-medium text-slate-300 uppercase tracking-tighter">E2E Privacy Encrypted</span>
               </div>
             </div>
@@ -155,8 +152,8 @@ export default function PrintReportTab() {
 
                   <div className="grid grid-cols-2 gap-4">
                     {[
-                      { icon: Cpu, label: 'Neural Processing', sub: 'Pattern discovery' },
-                      { icon: Shield, label: 'Redaction Engine', sub: 'Anonymized data' },
+                      { icon: AlgorithmIcon, label: 'Neural Processing', sub: 'Pattern discovery' },
+                      { icon: AegisIcon, label: 'Redaction Engine', sub: 'Anonymized data' },
                     ].map((feat, i) => (
                       <div key={i} className="p-4 rounded-xl border border-white/5 bg-white/[0.02] backdrop-blur-sm">
                         <feat.icon className="w-5 h-5 text-purple-400 mb-2" />
@@ -172,9 +169,9 @@ export default function PrintReportTab() {
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-blue-600 group-hover:scale-105 transition-transform duration-500" />
                     <div className="relative flex items-center justify-center gap-3 text-white font-bold tracking-wide">
-                      <Zap className="w-5 h-5 fill-current" />
+                      <LightningPathIcon size={24} className="w-5 h-5 fill-current" />
                       <span>INITIALIZE SYNTHESIS</span>
-                      <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                      <AOSArrowIcon size={24} className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
                 </div>
@@ -200,7 +197,7 @@ export default function PrintReportTab() {
                 <div className="relative">
                   <div className="w-48 h-48 rounded-full border border-purple-500/20 flex items-center justify-center">
                     <div className="absolute inset-0 rounded-full border-t-2 border-purple-500 animate-spin" />
-                    <Loader className="w-12 h-12 text-purple-400 animate-pulse" />
+                    <AetherBreathIcon size={24} className="w-12 h-12 text-purple-400 animate-pulse" />
                   </div>
                   <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 backdrop-blur-md">
                     <span className="text-[10px] font-mono text-purple-400 uppercase tracking-widest animate-pulse">Processing_Matrix</span>
@@ -231,7 +228,7 @@ export default function PrintReportTab() {
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/5">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-emerald-400">
-                      <Check className="w-5 h-5" />
+                      <AOSConfirmIcon size={24} className="w-5 h-5" />
                       <span className="text-xs font-bold uppercase tracking-widest">Synthesis Complete</span>
                     </div>
                     <h3 className="text-3xl font-black text-white">Neural Output Analysis</h3>
@@ -245,14 +242,14 @@ export default function PrintReportTab() {
                       onClick={handleCopy}
                       className="p-3 rounded-lg border border-white/5 bg-white/[0.03] hover:bg-white/10 text-slate-300 transition-all flex items-center gap-2 text-sm font-semibold"
                     >
-                      {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <AOSConfirmIcon size={24} className="w-4 h-4 text-emerald-400" /> : <TwinPillarsIcon size={24} className="w-4 h-4" />}
                       {copied ? 'COPIED' : 'COPY'}
                     </button>
                     <button
                       onClick={handleDownload}
                       className="px-6 py-3 rounded-lg bg-white text-black hover:bg-slate-200 transition-all flex items-center gap-2 text-sm font-bold"
                     >
-                      <Download className="w-4 h-4" />
+                      <AOSArrowIcon size={24} className="w-4 h-4" />
                       DOWNLOAD REPORT
                     </button>
                   </div>
@@ -307,7 +304,7 @@ export default function PrintReportTab() {
             {state.status === 'error' && error && (
               <div className="max-w-md mx-auto p-8 rounded-2xl border border-red-500/20 bg-red-500/5 backdrop-blur-xl flex flex-col items-center text-center space-y-4">
                 <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center">
-                  <X className="w-6 h-6 text-red-500" />
+                  <AOSRejectIcon size={24} className="w-6 h-6 text-red-500" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white uppercase tracking-tight">System Fault</h3>

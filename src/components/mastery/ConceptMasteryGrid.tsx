@@ -3,7 +3,7 @@ import { ILPGraphCategory } from '../../../types';
 import { getAllConcepts } from '../../../data/ilpGraphQuizzes';
 import { getConceptMastery, formatConceptName } from '../../../.claude/lib/quizGamification';
 import { ConceptMasteryRing } from './ConceptMasteryRing';
-import { Target } from 'lucide-react';
+import { AOSConfirmIcon } from '../../../components/visualizations/SacredGeometryIcons';
 import { typography, getButtonClass } from '../../../theme';
 
 interface ConceptMasteryGridProps {
@@ -52,7 +52,7 @@ export const ConceptMasteryGrid: React.FC<ConceptMasteryGridProps> = ({
                                     {formatConceptName(conceptId)}
                                 </span>
                                 {isMastered && (
-                                    <Target size={12} className="text-amber-500 shrink-0" />
+                                    <AOSConfirmIcon size={12} className="text-amber-500 shrink-0" />
                                 )}
                             </div>
                             <div className={`${typography.caption} text-stone-600 mt-0.5`}>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, Sparkles, Play, Pause, RotateCcw, Download, Clock, BookOpen, AlertCircle, Loader } from 'lucide-react';
+import { AOSArrowIcon, AOSClockIcon, AOSRejectIcon, AetherBreathIcon, MerkabaIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
+import { ScrollIcon } from './SacredNavIcons';
 import { BiasFinderParameters, BiasHypothesis } from '../../types';
 import { generateBiasPracticeSession, generateAudioForBiasFinder } from '../../services/biasFinderService';
 import BiasFinderAudioPlayer from '../shared/BiasFinderAudioPlayer';
@@ -152,14 +153,14 @@ export default function BiasPracticeSessionGenerator({
         {/* Header */}
         <div className="bg-gradient-to-r from-purple-950/60 to-purple-900/40 text-white p-6 flex items-center justify-between sticky top-0 z-10 border-b border-purple-800/30">
           <div className="flex items-center gap-3">
-            <BookOpen size={24} />
+            <ScrollIcon size={24} />
             <div>
               <h2 className="text-xl font-bold">Practice Session</h2>
               <p className="text-sm text-purple-300">Guided therapeutic exercise</p>
             </div>
           </div>
           <button onClick={onClose} className="hover:bg-purple-800/30 p-2 rounded-lg transition">
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
 
@@ -198,7 +199,7 @@ export default function BiasPracticeSessionGenerator({
           {/* Error Display */}
           {error && (
             <div className="bg-rose-950/40 border border-rose-800/50 rounded-lg p-4 flex items-start gap-3">
-              <AlertCircle className="text-rose-400 mt-0.5 flex-shrink-0" size={20} />
+              <AOSRejectIcon className="text-rose-400 mt-0.5 flex-shrink-0" size={20} />
               <div>
                 <p className="font-semibold text-rose-300">Error</p>
                 <p className="text-rose-200/80 text-sm">{error}</p>
@@ -217,7 +218,7 @@ export default function BiasPracticeSessionGenerator({
                   <div>
                     <p className="text-slate-400">Duration</p>
                     <p className="font-semibold text-slate-200 flex items-center gap-1">
-                      <Clock size={16} />
+                      <AOSClockIcon size={16} />
                       ~{generatedPractice.duration} minutes
                     </p>
                   </div>
@@ -276,7 +277,7 @@ export default function BiasPracticeSessionGenerator({
                 onClick={downloadAudio}
                 className="w-full bg-gradient-to-r from-purple-800 to-purple-700 hover:from-purple-700 hover:to-purple-600 text-purple-100 font-semibold py-3 px-4 rounded-lg transition flex items-center justify-center gap-2 border border-purple-600/50"
               >
-                <Download size={20} />
+                <AOSArrowIcon size={20} />
                 Download Practice Audio
               </button>
 
@@ -299,12 +300,12 @@ export default function BiasPracticeSessionGenerator({
             >
               {isLoading ? (
                 <>
-                  <Loader size={20} className="animate-spin" />
+                  <AetherBreathIcon size={20} className="animate-spin" />
                   Generating practice session...
                 </>
               ) : (
                 <>
-                  <Sparkles size={20} />
+                  <SeedOfLifeIcon size={20} />
                   Generate Personalized Practice Session
                 </>
               )}

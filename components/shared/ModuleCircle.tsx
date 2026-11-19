@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { AOSArrowIcon } from '../visualizations/SacredGeometryIcons';
 import { Module, colorMap } from '../../data/toolsData';
 import { iconComponentMap } from '../../.claude/lib/iconMap';
 import {
@@ -74,7 +74,7 @@ export default function ModuleCircle({
         transition={{ duration: 0.3 }}
         className="relative z-10 mt-2"
       >
-        <ChevronDown size={20} className={`${colors.text} group-hover:${colors.textHover}`} />
+        <AOSArrowIcon size={20} className={`${colors.text} group-hover:${colors.textHover}`} />
       </motion.div>
 
       {/* Orbiting Icons on Hover */}

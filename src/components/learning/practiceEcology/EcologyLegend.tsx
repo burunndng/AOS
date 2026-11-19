@@ -1,5 +1,5 @@
 import React from 'react';
-import { Info, Clock, TrendingUp } from 'lucide-react';
+import { AOSClockIcon, AetherBreathIcon, AscensionFlameIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 
 /**
  * VISUAL DESIGN: Ecology Legend Component
@@ -28,7 +28,7 @@ export const EcologyLegend: React.FC<EcologyLegendProps> = ({ maxIntensity = 5 }
           {/* Legend text */}
           <div className="flex-1 min-w-[200px]">
             <div className="flex items-center gap-2 mb-2">
-              <Info size={14} className="text-emerald-400/70" />
+              <AetherBreathIcon size={14} className="text-emerald-400/70" />
               <h4 className="text-sm font-semibold text-slate-200">How to read intensity</h4>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-lg">
@@ -78,7 +78,7 @@ export const EcologyLegend: React.FC<EcologyLegendProps> = ({ maxIntensity = 5 }
         <div className="mt-4 grid sm:grid-cols-2 gap-3">
           <div className="rounded-lg bg-slate-900/50 border border-slate-700/40 p-3 flex gap-3">
             <div className="p-1.5 rounded-lg bg-teal-500/10 h-fit">
-              <Clock size={14} className="text-teal-400" />
+              <AOSClockIcon size={14} className="text-teal-400" />
             </div>
             <div>
               <div className="text-xs font-semibold text-slate-200 mb-1">Short-term</div>
@@ -90,7 +90,7 @@ export const EcologyLegend: React.FC<EcologyLegendProps> = ({ maxIntensity = 5 }
           
           <div className="rounded-lg bg-slate-900/50 border border-slate-700/40 p-3 flex gap-3">
             <div className="p-1.5 rounded-lg bg-emerald-500/10 h-fit">
-              <TrendingUp size={14} className="text-emerald-400" />
+              <AscensionFlameIcon size={14} className="text-emerald-400" />
             </div>
             <div>
               <div className="text-xs font-semibold text-slate-200 mb-1">Long-term</div>

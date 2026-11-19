@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, AlertCircle, Loader, X } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
 import type { SchemaTestResult } from '../../types';
 
 interface TestResultsChatProps {
@@ -187,7 +187,7 @@ export const TestResultsChat: React.FC<TestResultsChatProps> = ({
             className="text-slate-400 hover:text-slate-200 transition"
             aria-label="Close chat"
           >
-            <X className="w-4 h-4" />
+            <AOSRejectIcon size={24} className="w-4 h-4" />
           </button>
         )}
       </div>
@@ -214,7 +214,7 @@ export const TestResultsChat: React.FC<TestResultsChatProps> = ({
         {isLoading && (
           <div className="flex justify-start">
             <div className="bg-slate-700/50 border border-slate-600/30 rounded-lg px-4 py-2 flex items-center gap-2">
-              <Loader className="w-4 h-4 animate-spin text-slate-400" />
+              <AetherBreathIcon size={24} className="w-4 h-4 animate-spin text-slate-400" />
               <span className="text-xs text-slate-400">Thinking...</span>
             </div>
           </div>
@@ -223,7 +223,7 @@ export const TestResultsChat: React.FC<TestResultsChatProps> = ({
         {error && (
           <div className="flex justify-center">
             <div className="bg-red-900/30 border border-red-700/50 rounded-lg px-4 py-2 flex items-start gap-2 max-w-md">
-              <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
+              <AOSRejectIcon size={24} className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
               <div className="text-xs text-red-300">{error}</div>
             </div>
           </div>
@@ -251,7 +251,7 @@ export const TestResultsChat: React.FC<TestResultsChatProps> = ({
           className="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
           aria-label="Send message"
         >
-          <Send className="w-4 h-4" />
+          <AOSArrowIcon size={24} className="w-4 h-4" />
         </button>
       </form>
     </div>

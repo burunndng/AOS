@@ -17,7 +17,8 @@ import {
   FlowerOfLifeIcon,
   HexagramIcon,
 } from '../shared/SacredNavIcons';
-import { MessageCircle, TrendingUp, Plus, Eye, Clock, Search, X, MoreVertical, Pin, Archive, Bell, Flag } from 'lucide-react';
+import { AOSClockIcon, AOSRejectIcon, AetherBreathIcon, AscensionFlameIcon, ResonatorIcon, StackArchitectIcon, ThirdEyeIcon } from '../visualizations/SacredGeometryIcons';
+import { EyeOfHorusIcon, SacredLockIcon, TriadKnotIcon, TriquetraIcon } from '../shared/SacredNavIcons';
 import ForumThreadWizard from '../wizards/ForumThreadWizard';
 import ThreadView from '../forum/ThreadView';
 import ModerationQueue from '../forum/ModerationQueue';
@@ -343,13 +344,13 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
             {stats && (
               <div className="flex items-center gap-6 text-sm text-stone-500">
                 <div className="flex items-center gap-2">
-                  <MessageCircle size={16} className="text-teal-500" />
+                  <AetherBreathIcon size={16} className="text-teal-500" />
                   <span>
                     {stats.totalThreads} {stats.totalThreads === 1 ? 'thread' : 'threads'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <TrendingUp size={16} className="text-emerald-500" />
+                  <AscensionFlameIcon size={16} className="text-emerald-500" />
                   <span>
                     {stats.totalPosts} {stats.totalPosts === 1 ? 'reply' : 'replies'}
                   </span>
@@ -366,7 +367,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                     className="relative p-2 rounded-lg text-stone-400 hover:text-amber-400 hover:bg-stone-800/50 transition-colors"
                     title="Notifications"
                   >
-                    <Bell size={18} />
+                    <ResonatorIcon size={18} />
                     {unreadCount > 0 && (
                       <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-amber-500 text-stone-950 text-[10px] font-bold px-1">
                         {unreadCount > 99 ? '99+' : unreadCount}
@@ -433,7 +434,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                       : 'text-stone-500 hover:text-amber-400 hover:bg-stone-800/50'
                   }`}
                 >
-                  <Flag size={14} />
+                  <TriquetraIcon size={14} />
                   Moderation
                 </button>
               )}
@@ -507,7 +508,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                 }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <Clock size={12} />
+                  <AOSClockIcon size={12} />
                   Recent
                 </div>
               </button>
@@ -520,7 +521,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                 }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <TrendingUp size={12} />
+                  <AscensionFlameIcon size={12} />
                   Trending
                 </div>
               </button>
@@ -531,7 +532,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
         {/* Search Bar */}
         <div className="mb-8">
           <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
+            <EyeOfHorusIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
             <input
               type="text"
               value={searchQuery}
@@ -544,7 +545,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                 onClick={clearSearch}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-300 transition-colors"
               >
-                <X size={16} />
+                <AOSRejectIcon size={16} />
               </button>
             )}
           </div>
@@ -574,7 +575,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
               "
             >
               <div className="flex items-center gap-2">
-                <Plus size={18} />
+                <SeedOfLifeIcon size={18} />
                 <span>Start New Discussion</span>
               </div>
             </button>
@@ -664,15 +665,15 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                                 {categoryInfo.label}
                               </span>
                               <div className="flex items-center gap-1">
-                                <MessageCircle size={12} />
+                                <AetherBreathIcon size={12} />
                                 <span>{thread.reply_count}</span>
                               </div>
                               <div className="flex items-center gap-1">
-                                <Eye size={12} />
+                                <ThirdEyeIcon size={12} />
                                 <span>{thread.view_count}</span>
                               </div>
                               <div className="flex items-center gap-1">
-                                <Clock size={12} />
+                                <AOSClockIcon size={12} />
                                 <span>{formatTimeAgo(thread.created_at)}</span>
                               </div>
                             </div>
@@ -700,7 +701,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                           }}
                           className="p-1.5 rounded-md text-stone-600 hover:text-stone-300 hover:bg-stone-800 transition-colors"
                         >
-                          <MoreVertical size={16} />
+                          <TriadKnotIcon size={16} />
                         </button>
                         {adminMenuThreadId === thread.id && (
                           <div className="absolute right-0 mt-1 w-40 rounded-lg bg-stone-800 border border-stone-700 shadow-xl py-1 z-20">
@@ -711,7 +712,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                               }}
                               className="w-full flex items-center gap-2 px-3 py-2 text-xs text-stone-300 hover:bg-stone-700 transition-colors"
                             >
-                              <Pin size={12} />
+                              <SacredLockIcon size={12} />
                               {thread.is_pinned ? 'Unpin' : 'Pin'}
                             </button>
                             <button
@@ -721,7 +722,7 @@ export default function ForumTab({ setActiveTab }: ForumTabProps) {
                               }}
                               className="w-full flex items-center gap-2 px-3 py-2 text-xs text-rose-400 hover:bg-stone-700 transition-colors"
                             >
-                              <Archive size={12} />
+                              <StackArchitectIcon size={12} />
                               Archive
                             </button>
                           </div>

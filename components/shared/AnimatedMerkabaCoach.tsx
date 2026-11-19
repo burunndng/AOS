@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, memo, useMemo } from 'react';
-import { Send, X, Trash2, Bot, Brain, Heart, Ghost, Orbit, History, Layout } from 'lucide-react';
+import { AOSArrowIcon, AOSBrainIcon, AOSClockIcon, AOSRejectIcon, AlgorithmIcon, BodhicittaBloomIcon, OrbitEclipseIcon, UmbraFragmentIcon } from '../visualizations/SacredGeometryIcons';
+import { SquaredCircleIcon } from './SacredNavIcons';
 import ResonanceFieldIcon from '../visualizations/SacredGeometryIcons/ResonanceFieldIcon';
 import LightningPathIcon from '../visualizations/SacredGeometryIcons/LightningPathIcon';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -467,7 +468,7 @@ const ChatInput = memo(({ onSendMessage, disabled, isLoading }: {
           whileTap={{ scale: 0.88 }}
           transition={{ duration: 0.1 }}
         >
-          {isLoading ? <div className="w-4 h-4 border-2 border-stone-500 border-t-transparent rounded-full animate-spin" /> : <Send size={16} />}
+          {isLoading ? <div className="w-4 h-4 border-2 border-stone-500 border-t-transparent rounded-full animate-spin" /> : <AOSArrowIcon size={16} />}
         </motion.button>
       </div>
     </form>
@@ -917,10 +918,10 @@ export default function AnimatedMerkabaCoach({
             >
               <div className="flex items-start gap-3 relative z-10">
                 <div className={`w-8 h-8 rounded-full ${sugColor.bg} flex items-center justify-center border ${sugColor.border} flex-shrink-0 ${prefersReducedMotion ? '' : 'animate-pulse-slow'}`}>
-                  {currentSuggestion.module === 'mind' ? <Brain size={14} className={sugColor.text} /> :
+                  {currentSuggestion.module === 'mind' ? <AOSBrainIcon size={14} className={sugColor.text} /> :
                    currentSuggestion.module === 'body' ? <LightningPathIcon size={14} className={sugColor.text} /> :
-                   currentSuggestion.module === 'spirit' ? <Heart size={14} className={sugColor.text} /> :
-                   currentSuggestion.module === 'shadow' ? <Ghost size={14} className={sugColor.text} /> :
+                   currentSuggestion.module === 'spirit' ? <BodhicittaBloomIcon size={14} className={sugColor.text} /> :
+                   currentSuggestion.module === 'shadow' ? <UmbraFragmentIcon size={14} className={sugColor.text} /> :
                    <ResonanceFieldIcon size={14} className={sugColor.text} />}
                 </div>
                 <div className="flex-1">
@@ -929,7 +930,7 @@ export default function AnimatedMerkabaCoach({
                   </p>
                   <p className={`${typography.caption} text-stone-100 leading-relaxed drop-shadow-sm`}>{currentSuggestion.text}</p>
                 </div>
-                <button onClick={() => dismissSuggestion(true)} className="text-stone-500 hover:text-stone-100 transition-colors p-1" aria-label="Dismiss"><X size={14} /></button>
+                <button onClick={() => dismissSuggestion(true)} className="text-stone-500 hover:text-stone-100 transition-colors p-1" aria-label="Dismiss"><AOSRejectIcon size={14} /></button>
               </div>
               <div className="mt-3 flex gap-2 relative z-10">
                 <button onClick={() => { handleOpen(); dismissSuggestion(false); }} className={`${buttonSystem.styles.primary} !py-1.5 flex-1 text-xs`}>Connect</button>
@@ -944,7 +945,7 @@ export default function AnimatedMerkabaCoach({
               className={`absolute bottom-1/2 right-full mr-4 whitespace-nowrap ${effects.glassDark} border border-stone-700/50 rounded-full px-4 py-2 ${effects.shadowMedium} backdrop-blur-md pointer-events-auto`}
             >
               <p className={`${typography.caption} text-stone-300 font-medium flex items-center gap-2`}>
-                <Orbit size={14} className={`text-amber-500 ${prefersReducedMotion ? '' : 'animate-spin-slow'}`} />
+                <OrbitEclipseIcon size={14} className={`text-amber-500 ${prefersReducedMotion ? '' : 'animate-spin-slow'}`} />
                 How can I guide your practice today?
               </p>
             </motion.div>
@@ -1003,7 +1004,7 @@ export default function AnimatedMerkabaCoach({
 
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-gradient-to-br from-neutral-800 to-neutral-900 border border-white/10 shadow-inner">
-            <Bot size={18} className="text-stone-300" />
+            <AlgorithmIcon size={18} className="text-stone-300" />
           </div>
           <div>
             <h3 className={`${typography.h5} text-stone-100 font-serif tracking-wide`}>Construct</h3>
@@ -1016,8 +1017,8 @@ export default function AnimatedMerkabaCoach({
           </div>
         </div>
         <div className="flex gap-1">
-          <button onClick={handleClearChat} className="p-2 text-stone-500 hover:text-red-400 transition-colors rounded-md hover:bg-white/5" aria-label="Clear conversation"><Trash2 size={16} /></button>
-          <button onClick={() => setIsOpen(false)} className="p-2 text-stone-500 hover:text-white transition-colors rounded-md hover:bg-white/5" aria-label="Close coach"><X size={16} /></button>
+          <button onClick={handleClearChat} className="p-2 text-stone-500 hover:text-red-400 transition-colors rounded-md hover:bg-white/5" aria-label="Clear conversation"><AOSRejectIcon size={16} /></button>
+          <button onClick={() => setIsOpen(false)} className="p-2 text-stone-500 hover:text-white transition-colors rounded-md hover:bg-white/5" aria-label="Close coach"><AOSRejectIcon size={16} /></button>
         </div>
       </div>
 
@@ -1036,7 +1037,7 @@ export default function AnimatedMerkabaCoach({
                    transition={prefersReducedMotion ? {} : { duration: 20, repeat: Infinity, ease: "linear" }}
                    style={{ borderStyle: 'dashed' }}
                  />
-                 <div className="absolute inset-0 flex items-center justify-center"><Brain className="text-stone-500" size={24} /></div>
+                 <div className="absolute inset-0 flex items-center justify-center"><AOSBrainIcon className="text-stone-500" size={24} /></div>
             </div>
             <div>
                 <p className={`${typography.body} text-stone-300 mb-2`}>How can I support your practice?</p>
@@ -1044,9 +1045,9 @@ export default function AnimatedMerkabaCoach({
             </div>
                         <div className="grid grid-cols-1 gap-2 w-full max-w-[280px] pt-4">
                           {[
-                            { icon: History, label: 'Where am I in my practice?', cmd: 'Give me an honest read of where I am in my practice — consistency, balance, blind spots.' },
-                            { icon: Layout, label: 'What should I add to my stack?', cmd: 'What gaps or imbalances do you see in my current practice stack? What would you add?' },
-                            { icon: Brain, label: "I'm stuck — help me move", cmd: "I feel stuck in my development and not sure why. Help me identify what's blocking me." },
+                            { icon: AOSClockIcon, label: 'Where am I in my practice?', cmd: 'Give me an honest read of where I am in my practice — consistency, balance, blind spots.' },
+                            { icon: SquaredCircleIcon, label: 'What should I add to my stack?', cmd: 'What gaps or imbalances do you see in my current practice stack? What would you add?' },
+                            { icon: AOSBrainIcon, label: "I'm stuck — help me move", cmd: "I feel stuck in my development and not sure why. Help me identify what's blocking me." },
                             { icon: ResonanceFieldIcon, label: 'Which wizard should I try?', cmd: 'Based on where I am, which guided practice would be most useful for me right now?' },
                           ].map((item, i) => (
                             <motion.button

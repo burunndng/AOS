@@ -4,6 +4,7 @@ interface AOSBrainProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -20,6 +21,7 @@ interface AOSBrainProps {
 export default function AOSBrain({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: AOSBrainProps) {
   return (
@@ -33,6 +35,7 @@ export default function AOSBrain({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* PRIMARY - Left hemisphere circle */}
       <circle

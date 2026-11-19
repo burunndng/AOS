@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Zap, Heart, Wind, Mountain, Volume2, ArrowRight, Clock, Activity } from 'lucide-react';
+import { AOSArrowIcon, AOSClockIcon, AOSRejectIcon, AetherBreathIcon, BodhicittaBloomIcon, IcosahedronIcon, LightningPathIcon, ResonatorIcon } from '../visualizations/SacredGeometryIcons';
 import { BioenergeneticsPractice } from '../../types.ts';
 
 interface BioenergeneticsMenuProps {
@@ -10,16 +10,16 @@ interface BioenergeneticsMenuProps {
 
 const getIconForPractice = (practiceId: string) => {
   const iconMap: Record<string, React.ReactNode> = {
-    'standing-meditation': <Mountain size={32} className="text-emerald-400" />,
-    'heel-drops': <Zap size={32} className="text-amber-400" />,
-    'forward-bend': <Wind size={32} className="text-sky-400" />,
-    'the-bow': <Heart size={32} className="text-rose-400" />,
-    'pelvic-rocking': <Activity size={32} className="text-orange-400" />,
-    'connected-breathing': <Wind size={32} className="text-violet-400" />,
-    'extended-exhalation': <Wind size={32} className="text-emerald-400" />,
-    'sound-movement': <Volume2 size={32} className="text-pink-400" />
+    'standing-meditation': <IcosahedronIcon size={32} className="text-emerald-400" />,
+    'heel-drops': <LightningPathIcon size={32} className="text-amber-400" />,
+    'forward-bend': <AetherBreathIcon size={32} className="text-sky-400" />,
+    'the-bow': <BodhicittaBloomIcon size={32} className="text-rose-400" />,
+    'pelvic-rocking': <AetherBreathIcon size={32} className="text-orange-400" />,
+    'connected-breathing': <AetherBreathIcon size={32} className="text-violet-400" />,
+    'extended-exhalation': <AetherBreathIcon size={32} className="text-emerald-400" />,
+    'sound-movement': <ResonatorIcon size={32} className="text-pink-400" />
   };
-  return iconMap[practiceId] || <Heart size={32} className="text-slate-400" />;
+  return iconMap[practiceId] || <BodhicittaBloomIcon size={32} className="text-slate-400" />;
 };
 
 const getDifficultyColor = (difficulty: string) => {
@@ -68,7 +68,7 @@ export default function BioenergeneticsMenu({
             className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-100 transition-colors hover:bg-stone-800 rounded-full z-10"
             aria-label="Close"
           >
-            <X size={28} />
+            <AOSRejectIcon size={28} />
           </button>
         </div>
 
@@ -115,12 +115,12 @@ export default function BioenergeneticsMenu({
                 {/* Footer */}
                 <div className="mt-4 pt-4 border-t border-stone-800/60 flex items-center justify-between text-[10px] uppercase tracking-widest font-bold text-stone-500 w-full">
                   <div className="flex items-center gap-1.5">
-                    <Clock size={12} className="text-stone-600" />
+                    <AOSClockIcon size={12} className="text-stone-600" />
                     <span>{practice.duration.min}-{practice.duration.max} min</span>
                   </div>
                   
                   <div className="flex items-center gap-1 text-amber-500 opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
-                    Begin Practice <ArrowRight size={12} />
+                    Begin Practice <AOSArrowIcon size={12} />
                   </div>
                 </div>
               </button>

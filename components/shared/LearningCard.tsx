@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { JourneyCard } from '../../types.ts';
-import { CheckCircle2, Circle, ArrowRight, BookOpen } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, MerkabaIcon } from '../visualizations/SacredGeometryIcons';
+import { ScrollIcon } from './SacredNavIcons';
 
 interface LearningCardProps {
   card: JourneyCard;
@@ -73,7 +74,7 @@ export default function LearningCard({ card, isCompleted, onComplete }: Learning
         <div className="space-y-4">
           <h3 className="text-xs font-bold text-stone-500 uppercase tracking-widest flex items-center justify-between">
             Knowledge Check
-            {isCompleted && <span className="text-emerald-500 flex items-center gap-1"><CheckCircle2 size={12}/> Complete</span>}
+            {isCompleted && <span className="text-emerald-500 flex items-center gap-1"><AOSConfirmIcon size={12}/> Complete</span>}
           </h3>
           
           <p className="text-sm text-stone-300 font-medium">

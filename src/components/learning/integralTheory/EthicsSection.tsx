@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Scale, AlertCircle } from 'lucide-react';
+import { AOSRejectIcon, PolarityScaleIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { typography } from '../../../../theme';
 
 const levelsEthics = [
@@ -76,7 +76,7 @@ export const EthicsSection: React.FC = () => {
       {/* Intro */}
       <div className="space-y-4">
         <div className="inline-flex items-center gap-2 text-emerald-400 font-semibold uppercase tracking-wider text-sm">
-          <Scale size={16} />
+          <PolarityScaleIcon size={16} />
           Integral Ethics
         </div>
         <h2 className={typography.h2}>Greatest Depth, Greatest Span</h2>
@@ -161,7 +161,7 @@ export const EthicsSection: React.FC = () => {
 
       {/* Dangers of misapplication */}
       <div className="p-6 rounded-2xl bg-red-900/20 border border-red-500/30 flex gap-4">
-        <AlertCircle className="text-red-400 shrink-0 mt-0.5" size={20} />
+        <AOSRejectIcon className="text-red-400 shrink-0 mt-0.5" size={20} />
         <div className="space-y-3">
           <h4 className={`${typography.h4} text-red-200`}>Misapplication: How This Goes Wrong</h4>
           <p className={typography.body}>

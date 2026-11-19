@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 
 interface EnergyWorkGuideModalProps {
   isOpen: boolean;
@@ -40,7 +40,7 @@ export default function EnergyWorkGuideModal({ isOpen, onClose }: EnergyWorkGuid
             className="text-slate-400 hover:text-slate-200 transition p-1"
             aria-label="Close modal"
           >
-            <X size={20} />
+            <AOSRejectIcon size={20} />
           </button>
         </div>
 

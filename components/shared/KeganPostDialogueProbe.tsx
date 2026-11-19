@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { KeganAssessmentSession, KeganProbeSession, KeganProbeExchange, KeganProbeType } from '../../types.ts';
-import { X, Send, Download, Brain, ChevronRight } from 'lucide-react';
+import { AOSArrowIcon, AOSBrainIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import * as aiService from '../../services/aiService.ts';
 
 interface KeganPostDialogueProbeProps {
@@ -334,7 +334,7 @@ ${probeSession.integratedInsights.recommendations.map((r, i) => `${i + 1}. ${r}`
         <div className="flex flex-col border-b border-slate-700">
           <div className="flex items-center justify-between p-6">
             <div className="flex items-center gap-3">
-              <Brain size={28} className="text-accent" />
+              <AOSBrainIcon size={28} className="text-accent" />
               <div>
                 <h1 className="text-2xl font-bold text-slate-100">Interactive Developmental Probe</h1>
                 <p className="text-sm text-slate-400">
@@ -352,7 +352,7 @@ ${probeSession.integratedInsights.recommendations.map((r, i) => `${i + 1}. ${r}`
                   className="p-2 hover:bg-slate-800 rounded-lg transition"
                   title="Download Report"
                 >
-                  <Download size={20} className="text-slate-400" />
+                  <AOSArrowIcon size={20} className="text-slate-400" />
                 </button>
               )}
               <button
@@ -360,7 +360,7 @@ ${probeSession.integratedInsights.recommendations.map((r, i) => `${i + 1}. ${r}`
                 className="p-2 hover:bg-slate-800 rounded-lg transition"
                 title="Close"
               >
-                <X size={24} className="text-slate-400" />
+                <AOSRejectIcon size={24} className="text-slate-400" />
               </button>
             </div>
           </div>
@@ -446,7 +446,7 @@ ${probeSession.integratedInsights.recommendations.map((r, i) => `${i + 1}. ${r}`
               className="w-full bg-accent hover:bg-accent/90 text-slate-900 font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Begin Developmental Probe
-              <ChevronRight size={20} />
+              <AOSArrowIcon size={20} />
             </button>
           ) : (
             <div className="flex gap-2">
@@ -464,7 +464,7 @@ ${probeSession.integratedInsights.recommendations.map((r, i) => `${i + 1}. ${r}`
                 disabled={!inputText.trim() || isAnalyzing || isGenerating || currentProbeIndex >= PROBE_SEQUENCE.length}
                 className="bg-accent hover:bg-accent/90 text-slate-900 font-semibold px-6 rounded-lg flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Send size={20} />
+                <AOSArrowIcon size={20} />
               </button>
             </div>
           )}

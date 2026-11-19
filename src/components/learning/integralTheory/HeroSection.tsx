@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye } from 'lucide-react';
+import { ThirdEyeIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { typography } from '../../../../theme';
 import { getIconComponent } from '../../../../.claude/lib/iconMap';
 
@@ -96,7 +96,7 @@ export const HeroSection: React.FC<HeroProps> = ({ data }) => {
         <div className="text-center mb-16 space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700/50 backdrop-blur-sm">
             <div className="text-teal-400">
-              {React.createElement(getIconComponent('RecursionWell') || Eye, { size: 16 })}
+              {React.createElement(getIconComponent('RecursionWell') || ThirdEyeIcon, { size: 16 })}
             </div>
             <span className="text-sm text-slate-300">{data.subtitle}</span>
           </div>

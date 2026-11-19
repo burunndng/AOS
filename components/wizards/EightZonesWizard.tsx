@@ -7,7 +7,7 @@ import {
   DialogueEntry,
   IntegratedInsight,
 } from '../../types.ts';
-import { X, ArrowLeft, ArrowRight, Zap, Lightbulb, MessageCircle, Loader } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon, LightningPathIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
 import { enhanceZoneAnalysis, generateSynthesis, submitSessionCompletion, generateConnectionDialogue } from '../../services/eightZonesService.ts';
 import { EIGHT_ZONES } from '../../constants.ts';
 
@@ -334,7 +334,7 @@ export default function EightZonesWizard({
       <div className="space-y-6">
         <div className="bg-teal-900/20 border border-teal-700/50 rounded-lg p-4">
           <h3 className="text-lg font-semibold font-mono text-slate-100 flex items-center gap-2 mb-3">
-            <MessageCircle className="text-teal-400" size={20} />
+            <AetherBreathIcon className="text-teal-400" size={20} />
             Discovering Connections: Zones {zoneA} & {zoneB}
           </h3>
           <p className="text-slate-300 text-sm">
@@ -374,7 +374,7 @@ export default function EightZonesWizard({
           />
           {isLoadingConnection && (
             <p className="text-xs text-teal-400 mt-2 flex items-center gap-2">
-              <Loader size={12} className="animate-spin" /> Listening...
+              <AetherBreathIcon size={12} className="animate-spin" /> Listening...
             </p>
           )}
           {!isLoadingConnection && <p className="text-xs text-slate-500 mt-2">Press Enter to share your reflection</p>}
@@ -520,7 +520,7 @@ export default function EightZonesWizard({
             {currentAnalysis?.aiEnhancement && (
               <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-lg p-4 space-y-2">
                 <div className="flex items-center gap-2 text-emerald-300">
-                  <Lightbulb size={18} />
+                  <SeedOfLifeIcon size={18} />
                   <span className="font-semibold">AI Enhancement</span>
                 </div>
                 <p className="text-slate-300 text-sm leading-relaxed">{currentAnalysis.aiEnhancement}</p>
@@ -532,7 +532,7 @@ export default function EightZonesWizard({
                 onClick={() => setShowEnhancements({ ...showEnhancements, [zoneNum]: true })}
                 className="w-full px-4 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-slate-200 transition flex items-center justify-center gap-2"
               >
-                <Zap size={16} />
+                <LightningPathIcon size={16} />
                 Show AI Enhancement (Optional)
               </button>
             )}
@@ -619,7 +619,7 @@ export default function EightZonesWizard({
           <div className="space-y-6">
             <div className="text-center">
               <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Lightbulb className="text-white" size={32} />
+                <SeedOfLifeIcon className="text-white" size={32} />
               </div>
               <h3 className="text-2xl font-bold font-mono text-slate-100">Analysis Complete</h3>
               <p className="text-slate-300 mt-2">Your 8-zone integral analysis has been generated and saved.</p>
@@ -675,7 +675,7 @@ export default function EightZonesWizard({
             </div>
           </div>
           <button onClick={handleSaveDraftAndClose} className="text-slate-400 hover:text-slate-200 transition flex-shrink-0">
-            <X size={20} className="sm:w-6 sm:h-6" />
+            <AOSRejectIcon size={20} className="sm:w-6 sm:h-6" />
           </button>
         </div>
 
@@ -717,7 +717,7 @@ export default function EightZonesWizard({
             disabled={currentStepIndex === 0 || session.currentStep === 'COMPLETE'}
             className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 bg-neutral-700 hover:bg-neutral-600 rounded-lg text-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
           >
-            <ArrowLeft size={16} className="sm:w-[18px] sm:h-[18px]" />
+            <AOSArrowIcon size={16} className="sm:w-[18px] sm:h-[18px]" />
             Back
           </button>
 
@@ -735,7 +735,7 @@ export default function EightZonesWizard({
               ) : (
                 <>
                   Next
-                  <ArrowRight size={16} className="sm:w-[18px] sm:h-[18px]" />
+                  <AOSArrowIcon size={16} className="sm:w-[18px] sm:h-[18px]" />
                 </>
               )}
             </button>

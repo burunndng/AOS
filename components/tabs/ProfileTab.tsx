@@ -12,10 +12,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import {
-  User, Lock, LogOut, Loader2, Edit3, Check, X,
-  Shield, Calendar, Zap, Star, Crown, ArrowUpRight, Trash2, MessageSquare,
-} from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon, AegisIcon, AetherBreathIcon, ChronolithIcon, EnneagramStarIcon, LightningPathIcon } from '../visualizations/SacredGeometryIcons';
+import { SacredLockIcon } from '../shared/SacredNavIcons';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
 import { wizardSessionService } from '../../services/wizardSessionService';
@@ -49,17 +47,17 @@ const TIER_CONFIG: Record<SubscriptionTierName, { label: string; className: stri
   free: {
     label: 'Free',
     className: 'bg-stone-800 border-stone-700 text-stone-400',
-    icon: <User size={11} />,
+    icon: <AetherBreathIcon size={11} />,
   },
   pro: {
     label: 'Pro',
     className: 'bg-amber-900/40 border-amber-600/50 text-amber-300',
-    icon: <Star size={11} />,
+    icon: <EnneagramStarIcon size={11} />,
   },
   founding: {
     label: 'Founding Member',
     className: 'bg-purple-900/40 border-purple-500/50 text-purple-300',
-    icon: <Crown size={11} />,
+    icon: <EnneagramStarIcon size={11} />,
   },
 };
 
@@ -297,7 +295,7 @@ export default function ProfileTab() {
     return (
       <div className="max-w-xl mx-auto py-16 text-center">
         <div className="w-16 h-16 rounded-full bg-stone-800 border border-stone-700 flex items-center justify-center mx-auto mb-4">
-          <User size={28} className="text-stone-400" />
+          <AetherBreathIcon size={28} className="text-stone-400" />
         </div>
         <h2 className="text-xl font-display text-amber-400 mb-2">Profile</h2>
         <p className="text-stone-400 text-sm">Sign in to view and manage your profile.</p>
@@ -316,12 +314,12 @@ export default function ProfileTab() {
       {/* Feedback */}
       {success && (
         <div className="p-3 bg-emerald-900/20 border border-emerald-600/30 rounded-lg text-emerald-400 text-sm flex items-center gap-2">
-          <Check size={14} /> {success}
+          <AOSConfirmIcon size={14} /> {success}
         </div>
       )}
       {error && (
         <div className="p-3 bg-rose-900/20 border border-rose-600/30 rounded-lg text-rose-400 text-sm flex items-center gap-2">
-          <X size={14} /> {error}
+          <AOSRejectIcon size={14} /> {error}
         </div>
       )}
 
@@ -351,11 +349,11 @@ export default function ProfileTab() {
                     onKeyDown={(e) => { if (e.key === 'Enter') handleSaveName(); if (e.key === 'Escape') setEditingName(false); }} />
                   <button onClick={handleSaveName} disabled={isLoading}
                     className="p-1.5 bg-amber-600 hover:bg-amber-500 rounded-md transition-colors disabled:opacity-50">
-                    {isLoading ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} className="text-stone-950" />}
+                    {isLoading ? <AetherBreathIcon size={14} className="animate-spin" /> : <AOSConfirmIcon size={14} className="text-stone-950" />}
                   </button>
                   <button onClick={() => { setEditingName(false); setDisplayName(user.displayName || ''); }}
                     className="p-1.5 bg-stone-700 hover:bg-stone-600 rounded-md transition-colors">
-                    <X size={14} className="text-stone-300" />
+                    <AOSRejectIcon size={14} className="text-stone-300" />
                   </button>
                 </div>
               ) : (
@@ -365,7 +363,7 @@ export default function ProfileTab() {
                   </h2>
                   <button onClick={() => setEditingName(true)}
                     className="p-1 text-stone-500 hover:text-amber-400 transition-colors flex-shrink-0">
-                    <Edit3 size={14} />
+                    <AOSArrowIcon size={14} />
                   </button>
                 </>
               )}
@@ -378,7 +376,7 @@ export default function ProfileTab() {
               <TierBadge tier={tier} />
               {memberSince && (
                 <div className="flex items-center gap-1.5 text-xs text-stone-500">
-                  <Calendar size={12} />
+                  <ChronolithIcon size={12} />
                   <span>Member since {memberSince}</span>
                 </div>
               )}
@@ -392,7 +390,7 @@ export default function ProfileTab() {
             <label className="text-xs font-medium text-stone-400 uppercase tracking-wide">Bio</label>
             {!editingBio && (
               <button onClick={() => setEditingBio(true)} className="text-stone-500 hover:text-amber-400 transition-colors">
-                <Edit3 size={13} />
+                <AOSArrowIcon size={13} />
               </button>
             )}
           </div>
@@ -404,7 +402,7 @@ export default function ProfileTab() {
               <div className="flex gap-2">
                 <button onClick={handleSaveBio} disabled={isLoading}
                   className="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-medium rounded-md transition-colors disabled:opacity-50 flex items-center gap-1.5">
-                  {isLoading ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />} Save
+                  {isLoading ? <AetherBreathIcon size={12} className="animate-spin" /> : <AOSConfirmIcon size={12} />} Save
                 </button>
                 <button onClick={() => setEditingBio(false)}
                   className="px-3 py-1.5 bg-stone-700 hover:bg-stone-600 text-stone-300 text-xs font-medium rounded-md transition-colors">
@@ -426,7 +424,7 @@ export default function ProfileTab() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Star size={16} className="text-amber-400" />
+                <EnneagramStarIcon size={16} className="text-amber-400" />
                 <h3 className="text-sm font-semibold text-amber-300">Upgrade to Pro</h3>
               </div>
               <p className="text-xs text-stone-400 mb-3 leading-relaxed">
@@ -436,7 +434,7 @@ export default function ProfileTab() {
               <ul className="space-y-1 mb-4">
                 {['Unlimited daily wizard sessions', 'Full AI synthesis & patterns', 'Journal export', 'PsychedelicJourney & SexologyCoach'].map(f => (
                   <li key={f} className="flex items-center gap-1.5 text-xs text-stone-300">
-                    <Check size={11} className="text-amber-400 flex-shrink-0" /> {f}
+                    <AOSConfirmIcon size={11} className="text-amber-400 flex-shrink-0" /> {f}
                   </li>
                 ))}
               </ul>
@@ -456,7 +454,7 @@ export default function ProfileTab() {
                   setUpgrading(false);
                 }}
               >
-                {upgrading ? 'Redirecting…' : 'Get Early Access'} <ArrowUpRight size={13} />
+                {upgrading ? 'Redirecting…' : 'Get Early Access'} <AOSArrowIcon size={13} />
               </button>
             </div>
             <div className="text-right flex-shrink-0">
@@ -502,14 +500,14 @@ export default function ProfileTab() {
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
               <div className="flex items-center justify-center gap-1.5 mb-1">
-                <Zap size={14} className="text-amber-400" />
+                <LightningPathIcon size={14} className="text-amber-400" />
                 <span className="text-xs text-stone-500 uppercase tracking-wide">Sessions</span>
               </div>
               <div className="text-2xl font-display text-amber-400">{sessionCount ?? '—'}</div>
             </div>
             <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
               <div className="flex items-center justify-center gap-1.5 mb-1">
-                <Shield size={14} className="text-purple-400" />
+                <AegisIcon size={14} className="text-purple-400" />
                 <span className="text-xs text-stone-500 uppercase tracking-wide">Insights</span>
               </div>
               <div className="text-2xl font-display text-purple-400">{insightCount ?? '—'}</div>
@@ -525,14 +523,14 @@ export default function ProfileTab() {
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
               <div className="flex items-center justify-center gap-1.5 mb-1">
-                <MessageSquare size={14} className="text-cyan-400" />
+                <AetherBreathIcon size={14} className="text-cyan-400" />
                 <span className="text-xs text-stone-500 uppercase tracking-wide">Threads</span>
               </div>
               <div className="text-2xl font-display text-cyan-400">{threadCount ?? '—'}</div>
             </div>
             <div className="bg-stone-900/60 border border-stone-800 rounded-xl p-4 text-center">
               <div className="flex items-center justify-center gap-1.5 mb-1">
-                <MessageSquare size={14} className="text-teal-400" />
+                <AetherBreathIcon size={14} className="text-teal-400" />
                 <span className="text-xs text-stone-500 uppercase tracking-wide">Posts</span>
               </div>
               <div className="text-2xl font-display text-teal-400">{postCount ?? '—'}</div>
@@ -644,7 +642,7 @@ export default function ProfileTab() {
           className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-stone-800/40 transition-colors"
         >
           <div className="flex items-center gap-3">
-            <Lock size={16} className="text-stone-400" />
+            <SacredLockIcon size={16} className="text-stone-400" />
             <span className="text-sm font-medium text-stone-300">Change Password</span>
           </div>
           <span className="text-xs text-stone-500">{showPasswordSection ? 'Cancel' : 'Update'}</span>
@@ -666,7 +664,7 @@ export default function ProfileTab() {
             </div>
             <button type="submit" disabled={isLoading}
               className="w-full py-2.5 bg-amber-600 hover:bg-amber-500 disabled:bg-stone-700 disabled:text-stone-500 text-stone-950 text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2">
-              {isLoading && <Loader2 size={14} className="animate-spin" />}
+              {isLoading && <AetherBreathIcon size={14} className="animate-spin" />}
               {isLoading ? 'Changing...' : 'Change Password'}
             </button>
           </form>
@@ -676,7 +674,7 @@ export default function ProfileTab() {
       {/* Sign Out */}
       <button onClick={handleSignOut}
         className="w-full py-3 bg-rose-900/20 hover:bg-rose-900/30 border border-rose-600/30 text-rose-400 text-sm font-medium rounded-xl transition-colors flex items-center justify-center gap-2">
-        <LogOut size={16} /> Sign Out
+        <AOSArrowIcon size={16} /> Sign Out
       </button>
 
       {/* Admin Panel */}
@@ -687,7 +685,7 @@ export default function ProfileTab() {
             className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-amber-950/20 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <Shield size={16} className="text-amber-400" />
+              <AegisIcon size={16} className="text-amber-400" />
               <span className="text-sm font-medium text-amber-300">Admin Panel</span>
             </div>
             <span className="text-xs text-stone-500">{showAdmin ? 'Close' : 'Open'}</span>
@@ -714,7 +712,7 @@ export default function ProfileTab() {
                     ))}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 text-stone-500 text-sm"><Loader2 size={14} className="animate-spin" /> Loading…</div>
+                  <div className="flex items-center gap-2 text-stone-500 text-sm"><AetherBreathIcon size={14} className="animate-spin" /> Loading…</div>
                 )}
               </div>
 
@@ -817,7 +815,7 @@ export default function ProfileTab() {
                     onClick={handleSaveBotConfig}
                     className="px-4 py-1.5 bg-amber-700 hover:bg-amber-600 text-stone-950 text-xs font-semibold rounded-lg transition-colors flex items-center gap-2"
                   >
-                    {botConfigSaved ? <><Check size={12} /> Saved</> : 'Save Config'}
+                    {botConfigSaved ? <><AOSConfirmIcon size={12} /> Saved</> : 'Save Config'}
                   </button>
                 </div>
               </div>
@@ -851,7 +849,7 @@ export default function ProfileTab() {
           className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-rose-950/20 transition-colors"
         >
           <div className="flex items-center gap-3">
-            <Trash2 size={16} className="text-rose-600" />
+            <AOSRejectIcon size={16} className="text-rose-600" />
             <span className="text-sm font-medium text-rose-500">Danger Zone</span>
           </div>
           <span className="text-xs text-stone-600">{showDangerZone ? 'Close' : 'Expand'}</span>
@@ -875,7 +873,7 @@ export default function ProfileTab() {
               disabled={isLoading || deleteConfirm !== 'delete my account'}
               className="px-4 py-2 bg-rose-900/40 hover:bg-rose-900/60 border border-rose-700/50 text-rose-400 text-xs font-medium rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
             >
-              {isLoading ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
+              {isLoading ? <AetherBreathIcon size={12} className="animate-spin" /> : <AOSRejectIcon size={12} />}
               Delete Account
             </button>
           </div>

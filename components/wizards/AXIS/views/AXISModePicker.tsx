@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { ChevronLeft, MessageSquare, ExternalLink, Layers } from 'lucide-react';
+import { AOSArrowIcon, AetherBreathIcon, IcosahedronIcon } from '../../../visualizations/SacredGeometryIcons';
 import type { AXISSynthesisBrief } from '../../../../types';
 
 interface Props {
@@ -26,7 +26,7 @@ export default function AXISModePicker({
     <div className="space-y-6">
       {/* Chapter heading */}
       <div className="text-center mb-4">
-        <div className="inline-block text-violet-400/60 mb-3"><Layers size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><IcosahedronIcon size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">Choose Your Mode</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
           How would you like to work with AXIS today?
@@ -41,7 +41,7 @@ export default function AXISModePicker({
         >
           <div className="flex items-start gap-4">
             <div className="shrink-0 mt-0.5 text-violet-400/80 group-hover:text-violet-400 transition-colors">
-              <MessageSquare size={20} />
+              <AetherBreathIcon size={20} />
             </div>
             <div>
               <p className="text-sm font-semibold text-stone-100 mb-1">Chat in AXIS</p>
@@ -56,7 +56,7 @@ export default function AXISModePicker({
         >
           <div className="flex items-start gap-4">
             <div className="shrink-0 mt-0.5 text-stone-400 group-hover:text-stone-300 transition-colors">
-              <ExternalLink size={20} />
+              <AetherBreathIcon size={20} />
             </div>
             <div>
               <p className="text-sm font-semibold text-stone-200 mb-1">Bridge to External AI</p>
@@ -83,7 +83,7 @@ export default function AXISModePicker({
           onClick={onBack}
           className="flex items-center gap-2 text-xs text-stone-400 hover:text-stone-300 transition-all"
         >
-          <ChevronLeft size={14} /> Back to framing
+          <AOSArrowIcon size={14} /> Back to framing
         </button>
       </div>
     </div>

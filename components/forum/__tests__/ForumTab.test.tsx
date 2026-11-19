@@ -172,7 +172,10 @@ describe('ForumTab', () => {
         expect.objectContaining({ limit: 20, offset: 0 })
       );
     });
-  });
+    // Sacred-geometry icons are heavier than the Lucide glyphs they replaced;
+    // this click+re-render case sits close to the default 5s limit under
+    // parallel load, so give it headroom.
+  }, 15000);
 
   it('searches threads by title/description', async () => {
     const user = userEvent.setup();

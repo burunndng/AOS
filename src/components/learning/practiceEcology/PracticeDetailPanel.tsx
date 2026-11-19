@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, Link2 } from 'lucide-react';
+import { AOSRejectIcon, DyadBridgeIcon } from '../../../../components/visualizations/SacredGeometryIcons';
 import { getIconComponent } from '../../../../.claude/lib/iconMap';
 
 import type {
@@ -188,7 +188,7 @@ export const PracticeDetailPanel: React.FC<PracticeDetailPanelProps> = ({
           {/* Side effects */}
           <div className="rounded-xl border border-slate-700/40 bg-slate-900/40 p-4">
             <div className="flex items-center gap-2 mb-3">
-              <AlertCircle size={14} className="text-amber-400/70" />
+              <AOSRejectIcon size={14} className="text-amber-400/70" />
               <h4 className="text-sm font-semibold text-slate-200">Typical side effects</h4>
             </div>
             <ul className="space-y-1.5">
@@ -204,7 +204,7 @@ export const PracticeDetailPanel: React.FC<PracticeDetailPanelProps> = ({
           {/* Recommended complements */}
           <div className="rounded-xl border border-slate-700/40 bg-slate-900/40 p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Link2 size={14} className="text-emerald-400/70" />
+              <DyadBridgeIcon size={14} className="text-emerald-400/70" />
               <h4 className="text-sm font-semibold text-slate-200">Complements</h4>
             </div>
             <p className="text-[11px] text-slate-500 mb-3">

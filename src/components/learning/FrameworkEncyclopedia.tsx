@@ -1,30 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Book,
-  Search,
-  X,
-  Star,
-  GitCompare,
-  Grid3x3,
-  List,
-  ChevronRight,
-  Lightbulb,
-  Filter,
-  ArrowUpDown,
-  BookmarkPlus,
-  BookmarkCheck,
-  StickyNote,
-  Network,
-  Target,
-  Brain,
-  Compass,
-  Repeat,
-  Eye,
-  Users,
-  Zap,
-  TrendingUp,
-  MessageCircle,
-} from 'lucide-react';
+import { AOSArrowIcon, AOSBrainIcon, AOSConfirmIcon, AOSRejectIcon, AetherBreathIcon, AscensionFlameIcon, DefusionPrismIcon, EnneagramStarIcon, LightningPathIcon, OuroborosGateIcon, PolarityScaleIcon, SeedOfLifeIcon, ThirdEyeIcon, VesselFrameIcon } from '../../../components/visualizations/SacredGeometryIcons';
+import { CompassRoseIcon, EyeOfHorusIcon, MandalaIcon, NetworkNodesIcon, ScrollIcon, SealedDocumentIcon } from '../../../components/shared/SacredNavIcons';
 import { colors, spacing } from '../../../theme';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { StorageManager } from '../../../.claude/lib/storageManager';
@@ -1589,7 +1565,7 @@ export default function FrameworkEncyclopedia() {
                 boxShadow: `0 0 24px ${accentColors.cyan}20`,
               }}
             >
-              <Book size={28} style={{ color: accentColors.cyan }} />
+              <ScrollIcon size={28} style={{ color: accentColors.cyan }} />
             </div>
             <div>
               <h1
@@ -1645,7 +1621,7 @@ export default function FrameworkEncyclopedia() {
                 boxShadow: compareMode ? `0 4px 20px ${accentColors.purple}40` : 'none',
               }}
             >
-              <GitCompare size={16} />
+              <PolarityScaleIcon size={16} />
               Compare {compareMode && `(${selectedIds.length}/3)`}
             </button>
             <button
@@ -1663,9 +1639,9 @@ export default function FrameworkEncyclopedia() {
               }}
             >
               {viewMode === 'grid' ? (
-                <List size={18} style={{ color: colors.neutral[400] }} />
+                <ScrollIcon size={18} style={{ color: colors.neutral[400] }} />
               ) : (
-                <Grid3x3 size={18} style={{ color: colors.neutral[400] }} />
+                <MandalaIcon size={18} style={{ color: colors.neutral[400] }} />
               )}
             </button>
           </div>
@@ -1676,7 +1652,7 @@ export default function FrameworkEncyclopedia() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md, position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', gap: spacing.md, flexWrap: 'wrap' }}>
           <div style={{ position: 'relative', flex: 1, minWidth: 300 }}>
-            <Search
+            <EyeOfHorusIcon
               size={18}
               style={{
                 position: 'absolute',
@@ -1707,8 +1683,9 @@ export default function FrameworkEncyclopedia() {
               }}
             />
             {searchQuery && (
-              <X
-                size={18}
+              <button
+                type="button"
+                aria-label="Clear search"
                 onClick={() => setSearchQuery('')}
                 style={{
                   position: 'absolute',
@@ -1720,8 +1697,12 @@ export default function FrameworkEncyclopedia() {
                   padding: 4,
                   borderRadius: 8,
                   transition: 'all 0.2s',
+                  background: 'transparent',
+                  border: 'none',
                 }}
-              />
+              >
+                <AOSRejectIcon size={18} />
+              </button>
             )}
           </div>
 
@@ -1746,7 +1727,7 @@ export default function FrameworkEncyclopedia() {
               boxShadow: showFilters ? `0 4px 20px ${accentColors.purple}40` : '0 4px 16px rgba(0, 0, 0, 0.3)',
             }}
           >
-            <Filter size={16} />
+            <DefusionPrismIcon size={16} />
             Filters
             {(categoryFilter.length > 0 || complexityFilter.length > 0) && (
               <span
@@ -1788,7 +1769,7 @@ export default function FrameworkEncyclopedia() {
               boxShadow: '0 4px 16px rgba(0, 0, 0, 0.3)',
             }}
           >
-            <ArrowUpDown size={16} />
+            <AOSArrowIcon size={16} />
             {sortMode === 'alphabetical' && 'A-Z'}
             {sortMode === 'complexity' && 'Complexity'}
             {sortMode === 'year' && 'Year'}
@@ -1816,7 +1797,7 @@ export default function FrameworkEncyclopedia() {
               boxShadow: showBookmarksOnly ? `0 4px 20px ${accentColors.yellow}40` : '0 4px 16px rgba(0, 0, 0, 0.3)',
             }}
           >
-            <Star size={16} fill={showBookmarksOnly ? colors.neutral[900] : 'none'} />
+            <EnneagramStarIcon size={16} style={{ fill: showBookmarksOnly ? colors.neutral[900] : 'none' }} />
             Bookmarked ({userData.bookmarks.length})
           </button>
         </div>
@@ -2089,10 +2070,12 @@ export default function FrameworkEncyclopedia() {
                     e.currentTarget.style.transform = 'scale(1)';
                   }}
                 >
-                  <Star
+                  <EnneagramStarIcon
                     size={16}
-                    fill={isBookmarked ? colors.neutral[900] : 'none'}
-                    style={{ color: isBookmarked ? colors.neutral[900] : colors.neutral[400] }}
+                    style={{
+                      fill: isBookmarked ? colors.neutral[900] : 'none',
+                      color: isBookmarked ? colors.neutral[900] : colors.neutral[400],
+                    }}
                   />
                 </button>
 
@@ -2112,7 +2095,7 @@ export default function FrameworkEncyclopedia() {
                   >
                     {framework.name}
                     {isViewed && (
-                      <Eye size={14} style={{ color: colors.neutral[500], opacity: 0.5 }} />
+                      <ThirdEyeIcon size={14} style={{ color: colors.neutral[500], opacity: 0.5 }} />
                     )}
                   </div>
                   <div
@@ -2206,9 +2189,9 @@ export default function FrameworkEncyclopedia() {
                         gap: spacing.sm,
                       }}
                     >
-                      <Network size={14} style={{ color: framework.color, opacity: 0.7 }} />
+                      <NetworkNodesIcon size={14} style={{ color: framework.color, opacity: 0.7 }} />
                       <span>{framework.relatedFrameworks.length} related frameworks</span>
-                      <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.5 }} />
+                      <AOSArrowIcon size={14} style={{ marginLeft: 'auto', opacity: 0.5 }} />
                     </div>
                   )}
                 </div>
@@ -2244,7 +2227,7 @@ export default function FrameworkEncyclopedia() {
               border: `1px solid rgba(64, 64, 64, 0.3)`,
             }}
           >
-            <Search size={36} style={{ color: colors.neutral[500] }} />
+            <EyeOfHorusIcon size={36} style={{ color: colors.neutral[500] }} />
           </div>
           <div style={{ 
             fontSize: 20, 
@@ -2376,7 +2359,7 @@ export default function FrameworkEncyclopedia() {
               e.currentTarget.style.transform = 'translateY(0)';
             }}
           >
-            <X size={18} />
+            <AOSRejectIcon size={18} />
             Close {compareMode ? 'Comparison' : ''}
           </button>
 
@@ -2462,10 +2445,10 @@ export default function FrameworkEncyclopedia() {
                             : 'none',
                         }}
                       >
-                        <Star
+                        <EnneagramStarIcon
                           size={20}
-                          fill={userData.bookmarks.includes(selected.id) ? colors.neutral[900] : 'none'}
                           style={{
+                            fill: userData.bookmarks.includes(selected.id) ? colors.neutral[900] : 'none',
                             color: userData.bookmarks.includes(selected.id)
                               ? colors.neutral[900]
                               : colors.neutral[400],
@@ -2521,7 +2504,7 @@ export default function FrameworkEncyclopedia() {
                       gap: spacing.sm,
                     }}
                   >
-                    <Lightbulb size={16} style={{ color: accentColors.yellow }} />
+                    <SeedOfLifeIcon size={16} style={{ color: accentColors.yellow }} />
                     Core Idea
                   </h3>
                   <p
@@ -2551,7 +2534,7 @@ export default function FrameworkEncyclopedia() {
                       gap: spacing.sm,
                     }}
                   >
-                    <Target size={16} style={{ color: accentColors.green }} />
+                    <AOSConfirmIcon size={16} style={{ color: accentColors.green }} />
                     When to Use
                   </h3>
                   <ul
@@ -2581,7 +2564,7 @@ export default function FrameworkEncyclopedia() {
                           transition: 'all 0.2s',
                         }}
                       >
-                        <ChevronRight size={18} style={{ color: selected.color, marginTop: 2, flexShrink: 0 }} />
+                        <AOSArrowIcon size={18} style={{ color: selected.color, marginTop: 2, flexShrink: 0 }} />
                         <span>{use}</span>
                       </li>
                     ))}
@@ -2603,7 +2586,7 @@ export default function FrameworkEncyclopedia() {
                       gap: spacing.sm,
                     }}
                   >
-                    <Brain size={16} style={{ color: accentColors.purple }} />
+                    <AOSBrainIcon size={16} style={{ color: accentColors.purple }} />
                     Key Concepts
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
@@ -2718,7 +2701,7 @@ export default function FrameworkEncyclopedia() {
                         gap: spacing.sm,
                       }}
                     >
-                      <Network size={16} style={{ color: accentColors.orange }} />
+                      <NetworkNodesIcon size={16} style={{ color: accentColors.orange }} />
                       Related Frameworks
                     </h3>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.md }}>
@@ -2760,7 +2743,7 @@ export default function FrameworkEncyclopedia() {
                             }}
                           >
                             {related.name}
-                            <ChevronRight size={14} style={{ opacity: 0.6 }} />
+                            <AOSArrowIcon size={14} style={{ opacity: 0.6 }} />
                           </button>
                         );
                       })}
@@ -2784,7 +2767,7 @@ export default function FrameworkEncyclopedia() {
                         gap: spacing.sm,
                       }}
                     >
-                      <StickyNote size={16} style={{ color: accentColors.pink }} />
+                      <VesselFrameIcon size={16} style={{ color: accentColors.pink }} />
                       Your Notes
                     </h3>
                     {noteEditingId === selected.id ? (

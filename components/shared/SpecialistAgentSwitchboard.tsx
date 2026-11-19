@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, AlertTriangle, Send, Construction } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, StructuralLatticeIcon } from '../visualizations/SacredGeometryIcons';
 import { SPECIALIST_GROUPS, SPECIALIST_AGENTS } from '../../config/specialistAgents.ts';
 import {
   createSpecialistSession,
@@ -123,7 +123,7 @@ export default function SpecialistAgentSwitchboard({ onClose }: SpecialistAgentS
         <div className="bg-slate-900 border-2 border-red-500/40 rounded-lg shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
           <div className="sticky top-0 z-10">
             <div className="bg-amber-950/90 backdrop-blur-sm border-b border-amber-500/30 px-4 py-2 flex items-center justify-center gap-2 text-center">
-              <Construction size={18} className="text-amber-500 flex-shrink-0" />
+              <StructuralLatticeIcon size={18} className="text-amber-500 flex-shrink-0" />
               <p className="text-sm font-medium text-amber-200">
                 <span className="font-bold uppercase tracking-wider mr-1 sm:mr-2">Under Construction</span>
                 New specialist protocols are currently being trained.
@@ -141,7 +141,7 @@ export default function SpecialistAgentSwitchboard({ onClose }: SpecialistAgentS
                 className="text-slate-400 hover:text-slate-200 transition"
                 aria-label="Close"
               >
-                <X size={28} />
+                <AOSRejectIcon size={28} />
               </button>
             </div>
           </div>
@@ -182,7 +182,7 @@ export default function SpecialistAgentSwitchboard({ onClose }: SpecialistAgentS
 
             <div className="bg-amber-900/20 border border-amber-600/40 rounded-lg p-4 mt-8">
               <div className="flex items-start gap-3">
-                <AlertTriangle size={20} className="text-amber-400 flex-shrink-0 mt-0.5" />
+                <AOSRejectIcon size={20} className="text-amber-400 flex-shrink-0 mt-0.5" />
                 <div className="text-sm text-amber-100/90 space-y-2">
                   <p className="font-semibold">Emergency Resources</p>
                   <p>
@@ -221,7 +221,7 @@ export default function SpecialistAgentSwitchboard({ onClose }: SpecialistAgentS
               className="text-slate-400 hover:text-slate-200 transition"
               aria-label="Close"
             >
-              <X size={24} />
+              <AOSRejectIcon size={24} />
             </button>
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function SpecialistAgentSwitchboard({ onClose }: SpecialistAgentS
         {(showCrisisResources || showHarmReduction) && (
           <div className="bg-red-900/30 border-b border-red-600/40 px-6 py-3 flex-shrink-0">
             <div className="flex items-start gap-3">
-              <AlertTriangle size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
+              <AOSRejectIcon size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-red-100/90 space-y-1">
                 {showHarmReduction && (
                   <p className="font-semibold">
@@ -302,7 +302,7 @@ export default function SpecialistAgentSwitchboard({ onClose }: SpecialistAgentS
               disabled={!userInput.trim() || isLoading}
               className="bg-red-600 hover:bg-red-700 disabled:bg-slate-700 disabled:text-slate-500 text-white px-6 py-3 rounded-lg font-semibold transition flex items-center gap-2"
             >
-              <Send size={18} />
+              <AOSArrowIcon size={18} />
               Send
             </button>
           </div>

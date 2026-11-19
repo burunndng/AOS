@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { IFSSession, IFSPart, IFSDialogueEntry, WizardPhase, IntegratedInsight } from '../../types.ts';
-import { X, Save, Lightbulb, ChevronDown, ChevronUp, Mic, Volume2, AlertCircle, Loader2 } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon, ResonatorIcon, SeedOfLifeIcon } from '../visualizations/SacredGeometryIcons';
+import { SealedDocumentIcon } from '../shared/SacredNavIcons';
 import { useVoiceIO } from '../../hooks/useVoiceIO';
 import { getCoachResponse, extractPartInfo, summarizeIFSSession } from '../../services/aiService.ts';
 import { buildPriorContext } from '../../services/priorInsightContext';
@@ -838,7 +839,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
         <span className="text-stone-300 font-medium text-xs">
           {PHASE_CONFIG[currentPhase].label}
         </span>
-        {showMobilePanel ? <ChevronDown size={16} className="text-stone-400" /> : <ChevronUp size={16} className="text-stone-400" />}
+        {showMobilePanel ? <AOSArrowIcon size={16} className="text-stone-400" /> : <AOSArrowIcon size={16} className="text-stone-400" />}
       </button>
 
       {/* Collapsible Content */}
@@ -879,7 +880,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           {insightContext && (
             <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-xl p-3 space-y-1.5">
               <p className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider flex items-center gap-1.5">
-                <Lightbulb size={12} className="text-[var(--module-accent)]" /> Insight Context
+                <SeedOfLifeIcon size={12} className="text-[var(--module-accent)]" /> Insight Context
               </p>
               <p className="text-[11px] text-stone-300">{insightContext.detectedPattern}</p>
               <p className="text-[10px] text-stone-600">From: {insightContext.mindToolType}</p>
@@ -1055,13 +1056,13 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                 }`}
               >
                 {voiceIO.state === 'transcribing' ? (
-                  <Loader2 size={18} className="animate-spin" />
+                  <AetherBreathIcon size={18} className="animate-spin" />
                 ) : voiceIO.state === 'speaking' ? (
-                  <Volume2 size={18} />
+                  <ResonatorIcon size={18} />
                 ) : voiceIO.state === 'error' ? (
-                  <AlertCircle size={18} />
+                  <AOSRejectIcon size={18} />
                 ) : (
-                  <Mic size={18} />
+                  <ResonatorIcon size={18} />
                 )}
               </button>
               <span className="text-[11px] text-stone-600">
@@ -1152,7 +1153,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
             <span className="text-xs font-mono tracking-wide uppercase text-stone-400">
               {priorSessions.length} prior session{priorSessions.length !== 1 ? 's' : ''}
             </span>
-            {showPriorSessions ? <ChevronUp size={14} className="text-stone-600" /> : <ChevronDown size={14} className="text-stone-600" />}
+            {showPriorSessions ? <AOSArrowIcon size={14} className="text-stone-600" /> : <AOSArrowIcon size={14} className="text-stone-600" />}
           </button>
           {showPriorSessions && (
             <div className="border-t border-stone-800/50 divide-y divide-stone-800/30">
@@ -1240,7 +1241,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-purple-900/60 hover:bg-purple-800 text-[var(--module-accent)] hover:text-[var(--module-accent)] transition-colors min-h-[44px] min-w-[44px]"
           aria-label="Close"
         >
-          <X size={20} />
+          <AOSRejectIcon size={20} />
         </button>
         <div className="max-w-xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
           {renderIntroScreen()}
@@ -1272,7 +1273,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
                   : 'bg-stone-800/60 border-stone-700/40 text-stone-400 hover:border-purple-500/30 hover:text-[var(--module-accent)]'
               }`}
             >
-              <Mic size={12} />
+              <ResonatorIcon size={12} />
               {voiceMode === 'voice'
                 ? voiceIO.state === 'speaking' ? 'Speaking…' : 'Listening…'
                 : 'Voice'}
@@ -1283,7 +1284,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               aria-label="Close"
               disabled={isClosing}
             >
-              <X size={20} />
+              <AOSRejectIcon size={20} />
             </button>
           </div>
         </div>
@@ -1410,7 +1411,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
           {insightContext && (
             <div className="bg-gradient-to-br from-stone-900/80 to-stone-950/60 border border-stone-700/40 rounded-2xl p-4 space-y-2">
               <p className="text-[10px] font-semibold text-stone-600 uppercase tracking-wider flex items-center gap-2">
-                <Lightbulb size={12} className="text-[var(--module-accent)]" /> Insight Context
+                <SeedOfLifeIcon size={12} className="text-[var(--module-accent)]" /> Insight Context
               </p>
               <p className="text-xs text-stone-300 leading-relaxed">{insightContext.detectedPattern}</p>
               <p className="text-[10px] text-stone-600">From: {insightContext.mindToolType}</p>
@@ -1479,7 +1480,7 @@ const IFSWizard: React.FC<IFSWizardProps> = React.memo(({ isOpen, onClose, onSav
               className="px-4 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 disabled:opacity-40 disabled:cursor-wait text-white rounded-xl font-medium text-sm flex items-center gap-2 transition-all shadow-lg shadow-emerald-900/30 min-h-[44px]"
               disabled={isSaving || !summaryData || isClosing}
             >
-              <Save size={16} />
+              <SealedDocumentIcon size={16} />
               {isClosing ? 'Saving...' : 'Complete Session'}
             </button>
           )}

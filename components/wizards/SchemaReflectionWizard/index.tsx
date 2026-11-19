@@ -6,7 +6,8 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ChevronRight, ChevronLeft, Save, Loader2, Eye, Layers, Search, MessageCircle, FileText, Compass, Scan } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon, IcosahedronIcon, ThirdEyeIcon } from '../../visualizations/SacredGeometryIcons';
+import { CompassRoseIcon, EyeOfHorusIcon, ScrollIcon, SealedDocumentIcon } from '../../shared/SacredNavIcons';
 import {
   SchemaReflectionSession,
   generateStructuredQuestions,
@@ -39,13 +40,13 @@ interface SchemaReflectionWizardProps {
 }
 
 const STEP_META = [
-  { label: 'Introduction', icon: Compass, desc: 'Understanding emotional schemas' },
-  { label: 'Exploration', icon: Layers, desc: 'Browse and select patterns' },
-  { label: 'Deep Dive', icon: Search, desc: 'Rate resonance with each schema' },
-  { label: 'Questions', icon: Eye, desc: 'Structured self-inquiry' },
-  { label: 'Analysis', icon: Scan, desc: 'AI-generated pattern insights' },
-  { label: 'Dialogue', icon: MessageCircle, desc: 'Explore with the mirror' },
-  { label: 'Summary', icon: FileText, desc: 'Your schema portrait' },
+  { label: 'Introduction', icon: CompassRoseIcon, desc: 'Understanding emotional schemas' },
+  { label: 'Exploration', icon: IcosahedronIcon, desc: 'Browse and select patterns' },
+  { label: 'Deep Dive', icon: EyeOfHorusIcon, desc: 'Rate resonance with each schema' },
+  { label: 'Questions', icon: ThirdEyeIcon, desc: 'Structured self-inquiry' },
+  { label: 'Analysis', icon: EyeOfHorusIcon, desc: 'AI-generated pattern insights' },
+  { label: 'Dialogue', icon: AetherBreathIcon, desc: 'Explore with the mirror' },
+  { label: 'Summary', icon: ScrollIcon, desc: 'Your schema portrait' },
 ];
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -502,7 +503,7 @@ export default function SchemaReflectionWizard({
       <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-stone-950 border-r border-stone-800/60 p-5">
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-1">
-            <div className="text-amber-500/70"><Layers size={20} /></div>
+            <div className="text-amber-500/70"><IcosahedronIcon size={20} /></div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-stone-400">Mind Practice</span>
           </div>
           <h1 className="text-lg font-serif font-light text-stone-200 leading-tight">Schema<br />Reflection</h1>
@@ -531,7 +532,7 @@ export default function SchemaReflectionWizard({
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all" aria-label="Close">
-            <X size={18} />
+            <AOSRejectIcon size={18} />
           </button>
         </header>
 
@@ -668,7 +669,7 @@ export default function SchemaReflectionWizard({
             disabled={currentStep === 'intro' || isLoading}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
-            <ChevronLeft size={16} /> Back
+            <AOSArrowIcon size={16} /> Back
           </button>
 
           <div className="flex items-center gap-3">
@@ -677,7 +678,7 @@ export default function SchemaReflectionWizard({
                 onClick={() => { StorageManager.delete('aura-schema-reflection-session'); onClose(); }}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 transition-all shadow-lg shadow-amber-900/30"
               >
-                <Save size={16} /> Finish
+                <SealedDocumentIcon size={16} /> Finish
               </button>
             ) : currentStep === 'chat' ? (
               <button
@@ -685,7 +686,7 @@ export default function SchemaReflectionWizard({
                 disabled={isLoading}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/30"
               >
-                {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                {isLoading ? <AetherBreathIcon size={16} className="animate-spin" /> : <SealedDocumentIcon size={16} />}
                 Save session
               </button>
             ) : (
@@ -694,9 +695,9 @@ export default function SchemaReflectionWizard({
                 disabled={isLoading || isAnalyzing}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20"
               >
-                {(isLoading || isAnalyzing) ? <Loader2 size={16} className="animate-spin" /> : null}
+                {(isLoading || isAnalyzing) ? <AetherBreathIcon size={16} className="animate-spin" /> : null}
                 {getNextButtonText()}
-                {!isLoading && !isAnalyzing && <ChevronRight size={16} />}
+                {!isLoading && !isAnalyzing && <AOSArrowIcon size={16} />}
               </button>
             )}
           </div>

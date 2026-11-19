@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Pause, RotateCcw, Volume2 } from 'lucide-react';
+import { AOSClockIcon, AetherBreathIcon, MerkabaIcon, ResonatorIcon } from '../visualizations/SacredGeometryIcons';
 
 interface BiasFinderAudioPlayerProps {
   audioBase64: string;
@@ -171,7 +171,7 @@ export default function BiasFinderAudioPlayer({
           className="p-1.5 hover:bg-purple-200 rounded-full transition"
           title={isPlaying ? 'Pause audio' : 'Play audio'}
         >
-          {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+          {isPlaying ? <AOSClockIcon size={16} /> : <AetherBreathIcon size={16} />}
         </button>
         <div className="flex-1 bg-gray-200 rounded-full h-2 relative">
           <div
@@ -189,7 +189,7 @@ export default function BiasFinderAudioPlayer({
   return (
     <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-4">
       <div className="flex items-center gap-3 mb-3">
-        <Volume2 size={20} className="text-purple-600" />
+        <ResonatorIcon size={20} className="text-purple-600" />
         <h4 className="font-semibold text-gray-800">Audio Narrative</h4>
       </div>
 
@@ -201,7 +201,7 @@ export default function BiasFinderAudioPlayer({
             className="p-2 bg-purple-600 hover:bg-purple-700 text-white rounded-full transition"
             title={isPlaying ? 'Pause audio' : 'Play audio'}
           >
-            {isPlaying ? <Pause size={20} /> : <Play size={20} />}
+            {isPlaying ? <AOSClockIcon size={20} /> : <AetherBreathIcon size={20} />}
           </button>
 
           <button
@@ -209,7 +209,7 @@ export default function BiasFinderAudioPlayer({
             className="p-2 hover:bg-gray-200 text-gray-600 rounded-full transition"
             title="Reset audio"
           >
-            <RotateCcw size={20} />
+            <MerkabaIcon size={20} />
           </button>
 
           <div className="text-sm text-gray-600 font-mono">

@@ -1,7 +1,8 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import { useAuth } from '../../contexts/AuthContext';
-import { X, ChevronRight, ChevronLeft, Loader2, Save, Users, Eye, Heart, Layers, Shield, Compass, MessageSquare, FileText } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AegisIcon, AetherBreathIcon, BodhicittaBloomIcon, IcosahedronIcon, ThirdEyeIcon } from '../visualizations/SacredGeometryIcons';
+import { CompassRoseIcon, ScrollIcon, SealedDocumentIcon } from '../shared/SacredNavIcons';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { wizardSessionService } from '../../services/wizardSessionService';
 import { callGPTOssExactoThenMimoJson } from '../../services/ai/aiCore';
@@ -28,14 +29,14 @@ const STEPS: Step[] = ['ENTRY', 'WITNESSES', 'CAST', 'PATTERN', 'SOMATIC', 'ORIG
 const TOTAL_STEPS = STEPS.length;
 
 const STEP_META: Record<Step, { label: string; icon: any; desc: string }> = {
-  ENTRY: { label: 'Entry', icon: Heart, desc: 'What draws you here' },
-  WITNESSES: { label: 'Witnesses', icon: Users, desc: 'Name three relationships' },
-  CAST: { label: 'Roles', icon: Layers, desc: 'Map the cast of characters' },
-  PATTERN: { label: 'Pattern', icon: Eye, desc: 'The recurring dynamic' },
-  SOMATIC: { label: 'Somatic', icon: Shield, desc: 'How it lives in your body' },
-  ORIGIN: { label: 'Origin', icon: Compass, desc: 'Where this pattern started' },
+  ENTRY: { label: 'Entry', icon: BodhicittaBloomIcon, desc: 'What draws you here' },
+  WITNESSES: { label: 'Witnesses', icon: AetherBreathIcon, desc: 'Name three relationships' },
+  CAST: { label: 'Roles', icon: IcosahedronIcon, desc: 'Map the cast of characters' },
+  PATTERN: { label: 'Pattern', icon: ThirdEyeIcon, desc: 'The recurring dynamic' },
+  SOMATIC: { label: 'Somatic', icon: AegisIcon, desc: 'How it lives in your body' },
+  ORIGIN: { label: 'Origin', icon: CompassRoseIcon, desc: 'Where this pattern started' },
   GROUND: { label: 'Ground', icon: DyadBridgeIcon, desc: 'Pause & arrive' },
-  MOVE: { label: 'Move', icon: MessageSquare, desc: 'Your relational move' },
+  MOVE: { label: 'Move', icon: AetherBreathIcon, desc: 'Your relational move' },
   BLUEPRINT: { label: 'Blueprint', icon: PatternMandalaIcon, desc: 'Your synthesis' },
 };
 
@@ -652,7 +653,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
         return (
           <div className="space-y-6">
             <div className="text-center mb-6">
-              <div className="inline-block text-rose-400/60 mb-3"><Heart size={44} /></div>
+              <div className="inline-block text-rose-400/60 mb-3"><BodhicittaBloomIcon size={44} /></div>
               <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Relational Blueprint</h2>
               <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
                 You're going to explore a relational pattern by looking at three relationships. Start by sharing what draws you to explore this now.
@@ -672,7 +673,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
         return (
           <div className="space-y-6">
             <div className="text-center mb-4">
-              <div className="inline-block text-rose-400/60 mb-2"><Users size={40} /></div>
+              <div className="inline-block text-rose-400/60 mb-2"><AetherBreathIcon size={40} /></div>
               <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Name Three Relationships</h2>
               <p className="text-sm text-stone-400 max-w-md mx-auto">Where does this pattern repeat? They can be romantic, familial, friendships, professional.</p>
             </div>
@@ -698,7 +699,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
         return (
           <div className="space-y-6">
             <div className="text-center mb-4">
-              <div className="inline-block text-rose-400/60 mb-2"><Layers size={40} /></div>
+              <div className="inline-block text-rose-400/60 mb-2"><IcosahedronIcon size={40} /></div>
               <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">The Cast of Characters</h2>
               <p className="text-sm text-stone-400 max-w-md mx-auto">For each relationship, describe the roles — yours and theirs — and the breakdown moment.</p>
             </div>
@@ -725,7 +726,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
         return (
           <div className="space-y-6">
             <div className="text-center mb-4">
-              <div className="inline-block text-rose-400/60 mb-2"><Eye size={40} /></div>
+              <div className="inline-block text-rose-400/60 mb-2"><ThirdEyeIcon size={40} /></div>
               <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">The Pattern</h2>
               <p className="text-sm text-stone-400 max-w-md mx-auto">What is the recurring dynamic? What role do you habitually step into?</p>
             </div>
@@ -747,7 +748,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
         return (
           <div className="space-y-6">
             <div className="text-center mb-4">
-              <div className="inline-block text-rose-400/60 mb-2"><Shield size={40} /></div>
+              <div className="inline-block text-rose-400/60 mb-2"><AegisIcon size={40} /></div>
               <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Somatic Signature</h2>
               <p className="text-sm text-stone-400 max-w-md mx-auto">How does this pattern feel in your body? Where do you sense it?</p>
             </div>
@@ -798,7 +799,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
           return (
             <div className="space-y-6">
               <div className="text-center mb-4">
-                <div className="inline-block text-rose-400/60 mb-3"><Compass size={44} /></div>
+                <div className="inline-block text-rose-400/60 mb-3"><CompassRoseIcon size={44} /></div>
                 <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Before We Go Deeper</h2>
               </div>
               <div className="bg-stone-900/60 border border-rose-500/15 rounded-2xl p-5 space-y-3">
@@ -829,7 +830,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
         return (
           <div className="space-y-6">
             <div className="text-center mb-4">
-              <div className="inline-block text-rose-400/60 mb-2"><Compass size={40} /></div>
+              <div className="inline-block text-rose-400/60 mb-2"><CompassRoseIcon size={40} /></div>
               <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">The Origin</h2>
               <p className="text-sm text-stone-400 max-w-md mx-auto">Where did this pattern come from? What is it protecting you from?</p>
             </div>
@@ -893,7 +894,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
         return (
           <div className="space-y-6">
             <div className="text-center mb-4">
-              <div className="inline-block text-rose-400/60 mb-2"><MessageSquare size={40} /></div>
+              <div className="inline-block text-rose-400/60 mb-2"><AetherBreathIcon size={40} /></div>
               <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Your Relational Move</h2>
               <p className="text-sm text-stone-400 max-w-md mx-auto">Is there a conversation to have, a boundary to set, a request to express?</p>
             </div>
@@ -985,7 +986,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
                 disabled={isSaving || !!draft.artifactSavedAt}
                 className="flex items-center gap-2 px-8 py-3 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-400 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-rose-900/30"
               >
-                {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                {isSaving ? <AetherBreathIcon size={16} className="animate-spin" /> : <SealedDocumentIcon size={16} />}
                 {isSaving ? 'Saving…' : draft.artifactSavedAt ? 'Blueprint Saved' : 'Save Blueprint to Insights'}
               </button>
             </div>
@@ -1063,7 +1064,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all" aria-label="Close">
-            <X size={18} />
+            <AOSRejectIcon size={18} />
           </button>
         </header>
 
@@ -1083,7 +1084,7 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
             onClick={handlePrev}
             disabled={currentStepIndex === 0 || isLoading}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-            <ChevronLeft size={16} /> Back
+            <AOSArrowIcon size={16} /> Back
           </button>
 
           <div className="flex items-center gap-3">
@@ -1092,8 +1093,8 @@ Relational strength: ${artifact.relationalStrengthIdentified || 'Being identifie
                 onClick={handleFrameNext}
                 disabled={!canAdvance || isLoading}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-rose-900/20">
-                {isLoading ? <Loader2 size={16} className="animate-spin" /> : nextButtonLabel}
-                {!isLoading && <ChevronRight size={16} />}
+                {isLoading ? <AetherBreathIcon size={16} className="animate-spin" /> : nextButtonLabel}
+                {!isLoading && <AOSArrowIcon size={16} />}
               </button>
             )}
           </div>

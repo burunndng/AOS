@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, memo } from 'react';
-import { X, ChevronRight, ChevronLeft, Save, Loader2, Users, Heart, Eye, Compass } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon, BodhicittaBloomIcon, ThirdEyeIcon } from '../visualizations/SacredGeometryIcons';
+import { CompassRoseIcon, SealedDocumentIcon } from '../shared/SacredNavIcons';
 import { callGrokThenAIJson } from '../../services/ai/aiCore';
 import { generateInsightFromSession } from '../../services/insightGenerator';
 import { wizardSessionService } from '../../services/wizardSessionService';
@@ -26,11 +27,11 @@ interface Props {
 }
 
 const STEPS = [
-  { label: 'Welcome', icon: Heart, desc: 'Your relational landscape' },
-  { label: 'Map', icon: Users, desc: 'Add your key relationships' },
-  { label: 'Analyze', icon: Eye, desc: 'AI reads your relational field' },
+  { label: 'Welcome', icon: BodhicittaBloomIcon, desc: 'Your relational landscape' },
+  { label: 'Map', icon: AetherBreathIcon, desc: 'Add your key relationships' },
+  { label: 'Analyze', icon: ThirdEyeIcon, desc: 'AI reads your relational field' },
   { label: 'Portrait', icon: PatternMandalaIcon, desc: 'Your field portrait' },
-  { label: 'Practices', icon: Compass, desc: 'Projections & practices' },
+  { label: 'Practices', icon: CompassRoseIcon, desc: 'Projections & practices' },
   { label: 'Complete', icon: DyadBridgeIcon, desc: 'Save your map' },
 ];
 
@@ -430,7 +431,7 @@ ${session.analysis?.shadowHypothesis || 'Not generated'}`;
   const renderStep1 = () => (
     <div className="space-y-6">
       <div className="text-center mb-4">
-        <div className="inline-block text-rose-400/60 mb-2"><Users size={40} /></div>
+        <div className="inline-block text-rose-400/60 mb-2"><AetherBreathIcon size={40} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Map Your Relationships</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto">Add people who matter — family, friends, partners, colleagues.</p>
       </div>
@@ -517,7 +518,7 @@ ${session.analysis?.shadowHypothesis || 'Not generated'}`;
   const renderStep2 = () => (
     <div className="space-y-5">
       <div className="text-center mb-4">
-        <div className="inline-block text-rose-400/60 mb-2"><Eye size={40} /></div>
+        <div className="inline-block text-rose-400/60 mb-2"><ThirdEyeIcon size={40} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Reading Your Field</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto">Analyzing the patterns across your relational web…</p>
       </div>
@@ -564,7 +565,7 @@ ${session.analysis?.shadowHypothesis || 'Not generated'}`;
     return (
       <div className="space-y-5">
         <div className="text-center mb-4">
-          <div className="inline-block text-rose-400/60 mb-2"><Compass size={40} /></div>
+          <div className="inline-block text-rose-400/60 mb-2"><CompassRoseIcon size={40} /></div>
           <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Projections & Practices</h2>
           <p className="text-sm text-stone-400 max-w-md mx-auto">What's being mirrored back, and how to work with it.</p>
         </div>
@@ -596,7 +597,7 @@ ${session.analysis?.shadowHypothesis || 'Not generated'}`;
 
         {/* Recommended Wizard */}
         <div className="bg-stone-900/40 border border-stone-700/30 rounded-xl px-4 py-3 flex items-center gap-3">
-          <ChevronRight size={14} className="text-rose-400 shrink-0" />
+          <AOSArrowIcon size={14} className="text-rose-400 shrink-0" />
           <p className="text-sm text-stone-300">
             <span className="text-rose-400/80 font-semibold">Next step:</span>{' '}
             {session.analysis.recommendedWizard === 'ifs' ? 'IFS Session' :
@@ -625,7 +626,7 @@ ${session.analysis?.shadowHypothesis || 'Not generated'}`;
           disabled={isSaving || crisisLevel === 'high'}
           className="flex items-center gap-2 px-8 py-3 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-400 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-rose-900/30"
         >
-          {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+          {isSaving ? <AetherBreathIcon size={16} className="animate-spin" /> : <SealedDocumentIcon size={16} />}
           {isSaving ? 'Saving…' : 'Save & Complete'}
         </button>
       </div>
@@ -692,7 +693,7 @@ ${session.analysis?.shadowHypothesis || 'Not generated'}`;
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all" aria-label="Close">
-            <X size={18} />
+            <AOSRejectIcon size={18} />
           </button>
         </header>
 
@@ -712,7 +713,7 @@ ${session.analysis?.shadowHypothesis || 'Not generated'}`;
             onClick={() => currentStep > 0 && setCurrentStep(s => s - 1)}
             disabled={currentStep === 0 || isLoading}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-            <ChevronLeft size={16} /> Back
+            <AOSArrowIcon size={16} /> Back
           </button>
 
           <div className="flex items-center gap-3">
@@ -721,8 +722,8 @@ ${session.analysis?.shadowHypothesis || 'Not generated'}`;
                 onClick={handleNext}
                 disabled={!canAdvance() || isLoading}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-rose-900/20">
-                {isLoading ? <Loader2 size={16} className="animate-spin" /> : currentStep === 1 ? 'Analyze Field' : 'Continue'}
-                {!isLoading && <ChevronRight size={16} />}
+                {isLoading ? <AetherBreathIcon size={16} className="animate-spin" /> : currentStep === 1 ? 'Analyze Field' : 'Continue'}
+                {!isLoading && <AOSArrowIcon size={16} />}
               </button>
             )}
           </div>

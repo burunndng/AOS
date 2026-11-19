@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { Check, Plus, Clock, BarChart3, Activity, Brain, Ghost, Compass } from 'lucide-react';
+import { AOSBrainIcon, AOSClockIcon, AOSConfirmIcon, AetherBreathIcon, AscensionFlameIcon, SeedOfLifeIcon, UmbraFragmentIcon } from '../visualizations/SacredGeometryIcons';
+import { CompassRoseIcon } from './SacredNavIcons';
 import { Practice, ModuleKey } from '../../types';
 import { PracticeAIButton } from './PracticeAIButton';
 
@@ -13,10 +14,10 @@ interface PracticeCardProps {
 }
 
 const moduleIcons: Record<string, React.ReactNode> = {
-  body: <Activity size={18} className="text-emerald-400" />,
-  mind: <Brain size={18} className="text-teal-400" />,
-  spirit: <Compass size={18} className="text-yellow-400" />,
-  shadow: <Ghost size={18} className="text-purple-400" />
+  body: <AetherBreathIcon size={18} className="text-emerald-400" />,
+  mind: <AOSBrainIcon size={18} className="text-teal-400" />,
+  spirit: <CompassRoseIcon size={18} className="text-yellow-400" />,
+  shadow: <UmbraFragmentIcon size={18} className="text-purple-400" />
 };
 
 const moduleColors: Record<string, string> = {
@@ -71,7 +72,7 @@ export const PracticeCard = memo(function PracticeCard({
       <div>
         <div className="flex justify-between items-start mb-3">
           <div className="p-2 rounded-lg bg-slate-900/50 group-hover:bg-slate-900 transition-colors">
-            {moduleIcons[moduleKey] || <Activity size={18} />}
+            {moduleIcons[moduleKey] || <AetherBreathIcon size={18} />}
           </div>
           <div className="flex gap-2">
             {roiBadgeStyles[practice.roi] && (
@@ -92,12 +93,12 @@ export const PracticeCard = memo(function PracticeCard({
 
         <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2">
           <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-medium">
-            <BarChart3 size={12} />
+            <AscensionFlameIcon size={12} />
             <span>{practice.difficulty}</span>
           </div>
           {practice.timePerWeek > 0 && (
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-medium">
-              <Clock size={12} />
+              <AOSClockIcon size={12} />
               <span>{practice.timePerWeek}h/wk</span>
             </div>
           )}
@@ -125,14 +126,14 @@ export const PracticeCard = memo(function PracticeCard({
 
           {isInStack ? (
             <div className="text-xs font-bold text-green-400 flex items-center gap-1.5 bg-green-400/10 px-3 py-1.5 rounded-full border border-green-400/20">
-              <Check size={14} /> <span>In Stack</span>
+              <AOSConfirmIcon size={14} /> <span>In Stack</span>
             </div>
           ) : (
             <button
               className="text-xs font-bold text-white bg-teal-600 hover:bg-teal-500 hover:shadow-lg hover:shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-1.5 px-4 py-2 rounded-full shadow-md"
               onClick={handleAddClick}
             >
-              <Plus size={14} /> Add to Stack
+              <SeedOfLifeIcon size={14} /> Add to Stack
             </button>
           )}
         </div>

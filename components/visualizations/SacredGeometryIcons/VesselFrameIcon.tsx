@@ -4,11 +4,13 @@ interface VesselFrameIconProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 export default function VesselFrameIcon({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: VesselFrameIconProps) {
   return (
@@ -22,6 +24,7 @@ export default function VesselFrameIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* PRIMARY STRUCTURE (2px) */}
       <line x1="12" y1="6" x2="12" y2="22" strokeWidth="2" />

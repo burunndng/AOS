@@ -13,7 +13,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'fullscreen';
 
@@ -177,7 +177,7 @@ export default function Modal({
                   aria-label="Close modal"
                   className="text-slate-500 hover:text-slate-300 p-2 flex-shrink-0 rounded hover:bg-slate-700/50 transition touch-target ml-4"
                 >
-                  <X size={20} />
+                  <AOSRejectIcon size={20} />
                 </button>
               )}
             </div>

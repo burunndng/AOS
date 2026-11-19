@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Tag } from 'lucide-react';
+import { AetherBreathIcon, PolarityScaleIcon } from '../visualizations/SacredGeometryIcons';
 import { LibraryVideo } from '../../types.ts';
 import {
     SynapseNetworkIcon,
@@ -56,7 +56,7 @@ export default function VideoLibraryItem({ video }: VideoLibraryItemProps) {
                 {/* Play Button Overlay */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <div className="w-12 h-12 rounded-full bg-purple-600/20 border border-purple-500/50 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-600/40 transition-all duration-300">
-                        <Play size={20} className="text-purple-100 fill-purple-100 ml-1" />
+                        <AetherBreathIcon size={20} className="text-purple-100 fill-purple-100 ml-1" />
                     </div>
                 </div>
 
@@ -83,7 +83,7 @@ export default function VideoLibraryItem({ video }: VideoLibraryItemProps) {
                         {video.domain}
                     </span>
                     <span className="text-[10px] text-slate-500 font-mono uppercase tracking-widest flex items-center gap-1">
-                        <Tag size={10} /> {video.category}
+                        <PolarityScaleIcon size={10} /> {video.category}
                     </span>
                 </div>
 
@@ -109,7 +109,7 @@ export default function VideoLibraryItem({ video }: VideoLibraryItemProps) {
                             window.open(video.url, '_blank');
                         }}
                     >
-                        <Play size={14} /> Watch Now
+                        <AetherBreathIcon size={14} /> Watch Now
                     </button>
                 </div>
             </div>

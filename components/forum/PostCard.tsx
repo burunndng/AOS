@@ -7,7 +7,8 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { ForumPost, PostReactionCounts, ForumReactionType } from '../../types';
-import { Clock, Edit2, Trash2, Save, X, Star, Crown, Quote, Heart, Flag } from 'lucide-react';
+import { AOSArrowIcon, AOSClockIcon, AOSRejectIcon, BodhicittaBloomIcon, EnneagramStarIcon, VesselFrameIcon } from '../visualizations/SacredGeometryIcons';
+import { SealedDocumentIcon, TriquetraIcon } from '../shared/SacredNavIcons';
 import { forumAIService, PERSONA_ACCENT, PERSONA_COLOR_CLASS } from '../../services/forumAIService';
 import { likePost, unlikePost } from '../../services/forumService';
 import { formatTimeAgo } from '../../utils/formatters';
@@ -190,19 +191,19 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
               )}
               {!isAIPost && post.author?.subscription_tier === 'pro' && (
                 <span className="px-1.5 py-0.5 rounded-full bg-amber-900/30 border border-amber-700/40 text-xs font-medium text-amber-400 flex items-center gap-1">
-                  <Star size={9} />
+                  <EnneagramStarIcon size={9} />
                   Pro
                 </span>
               )}
               {!isAIPost && post.author?.subscription_tier === 'founding' && (
                 <span className="px-1.5 py-0.5 rounded-full bg-purple-900/30 border border-purple-600/40 text-xs font-medium text-purple-300 flex items-center gap-1">
-                  <Crown size={9} />
+                  <EnneagramStarIcon size={9} />
                   Founding
                 </span>
               )}
             </div>
             <div className="flex items-center gap-2 text-xs text-stone-500">
-              <Clock size={12} />
+              <AOSClockIcon size={12} />
               <span>{formatTimeAgo(post.created_at)}</span>
               {post.is_edited && <span className="text-stone-600">(edited)</span>}
             </div>
@@ -217,7 +218,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
               className="p-2 rounded-lg text-stone-500 hover:text-cyan-400 hover:bg-stone-800 transition-colors"
               title="Quote reply"
             >
-              <Quote size={15} />
+              <VesselFrameIcon size={15} />
             </button>
           )}
           {isOwnPost && !isEditing && (
@@ -227,7 +228,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
                 className="p-2 rounded-lg text-stone-400 hover:text-purple-400 hover:bg-stone-800 transition-colors"
                 title="Edit post"
               >
-                <Edit2 size={16} />
+                <AOSArrowIcon size={16} />
               </button>
               <button
                 onClick={handleDelete}
@@ -235,7 +236,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
                 className="p-2 rounded-lg text-stone-400 hover:text-rose-400 hover:bg-stone-800 transition-colors disabled:opacity-50"
                 title="Delete post"
               >
-                <Trash2 size={16} />
+                <AOSRejectIcon size={16} />
               </button>
             </>
           )}
@@ -275,7 +276,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
                 flex items-center gap-2
               "
             >
-              <Save size={14} />
+              <SealedDocumentIcon size={14} />
               <span>{saving ? 'Saving...' : 'Save'}</span>
             </button>
             <button
@@ -288,7 +289,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
                 flex items-center gap-2
               "
             >
-              <X size={14} />
+              <AOSRejectIcon size={14} />
               <span>Cancel</span>
             </button>
           </div>
@@ -381,7 +382,7 @@ export default function PostCard({ post, currentUserId, onEdit, onDelete, onQuot
                 className="flex items-center gap-1 px-2 py-1 rounded-md text-xs text-stone-600 hover:text-rose-400 hover:bg-stone-800/50 transition-colors"
                 title="Flag post"
               >
-                <Flag size={12} />
+                <TriquetraIcon size={12} />
               </button>
             )}
           </div>

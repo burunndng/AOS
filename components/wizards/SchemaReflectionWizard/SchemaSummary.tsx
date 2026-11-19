@@ -5,7 +5,8 @@
  */
 
 import React from 'react';
-import { FileText, ArrowRight } from 'lucide-react';
+import { AOSArrowIcon } from '../../visualizations/SacredGeometryIcons';
+import { ScrollIcon } from '../../shared/SacredNavIcons';
 import { SchemaDefinition } from './schemaContent';
 import { SchemaReflectionSession } from '../../../services/schemaReflectionService';
 
@@ -27,7 +28,7 @@ export default function SchemaSummary({
       {/* Chapter framing */}
       <div className="text-center mb-4">
         <div className="inline-block text-amber-400/60 mb-2">
-          <FileText size={44} />
+          <ScrollIcon size={44} />
         </div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Your Schema Portrait</h2>
         <p className="text-xs text-stone-400">
@@ -164,7 +165,7 @@ export default function SchemaSummary({
           { label: 'Consider working with a Schema Therapist if this pattern deeply affects your life', link: true },
         ].map((item, i) => (
           <div key={i} className="flex items-center gap-3 bg-stone-900/40 border border-stone-700/30 rounded-xl px-4 py-3">
-            <ArrowRight size={14} className="text-amber-400 shrink-0" />
+            <AOSArrowIcon size={14} className="text-amber-400 shrink-0" />
             <p className="text-sm text-stone-300 flex-1">{item.label}</p>
           </div>
         ))}

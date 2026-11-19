@@ -6,7 +6,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, BookOpen } from 'lucide-react';
+import { AOSArrowIcon } from '../../../visualizations/SacredGeometryIcons';
+import { ScrollIcon } from '../../../shared/SacredNavIcons';
 
 import type { AXISSynthesisBrief } from '../../../../types';
 
@@ -130,7 +131,7 @@ ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` 
     <div className="space-y-8">
       {/* Chapter heading */}
       <div className="text-center mb-2">
-        <div className="inline-block text-violet-400/60 mb-3"><BookOpen size={44} /></div>
+        <div className="inline-block text-violet-400/60 mb-3"><ScrollIcon size={44} /></div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-2">Frame Your Session</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
           Clear framing enables deeper insight. Set your intention and the AI will meet you where you are.
@@ -299,7 +300,7 @@ ${nextSession?.hypothesisToTest ? `Hypothesis: ${nextSession.hypothesisToTest}` 
           onClick={onBack}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all"
         >
-          <ChevronLeft size={16} /> Back
+          <AOSArrowIcon size={16} /> Back
         </button>
         <button
           onClick={handleContinue}

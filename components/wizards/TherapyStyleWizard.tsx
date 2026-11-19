@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
 import {
   therapyAssessmentQuestions,
@@ -675,7 +675,7 @@ export default function TherapyStyleWizard({ onClose }: { onClose?: () => void }
             className="w-10 h-10 flex items-center justify-center rounded-full bg-stone-800/60 hover:bg-stone-700 text-stone-400 hover:text-stone-200 transition-colors min-h-[44px] min-w-[44px]"
             aria-label="Close"
           >
-            <X size={20} />
+            <AOSRejectIcon size={20} />
           </button>
         </div>
 

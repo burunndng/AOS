@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { Search } from 'lucide-react';
+import { EyeOfHorusIcon } from '../../shared/SacredNavIcons';
 import { SchemaDefinition } from './schemaContent';
 import { SchemaResonance } from '../../../services/schemaReflectionService';
 
@@ -38,7 +38,7 @@ export default function SchemaDeepDive({
       {/* Chapter framing */}
       <div className="text-center mb-4">
         <div className="inline-block text-amber-400/60 mb-2">
-          <Search size={40} />
+          <EyeOfHorusIcon size={40} />
         </div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">
           {schema.plain_name}

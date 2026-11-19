@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { Layers } from 'lucide-react';
+import { IcosahedronIcon } from '../../visualizations/SacredGeometryIcons';
 import { SchemaDefinition } from './schemaContent';
 
 interface SchemaBrowserProps {
@@ -94,7 +94,7 @@ export default function SchemaBrowser({
       {/* Chapter framing */}
       <div className="text-center mb-4">
         <div className="inline-block text-amber-400/60 mb-2">
-          <Layers size={40} />
+          <IcosahedronIcon size={40} />
         </div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Explore Emotional Patterns</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">

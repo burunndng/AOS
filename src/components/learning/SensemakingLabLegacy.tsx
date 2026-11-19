@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Lightbulb, Trash2, Upload, Brain, Loader, Search, X } from 'lucide-react';
+import { AOSArrowIcon, AOSBrainIcon, AOSRejectIcon, AetherBreathIcon, SeedOfLifeIcon } from '../../../components/visualizations/SacredGeometryIcons';
+import { EyeOfHorusIcon } from '../../../components/shared/SacredNavIcons';
 import { getIntelligentGuidance } from '../../../services/intelligenceHub';
 import type { IntelligenceContext } from '../../../types';
 import { colors, spacing } from '../../../theme';
@@ -326,7 +327,7 @@ export default function SensemakingLab(props: {
         backgroundColor: colors.modules.mind.bg,
       }}>
         <div style={{ fontWeight: 700, marginBottom: spacing.md, fontSize: 18, color: colors.neutral[100], display: 'flex', alignItems: 'center', gap: spacing.sm }}>
-          <Brain size={20} style={{ color: colors.modules.mind.text }} />
+          <AOSBrainIcon size={20} style={{ color: colors.modules.mind.text }} />
           What is Sensemaking?
         </div>
         <div style={{ fontSize: 14, color: colors.neutral[300], lineHeight: 1.7, marginBottom: spacing.md }}>
@@ -505,12 +506,12 @@ export default function SensemakingLab(props: {
             >
               {isLoadingInsight ? (
                 <>
-                  <Loader size={16} style={{ animation: 'spin 1s linear infinite' }} />
+                  <AetherBreathIcon size={16} style={{ animation: 'spin 1s linear infinite' }} />
                   Analyzing...
                 </>
               ) : (
                 <>
-                  <Brain size={16} />
+                  <AOSBrainIcon size={16} />
                   Get AI Insights
                 </>
               )}
@@ -542,7 +543,7 @@ export default function SensemakingLab(props: {
                   gap: spacing.sm,
                   marginBottom: spacing.md,
                 }}>
-                  <Lightbulb size={18} style={{ color: colors.modules.mind.text }} />
+                  <SeedOfLifeIcon size={18} style={{ color: colors.modules.mind.text }} />
                   <span style={{ fontWeight: 600, color: colors.neutral[100] }}>
                     AI Insight
                   </span>
@@ -894,7 +895,7 @@ export default function SensemakingLab(props: {
           </div>
           {sessions.length > 0 && (
             <div style={{ position: 'relative', flex: '1 1 auto', maxWidth: 300, minWidth: 0 }}>
-              <Search
+              <EyeOfHorusIcon
                 size={16}
                 style={{
                   position: 'absolute',
@@ -921,8 +922,9 @@ export default function SensemakingLab(props: {
                 }}
               />
               {searchQuery && (
-                <X
-                  size={16}
+                <button
+                  type="button"
+                  aria-label="Clear search"
                   onClick={() => setSearchQuery('')}
                   style={{
                     position: 'absolute',
@@ -931,8 +933,13 @@ export default function SensemakingLab(props: {
                     transform: 'translateY(-50%)',
                     color: colors.neutral[500],
                     cursor: 'pointer',
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 0,
                   }}
-                />
+                >
+                  <AOSRejectIcon size={16} />
+                </button>
               )}
             </div>
           )}
@@ -1036,7 +1043,7 @@ export default function SensemakingLab(props: {
                         justifyContent: 'center',
                       }}
                     >
-                      <Upload size={16} style={{ color: colors.modules.mind.text }} />
+                      <AOSArrowIcon size={16} style={{ color: colors.modules.mind.text }} />
                     </button>
                     <button
                       onClick={() => deleteSession(s.id)}
@@ -1053,7 +1060,7 @@ export default function SensemakingLab(props: {
                         justifyContent: 'center',
                       }}
                     >
-                      <Trash2 size={16} style={{ color: '#fca5a5' }} />
+                      <AOSRejectIcon size={16} style={{ color: '#fca5a5' }} />
                     </button>
                   </div>
                 </div>

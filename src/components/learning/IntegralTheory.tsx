@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ChevronDown, Eye, Mountain, LineChart, Waves, Palette, Loader, Grid, Layers, Scale } from 'lucide-react';
+import { AOSArrowIcon, AetherBreathIcon, AscensionFlameIcon, IcosahedronIcon, PatternMandalaIcon, PolarityScaleIcon, ResonanceFieldIcon, ThirdEyeIcon } from '../../../components/visualizations/SacredGeometryIcons';
+import { MandalaIcon } from '../../../components/shared/SacredNavIcons';
 import { getIconComponent } from '../../../.claude/lib/iconMap';
 import { typography } from '../../../theme';
 import { TabShell } from '../../../components/shared/TabShell';
@@ -279,7 +280,7 @@ const CollapsiblePanel: React.FC<CollapsiblePanelProps> = ({
             <p className={typography.label + ' mt-0.5'}>{subtitle}</p>
           </div>
         </div>
-        <ChevronDown 
+        <AOSArrowIcon 
           size={24} 
           className={`text-slate-400 transition-transform duration-300 ${
             isOpen ? 'rotate-180' : ''
@@ -321,7 +322,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'hero',
       title: "The Integral Operating System",
       subtitle: "Start here: What are you not seeing?",
-      icon: <Eye size={20} className="text-teal-400" />,
+      icon: <ThirdEyeIcon size={20} className="text-teal-400" />,
       color: "border-teal-500",
       component: <HeroSection data={integralData.hero} />
     },
@@ -329,7 +330,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'levels',
       title: "Altitude",
       subtitle: "Levels of consciousness - where you are shapes what you see",
-      icon: <Mountain size={20} className="text-amber-400" />,
+      icon: <IcosahedronIcon size={20} className="text-amber-400" />,
       color: "border-amber-500",
       component: <LevelsSection data={integralData.levels} />
     },
@@ -337,7 +338,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'lines',
       title: "Your Developmental Fingerprint",
       subtitle: "Lines of development - growth is beautifully jagged",
-      icon: <LineChart size={20} className="text-teal-400" />,
+      icon: <AscensionFlameIcon size={20} className="text-teal-400" />,
       color: "border-cyan-500",
       component: <LinesSection data={integralData.lines} />
     },
@@ -345,7 +346,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'states',
       title: "Waking Up & Growing Up",
       subtitle: "States vs. Stages - glimpses vs. permanent shifts",
-      icon: <Waves size={20} className="text-violet-400" />,
+      icon: <ResonanceFieldIcon size={20} className="text-violet-400" />,
       color: "border-violet-500",
       component: <StatesSection data={integralData.states} />
     },
@@ -353,7 +354,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'typesShadow',
       title: "Shadow & Types",
       subtitle: "The stuff you hide from yourself runs the show",
-      icon: <Palette size={20} className="text-rose-400" />,
+      icon: <PatternMandalaIcon size={20} className="text-rose-400" />,
       color: "border-rose-500",
       component: <TypesShadowSection data={integralData.typesShadow} />
     },
@@ -361,7 +362,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'synthesis',
       title: "The Living Mandala",
       subtitle: "Four quadrants, one you - integral balance",
-      icon: <Grid size={20} className="text-emerald-400" />,
+      icon: <MandalaIcon size={20} className="text-emerald-400" />,
       color: "border-emerald-500",
       component: <SynthesisSection data={integralData.synthesis} onBuildRoutine={onNavigateToBrowse} />
     },
@@ -369,7 +370,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'models',
       title: "Integral Models & Approaches",
       subtitle: "Beyond Wilber: the diverse family of integral frameworks",
-      icon: <Loader size={20} className="text-orange-400" />,
+      icon: <AetherBreathIcon size={20} className="text-orange-400" />,
       color: "border-orange-500",
       component: <IntegralModelsSection />
     },
@@ -385,7 +386,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'goldStar',
       title: "Integral Practices",
       subtitle: "Cross-training your growth — why multi-module practices work",
-      icon: <Layers size={20} className="text-fuchsia-400" />,
+      icon: <IcosahedronIcon size={20} className="text-fuchsia-400" />,
       color: "border-fuchsia-500",
       component: <GoldStarSection />
     },
@@ -393,7 +394,7 @@ export default function IntegralTheory({ onNavigateToBrowse }: IntegralTheoryPro
       id: 'ethics',
       title: "Integral Ethics",
       subtitle: "Greatest depth for the greatest span",
-      icon: <Scale size={20} className="text-emerald-400" />,
+      icon: <PolarityScaleIcon size={20} className="text-emerald-400" />,
       color: "border-emerald-500",
       component: <EthicsSection />
     }

@@ -4,11 +4,13 @@ interface AscensionFlameIconProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 export default function AscensionFlameIcon({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: AscensionFlameIconProps) {
   return (
@@ -22,6 +24,7 @@ export default function AscensionFlameIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* PRIMARY STRUCTURE (2px) */}
       <path d="M12 2C12 2 8 6 8 10C8 12 9 14 10 15C9 16 8 18 8 19C8 21 10 22 12 22C14 22 16 21 16 19C16 18 15 16 14 15C15 14 16 12 16 10C16 6 12 2 12 2Z" strokeWidth="2" />

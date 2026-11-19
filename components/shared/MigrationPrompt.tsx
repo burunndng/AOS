@@ -16,7 +16,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Upload, X, Check } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { useAuth } from '../../contexts/AuthContext';
 import { migrationService } from '../../services/migrationService';
 import type { MigrationSummary } from '../../types';
@@ -129,7 +129,7 @@ export default function MigrationPrompt() {
             className="absolute top-4 right-4 text-stone-400 hover:text-amber-400 transition-colors"
             aria-label="Close"
           >
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         )}
 
@@ -139,7 +139,7 @@ export default function MigrationPrompt() {
             <div className="text-center">
               <div className="flex justify-center mb-4">
                 <div className="w-16 h-16 bg-emerald-600/20 border-2 border-emerald-400 rounded-full flex items-center justify-center">
-                  <Check size={32} className="text-emerald-400" />
+                  <AOSConfirmIcon size={32} className="text-emerald-400" />
                 </div>
               </div>
 
@@ -201,7 +201,7 @@ export default function MigrationPrompt() {
             <div>
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 bg-amber-600/20 border-2 border-amber-400 rounded-full flex items-center justify-center">
-                  <Upload size={24} className="text-amber-400" />
+                  <AOSArrowIcon size={24} className="text-amber-400" />
                 </div>
                 <div>
                   <h2 className="text-xl font-display text-amber-400">

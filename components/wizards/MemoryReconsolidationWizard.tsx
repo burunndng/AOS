@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, ChevronRight, ChevronLeft, Save, AlertTriangle, Info, Loader2, ArrowRight } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon, AetherBreathIcon } from '../visualizations/SacredGeometryIcons';
+import { SealedDocumentIcon } from '../shared/SacredNavIcons';
 import { v4 as uuidv4 } from 'uuid';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { callInceptionMercuryJson, callGrokThenAIJson } from '../../services/ai/aiCore';
@@ -586,13 +587,13 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
       {/* Conservation flag */}
       {d.currentIntensity >= 8 && d.baselineIntensity < 8 && (
         <div className="bg-purple-950/30 border border-purple-500/30 rounded-xl p-3 flex items-start gap-2">
-          <AlertTriangle size={14} className="text-[var(--module-accent)] shrink-0 mt-0.5" />
+          <AOSRejectIcon size={14} className="text-[var(--module-accent)] shrink-0 mt-0.5" />
           <p className="text-xs text-[var(--module-accent)] leading-relaxed">Your activation has actually increased. This is a sign the nervous system is guarding. It is strongly recommended to pause the exercise here and return to grounding.</p>
         </div>
       )}
       {d.currentIntensity >= d.baselineIntensity && d.currentIntensity < 8 && (
         <div className="bg-amber-950/20 border border-amber-500/20 rounded-xl p-3 flex items-start gap-2">
-          <Info size={14} className="text-amber-400 shrink-0 mt-0.5" />
+          <AetherBreathIcon size={14} className="text-amber-400 shrink-0 mt-0.5" />
           <p className="text-xs text-amber-200/80 leading-relaxed">The intensity hasn't dropped yet. That's entirely okay. Memory updates happen on their own timeline. Don't force a shift; just witness the tension.</p>
         </div>
       )}
@@ -688,7 +689,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
               <SectionLabel>Invitations to deepen</SectionLabel>
               {suggestions.slice(0, 2).map((s, i) => (
                 <div key={i} className="flex items-center gap-3 bg-stone-900/40 border border-stone-700/30 rounded-xl px-4 py-3">
-                  <ArrowRight size={14} className="text-indigo-400 shrink-0" />
+                  <AOSArrowIcon size={14} className="text-indigo-400 shrink-0" />
                   <p className="text-sm text-stone-300 flex-1">{s.label}</p>
                 </div>
               ))}
@@ -801,7 +802,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all" aria-label="Close">
-            <X size={18} />
+            <AOSRejectIcon size={18} />
           </button>
         </header>
 
@@ -810,7 +811,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
           <div className="max-w-2xl mx-auto px-5 py-8">
             {crisisLevel !== 'none' && (
               <div className="mb-5 bg-red-950/40 border border-red-600/30 rounded-xl p-3 flex items-start gap-2">
-                <AlertTriangle size={14} className="text-red-400 shrink-0 mt-0.5" />
+                <AOSRejectIcon size={14} className="text-red-400 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-semibold text-red-300 mb-1">High stress load detected</p>
                   <p className="text-xs text-red-200/70">If you are feeling overwhelmed safely exit this session and focus on immediate physical grounding.</p>
@@ -830,7 +831,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
             onClick={() => step > 0 && setStep(s => s - 1)}
             disabled={step === 0 || aiLoading}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-            <ChevronLeft size={16} /> Back
+            <AOSArrowIcon size={16} /> Back
           </button>
 
           <div className="flex items-center gap-3">
@@ -839,7 +840,7 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
                 onClick={handleSave}
                 disabled={saving || !d.synthesis}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/30">
-                {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                {saving ? <AetherBreathIcon size={16} className="animate-spin" /> : <SealedDocumentIcon size={16} />}
                 Save session
               </button>
             ) : (
@@ -847,8 +848,8 @@ CRITICAL: Respond with ONLY valid JSON (no markdown, no explanation):`;
                 onClick={handleNext}
                 disabled={!canAdvance() || aiLoading}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-900/20">
-                {aiLoading ? <Loader2 size={16} className="animate-spin" /> : (step === 1 || step === 2 || step === 4) ? 'Synthesise' : 'Continue'}
-                {!aiLoading && <ChevronRight size={16} />}
+                {aiLoading ? <AetherBreathIcon size={16} className="animate-spin" /> : (step === 1 || step === 2 || step === 4) ? 'Synthesise' : 'Continue'}
+                {!aiLoading && <AOSArrowIcon size={16} />}
               </button>
             )}
           </div>

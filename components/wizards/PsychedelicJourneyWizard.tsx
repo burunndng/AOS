@@ -6,16 +6,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Sparkles,
-  Heart,
-  AlertCircle,
-  Check,
-  Printer,
-  ChevronDown,
-} from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon, AOSRejectIcon, BodhicittaBloomIcon, SeedOfLifeIcon, VesselFrameIcon } from '../visualizations/SacredGeometryIcons';
 import { WizardFrame } from '../shared/WizardFrame';
 import { useSubscription } from '../../hooks/useSubscription';
 import SafetyBanner from '../shared/SafetyBanner';
@@ -1137,7 +1128,7 @@ export default function PsychedelicJourneyWizard({
                 onClick={handlePrint}
                 className="flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors min-h-[44px] justify-center"
               >
-                <Printer className="w-4 h-4" />
+                <VesselFrameIcon size={24} className="w-4 h-4" />
                 Print Session Guide
               </button>
 

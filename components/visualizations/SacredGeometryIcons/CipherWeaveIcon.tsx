@@ -4,6 +4,7 @@ interface CipherWeaveIconProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -16,6 +17,7 @@ interface CipherWeaveIconProps {
 export default function CipherWeaveIcon({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: CipherWeaveIconProps) {
   return (
@@ -29,6 +31,7 @@ export default function CipherWeaveIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* FOCAL - The Master Node (Source) */}
       <circle cx="12" cy="12" r="2" strokeWidth="2" />

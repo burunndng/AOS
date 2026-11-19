@@ -10,7 +10,7 @@
  */
 
 import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { AOSArrowIcon, AOSConfirmIcon } from '../visualizations/SacredGeometryIcons';
 import { getIconComponent } from '../../.claude/lib/iconMap';
 import PsychedelicJourneyWizard from './PsychedelicJourneyWizard';
 import type { PsychedelicJourneySession, IntegratedInsight } from '../../types';
@@ -80,7 +80,7 @@ export default function PsychedelicJourneyHub({
             className="text-slate-400 hover:text-slate-200 transition p-2 hover:bg-stone-800 rounded-lg"
             aria-label="Close psychedelic journeys hub"
           >
-            <ArrowLeft size={20} />
+            <AOSArrowIcon size={20} />
           </button>
           <div>
             <h1 className="text-xl sm:text-2xl font-serif font-bold text-slate-100">
@@ -100,7 +100,7 @@ export default function PsychedelicJourneyHub({
           {/* Connection indicator if prep is complete */}
           {prepComplete && !integrationStarted && (
             <div className="mb-6 p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg flex items-center gap-3">
-              <CheckCircle2 size={20} className="text-[var(--module-accent)] flex-shrink-0" />
+              <AOSConfirmIcon size={20} className="text-[var(--module-accent)] flex-shrink-0" />
               <p className="text-xs sm:text-sm text-purple-200">
                 You've completed your preparation. Ready to integrate your journey?
               </p>
@@ -131,7 +131,7 @@ export default function PsychedelicJourneyHub({
                     </h2>
                     {prepComplete && (
                       <span className="inline-flex items-center gap-1 text-xs bg-purple-500/20 text-[var(--module-accent)] px-2 py-1 rounded">
-                        <CheckCircle2 size={12} />
+                        <AOSConfirmIcon size={12} />
                         Complete
                       </span>
                     )}
@@ -187,7 +187,7 @@ export default function PsychedelicJourneyHub({
                     </h2>
                     {integrationStarted && (
                       <span className="inline-flex items-center gap-1 text-xs bg-purple-500/20 text-[var(--module-accent)] px-2 py-1 rounded">
-                        <CheckCircle2 size={12} />
+                        <AOSConfirmIcon size={12} />
                         In Progress
                       </span>
                     )}

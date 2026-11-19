@@ -14,7 +14,7 @@
  */
 
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { useAuth } from '../../contexts/AuthContext';
 import type { AuthModalMode } from '../../types';
 
@@ -327,7 +327,7 @@ export default function AuthModal() {
           className="absolute top-4 right-4 text-stone-400 hover:text-amber-400 transition-colors"
           aria-label="Close modal"
         >
-          <X size={24} />
+          <AOSRejectIcon size={24} />
         </button>
 
         {/* Header */}

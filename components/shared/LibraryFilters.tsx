@@ -1,5 +1,6 @@
 import React from 'react';
-import { Search, Filter, X } from 'lucide-react';
+import { AOSRejectIcon, DefusionPrismIcon } from '../visualizations/SacredGeometryIcons';
+import { EyeOfHorusIcon } from './SacredNavIcons';
 
 interface LibraryFiltersProps {
     searchQuery: string;
@@ -22,7 +23,7 @@ export default function LibraryFilters({
                 {/* Search Bar */}
                 <div className="relative flex-1">
                     <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-500">
-                        <Search size={18} />
+                        <EyeOfHorusIcon size={18} />
                     </div>
                     <input
                         type="text"
@@ -36,7 +37,7 @@ export default function LibraryFilters({
                             onClick={() => setSearchQuery('')}
                             className="absolute inset-y-0 right-3 flex items-center text-slate-500 hover:text-slate-300 transition-colors"
                         >
-                            <X size={18} />
+                            <AOSRejectIcon size={18} />
                         </button>
                     )}
                 </div>
@@ -71,7 +72,7 @@ export default function LibraryFilters({
 
             {/* Quick Links / Breadcrumbs if needed */}
             <div className="flex items-center gap-4 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-600">
-                <span className="flex items-center gap-1"><Filter size={10} /> Jump To:</span>
+                <span className="flex items-center gap-1"><DefusionPrismIcon size={10} /> Jump To:</span>
                 <button
                     onClick={() => document.getElementById('knowledge-graph')?.scrollIntoView({ behavior: 'smooth' })}
                     className="hover:text-purple-400 transition-colors"

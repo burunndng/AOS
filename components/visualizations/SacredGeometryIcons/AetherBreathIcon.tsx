@@ -4,6 +4,7 @@ interface AetherBreathIconProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -15,6 +16,7 @@ interface AetherBreathIconProps {
 export default function AetherBreathIcon({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: AetherBreathIconProps) {
   return (
@@ -28,6 +30,7 @@ export default function AetherBreathIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* PRIMARY (2px) - Central channel — the spine of breath */}
       <path

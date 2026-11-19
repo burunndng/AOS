@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import DOMPurify from 'dompurify';
 
 interface PracticeExplanationModalProps {
@@ -58,7 +58,7 @@ export default function PracticeExplanationModal({ isOpen, onClose, title, expla
         <div className="flex justify-between items-start">
           <h2 className="text-xl font-bold text-slate-50">{title}</h2>
           <button onClick={onClose} className="text-slate-500 hover:text-slate-300">
-            <X size={24} />
+            <AOSRejectIcon size={24} />
           </button>
         </div>
         <div className="mt-4 text-slate-300 leading-relaxed custom-explanation-content">

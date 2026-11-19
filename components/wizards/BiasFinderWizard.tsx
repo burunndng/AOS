@@ -6,7 +6,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BiasFinderSession, BiasFinderPhase, BiasFinderParameters, BiasHypothesis, BiasFinderMessage, BiasFinderDiagnosticReport, IntegratedInsight } from '../../types.ts';
-import { X, ArrowLeft, Download, BrainCircuit, CheckCircle, Circle, BookOpen } from 'lucide-react';
+import { AOSArrowIcon, AOSBrainIcon, AOSConfirmIcon, AOSRejectIcon, MerkabaIcon } from '../visualizations/SacredGeometryIcons';
+import { ScrollIcon } from '../shared/SacredNavIcons';
 import {
   generateOnboardingMessage,
   processTargetDecision,
@@ -493,11 +494,11 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
         <div className="border-b border-gray-200 p-3 sm:p-6">
           <div className="flex items-center justify-between mb-3 sm:mb-4">
             <div className="flex items-center gap-2 sm:gap-3">
-              <BrainCircuit className="text-purple-600 w-6 h-6 sm:w-8 sm:h-8" />
+              <AOSBrainIcon size={24} className="text-purple-600 w-6 h-6 sm:w-8 sm:h-8" />
               <h2 className="text-lg sm:text-2xl font-bold text-gray-800">Bias Finder</h2>
             </div>
             <button onClick={onClose} className="text-gray-400 hover:text-gray-400">
-              <X className="w-5 h-5 sm:w-6 sm:h-6" />
+              <AOSRejectIcon size={24} className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
           </div>
 
@@ -515,7 +516,7 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
                       isCurrent ? 'bg-purple-200 text-purple-700 border border-purple-600' :
                       'bg-gray-200 text-gray-400'
                     }`}>
-                      {isComplete ? <CheckCircle className="w-3 h-3 sm:w-5 sm:h-5" /> : <Circle className="w-3 h-3 sm:w-5 sm:h-5" />}
+                      {isComplete ? <AOSConfirmIcon size={24} className="w-3 h-3 sm:w-5 sm:h-5" /> : <MerkabaIcon size={24} className="w-3 h-3 sm:w-5 sm:h-5" />}
                     </div>
                     <span className={`text-[9px] sm:text-xs mt-1 text-center ${isCurrent ? 'font-bold text-purple-700' : 'text-gray-400'}`}>
                       {PHASE_LABELS[phase]}
@@ -738,14 +739,14 @@ ${diagnosticReport.nextTimeChecklist.map((item, i) => `[ ] ${item}`).join('\n')}
                   className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition text-xs sm:text-sm"
                   title="Generate a guided practice session based on identified biases"
                 >
-                  <BookOpen className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <ScrollIcon size={24} className="w-3 h-3 sm:w-4 sm:h-4" />
                   Practice
                 </button>
                 <button
                   onClick={handleDownloadReport}
                   className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-xs sm:text-sm"
                 >
-                  <Download className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <AOSArrowIcon size={24} className="w-3 h-3 sm:w-4 sm:h-4" />
                   Download
                 </button>
               </div>

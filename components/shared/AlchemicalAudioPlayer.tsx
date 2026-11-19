@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Pause, RotateCcw } from 'lucide-react';
+import { AOSClockIcon, AetherBreathIcon, MerkabaIcon } from '../visualizations/SacredGeometryIcons';
 
 interface AlchemicalAudioPlayerProps {
   title: string;
@@ -129,12 +129,12 @@ export default function AlchemicalAudioPlayer({
               <div className="relative w-10 h-10 rounded-full bg-gradient-to-b from-amber-950 to-slate-950 flex items-center justify-center border border-amber-900/50 group-hover/btn:border-amber-700 transition-all shadow-inner">
                 {isLoading ? (
                   <div className="animate-spin text-amber-700">
-                    <RotateCcw size={16} />
+                    <MerkabaIcon size={16} />
                   </div>
                 ) : isPlaying ? (
-                  <Pause size={14} className="text-amber-700 fill-amber-700" />
+                  <AOSClockIcon size={14} className="text-amber-700 fill-amber-700" />
                 ) : (
-                  <Play size={14} className="text-amber-700 fill-amber-700 ml-0.5" />
+                  <AetherBreathIcon size={14} className="text-amber-700 fill-amber-700 ml-0.5" />
                 )}
               </div>
             </button>
@@ -145,7 +145,7 @@ export default function AlchemicalAudioPlayer({
               className="p-2 text-slate-400 hover:text-amber-700 transition-colors duration-200 border border-slate-700/50 hover:border-amber-900/50 rounded hover:bg-amber-950/30 flex-shrink-0"
               title="Reset"
             >
-              <RotateCcw size={14} />
+              <MerkabaIcon size={14} />
             </button>
 
             {/* Time Display */}

@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { Layers, Info } from 'lucide-react';
+import { AetherBreathIcon, IcosahedronIcon } from '../../visualizations/SacredGeometryIcons';
 
 export default function SchemaIntro() {
   return (
@@ -13,7 +13,7 @@ export default function SchemaIntro() {
       {/* Chapter framing */}
       <div className="text-center mb-6">
         <div className="inline-block text-amber-400/60 mb-3">
-          <Layers size={44} />
+          <IcosahedronIcon size={44} />
         </div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">Welcome to Schema Reflection</h2>
         <p className="text-sm text-stone-400 max-w-md mx-auto leading-relaxed">
@@ -57,7 +57,7 @@ export default function SchemaIntro() {
 
       {/* Attribution */}
       <div className="bg-violet-950/20 border border-violet-500/15 rounded-xl p-4 flex items-start gap-3">
-        <Info size={14} className="text-violet-400 shrink-0 mt-0.5" />
+        <AetherBreathIcon size={14} className="text-violet-400 shrink-0 mt-0.5" />
         <p className="text-xs text-stone-400 italic leading-relaxed">
           Schema Therapy is a structured, evidence-based approach developed by Dr. Jeffrey Young. If you find these patterns deeply affecting your life, working with a trained therapist can be transformative.
         </p>

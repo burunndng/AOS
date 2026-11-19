@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, ChevronRight } from 'lucide-react';
+import { AOSArrowIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
 import { getCoachResponse } from '../../services/aiService';
 import { detectCrisisLevel, type CrisisLevel } from '../../utils/crisisDetection';
 import { useWizardDraft } from '../../hooks/useWizardDraft';
@@ -350,7 +350,7 @@ const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClo
             className="absolute top-4 right-4 text-stone-600 hover:text-stone-400 transition-colors z-10"
             aria-label="Close"
           >
-            <X size={18} />
+            <AOSRejectIcon size={18} />
           </button>
 
           <div className="p-8 sm:p-12 flex flex-col items-start gap-8">
@@ -419,7 +419,7 @@ const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClo
                 className="min-h-[44px] flex items-center gap-2.5 px-6 py-2.5 rounded-xl bg-purple-950/60 border border-purple-800/40 text-[var(--module-accent)] text-sm font-mono tracking-widest uppercase hover:bg-purple-900/40 hover:border-purple-700/50 transition-all duration-300 group"
               >
                 Enter
-                <ChevronRight size={14} className="transform group-hover:translate-x-1 transition-transform text-purple-500" />
+                <AOSArrowIcon size={14} className="transform group-hover:translate-x-1 transition-transform text-purple-500" />
               </button>
             </motion.div>
           </div>
@@ -582,7 +582,7 @@ const MourningFieldWizard: React.FC<MourningFieldWizardProps> = ({ isOpen, onClo
             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-purple-950/60 border border-purple-800/40 text-[var(--module-accent)] hover:bg-purple-900/50 hover:text-[var(--module-accent)] hover:border-purple-700/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300"
             aria-label="Send"
           >
-            <Send size={15} />
+            <AOSArrowIcon size={15} />
           </button>
         </div>
         <p className="text-center text-[10px] text-stone-800 font-mono mt-2 max-w-3xl mx-auto">

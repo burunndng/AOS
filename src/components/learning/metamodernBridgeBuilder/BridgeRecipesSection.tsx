@@ -1,5 +1,6 @@
 import React from 'react';
-import { ClipboardList, Coins } from 'lucide-react';
+import { VesselFrameIcon } from '../../../../components/visualizations/SacredGeometryIcons';
+import { ScrollIcon } from '../../../../components/shared/SacredNavIcons';
 import { typography } from '../../../../theme';
 import type { BridgeRecipe } from './bridgeData';
 
@@ -31,7 +32,7 @@ export const BridgeRecipesSection: React.FC<BridgeRecipesSectionProps> = ({ reci
 
           <div className="mb-4">
             <div className="font-semibold text-green-300 text-sm mb-2">
-              <ClipboardList size={12} className="inline mr-1.5 text-green-300" aria-hidden="true" /> Steps:
+              <ScrollIcon size={12} className="inline mr-1.5 text-green-300" aria-hidden="true" /> Steps:
             </div>
             <ol className="text-sm text-slate-300 space-y-2">
               {recipe.steps.map((step, i) => (
@@ -45,7 +46,7 @@ export const BridgeRecipesSection: React.FC<BridgeRecipesSectionProps> = ({ reci
 
           <div className="bg-amber-950/30 rounded-lg p-3 border border-amber-500/30">
             <div className="font-semibold text-amber-300 text-xs mb-1">
-              <Coins size={12} className="inline mr-1.5" aria-hidden="true" /> Payoff:
+              <VesselFrameIcon size={12} className="inline mr-1.5" aria-hidden="true" /> Payoff:
             </div>
             <div className="text-sm text-slate-200 italic">{recipe.payoff}</div>
           </div>

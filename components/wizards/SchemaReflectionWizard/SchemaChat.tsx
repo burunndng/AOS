@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageCircle, Send, Loader2 } from 'lucide-react';
+import { AOSArrowIcon, AetherBreathIcon } from '../../visualizations/SacredGeometryIcons';
 import { SchemaDefinition } from './schemaContent';
 import { AIAnalysisResult, ChatMessage } from '../../../services/schemaReflectionService';
 
@@ -61,7 +61,7 @@ export default function SchemaChat({
       {/* Chapter framing */}
       <div className="text-center mb-4">
         <div className="inline-block text-amber-400/60 mb-2">
-          <MessageCircle size={40} />
+          <AetherBreathIcon size={40} />
         </div>
         <h2 className="text-2xl font-serif font-light text-stone-100 mb-1">
           Explore {schema.plain_name}
@@ -96,7 +96,7 @@ export default function SchemaChat({
             {isLoading && (
               <div className="flex justify-start">
                 <div className="bg-stone-900/60 border border-amber-500/10 rounded-xl px-4 py-3 flex items-center gap-2">
-                  <Loader2 className="animate-spin text-amber-400" size={14} />
+                  <AetherBreathIcon className="animate-spin text-amber-400" size={14} />
                   <span className="text-xs text-stone-400 italic">Reflecting on your question about {schema.plain_name}…</span>
                 </div>
               </div>
@@ -124,7 +124,7 @@ export default function SchemaChat({
             disabled={isLoading || !chatInput.trim()}
             className="px-4 py-3 bg-amber-600 hover:bg-amber-500 text-white rounded-xl disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
-            <Send size={16} />
+            <AOSArrowIcon size={16} />
           </button>
         </div>
 

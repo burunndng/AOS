@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { BookOpen, ChevronDown } from 'lucide-react';
+import { AOSArrowIcon } from '../../../../components/visualizations/SacredGeometryIcons';
+import { ScrollIcon } from '../../../../components/shared/SacredNavIcons';
 import { typography } from '../../../../theme';
 
 interface Model {
@@ -188,7 +189,7 @@ export const IntegralModelsSection: React.FC = () => {
       {/* Section intro */}
       <div className="text-center space-y-4">
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-900/30 border border-orange-500/30">
-          <BookOpen size={16} className="text-orange-400" />
+          <ScrollIcon size={16} className="text-orange-400" />
           <span className="text-sm text-orange-300 font-medium">The Integral Family</span>
         </div>
         <h3 className={typography.h3}>
@@ -232,7 +233,7 @@ export const IntegralModelsSection: React.FC = () => {
                     <p className={typography.body + ' italic'}>{`"${model.tagline}"`}</p>
                   </div>
                 </div>
-                <ChevronDown
+                <AOSArrowIcon
                   size={20}
                   className={`text-slate-400 transition-transform duration-300 flex-shrink-0 ml-4 ${
                     isExpanded ? 'rotate-180' : ''

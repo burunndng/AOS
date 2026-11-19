@@ -4,6 +4,7 @@ interface ThirdEyeIconProps {
   size?: number;
   color?: string;
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /**
@@ -15,6 +16,7 @@ interface ThirdEyeIconProps {
 export default function ThirdEyeIcon({
   size = 64,
   color = 'currentColor',
+  style,
   className = ''
 }: ThirdEyeIconProps) {
   return (
@@ -29,6 +31,7 @@ export default function ThirdEyeIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
     >
       {/* Upper rays of emanation */}
       <g strokeWidth="0.4" opacity="0.6">

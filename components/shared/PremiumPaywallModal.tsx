@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { AOSConfirmIcon } from '../visualizations/SacredGeometryIcons';
 import { useSubscription } from '../../hooks/useSubscription';
 
 interface PremiumPaywallModalProps {
@@ -94,15 +94,15 @@ export default function PremiumPaywallModal({ isOpen, onClose, featureName = 'Th
 
                         <ul className="text-left text-slate-300 space-y-4 mt-6 mb-8 max-w-sm mx-auto w-full">
                             <li className="flex items-start gap-3">
-                                <Check aria-hidden="true" className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
+                                <AOSConfirmIcon size={24} aria-hidden="true" className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
                                 <span>Unlimited Local LLM Intelligence</span>
                             </li>
                             <li className="flex items-start gap-3">
-                                <Check aria-hidden="true" className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
+                                <AOSConfirmIcon size={24} aria-hidden="true" className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
                                 <span>All 27 Specialized Practice Wizards</span>
                             </li>
                             <li className="flex items-start gap-3">
-                                <Check aria-hidden="true" className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
+                                <AOSConfirmIcon size={24} aria-hidden="true" className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
                                 <span>Cross-Device Cloud Syncing</span>
                             </li>
                         </ul>

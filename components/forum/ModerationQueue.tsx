@@ -5,7 +5,8 @@
 import React, { useEffect, useState } from 'react';
 import { ForumFlag } from '../../types';
 import { getFlags, resolveFlag } from '../../services/forumModerationService';
-import { Flag, Trash2, XCircle, Clock } from 'lucide-react';
+import { AOSClockIcon, AOSRejectIcon } from '../visualizations/SacredGeometryIcons';
+import { TriquetraIcon } from '../shared/SacredNavIcons';
 
 interface ModerationQueueProps {
   onNavigateToThread?: (threadId: string) => void;
@@ -48,7 +49,7 @@ export default function ModerationQueue({ onNavigateToThread }: ModerationQueueP
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-serif font-light text-stone-200 flex items-center gap-2">
-          <Flag size={18} className="text-amber-400" />
+          <TriquetraIcon size={18} className="text-amber-400" />
           Moderation Queue
         </h3>
         <button
@@ -91,7 +92,7 @@ export default function ModerationQueue({ onNavigateToThread }: ModerationQueueP
                   </span>
                 </div>
                 <div className="flex items-center gap-1 text-xs text-stone-600">
-                  <Clock size={11} />
+                  <AOSClockIcon size={11} />
                   {new Date(flag.created_at).toLocaleDateString()}
                 </div>
               </div>
@@ -118,7 +119,7 @@ export default function ModerationQueue({ onNavigateToThread }: ModerationQueueP
                       disabled={resolving === flag.id}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-stone-400 bg-stone-800 hover:bg-stone-700 disabled:opacity-50 transition-colors"
                     >
-                      <XCircle size={12} />
+                      <AOSRejectIcon size={12} />
                       Dismiss
                     </button>
                     <button
@@ -126,7 +127,7 @@ export default function ModerationQueue({ onNavigateToThread }: ModerationQueueP
                       disabled={resolving === flag.id}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-400 bg-rose-900/20 border border-rose-700/30 hover:bg-rose-900/40 disabled:opacity-50 transition-colors"
                     >
-                      <Trash2 size={12} />
+                      <AOSRejectIcon size={12} />
                       Delete Post
                     </button>
                   </>

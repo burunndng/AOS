@@ -6,7 +6,8 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X, Crosshair, Compass, MessageSquare, BookOpen, CheckCircle, Layers, Eye } from 'lucide-react';
+import { AOSConfirmIcon, AOSRejectIcon, AetherBreathIcon, FocusApertureIcon, IcosahedronIcon, ThirdEyeIcon } from '../../visualizations/SacredGeometryIcons';
+import { CompassRoseIcon, ScrollIcon } from '../../shared/SacredNavIcons';
 import { LabyrinthPathIcon, EngramArchiveIcon } from '../../visualizations/SacredGeometryIcons';
 import type { AXISSession, AXISActivityType, AXISReflection as AXISReflectionData, AXISConversationMessage, AXISSynthesisBrief, AXISContextData } from '../../../types';
 import { useAXISAnchor } from './hooks/useAXISAnchor';
@@ -32,18 +33,18 @@ import AXISMemoryMap from './views/AXISMemoryMap';
 type Step = 'dashboard' | 'anchor-create' | 'mode-picker' | 'framing' | 'bridge' | 'live-session' | 'synthesis' | 'waiting' | 'reflection' | 'closure' | 'history' | 'meta-synthesis' | 'memory-map';
 
 const STEP_LABELS: Record<Step, { label: string; icon: React.ComponentType<{ size?: number; className?: string }> }> = {
-  'dashboard': { label: 'Dashboard', icon: Compass },
-  'anchor-create': { label: 'Anchor', icon: Crosshair },
-  'framing': { label: 'Framing', icon: BookOpen },
-  'mode-picker': { label: 'Mode', icon: Layers },
-  'bridge': { label: 'Bridge', icon: MessageSquare },
-  'live-session': { label: 'Session', icon: MessageSquare },
-  'synthesis': { label: 'Synthesis', icon: Eye },
-  'waiting': { label: 'Waiting', icon: Compass },
-  'reflection': { label: 'Reflection', icon: BookOpen },
-  'closure': { label: 'Closure', icon: CheckCircle },
+  'dashboard': { label: 'Dashboard', icon: CompassRoseIcon },
+  'anchor-create': { label: 'Anchor', icon: FocusApertureIcon },
+  'framing': { label: 'Framing', icon: ScrollIcon },
+  'mode-picker': { label: 'Mode', icon: IcosahedronIcon },
+  'bridge': { label: 'Bridge', icon: AetherBreathIcon },
+  'live-session': { label: 'Session', icon: AetherBreathIcon },
+  'synthesis': { label: 'Synthesis', icon: ThirdEyeIcon },
+  'waiting': { label: 'Waiting', icon: CompassRoseIcon },
+  'reflection': { label: 'Reflection', icon: ScrollIcon },
+  'closure': { label: 'Closure', icon: AOSConfirmIcon },
   'history': { label: 'History', icon: LabyrinthPathIcon as unknown as React.ComponentType<{ size?: number; className?: string }> },
-  'meta-synthesis': { label: 'Trajectory', icon: Eye },
+  'meta-synthesis': { label: 'Trajectory', icon: ThirdEyeIcon },
   'memory-map': { label: 'Memory Map', icon: LabyrinthPathIcon as unknown as React.ComponentType<{ size?: number; className?: string }> },
 };
 
@@ -290,7 +291,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
         {/* Identity */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-1">
-            <Crosshair size={20} className="text-violet-400/70" />
+            <FocusApertureIcon size={20} className="text-violet-400/70" />
             <span className="text-[10px] font-bold uppercase tracking-widest text-stone-400">Shadow Tools</span>
           </div>
           <h1 className="text-lg font-serif font-light text-stone-200 leading-tight">
@@ -354,7 +355,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             <span className="text-xs text-stone-400 font-serif">{stepInfo.label}</span>
           </div>
           <div className="hidden lg:flex items-center gap-3">
-            <Crosshair size={16} className="text-violet-400/60" />
+            <FocusApertureIcon size={16} className="text-violet-400/60" />
             <span className="text-sm font-serif font-light text-stone-300">AXIS</span>
             <span className="text-stone-700">·</span>
             <span className="text-xs text-stone-400">{stepInfo.label}</span>
@@ -364,7 +365,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
             className="p-2 rounded-lg text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 transition-all"
             aria-label="Close AXIS wizard"
           >
-            <X size={18} />
+            <AOSRejectIcon size={18} />
           </button>
         </header>
 
@@ -387,7 +388,7 @@ export default function AXISWizard({ userId, authUserId, onClose }: AXISWizardPr
                     aria-label="Dismiss storage warning"
                     className="flex-shrink-0 text-amber-300 opacity-60 hover:opacity-100 transition-all"
                   >
-                    <X size={18} />
+                    <AOSRejectIcon size={18} />
                   </button>
                 </div>
               </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AqalReportData } from '../../types.ts';
-import { Target, CheckCircle, Zap, Box } from 'lucide-react';
+import { AOSConfirmIcon, LightningPathIcon, VesselFrameIcon } from '../visualizations/SacredGeometryIcons';
 import { AscensionFlameIcon } from '../visualizations/SacredGeometryIcons';
 import { SpiralDynamicsVisualization } from '../visualizations/SpiralDynamicsVisualization';
 import AQALQuadrantsVisualization from '../visualizations/AQALQuadrantsVisualization';
@@ -39,7 +39,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
 
       <section className="card-glass bg-stone-950/80 border border-accent/30 rounded-2xl p-8 relative overflow-hidden text-center max-w-4xl mx-auto">
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent"></div>
-        <Target size={48} className="mx-auto text-accent mb-6 opacity-80" />
+        <AOSConfirmIcon size={48} className="mx-auto text-accent mb-6 opacity-80" />
         <h2 className="text-3xl font-serif text-slate-100 mb-4 tracking-wide">Generate Your Integral Analysis</h2>
         <p className="text-slate-300 mb-10 max-w-lg mx-auto leading-relaxed font-light">Aura will review your current practice stack, completion data, and notes to provide insights on your development in the "I", "We", "It", and "Its" quadrants.</p>
 
@@ -182,7 +182,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
               <ul className="space-y-3">
                 {report.recommendations.map((rec, index) => (
                   <li key={`rec-${rec.substring(0, 30)}-${index}`} className="text-slate-300 flex items-start gap-3">
-                    <CheckCircle size={18} className="text-green-500 mt-1 flex-shrink-0" />
+                    <AOSConfirmIcon size={18} className="text-green-500 mt-1 flex-shrink-0" />
                     <span>{rec}</span>
                   </li>
                 ))}
@@ -197,7 +197,7 @@ export default function AqalTab({ report, isLoading, error, onGenerate }: AqalTa
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold text-slate-100 flex items-center gap-2 mb-2">
-              <Zap className="w-6 h-6 text-purple-400" />
+              <LightningPathIcon size={24} className="w-6 h-6 text-purple-400" />
               Spiral Dynamics
             </h2>
             <p className="text-sm text-slate-400">
