@@ -2,7 +2,7 @@
 
 Aura OS is an AI-guided Integral Life Practice (ILP) platform for Body, Mind, Spirit, and Shadow work. The app combines guided practice wizards, reflective assessments, AI coaching, journaling, personal insight tracking, and module-specific learning experiences into one coherent practice environment.
 
-Live product site: https://auraos.space
+Live product site: https://auraos.ink
 
 ## What this repo contains
 
