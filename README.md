@@ -51,7 +51,7 @@ supabase/                  # Supabase config and client resources
 supabase_migrations/       # SQL migration history
 WebApp/                    # Android wrapper for F-Droid
 .ai-codex/                 # AI-oriented repo index and route/component maps
-docs/                      # audits, research notes, implementation plans
+docs/                      # audits/ archive, research notes, implementation plans
 ```
 
 ## Core architecture
@@ -80,6 +80,7 @@ Aura OS is organized around four core modules:
 - `PRODUCT.md` — product and feature overview
 - `DESIGN.md` — visual language, module color system, motion, typography
 - `docs/README.md` — repository documentation map and key notes
+- `docs/audits/` — archived root-level audit reports (2026-09-21 vintage), each labeled historical
 - `docs/icon-mapping.md` — icon migration/reference map
 - `public/legal/privacy.md` and `public/legal/terms.md` — legal text
 - `services/schema/README.md` — schema service decomposition notes

@@ -1,5 +1,7 @@
 # Library and shared utility map
 
+> **Status:** generated 2026-09-20 — may lag current code; verify against source before citing.
+
 This repository does not use a single monolithic `lib/` folder at the root; instead it mixes shared utilities, domain-specific modules, and app-state libraries across several folders.
 
 ## Top-level utility areas

@@ -1,5 +1,7 @@
 # Page and UI surface map
 
+> **Status:** generated 2026-09-20 — may lag current code; verify against source before citing.
+
 This file tracks the main visual surfaces in the product.
 
 ## Root app surfaces

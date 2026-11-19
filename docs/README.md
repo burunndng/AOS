@@ -33,6 +33,14 @@ This directory holds the research, audit, implementation planning, and design-ar
 - `plans/2026-08-10-body-tools-wizard-audit.md`
 - `plans/2026-08-10-mind-tools-wizard-audit.md`
 - `plans/2026-09-21-ai-intel-hub-refinement.md`
+- `plans/2026-09-23-intelligence-reading-refinement-design.md` — Zod-validated guidance, evidence-cited analysis, single orchestrator
+- `plans/2026-09-23-intelligence-reading-refinement-implementation.md` — 7-task implementation log (completed, PR #1183)
+- `plans/2026-09-23-audit-refinement-fixes.md` — audit-driven fix plan (P1/P2/P3 committed; deferrals documented)
+- `plans/2026-09-24-gate-high-fidelity-rendering.md` — first-open access gate rendering plan (Tasks 1–6 committed)
+
+## Archived root audits
+
+- `audits/` — 10 audit/verification reports moved here from the repository root on 2026-11-19 (2026-09-21 vintage), each with a status banner marking it historical.
 
 ## Platform and app notes
 

@@ -1,3 +1,24 @@
+## 2026-11-19 — Re-entry: canonical checkout, baseline catalog, documentation refresh
+
+### Changed
+- **Workspace hygiene:** stale linked worktree `AOS-intel-reading-impl-…` renamed to `…-OLD` (branch `intel-reading-refinement`, fully merged via PR #1183, contained no unique files); export zip renamed `AOS-LATESTzip-OLD-2026-09-20.zip`. Canonical checkout: `AOS-claude-audit-prisma-with-ilp-images-01AAnWp3yV65Nc5JrnuEXbak` @ `97a9db4d`.
+- **Docs relocation:** 10 root-level audit reports moved to `docs/audits/`, each given a historical status banner; cross-file links re-pointed (`../../README.md`, `../../CLAUDE.md`); `BOOTSTRAP.md` (unreferenced template artifact) removed.
+- **Docs truth-up:** `PRODUCT.md` AI stack row now matches `config/modelConfig.ts` (server-side `/api/openrouter-proxy`, DeepSeek V4.1 Flash primary, Zen/free-chain fallback — was "OpenAI, Grok via `aiService.ts`"); icon policy now states the real Lucide inventory; lint-gate wording matches `eslint.config.js` (warn-level rule + `lint:strict` zero-warning gate).
+- **Index maintenance:** `docs/README.md` gained the four missing 2026-09-23/24 plans + `docs/audits/` section; `README.md` repository map/docs index updated; `.ai-codex/*.md` marked `generated 2026-09-20 — verify against source before citing`.
+- **package.json:** name `copy-of-ilp-aura-os-v4-nov-25` → `auraos` (package-lock.json synced).
+- **`.claude/skills/3d-web-experience/SKILL.md`** committed (project-scoped skill from the 2026-09-24 gate rendering work).
+
+### Baseline (measured on untouched `97a9db4d` code, 2026-11-19)
+- `npm run type-check` — ✅ EXIT=0
+- `npm run build` — ✅ EXIT=0 (PWA precache 277 entries / 9187.72 KiB)
+- `npm run lint:strict` — ❌ EXIT=1: 147 warnings, 0 errors; **100% `no-restricted-imports` (`lucide-react`)** across 146 files (118 `components/`, 28 `src/`). No other rule warnings.
+- `npm run test:run` — ❌ EXIT=1: **711 passed / 18 failed / 729 total** (9 failed files; 3 failed snapshots; 2 unhandled errors):
+  - Stale wizard smoke snapshots (3): `IFSWizard`, `PolarityMapperWizard`, `SubjectObjectWizard` — expected `text-purple-400/300` classes, received `text-[var(--module-accent)]` (accent-variable migration not re-snapshotted).
+  - Admin suite (6 files, 15 tests): `AdminPanel` (4), `InsightsTab` (3), `BotTab` (2), `CodesTab` (2), `StatsTab` (2), `UsersTab` (2); `UsersTab > expands user row and fetches details` also throws unhandled react-dom `throwOnInvalidObjectType`.
+- `.env.local` absent locally; model references verified against canonical `config/modelConfig.ts` instead (repo doc hierarchy per CLAUDE.md).
+
+---
+
 ## 2026-04-01 — Fix tarot images + size increase in ArchetypalContemplationWizard
 
 ### Fixed

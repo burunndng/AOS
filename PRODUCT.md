@@ -51,7 +51,7 @@ Each module is a different room in the same temple — tonally and visually dist
 | **3D** | Three.js + React Three Fiber, Pixi.js |
 | **Database** | Supabase (Postgres, Auth, Realtime) |
 | **Mobile** | Capacitor 8 (Android) |
-| **AI** | OpenAI, Grok via `aiService.ts` |
+| **AI** | Server-side `/api/openrouter-proxy` (OpenRouter free tier + Zen gateway fallback chain); primary model DeepSeek V4.1 Flash; canonical config `config/modelConfig.ts` |
 | **State/Persistence** | `localforage`, Zod schemas |
 | **Testing** | Vitest + React Testing Library |
 | **Linting** | ESLint (typescript-eslint) |
@@ -76,11 +76,11 @@ Each module is a different room in the same temple — tonally and visually dist
 
 ### Iconography
 
-106+ sacred geometry icons. Stroke 1.5px, `currentColor`, geometry-based construction (triangle = grounding, circle = wholeness, line = will). Never Lucide or Heroicons.
+106+ sacred geometry icons. Stroke 1.5px, `currentColor`, geometry-based construction (triangle = grounding, circle = wholeness, line = will). Never Lucide or Heroicons in new or changed code — a legacy inventory of 146 files (118 in `components/`, 28 in `src/`) still imports Lucide and is pending an icon sweep (count as of 2026-11-19).
 
 ### Quality Gates
 
-- **ESLint `no-restricted-imports`** bans `lucide-react` — use `SacredGeometryIcons` or `SacredNavIcons` instead (`eslint.config.js`).
+- **ESLint `no-restricted-imports`** flags `lucide-react` (warn) — use `SacredGeometryIcons` or `SacredNavIcons` instead; `npm run lint:strict` (zero warnings) makes any Lucide import a failure (`eslint.config.js`).
 - **Build must pass** before commit (`npm run build`).
 - **Pre-push checklist:** No Lucide imports, all new files git-added, build clean, `git diff --staged` verified, AI model references match `.env.local` whitelist.
 - **Tests:** Happy path + at least one error case before shipping.

@@ -1,5 +1,7 @@
 # Route and navigation map
 
+> **Status:** generated 2026-09-20 — may lag current code; verify against source before citing.
+
 This index captures the main app-entry and route structure used by the Aura OS shell.
 
 ## App entrypoints

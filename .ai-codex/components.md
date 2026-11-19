@@ -1,5 +1,7 @@
 # Component tree
 
+> **Status:** generated 2026-09-20 — may lag current code; verify against source before citing.
+
 This index describes the repository’s primary frontend component groups.
 
 ## App shell and root UI

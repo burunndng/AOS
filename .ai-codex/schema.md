@@ -1,5 +1,7 @@
 # Data model and schema reference
 
+> **Status:** generated 2026-09-20 — may lag current code; verify against source before citing.
+
 Aura OS stores app content, practice metadata, user state, and AI insights across local storage, Supabase/Postgres, and service-side persistence.
 
 ## Primary schema locations
