@@ -863,3 +863,25 @@ When user completes a wizard (e.g., IFS) and views recommendations: if a recomme
 **Bugs fixed:** PsychedelicJourney system prompt ignored, ThreeTwoOne validation crash, TreeOfLife draft persistence, spirit wizards missing crisis detection, Kegan draft restoration + data mapping.
 
 - 2026-03-24: Replaced IntegralCivicPracticeWizard with a unified Chat UI. Added services/civicPracticeCoachingService.ts. Updated forum bot limits and added Jules.
+
+## 2026-11-20 — Highest-ROI remediation slice (Tasks 3, 6, 2-client, 9, 10, 7-hygiene, 8)
+
+### Changed
+- Task 3: `api/redeem-code.ts` replaced with stateless disabled handler (410 POST, 405 others); no Supabase. Removed `RedeemCodeModal` and its ProfileTab entry point. Added `api/__tests__/helpers.ts` + `redeem-code.test.ts` (7 tests).
+- Task 6: `api/delete-account.ts` rewritten with typed owner-column inventory, error inspection for every table + storage, idempotent auth deletion, partial-failure reporting. Added `delete-account.test.ts` (9 tests).
+- Task 2 (client): `BILLING_ENABLED = false` in `config/freemiumConfig.ts`; `useSubscription` honors it (tier stays 'free', all access free, no quota writes, dormant prefs ignored); `PremiumFeatureGate`, `SubscriptionContext`, `useUpgradeFlow` updated.
+- Task 9: removed Upgrade CTA / "Premium active" blocks in ProfileTab and UpgradeModal wiring in ModalRoutes.
+- Task 10: AXIS live session gained deterministic pre-provider crisis guard + persistent SafetyBanner (tone shadow).
+- Task 7 (hygiene): removed `lucide-react` and `bd` from deps; moved `@capacitor/cli` to devDeps.
+- Task 8: `.github/workflows/quality.yml` now runs lint:strict, type-check, test:run, build, secret-boundary.
+
+### Verification
+- `npm run type-check` — ✅ EXIT=0
+- `npm run build` — ✅ EXIT=0 (PWA precache 280 entries / 9135.67 KiB)
+- `npm run test:run` — ✅ EXIT=0: 99 files / 711 tests
+- `node scripts/verify-client-secret-boundary.mjs` — ✅ 241 text assets
+
+### Deferred
+- Task 1 read-only deployed-schema preflight (no Vercel/Supabase credentials in this environment) — blocks DB migrations (admin protection, rate-limit table).
+- Task 4 shared rate limiting, Task 5 model routing bounds, Task 11 bundle reduction, Task 12 deeper hygiene — pending.
+- `wizard_sessions` schema drift remains deferred (DB owner coordination).
