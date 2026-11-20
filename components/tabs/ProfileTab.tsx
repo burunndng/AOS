@@ -23,7 +23,6 @@ import { forumAIService } from '../../services/forumAIService';
 import { BOT_PERSONA_NAMES } from '../../services/forumAIService';
 import { useSubscription } from '../../hooks/useSubscription';
 import type { SubscriptionTierName } from '../../hooks/useSubscription';
-import RedeemCodeModal from '../modals/RedeemCodeModal';
 
 // ─── Avatar color ─────────────────────────────────────────────────────────────
 
@@ -75,7 +74,7 @@ function TierBadge({ tier }: { tier: SubscriptionTierName }) {
 
 export default function ProfileTab() {
   const { user, isAuthenticated, signOut } = useAuth();
-  const { tier, isProOrAbove, sessionsRemaining } = useSubscription();
+  const { tier } = useSubscription();
 
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
@@ -103,8 +102,6 @@ export default function ProfileTab() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [upgrading, setUpgrading] = useState(false);
-  const [showRedeemModal, setShowRedeemModal] = useState(false);
   const [showDangerZone, setShowDangerZone] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
@@ -419,80 +416,11 @@ export default function ProfileTab() {
       </div>
 
       {/* Plan card */}
-      {!isProOrAbove && (
-        <div className="bg-gradient-to-br from-amber-950/40 to-stone-900/60 border border-amber-700/30 rounded-xl p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <EnneagramStarIcon size={16} className="text-amber-400" />
-                <h3 className="text-sm font-semibold text-amber-300">Upgrade to Pro</h3>
-              </div>
-              <p className="text-xs text-stone-400 mb-3 leading-relaxed">
-                Unlimited wizard sessions, full Intelligence Hub synthesis, journal export,
-                and access to exclusive practices.
-              </p>
-              <ul className="space-y-1 mb-4">
-                {['Unlimited daily wizard sessions', 'Full AI synthesis & patterns', 'Journal export', 'PsychedelicJourney & SexologyCoach'].map(f => (
-                  <li key={f} className="flex items-center gap-1.5 text-xs text-stone-300">
-                    <AOSConfirmIcon size={11} className="text-amber-400 flex-shrink-0" /> {f}
-                  </li>
-                ))}
-              </ul>
-              <button
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-500 text-stone-950 text-xs font-semibold rounded-lg transition-colors"
-                disabled={upgrading}
-                onClick={async () => {
-                  if (!user?.id) return;
-                  setUpgrading(true);
-                  const res = await fetch('/api/stripe', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'checkout', userId: user.id, userEmail: user.email }),
-                  });
-                  const { url } = await res.json();
-                  if (url) window.location.href = url;
-                  setUpgrading(false);
-                }}
-              >
-                {upgrading ? 'Redirecting…' : 'Get Early Access'} <AOSArrowIcon size={13} />
-              </button>
-            </div>
-            <div className="text-right flex-shrink-0">
-              <div className="text-xs text-stone-500 mb-1">Today</div>
-              <div className="text-2xl font-display text-amber-400">
-                {sessionsRemaining ?? '∞'}
-              </div>
-              <div className="text-xs text-stone-500">sessions left</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Promo code redemption */}
-      {!isProOrAbove && (
-        <div className="bg-stone-900/40 border border-stone-800 rounded-xl p-4 flex items-center justify-between gap-4">
-          <p className="text-xs text-stone-500">Have a promo code?</p>
-          <button
-            onClick={() => setShowRedeemModal(true)}
-            className="px-3 py-1.5 bg-stone-800 hover:bg-stone-700 border border-stone-700 text-amber-400 text-xs font-medium rounded-lg transition-colors"
-          >
-            Redeem Code
-          </button>
-        </div>
-      )}
-      {isProOrAbove && (
-        <div className="bg-emerald-950/20 border border-emerald-800/30 rounded-xl p-4">
-          <p className="text-xs text-emerald-400 font-medium">
-            Premium active
-            {(() => {
-              const exp = (user as any)?.preferences?.subscription_expires_at;
-              return exp ? ` · expires ${new Date(exp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : '';
-            })()}
-          </p>
-        </div>
-      )}
-      <RedeemCodeModal isOpen={showRedeemModal} onClose={() => setShowRedeemModal(false)} />
-
+      <div className="bg-stone-900/40 border border-stone-800 rounded-xl p-4">
+        <p className="text-xs text-stone-400">
+          All features are free while billing is disabled. No upgrade or payment is required.
+        </p>
+      </div>
       {/* Practice Activity */}
       {(sessionCount !== null || insightCount !== null) && (
         <div className="space-y-2">

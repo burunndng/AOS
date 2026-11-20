@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscriptionContext } from '../contexts/SubscriptionContext';
+import { BILLING_ENABLED } from '../config/freemiumConfig';
 import { useToast } from '../components/shared/ToastContext';
 
 /**
@@ -16,6 +17,8 @@ export function useUpgradeFlow() {
 
   const requirePremium = useCallback(
     (featureName: string): boolean => {
+      if (!BILLING_ENABLED) return true;
+
       if (!user?.id) {
         addToast('Please sign in to access this feature', 'info');
         setShowAuthModal(true);

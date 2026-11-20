@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSubscription } from '../../hooks/useSubscription';
+import { BILLING_ENABLED } from '../../config/freemiumConfig';
 import PremiumPaywallModal from './PremiumPaywallModal';
 import { SacredLockIcon } from './SacredNavIcons';
 
@@ -22,11 +23,8 @@ export default function PremiumFeatureGate({
     const [showPaywall, setShowPaywall] = useState(false);
     const [dismissed, setDismissed] = useState(false);
 
-    // DORMANT_MODE = true means all premium features are unlocked for everyone.
-    // Set to false when ready to launch Freemium.
-    const DORMANT_MODE = false;
-
-    const hasAccess = DORMANT_MODE || isProOrAbove || !isPremiumFeature || dismissed;
+    // While billing is disabled, every feature is free for everyone.
+    const hasAccess = !BILLING_ENABLED || isProOrAbove || !isPremiumFeature || dismissed;
 
     if (!hasAccess) {
         return (

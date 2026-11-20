@@ -9,6 +9,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { AXISAnchor, AXISSynthesisBrief, AXISConversationMessage, MemoryItem } from '../../../../types';
 import { readMemoryItems } from '../../../../services/AXISStorage';
 import { generateOpenRouterResponse, buildMessagesWithSystem } from '../../../../services/openRouterService';
+import { detectCrisisLevel, type CrisisLevel } from '../../../../utils/crisisDetection';
+import SafetyBanner from '../../../../components/shared/SafetyBanner';
 import AetherBreathIcon from '../../../../components/visualizations/SacredGeometryIcons/AetherBreathIcon';
 import ChronolithIcon from '../../../../components/visualizations/SacredGeometryIcons/ChronolithIcon';
 import VoidEclipseIcon from '../../../../components/visualizations/SacredGeometryIcons/VoidEclipseIcon';
@@ -668,6 +670,7 @@ export default function AXISLiveSession({
   const [messages, setMessages] = useState<AXISConversationMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [crisisLevel, setCrisisLevel] = useState<CrisisLevel>('none');
   const [error, setError] = useState<string | null>(null);
   const [userExchangeCount, setUserExchangeCount] = useState(0);
   const [lastBrief, setLastBrief] = useState('');
@@ -756,6 +759,14 @@ export default function AXISLiveSession({
 
   const sendMessage = async (userText: string) => {
     if (!userText.trim() || isLoading) return;
+
+    // Deterministic pre-provider crisis guard: high-risk input never reaches
+    // the model; containment is shown persistently and the user can exit.
+    const detected = detectCrisisLevel(userText);
+    setCrisisLevel(detected);
+    if (detected === 'high') {
+      return;
+    }
 
     if (!modelLocked) setModelLocked(true);
 
@@ -940,10 +951,13 @@ export default function AXISLiveSession({
 
       {/* Input area */}
       <div className="px-5 border-t border-stone-800/60 pt-3 pb-4 bg-stone-950/80 space-y-3">
+        {crisisLevel !== 'none' && (
+          <SafetyBanner crisisLevel={crisisLevel} tone="shadow" className="mb-1" />
+        )}
         <form onSubmit={handleSubmit} className="flex gap-2 items-end">
           <textarea
             value={input}
-            onChange={e => setInput(e.target.value)}
+            onChange={e => { setInput(e.target.value); setCrisisLevel(detectCrisisLevel(e.target.value)); }}
             onKeyDown={handleKeyDown}
             placeholder="Share what's arising… (Enter to send, Shift+Enter for newline)"
             disabled={isLoading}

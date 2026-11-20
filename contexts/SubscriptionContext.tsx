@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useCallback } from 'react';
-import type { Tier } from '../config/freemiumConfig';
+import { BILLING_ENABLED, type Tier } from '../config/freemiumConfig';
 
 interface SubscriptionContextValue {
   showUpgradeModal: () => void;
@@ -41,7 +41,10 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const isLoading = false;
   const currentPeriodEnd: string | null = null;
 
-  const showUpgradeModal = useCallback(() => setIsUpgradeModalOpen(true), []);
+  const showUpgradeModal = useCallback(() => {
+    if (!BILLING_ENABLED) return;
+    setIsUpgradeModalOpen(true);
+  }, []);
   const hideUpgradeModal = useCallback(() => setIsUpgradeModalOpen(false), []);
 
   const remainingWizardSessions = Infinity;
