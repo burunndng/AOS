@@ -1,34 +1,147 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
 
+/**
+ * Typed cleanup inventory: each deployed table mapped to its verified owner
+ * column. `auth_user_id` is used where the migration added it; `user_id`
+ * where that is the (auth) owner key; `id` for `user_profiles` (PK = auth user).
+ *
+ * Order matters: dependents first.
+ */
+const CLEANUP_TABLES: ReadonlyArray<{ table: string; column: string }> = [
+  { table: 'post_likes', column: 'user_id' },
+  { table: 'forum_reactions', column: 'user_id' },
+  { table: 'forum_posts', column: 'user_id' },
+  { table: 'forum_threads', column: 'user_id' },
+  { table: 'user_document_embeddings', column: 'user_id' },
+  { table: 'integrated_insights', column: 'auth_user_id' },
+  { table: 'intelligent_guidance', column: 'auth_user_id' },
+  { table: 'wizard_sessions', column: 'auth_user_id' },
+  { table: 'user_usage', column: 'user_id' },
+  { table: 'user_subscriptions', column: 'user_id' },
+  { table: 'user_profiles', column: 'id' },
+];
+
+function isNotFound(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { message?: unknown; status?: unknown; code?: unknown };
+  const msg = String(e.message ?? '').toLowerCase();
+  return (
+    msg.includes('not found') ||
+    msg.includes('user not found') ||
+    e.status === 404 ||
+    e.code === '404' ||
+    e.code === 404
+  );
+}
+
+function isMissingTable(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const msg = String((err as { message?: unknown }).message ?? '').toLowerCase();
+  return (
+    msg.includes('does not exist') ||
+    msg.includes('undefined table') ||
+    (msg.includes('relation') && msg.includes('not exist'))
+  );
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
+  if (!authHeader?.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
   const token = authHeader.slice(7);
 
   const supabase = createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_URL || '',
+    process.env.SUPABASE_SERVICE_ROLE_KEY || ''
   );
 
-  // Verify JWT
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-  if (authError || !user) return res.status(401).json({ error: 'Invalid token' });
-
-  const uid = user.id;
-  try {
-    // Delete user data in order (FK constraints)
-    const tables = ['forum_posts', 'forum_threads', 'integrated_insights', 'wizard_sessions',
-                    'intelligent_guidance', 'user_subscriptions', 'user_usage', 'user_profiles'];
-    for (const table of tables) {
-      await supabase.from(table as never).delete().eq('user_id', uid);
-    }
-    await supabase.auth.admin.deleteUser(uid);
-    return res.status(200).json({ success: true });
-  } catch (err) {
-    console.error('[delete-account]', err);
-    return res.status(500).json({ error: 'Deletion failed' });
+  // Identity comes solely from the verified JWT; never from the request body.
+  const { data, error: authError } = await supabase.auth.getUser(token);
+  const user = data?.user;
+  if (authError || !user?.id) {
+    return res.status(401).json({ error: 'Invalid token' });
   }
+  const uid = user.id;
+
+  const failed: string[] = [];
+
+  // 1. Database rows — check every result; do not treat a resolved promise as success.
+  for (const { table, column } of CLEANUP_TABLES) {
+    try {
+      const { error } = await supabase.from(table as never).delete().eq(column, uid);
+      if (error) {
+        if (isMissingTable(error)) {
+          console.warn(`[delete-account] table ${table} missing, skipping`);
+          continue;
+        }
+        console.error(`[delete-account] delete ${table} error:`, error);
+        failed.push(table);
+      }
+    } catch (err) {
+      console.error(`[delete-account] delete ${table} threw:`, err);
+      failed.push(table);
+    }
+  }
+
+  // 2. Storage objects under the user's prefix only.
+  try {
+    const bucket = supabase.storage.from('user-knowledge-base');
+    const { data: objects, error: listErr } = await bucket.list(uid, { limit: 1000 });
+    if (listErr) {
+      if (!isMissingTable(listErr) && !isNotFound(listErr)) {
+        console.error('[delete-account] storage list error:', listErr);
+        failed.push('storage:user-knowledge-base');
+      }
+    } else if (Array.isArray(objects) && objects.length > 0) {
+      const paths = objects.map((o: { name?: string }) => `${uid}/${o?.name ?? ''}`).filter((p) => p !== `${uid}/`);
+      if (paths.length > 0) {
+        const { error: remErr } = await bucket.remove(paths);
+        if (remErr) {
+          console.error('[delete-account] storage remove error:', remErr);
+          failed.push('storage:user-knowledge-base');
+        }
+      }
+    }
+  } catch (err) {
+    console.error('[delete-account] storage threw:', err);
+    failed.push('storage:user-knowledge-base');
+  }
+
+  if (failed.length > 0) {
+    return res.status(500).json({
+      success: false,
+      error: 'Deletion partially failed',
+      failedStores: failed,
+    });
+  }
+
+  // 3. Auth user deletion last; idempotent on "already gone".
+  try {
+    const { error: delErr } = await supabase.auth.admin.deleteUser(uid);
+    if (delErr && !isNotFound(delErr)) {
+      console.error('[delete-account] auth delete error:', delErr);
+      return res.status(500).json({
+        success: false,
+        error: 'Auth deletion failed',
+        failedStores: ['auth'],
+      });
+    }
+  } catch (err) {
+    if (!isNotFound(err)) {
+      console.error('[delete-account] auth delete threw:', err);
+      return res.status(500).json({
+        success: false,
+        error: 'Auth deletion failed',
+        failedStores: ['auth'],
+      });
+    }
+  }
+
+  return res.status(200).json({ success: true });
 }
