@@ -1,34 +1,58 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
 
+async function authenticatedUser(req: VercelRequest) {
+  const token = req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.slice(7)
+    : null;
+  if (!token) return null;
+
+  const url = process.env.SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) throw new Error('Supabase authentication configuration is incomplete');
+
+  const verifier = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await verifier.auth.getUser(token);
+  return error || !data.user ? null : data.user;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
-  const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
-  const token = authHeader.slice(7);
-
-  const supabase = createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-
-  // Verify JWT
-  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-  if (authError || !user) return res.status(401).json({ error: 'Invalid token' });
-
-  const uid = user.id;
+  let user;
   try {
-    // Delete user data in order (FK constraints)
-    const tables = ['forum_posts', 'forum_threads', 'integrated_insights', 'wizard_sessions',
-                    'intelligent_guidance', 'user_subscriptions', 'user_usage', 'user_profiles'];
-    for (const table of tables) {
-      await supabase.from(table as never).delete().eq('user_id', uid);
+    user = await authenticatedUser(req);
+  } catch {
+    return res.status(500).json({ error: 'Account service unavailable' });
+  }
+  if (!user) return res.status(401).json({ error: 'Unauthorized' });
+
+  const url = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return res.status(500).json({ error: 'Account service unavailable' });
+
+  try {
+    const admin = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    // Account data cleanup remains dependent on the live database's FK cascades
+    // and verified policies. This endpoint never deletes based on a body/userId.
+    const { error: deleteAuthError } = await admin.auth.admin.deleteUser(user.id);
+    if (deleteAuthError) {
+      console.error('[delete-account] account deletion failed');
+      return res.status(500).json({
+        error: 'Deletion could not be completed. Please try again.',
+      });
     }
-    await supabase.auth.admin.deleteUser(uid);
+
     return res.status(200).json({ success: true });
-  } catch (err) {
-    console.error('[delete-account]', err);
-    return res.status(500).json({ error: 'Deletion failed' });
+  } catch {
+    console.error('[delete-account] unexpected account deletion failure');
+    return res.status(500).json({
+      error: 'Deletion could not be completed. Please try again.',
+    });
   }
 }
