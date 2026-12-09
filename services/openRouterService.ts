@@ -2,6 +2,9 @@
 import { validatePromptSafety } from '../.claude/lib/promptSafetyValidator';
 import { DEFAULT_MODELS, OPENROUTER_FREE } from '../config/modelConfig';
 import { getFreeModelChain } from '../utils/freeModelCatalog';
+import { isOpenRouterProxyErrorCode, type OpenRouterProxyErrorCode } from '../config/openRouterProxyErrors';
+
+const FREE_MODEL = /^[a-z0-9][a-z0-9_.-]*\/[a-z0-9][a-z0-9_.-]*:free$/i;
 
 // Default model — resolved per session to a live free-model chain via the proxy
 export const DEFAULT_MODEL = DEFAULT_MODELS.PRIMARY;
@@ -50,58 +53,23 @@ interface ChatResponse {
 
 interface ProxyAttemptError extends Error {
   proxyStatus: number | null;
-  proxyBody: string;
+  proxyCode?: OpenRouterProxyErrorCode;
 }
 
-function attemptError(message: string, status: number | null, body: string): ProxyAttemptError {
+function attemptError(message: string, status: number | null, code?: OpenRouterProxyErrorCode): ProxyAttemptError {
   const err = new Error(message) as ProxyAttemptError;
   err.proxyStatus = status;
-  err.proxyBody = body;
+  err.proxyCode = code;
   return err;
 }
 
-/**
- * Should a failed attempt move on to the next free model?
- * Fail fast only for client-side request problems no model can fix
- * (validation errors, prompt limits, key/config issues). Everything
- * else — 5xx, 504s, rate limits, dead model ids — tries the next model.
- */
 function shouldTryNextModel(err: unknown): boolean {
-  const status = (err as ProxyAttemptError)?.proxyStatus ?? null;
-  const body = ((err as ProxyAttemptError)?.proxyBody ?? String(err)).toLowerCase();
-  if (status === null) return true; // network failure / timeout
-  if (status === 402) return true; // out of credits on the primary — walk the free chain
-  if (status === 429 || status === 502 || status === 503 || status === 504) return true;
-  if (status >= 500) return true;
-  if (status === 404) return true; // unknown / decommissioned model id
-  if (status === 400) {
-    // Upstream "no endpoints" for a dead id → try next; validation errors → fail fast.
-    if (body.includes('no endpoints') || body.includes('not found') || body.includes('no longer')) return true;
-    if (body.includes('prompt too long')) return false; // our guard — same fate on every model
-    // Other 400s (route/shape mismatches, e.g. a gateway's native API) → try next.
-    return true;
-  }
-  if (status === 401 || status === 403) return false; // key / config problem
-  return true;
-}
-
-/**
- * Ordered distinct models to attempt: an explicit `:free` pin first,
- * then the live per-session chain (deduped, capped).
- */
-function buildAttemptList(requested: string, chain: string[]): string[] {
-  const list: string[] = [];
-  if (requested && requested !== OPENROUTER_FREE && !list.includes(requested)) {
-    list.push(requested);
-  }
-  for (const m of chain) {
-    if (!list.includes(m)) list.push(m);
-    if (list.length >= MAX_ATTEMPTS) break;
-  }
-  // The shared free router is the terminal last resort — always attempt it,
-  // regardless of the cap (observed: a 3-model cap could exclude it entirely).
-  if (!list.includes(OPENROUTER_FREE)) list.push(OPENROUTER_FREE);
-  return list;
+  const { proxyStatus: status, proxyCode: code } = (err ?? {}) as ProxyAttemptError;
+  if (code && ['invalid_request', 'prompt_too_long', 'local_rate_limited', 'proxy_unavailable'].includes(code)) return false;
+  if (status === 401 || status === 403) return false;
+  if (code === 'model_not_allowed' || code === 'free_catalog_unavailable') return true;
+  if (status == null || status === 402 || status === 404 || status >= 500) return true;
+  return status === 429 && code === 'upstream_error';
 }
 
 interface RequestShape {
@@ -178,24 +146,21 @@ async function requestOnce(
         ...(onStreamChunk ? { stream: true } : {}),
       })
     });
-  } catch (networkErr) {
-    throw attemptError(
-      `Network error: ${networkErr instanceof Error ? networkErr.message : String(networkErr)}`,
-      null,
-      ''
-    );
+  } catch {
+    throw attemptError('AI service unavailable', null);
   }
 
   if (!response.ok) {
-    const bodyText = await response.text().catch(() => '');
-    throw attemptError(`Proxy error: ${response.status}`, response.status, bodyText);
+    const body = await response.json().catch(() => null);
+    const code = isOpenRouterProxyErrorCode(body?.code) ? body.code : undefined;
+    throw attemptError('AI service unavailable', response.status, code);
   }
 
   if (onStreamChunk) {
     let fullText = '';
     let chunkCount = 0;
     const reader = response.body?.getReader();
-    if (!reader) throw attemptError('No response stream available', null, '');
+    if (!reader) throw attemptError('No response stream available', null);
 
     const decoder = new TextDecoder();
     let buffer = '';
@@ -232,7 +197,7 @@ async function requestOnce(
     // Empty completion = failed attempt (e.g. reasoning consumed the whole
     // max_tokens budget) — fall through to the next model in the chain.
     if (!fullText.trim()) {
-      throw attemptError('Empty completion (possible reasoning budget exhaustion)', null, '');
+      throw attemptError('Empty completion', null);
     }
     return fullText;
   }
@@ -242,7 +207,7 @@ async function requestOnce(
   console.log('[OpenRouter] Response received. Model:', model, 'Length:', text.length);
   // Empty completion = failed attempt (see streaming branch above).
   if (!text.trim()) {
-    throw attemptError('Empty completion (possible reasoning budget exhaustion)', null, '');
+    throw attemptError('Empty completion', null);
   }
   return text;
 }
@@ -286,8 +251,7 @@ export async function generateOpenRouterResponse(
     }
   });
 
-  const chain = await getFreeModelChain();
-  const attempts = buildAttemptList(model, chain);
+  const attempts = [FREE_MODEL.test(model) ? model : OPENROUTER_FREE];
   const boundedMaxTokens = Math.min(Math.max(1, maxTokens), MAX_PROXY_TOKENS);
   if (boundedMaxTokens !== maxTokens) {
     console.warn(
@@ -302,31 +266,32 @@ export async function generateOpenRouterResponse(
     provider,
   };
 
-  let lastError = '';
-  for (let i = 0; i < attempts.length; i++) {
-    const attemptModel = attempts[i];
+  for (let i = 0; i < attempts.length && i < MAX_ATTEMPTS; i++) {
+    let delivered = false;
     try {
-      console.log(`[OpenRouter] Attempt ${i + 1}/${attempts.length} — model: ${attemptModel}`);
-      const text = await requestOnce(attemptModel, messages, shape, onStreamChunk);
+      const text = await requestOnce(attempts[i], messages, shape, onStreamChunk ? (chunk) => {
+        delivered = true;
+        onStreamChunk(chunk);
+      } : undefined);
       return { success: true, text };
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      console.warn(`[OpenRouter] Attempt ${i + 1} (${attemptModel}) failed:`, message);
-      lastError = message;
-      if (!shouldTryNextModel(error)) break;
-      if (i < attempts.length - 1) {
-        // Brief breather before the next model — backs off rate-limited keys
-        // without stalling the distinct-model walk.
-        await new Promise(resolve => setTimeout(resolve, 800));
+      if (delivered || !shouldTryNextModel(error) || i + 1 >= MAX_ATTEMPTS) break;
+      if (!attempts.includes(OPENROUTER_FREE)) {
+        attempts.push(OPENROUTER_FREE);
+      } else {
+        const chain = await getFreeModelChain();
+        const next = chain.find(candidate => FREE_MODEL.test(candidate) && !attempts.includes(candidate));
+        if (!next) break;
+        attempts.push(next);
       }
+      await new Promise(resolve => setTimeout(resolve, 800));
     }
   }
 
-  console.error('[OpenRouter] All free-model attempts failed:', lastError);
   return {
     success: false,
     text: 'Unable to generate response. Please try again.',
-    error: lastError
+    error: 'AI service unavailable',
   };
 }
 
@@ -360,7 +325,7 @@ export async function callDeepseekReport(dataText: string): Promise<string> {
 
   // Intelligence Hub reports require quality output — use DeepSeek v4 Pro
   const response = await generateOpenRouterResponse(messages, undefined, {
-    model: 'deepseek/deepseek-v4.1-flash',
+    model: OPENROUTER_FREE,
     maxTokens: 2000,
     temperature: 0.7
   });
