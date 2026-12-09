@@ -6,7 +6,8 @@ import { createClient } from '@supabase/supabase-js';
  * column. `auth_user_id` is used where the migration added it; `user_id`
  * where that is the (auth) owner key; `id` for `user_profiles` (PK = auth user).
  *
- * Order matters: dependents first.
+ * Order matters: dependents first. Deleting rows explicitly rather than relying
+ * only on FK cascades lets the endpoint report partial failures truthfully.
  */
 const CLEANUP_TABLES: ReadonlyArray<{ table: string; column: string }> = [
   { table: 'post_likes', column: 'user_id' },
@@ -58,30 +59,44 @@ function isMissingTable(err: unknown): boolean {
   );
 }
 
+async function authenticatedUser(req: VercelRequest) {
+  const token = req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.slice(7)
+    : null;
+  if (!token) return null;
+
+  const url = process.env.SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) throw new Error('Supabase authentication configuration is incomplete');
+
+  const verifier = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await verifier.auth.getUser(token);
+  return error || !data.user ? null : data.user;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Unauthorized' });
+  let user;
+  try {
+    user = await authenticatedUser(req);
+  } catch {
+    return res.status(500).json({ error: 'Account service unavailable' });
   }
-  const token = authHeader.slice(7);
+  if (!user) return res.status(401).json({ error: 'Unauthorized' });
 
-  const supabase = createClient(
-    process.env.SUPABASE_URL || '',
-    process.env.SUPABASE_SERVICE_ROLE_KEY || ''
-  );
+  const url = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return res.status(500).json({ error: 'Account service unavailable' });
 
-  // Identity comes solely from the verified JWT; never from the request body.
-  const { data, error: authError } = await supabase.auth.getUser(token);
-  const user = data?.user;
-  if (authError || !user?.id) {
-    return res.status(401).json({ error: 'Invalid token' });
-  }
+  const supabase = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const uid = user.id;
-
   const failed: string[] = [];
 
   // 1. Database rows — check every result; do not treat a resolved promise as success.

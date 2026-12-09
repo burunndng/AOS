@@ -6,7 +6,7 @@
  * response is never returned after a failed required store.
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { afterAll, describe, it, expect, vi, beforeEach } from 'vitest';
 import handler from '../delete-account';
 import { createRequest, createResponse } from './helpers';
 
@@ -51,9 +51,18 @@ vi.mock('@supabase/supabase-js', () => ({
 }));
 
 describe('api/delete-account', () => {
+  const originalEnv = { ...process.env };
+
   beforeEach(() => {
     currentClient = makeClient();
     vi.clearAllMocks();
+    process.env.SUPABASE_URL = 'https://example.supabase.co';
+    process.env.SUPABASE_ANON_KEY = 'anon-key';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-key';
+  });
+
+  afterAll(() => {
+    process.env = originalEnv;
   });
 
   it('returns 401 when the Authorization header is missing', async () => {
@@ -85,6 +94,16 @@ describe('api/delete-account', () => {
     await handler(req, res);
 
     expect(state.statusCode).toBe(401);
+  });
+
+  it('returns 500 when auth configuration is incomplete', async () => {
+    delete process.env.SUPABASE_ANON_KEY;
+    delete process.env.VITE_SUPABASE_ANON_KEY;
+
+    const { res, state } = createResponse();
+    await handler(createRequest({ method: 'POST', headers: { authorization: 'Bearer ok' } }), res);
+
+    expect(state.statusCode).toBe(500);
   });
 
   it('returns 405 for non-POST methods', async () => {
