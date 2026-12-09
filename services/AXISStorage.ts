@@ -187,6 +187,14 @@ export async function importAllData(data: AXISExportData): Promise<void> {
   }
 }
 
+export async function clearAllLocalData(): Promise<void> {
+  try {
+    for (const key of Object.values(KEYS)) await axisStore.removeItem(key);
+  } catch (e) {
+    console.error('[AXISStorage] clearAllLocalData failed:', e);
+  }
+}
+
 export function downloadExportJSON(data: AXISExportData): void {
   const json = JSON.stringify(data, null, 2);
   const blob = new Blob([json], { type: 'application/json' });

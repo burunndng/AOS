@@ -39,13 +39,15 @@ vi.mock('@/contexts/AuthContext', () => ({
 }));
 
 vi.mock('@/services/cbmService', () => ({
-  getCbmProfile: vi.fn().mockResolvedValue(null),
   createCbmProfile: vi.fn().mockResolvedValue({ userId: 'test', fingerprint: {} }),
-  updateCbmProfile: vi.fn().mockResolvedValue(undefined),
   saveCbmSession: vi.fn().mockResolvedValue({ id: 'session-1' }),
   getRecentSessions: vi.fn().mockResolvedValue([]),
+  reconcileCbmProfile: vi.fn().mockResolvedValue(null),
   saveWeeklyReview: vi.fn().mockResolvedValue(undefined),
   getLatestWeeklyReview: vi.fn().mockResolvedValue(null),
+  computeChoiceCounts: vi.fn().mockReturnValue({ threat: 0, neutral: 0, growth: 0 }),
+  computeReviewTrend: vi.fn().mockReturnValue(undefined),
+  computeQuadrantReviewTrend: vi.fn().mockReturnValue(undefined),
   computeAccuracyScore: vi.fn().mockReturnValue(0.5),
   computeQuadrantScores: vi.fn().mockReturnValue({ threat: 0.5, neutral: 0.3, growth: 0.2 }),
   shouldTriggerWeeklyReview: vi.fn().mockReturnValue(false),
@@ -126,6 +128,6 @@ describe('InterpretationLensWizard', () => {
   it('shows the interpretation lens description text', () => {
     render(<InterpretationLensWizard {...defaultProps} />);
 
-    expect(screen.getByText(/habitual threat responses/i)).toBeInTheDocument();
+    expect(screen.getByText(/consider different ways of interpreting/i)).toBeInTheDocument();
   });
 });

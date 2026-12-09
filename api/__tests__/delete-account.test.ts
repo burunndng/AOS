@@ -12,15 +12,19 @@ import { createRequest, createResponse } from './helpers';
 
 // Build a fresh mock Supabase client per test.
 function makeClient(overrides: Record<string, unknown> = {}) {
+  const client: any = { eqCalls: [] as Array<[string, string, string]> };
   const fromImpl = (table: string) => {
     const chain: any = {
       delete: () => chain,
-      eq: () => Promise.resolve({ error: null }),
+      eq: (column: string, value: string) => {
+        client.eqCalls.push([table, column, value]);
+        return Promise.resolve({ error: null });
+      },
     };
     return chain;
   };
 
-  const client: any = {
+  Object.assign(client, {
     auth: {
       getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } }, error: null }),
       admin: {
@@ -34,7 +38,7 @@ function makeClient(overrides: Record<string, unknown> = {}) {
         remove: vi.fn().mockResolvedValue({ error: null }),
       })),
     },
-  };
+  });
 
   Object.assign(client, overrides);
   return client;
@@ -168,5 +172,61 @@ describe('api/delete-account', () => {
     // user_profiles delete should have been scoped to the token uid via eq('id', 'user-123')
     // (verified indirectly: success path reached with token uid)
     expect(fromCalls).toContain('user_profiles');
+  });
+
+  it('deletes CBM, somatic, coach and forum records using their verified owner columns', async () => {
+    const { res, state } = createResponse();
+    await handler(createRequest({ method: 'POST', headers: { authorization: 'Bearer ok' } }), res);
+
+    expect(state.statusCode).toBe(200);
+    const expected: Array<[string, string]> = [
+      ['cbm_sessions', 'user_id'],
+      ['cbm_weekly_reviews', 'user_id'],
+      ['cbm_profiles', 'user_id'],
+      ['somatic_inquiry_steps', 'user_id'],
+      ['forum_flags', 'reporter_id'],
+      ['forum_notifications', 'user_id'],
+      ['coach_conversations', 'user_id'],
+      ['insight_tracking', 'user_id'],
+    ];
+    for (const [table, column] of expected) {
+      expect(currentClient.eqCalls).toContainEqual([table, column, 'user-123']);
+    }
+  });
+
+  it('paginates storage deletion instead of stopping after 1000 objects', async () => {
+    const list = vi.fn()
+      .mockResolvedValueOnce({ data: Array.from({ length: 1000 }, (_, i) => ({ name: `file-${i}` })), error: null })
+      .mockResolvedValueOnce({ data: [{ name: 'last' }], error: null });
+    const remove = vi.fn().mockResolvedValue({ error: null });
+    currentClient = makeClient({ storage: { from: vi.fn(() => ({ list, remove })) } });
+
+    const { res, state } = createResponse();
+    await handler(createRequest({ method: 'POST', headers: { authorization: 'Bearer ok' } }), res);
+
+    expect(state.statusCode).toBe(200);
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(list).toHaveBeenLastCalledWith('user-123', { limit: 1000, offset: 1000 });
+    expect(remove).toHaveBeenCalledTimes(2);
+  });
+
+  it('treats a missing newly added table as a skip, not a failed deletion', async () => {
+    currentClient = makeClient();
+    currentClient.from = vi.fn((table: string) => {
+      const chain: any = {
+        delete: () => chain,
+        eq: () => Promise.resolve(
+          table === 'cbm_profiles'
+            ? { error: { message: 'relation "public.cbm_profiles" does not exist' } }
+            : { error: null },
+        ),
+      };
+      return chain;
+    });
+
+    const { res, state } = createResponse();
+    await handler(createRequest({ method: 'POST', headers: { authorization: 'Bearer ok' } }), res);
+
+    expect(state.statusCode).toBe(200);
   });
 });

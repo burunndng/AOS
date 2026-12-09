@@ -448,7 +448,7 @@ export const mindTools: Tool[] = [
   {
     id: 'interpretation-lens',
     name: 'Interpretation Lens',
-    description: 'Cognitive Bias Modification for growth-oriented interpretations. Retrain automatic meaning-making toward adaptive patterns.',
+    description: 'Practice considering alternative interpretations of ambiguous situations and see which options you selected.',
     whenToUse: [
       'Noticing habitual negative interpretations of ambiguous events',
       'Want to shift automatic attribution patterns',

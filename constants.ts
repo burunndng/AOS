@@ -532,8 +532,8 @@ export const practices: PracticesData = {
     {
       id: 'cbm-interpretation-lens',
       name: 'Interpretation Lens (CBM-I)',
-      description: 'Rapid conditioning drill to train your brain away from threat-based interpretations toward neutral or growth-based ones.',
-      why: 'Cognitive Bias Modification for Interpretation (CBM-I) works through conditioning, not cognitive restructuring. Fast trials and immediate reinforcement bypass conscious defenses.',
+      description: 'Brief exercise in considering alternative interpretations of ambiguous scenarios and noticing which options you selected.',
+      why: 'Inspired by Cognitive Bias Modification for Interpretation (CBM-I): brief repeated choices give you a chance to notice alternative readings. Your selections are reported as counts, not as a measure of a trait.',
       evidence: 'MacLeod & Mathews (2012) on Cognitive Bias Modification; Hertel & Mathews (2011)',
       timePerWeek: 0.5, // 4 sessions x 5-7 mins
       roi: 'VERY HIGH',

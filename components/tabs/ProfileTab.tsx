@@ -17,6 +17,10 @@ import { SacredLockIcon } from '../shared/SacredNavIcons';
 import { useAuth } from '../../contexts/AuthContext';
 import { authService } from '../../services/authService';
 import { wizardSessionService } from '../../services/wizardSessionService';
+import { clearLocalSessions as clearWizardLocalSessions } from '../../services/wizardSessionLocalStore';
+import { clearAllLocalData as clearAxisLocalData } from '../../services/AXISStorage';
+import { clearLocalSessions as clearCbmLocalSessions } from '../../services/cbmSessionLocalStore';
+import { StorageManager } from '../../.claude/lib/storageManager';
 import { getUserThreads, getUserPosts } from '../../services/forumService';
 import { fetchAppStats, fetchBotConfig, updateBotConfig, getBotConfigFromDB, updateBotConfigInDB, fetchRecentBotPosts, type BotConfig, type BotPersona } from '../../services/adminService';
 import { forumAIService } from '../../services/forumAIService';
@@ -104,6 +108,7 @@ export default function ProfileTab() {
   const [isLoading, setIsLoading] = useState(false);
   const [showDangerZone, setShowDangerZone] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
+  const [deletionStatus, setDeletionStatus] = useState<'idle' | 'in_progress' | 'confirmed' | 'partial' | 'unknown'>('idle');
 
   // Admin panel state
   const [showAdmin, setShowAdmin] = useState(false);
@@ -277,12 +282,43 @@ export default function ProfileTab() {
       return;
     }
     setError(null);
+    setSuccess(null);
     setIsLoading(true);
+    setDeletionStatus('in_progress');
     try {
-      // Soft delete: sign out for now; hard delete requires server-side
-      await signOut();
+      const session = await authService.getSession();
+      if (!session?.access_token) {
+        setDeletionStatus('idle');
+        setError('Sign in again to delete your account.');
+        return;
+      }
+
+      const response = await fetch('/api/delete-account', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const result = await response.json().catch(() => null);
+
+      if (response.ok && result?.success === true) {
+        setDeletionStatus('confirmed');
+        setSuccess('Your account and the data listed above have been deleted.');
+        StorageManager.clearAll();
+        await clearWizardLocalSessions(user.id);
+        await clearCbmLocalSessions(user.id);
+        await clearAxisLocalData();
+        try {
+          await signOut();
+        } catch {
+          // The auth identity is already gone; a failed sign-out is a consequence of success.
+        }
+        return;
+      }
+
+      setDeletionStatus(response.status >= 500 || result?.failedStores ? 'partial' : 'unknown');
+      setError("We couldn't confirm that every part of your deletion request completed. You can retry.");
     } catch (err: any) {
-      setError(err.message || 'Error');
+      setDeletionStatus('unknown');
+      setError("We couldn't confirm whether your deletion request reached the server. Retry when you're connected.");
     } finally {
       setIsLoading(false);
     }
@@ -786,9 +822,23 @@ export default function ProfileTab() {
         {showDangerZone && (
           <div className="px-5 pb-5 border-t border-rose-900/40 space-y-3">
             <p className="text-xs text-stone-500 pt-4">
-              To delete your account, type <span className="font-mono text-rose-400">delete my account</span> below.
+              This permanently deletes your sign-in, profile, practice sessions, insights and CBM records,
+              forum posts and notifications, uploaded documents, usage records, files in your knowledge-base
+              folder, and data stored by this browser. Requests sent to AI providers are outside this app's control.
               This action cannot be undone.
             </p>
+            <p className="text-xs text-stone-500">
+              To confirm, type <span className="font-mono text-rose-400">delete my account</span> below.
+            </p>
+            {deletionStatus !== 'idle' && deletionStatus !== 'in_progress' && (
+              <p role="status" className="text-xs text-rose-400">
+                {deletionStatus === 'confirmed'
+                  ? 'Your account and the data listed above have been deleted.'
+                  : deletionStatus === 'partial'
+                    ? "We couldn't confirm that every part of the deletion completed. You can retry."
+                    : "We couldn't confirm whether your deletion request reached the server. Retry when you're connected."}
+              </p>
+            )}
             <input
               type="text"
               value={deleteConfirm}

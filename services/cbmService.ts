@@ -1,4 +1,5 @@
-import { supabase } from './supabaseClient';
+import { isSupabaseUserId, supabase } from './supabaseClient';
+import { readSessionsForUser, upsertLocalSession } from './cbmSessionLocalStore';
 import {
   CbmProfile,
   BiasFingerprint,
@@ -82,51 +83,10 @@ export async function updateCbmProfile(userId: string, updates: Partial<CbmProfi
   if (error) throw error;
 }
 
-export async function saveCbmSession(userId: string, session: Omit<CbmSession, 'id' | 'createdAt'>): Promise<CbmSession> {
-  const { data, error } = await (supabase as any)
-    .from('cbm_sessions' as any)
-    .insert({
-      user_id: userId,
-      session_number: session.sessionNumber,
-      phase: session.phase,
-      trials: session.trials,
-      accuracy_score: session.accuracyScore,
-      quadrant_scores: session.quadrantScores,
-      reflection_text: session.reflectionText || null
-    })
-    .select()
-    .single();
-
-  if (error) throw error;
-
+function mapSession(d: any): CbmSession {
   return {
-    id: data.id,
-    userId: data.user_id,
-    sessionNumber: data.session_number,
-    phase: data.phase,
-    trials: data.trials as TrialMetrics[],
-    accuracyScore: data.accuracy_score,
-    quadrantScores: data.quadrant_scores as QuadrantScores,
-    reflectionText: data.reflection_text,
-    createdAt: data.created_at
-  };
-}
-
-export async function getRecentSessions(userId: string, limit: number): Promise<CbmSession[]> {
-  const { data, error } = await (supabase as any)
-    .from('cbm_sessions' as any)
-    .select('*')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(limit);
-
-  if (error) {
-    console.error('Error fetching recent CBM sessions:', error);
-    return [];
-  }
-
-  return data.map(d => ({
     id: d.id,
+    completionId: d.completion_id ?? undefined,
     userId: d.user_id,
     sessionNumber: d.session_number,
     phase: d.phase,
@@ -135,7 +95,133 @@ export async function getRecentSessions(userId: string, limit: number): Promise<
     quadrantScores: d.quadrant_scores as QuadrantScores,
     reflectionText: d.reflection_text,
     createdAt: d.created_at
-  }));
+  };
+}
+
+export async function saveCbmSession(
+  userId: string,
+  session: Omit<CbmSession, 'id' | 'createdAt'>,
+  completionId: string,
+): Promise<CbmSession> {
+  const localSession: CbmSession = {
+    ...session,
+    id: `local-${completionId}`,
+    completionId,
+    createdAt: new Date().toISOString()
+  };
+  await upsertLocalSession(userId, localSession, completionId);
+
+  if (!isSupabaseUserId(userId)) return localSession;
+
+  const row = {
+    user_id: userId,
+    completion_id: completionId,
+    session_number: session.sessionNumber,
+    phase: session.phase,
+    trials: session.trials,
+    accuracy_score: session.accuracyScore,
+    quadrant_scores: session.quadrantScores,
+    reflection_text: session.reflectionText || null
+  };
+
+  let result: any;
+  try {
+    result = await (supabase as any)
+      .from('cbm_sessions' as any)
+      .upsert(row, { onConflict: 'user_id,completion_id', ignoreDuplicates: false })
+      .select()
+      .single();
+  } catch (err: any) {
+    if (err?.code !== '42P10') throw err;
+    const { data: existing, error: selectError } = await (supabase as any)
+      .from('cbm_sessions' as any)
+      .select('*')
+      .eq('user_id', userId)
+      .eq('completion_id', completionId)
+      .maybeSingle();
+    if (selectError) throw selectError;
+    if (existing) {
+      const mapped = mapSession(existing);
+      await upsertLocalSession(userId, mapped, completionId);
+      return mapped;
+    }
+    result = await (supabase as any)
+      .from('cbm_sessions' as any)
+      .insert(row)
+      .select()
+      .single();
+  }
+
+  if (result.error) throw result.error;
+  const saved = mapSession(result.data);
+  await upsertLocalSession(userId, saved, completionId);
+  return saved;
+}
+
+export async function getRecentSessions(userId: string, limit: number): Promise<CbmSession[]> {
+  const local = await readSessionsForUser(userId);
+  let cloud: CbmSession[] = [];
+
+  if (isSupabaseUserId(userId)) {
+    const { data, error } = await (supabase as any)
+      .from('cbm_sessions' as any)
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(Math.max(limit, 50));
+
+    if (error) {
+      console.error('Error fetching recent CBM sessions:', error);
+    } else {
+      cloud = data.map(mapSession);
+    }
+  }
+
+  const merged = new Map<string, CbmSession>();
+  for (const session of local) merged.set(session.completionId ?? session.id, session);
+  for (const session of cloud) merged.set(session.completionId ?? session.id, session);
+
+  return [...merged.values()]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit);
+}
+
+export async function reconcileCbmProfile(userId: string): Promise<CbmProfile | null> {
+  if (!isSupabaseUserId(userId)) return null;
+
+  const profile = await getCbmProfile(userId);
+  if (!profile) return null;
+
+  const { data, error } = await (supabase as any)
+    .from('cbm_sessions' as any)
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+
+  const sessions = (data as any[]).map(mapSession);
+  const sessionCount = sessions.length;
+  const lastSessionAt = sessions[sessions.length - 1]?.createdAt ?? null;
+  const seenScenarioIds = Array.from(new Set(sessions.flatMap(s => s.trials.map(t => t.scenarioId))));
+  const dates = Array.from(new Set(sessions.map(s => s.createdAt.slice(0, 10)))).sort().reverse();
+
+  let streak = 0;
+  let cursor = dates[0] ? new Date(`${dates[0]}T00:00:00Z`) : null;
+  for (const date of dates) {
+    if (!cursor || date !== cursor.toISOString().slice(0, 10)) break;
+    streak += 1;
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+
+  const reconciled = { ...profile, sessionCount, lastSessionAt, streak, seenScenarioIds };
+  const unchanged = profile.sessionCount === sessionCount
+    && profile.lastSessionAt === lastSessionAt
+    && profile.streak === streak
+    && profile.seenScenarioIds.length === seenScenarioIds.length;
+  if (unchanged) return profile;
+
+  await updateCbmProfile(userId, { sessionCount, lastSessionAt, streak, seenScenarioIds });
+  return reconciled;
 }
 
 export async function saveWeeklyReview(userId: string, data: WeeklyReviewData, aiReview: CbmWeeklyReviewAI, sessionIds: string[]): Promise<void> {
@@ -201,6 +287,35 @@ export function computeQuadrantScores(trials: TrialMetrics[]): QuadrantScores {
   });
 
   return scores;
+}
+
+export function computeChoiceCounts(sessions: CbmSession[]): { threat: number; neutral: number; growth: number } {
+  return sessions.reduce((counts, session) => {
+    for (const trial of session.trials) counts[trial.selectedType] += 1;
+    return counts;
+  }, { threat: 0, neutral: 0, growth: 0 });
+}
+
+// Trends are only meaningful with enough sessions to compare two halves.
+// A change here describes which options were selected, not a trait or skill.
+export function computeReviewTrend(sessions: CbmSession[]): 'up' | 'stable' | 'down' | undefined {
+  if (sessions.length < 8) return undefined;
+  const midpoint = Math.floor(sessions.length / 2);
+  const mean = (slice: CbmSession[]) => slice.reduce((sum, s) => sum + s.accuracyScore, 0) / slice.length;
+  const delta = mean(sessions.slice(midpoint)) - mean(sessions.slice(0, midpoint));
+  if (delta > 0.05) return 'up';
+  if (delta < -0.05) return 'down';
+  return 'stable';
+}
+
+export function computeQuadrantReviewTrend(sessions: CbmSession[], quadrant: Quadrant): 'up' | 'stable' | 'down' | undefined {
+  if (sessions.length < 8) return undefined;
+  const midpoint = Math.floor(sessions.length / 2);
+  const mean = (slice: CbmSession[]) => slice.reduce((sum, s) => sum + s.quadrantScores[quadrant].flexScore, 0) / slice.length;
+  const delta = mean(sessions.slice(midpoint)) - mean(sessions.slice(0, midpoint));
+  if (delta > 0.05) return 'up';
+  if (delta < -0.05) return 'down';
+  return 'stable';
 }
 
 export function shouldTriggerWeeklyReview(sessionCount: number): boolean {

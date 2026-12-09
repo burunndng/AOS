@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { StorageManager } from '../.claude/lib/storageManager';
+import { isWizardDraftKey, StorageManager } from '../.claude/lib/storageManager';
 
 export function useStorage<T>(
   key: string,
@@ -17,8 +17,8 @@ export function useStorage<T>(
   // Return a wrapped version of useState's setter function that ...
   // ... persists the new value to localStorage.
   const setValue = useCallback((value: T | ((val: T) => T)) => {
-    const isWizardDraftKey = key.startsWith('aura-draft-');
-    const wizardDraftEpoch = isWizardDraftKey ? StorageManager.getWizardDraftEpoch() : null;
+    const isDraft = isWizardDraftKey(key);
+    const wizardDraftEpoch = isDraft ? StorageManager.getWizardDraftEpoch() : null;
 
     setStoredValue((current) => {
       const valueToStore = value instanceof Function ? value(current) : value;

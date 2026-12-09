@@ -4337,6 +4337,7 @@ export interface QuadrantScores {
 
 export interface CbmSession {
   id: string;
+  completionId?: string;
   userId: string;
   sessionNumber: number;
   phase: 1 | 2;
@@ -4350,14 +4351,14 @@ export interface CbmSession {
 export interface WeeklyReviewData {
   sessionsCompleted: number;
   meanFlexibilityScore: number;
-  flexibilityTrend: 'up' | 'stable' | 'down';
+  flexibilityTrend?: 'up' | 'stable' | 'down';
   quadrantScores: {
-    UL: { mean: number; trend: 'up' | 'stable' | 'down' };
-    UR: { mean: number; trend: 'up' | 'stable' | 'down' };
-    LL: { mean: number; trend: 'up' | 'stable' | 'down' };
-    LR: { mean: number; trend: 'up' | 'stable' | 'down' };
+    UL: { mean: number; trend?: 'up' | 'stable' | 'down' };
+    UR: { mean: number; trend?: 'up' | 'stable' | 'down' };
+    LL: { mean: number; trend?: 'up' | 'stable' | 'down' };
+    LR: { mean: number; trend?: 'up' | 'stable' | 'down' };
   };
-  hardestScenario: { text: string; quadrant: Quadrant };
+  choiceCounts: { threat: number; neutral: number; growth: number };
   reflectionTexts: string[];
   weekNumber: number;
 }

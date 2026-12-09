@@ -29,6 +29,21 @@ describe('useStorage draft write invalidation', () => {
     expect(localStorage.getItem('aura-draft-race')).toBeNull();
   });
 
+  it.each(['draft321', 'aura-ifs-session-draft'])('skips a queued %s write after draft cleanup', (key) => {
+    const { result } = renderHook(() => useStorage<string | null>(key, null));
+
+    act(() => {
+      result.current[1]('private draft');
+    });
+    StorageManager.clearWizardDrafts();
+
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(localStorage.getItem(key)).toBeNull();
+  });
+
   it('keeps deferred writes for non-draft keys', () => {
     const { result } = renderHook(() => useStorage<string | null>('history-test', null));
 

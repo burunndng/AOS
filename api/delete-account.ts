@@ -13,10 +13,23 @@ const CLEANUP_TABLES: ReadonlyArray<{ table: string; column: string }> = [
   { table: 'forum_reactions', column: 'user_id' },
   { table: 'forum_posts', column: 'user_id' },
   { table: 'forum_threads', column: 'user_id' },
+  { table: 'forum_flags', column: 'reporter_id' },
+  { table: 'forum_notifications', column: 'user_id' },
   { table: 'user_document_embeddings', column: 'user_id' },
   { table: 'integrated_insights', column: 'auth_user_id' },
   { table: 'intelligent_guidance', column: 'auth_user_id' },
   { table: 'wizard_sessions', column: 'auth_user_id' },
+  { table: 'insight_tracking', column: 'user_id' },
+  { table: 'cbm_sessions', column: 'user_id' },
+  { table: 'cbm_weekly_reviews', column: 'user_id' },
+  { table: 'cbm_profiles', column: 'user_id' },
+  { table: 'somatic_inquiry_steps', column: 'user_id' },
+  { table: 'somatic_inquiry_sessions', column: 'user_id' },
+  { table: 'somatic_body_map_entries', column: 'user_id' },
+  { table: 'somatic_user_safety_profile', column: 'user_id' },
+  { table: 'coach_conversations', column: 'user_id' },
+  { table: 'coach_unlocks', column: 'user_id' },
+  { table: 'coach_analytics', column: 'user_id' },
   { table: 'user_usage', column: 'user_id' },
   { table: 'user_subscriptions', column: 'user_id' },
   { table: 'user_profiles', column: 'id' },
@@ -89,24 +102,42 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  // 2. Storage objects under the user's prefix only.
+  // 2. Storage objects under the user's prefix only, paged so a large bucket
+  //    is never reported as fully deleted after only the first 1000 objects.
   try {
     const bucket = supabase.storage.from('user-knowledge-base');
-    const { data: objects, error: listErr } = await bucket.list(uid, { limit: 1000 });
-    if (listErr) {
-      if (!isMissingTable(listErr) && !isNotFound(listErr)) {
-        console.error('[delete-account] storage list error:', listErr);
-        failed.push('storage:user-knowledge-base');
+    const PAGE_SIZE = 1000;
+    const MAX_PAGES = 100;
+    let offset = 0;
+    let page = 0;
+
+    for (; page < MAX_PAGES; page += 1) {
+      const { data: objects, error: listErr } = await bucket.list(uid, { limit: PAGE_SIZE, offset });
+      if (listErr) {
+        if (!isMissingTable(listErr) && !isNotFound(listErr)) {
+          console.error('[delete-account] storage list error:', listErr);
+          failed.push('storage:user-knowledge-base');
+        }
+        break;
       }
-    } else if (Array.isArray(objects) && objects.length > 0) {
-      const paths = objects.map((o: { name?: string }) => `${uid}/${o?.name ?? ''}`).filter((p) => p !== `${uid}/`);
+      const listed = Array.isArray(objects) ? objects : [];
+      const paths = listed
+        .map((o: { name?: string }) => `${uid}/${o?.name ?? ''}`)
+        .filter((p) => p !== `${uid}/`);
       if (paths.length > 0) {
         const { error: remErr } = await bucket.remove(paths);
         if (remErr) {
           console.error('[delete-account] storage remove error:', remErr);
           failed.push('storage:user-knowledge-base');
+          break;
         }
       }
+      if (listed.length < PAGE_SIZE) break;
+      offset += listed.length;
+    }
+    if (page === MAX_PAGES) {
+      console.error('[delete-account] storage pagination limit reached');
+      failed.push('storage:user-knowledge-base');
     }
   } catch (err) {
     console.error('[delete-account] storage threw:', err);

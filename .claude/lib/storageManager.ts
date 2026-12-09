@@ -39,6 +39,15 @@ const HISTORY_KEYS = [
   STORAGE_KEYS.SOMATIC_BODY_MAP_HISTORY, // Cap somatic cartography check-in history
 ] as const;
 
+// Wizard drafts live under several legacy naming schemes. The app has no
+// multi-account-on-one-device flow, so every draft is cleared on sign-out.
+export function isWizardDraftKey(key: string): boolean {
+  return key.startsWith('aura-draft-')
+    || key.startsWith('draft')
+    || key === 'memoryReconDraft'
+    || (key.startsWith('aura-') && key.includes('draft'));
+}
+
 /**
  * Migrate old data structure to new schema
  * Handles backward compatibility for schema changes
@@ -501,7 +510,7 @@ export class StorageManager {
     const draftKeys: string[] = [];
     for (let index = 0; index < localStorage.length; index += 1) {
       const key = localStorage.key(index);
-      if (key?.startsWith('aura-draft-')) draftKeys.push(key);
+      if (key && isWizardDraftKey(key)) draftKeys.push(key);
     }
     for (const key of draftKeys) {
       localStorage.removeItem(key);

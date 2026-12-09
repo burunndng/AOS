@@ -17,18 +17,36 @@ describe('authService sign-out draft cleanup', () => {
     vi.mocked(supabase.auth.signOut).mockResolvedValue({ error: null });
   });
 
-  it('removes only aura-draft-* keys after successful sign-out', async () => {
-    localStorage.setItem('aura-draft-321', '{"belief":"private"}');
-    localStorage.setItem('aura-draft-reality-tunnel', '{"belief":"private"}');
-    localStorage.setItem('draft321', '{"legacy":"preserved"}');
+  it('removes every wizard draft key after successful sign-out and keeps non-draft data', async () => {
+    const draftKeys = [
+      'aura-draft-321',
+      'aura-draft-reality-tunnel',
+      'aura-ifs-session-draft',
+      'aura-immunity-draft',
+      'draft321',
+      'draftIFS',
+      'memoryReconDraft',
+    ];
+    for (const key of draftKeys) localStorage.setItem(key, '{"belief":"private"}');
     localStorage.setItem('history321', '[{"id":"preserved"}]');
 
     await signOut();
 
-    expect(localStorage.getItem('aura-draft-321')).toBeNull();
-    expect(localStorage.getItem('aura-draft-reality-tunnel')).toBeNull();
-    expect(localStorage.getItem('draft321')).toBe('{"legacy":"preserved"}');
+    for (const key of draftKeys) expect(localStorage.getItem(key)).toBeNull();
     expect(localStorage.getItem('history321')).toBe('[{"id":"preserved"}]');
+  });
+
+  it('does not leak a previous account\'s sentinel draft into the next account', async () => {
+    const sentinel = 'BLUE ORCHID SAMPLE 731';
+    localStorage.setItem('aura-draft-interpretation-lens', sentinel);
+    localStorage.setItem('draftIFS', sentinel);
+
+    await signOut();
+
+    for (let index = 0; index < localStorage.length; index += 1) {
+      expect(localStorage.key(index)).not.toContain(sentinel);
+      expect(localStorage.getItem(localStorage.key(index)!)).not.toContain(sentinel);
+    }
   });
 
   it('preserves drafts when Supabase sign-out fails', async () => {
