@@ -4350,7 +4350,7 @@ export interface CbmSession {
 
 export interface WeeklyReviewData {
   sessionsCompleted: number;
-  meanFlexibilityScore: number;
+  meanNonCautiousShare: number;
   flexibilityTrend?: 'up' | 'stable' | 'down';
   quadrantScores: {
     UL: { mean: number; trend?: 'up' | 'stable' | 'down' };
@@ -4363,6 +4363,13 @@ export interface WeeklyReviewData {
   weekNumber: number;
 }
 
+export interface ExerciseReviewOutput {
+  summary: string;
+  observation?: string;
+  reflectionQuestion?: string;
+}
+
+/** @deprecated Legacy shape stored in older `cbm_weekly_reviews.ai_review` rows. Nothing new writes it. */
 export interface CbmWeeklyReviewAI {
   trendSummary: string;
   hardestScenarioReflection: string;

@@ -1,3 +1,21 @@
+## 2026-12-09 — Batch 4: honest CBM AI review, local-store integrity, isolation tests
+
+### Changed
+- **`services/ai/wizardSchemas.ts`** — `cbmWeeklyReviewSchema` now matches the companion §3.3 output contract (`summary` + optional `observation`/`reflectionQuestion`). The legacy shape (`hardestScenarioReflection`, `dominantQuadrant`, `growingEdge`) is no longer written or accepted by the schema.
+- **`services/cbmService.ts`** — Added `buildExerciseReviewInput()` (descriptive counts cautious/neutral/alternative from trials; no trend/mean/quadrant/hardest fields; reflections omitted when empty) and `isAcceptableReviewOutput()` (heuristic reject of trait/diagnostic claims). `saveWeeklyReview` takes `ExerciseReviewOutput`; `getLatestWeeklyReview` validates stored rows with `safeParse` and returns null for legacy shapes instead of casting.
+- **`components/wizards/InterpretationLensWizard.tsx`** — Weekly review prompt now sends the descriptive input payload; generated output is screened before display; fallback no longer fabricates `dominantQuadrant`. `WeeklyReviewData.meanFlexibilityScore` renamed `meanNonCautiousShare`.
+- **`services/cbmSessionLocalStore.ts`** — Strict read + serialized per-user mutations; a failed read no longer collapses history to `[]` and overwrites it. Mirrors Batch 2's `wizardSessionLocalStore` pattern.
+- **`types.ts`** — Added `ExerciseReviewOutput`; `CbmWeeklyReviewAI` marked legacy.
+
+### Verification
+- `npm run type-check` — ✅ EXIT=0
+- `npm run build` — ✅ EXIT=0 (PWA precache 282 entries / 9158.32 KiB)
+- `npx eslint` on changed files — ✅ 0 warnings/errors
+- `NODE_ENV=test npm run test:run` — ✅ 793/794 pass; the 1 failure (`__tests__/DashboardTab.firstSession.test.tsx > puts the example before AI generation`) is pre-existing order-dependent flakiness, reproduced identically on the untouched baseline `35c125c8`; it passes in isolation on both.
+- New tests: 34 (review contract 20, local store 6, isolation 3, save failure-injection +5).
+
+---
+
 ## 2026-11-19 — Full Lucide → sacred-geometry icon sweep (lint:strict now green)
 
 ### Changed

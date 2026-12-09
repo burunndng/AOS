@@ -680,13 +680,14 @@ export type RealityTunnelIntegration = z.infer<typeof realityTunnelIntegrationSc
 // CBM-I Interpretation Lens Wizard Schemas
 // ============================================================================
 
+// Shape of the stored `cbm_weekly_reviews.ai_review` jsonb. Older rows may hold
+// a legacy shape; getLatestWeeklyReview validates with safeParse before returning.
 export const cbmWeeklyReviewSchema = z.object({
-  trendSummary: z.string().min(20).max(500),
-  hardestScenarioReflection: z.string().min(20).max(300),
-  microExperiment: z.string().min(20).max(200),
-  dominantQuadrant: z.enum(['UL', 'UR', 'LL', 'LR']),
-  growingEdge: z.string().min(10).max(200),
+  summary: z.string().min(20).max(400),
+  observation: z.string().min(10).max(300).optional(),
+  reflectionQuestion: z.string().min(10).max(200).optional(),
 });
+export type CbmWeeklyReviewOutput = z.infer<typeof cbmWeeklyReviewSchema>;
 
 // ============================================================================
 // Defusion Lab Wizard Schemas (ACT Cognitive Defusion)

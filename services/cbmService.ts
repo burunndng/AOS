@@ -1,11 +1,12 @@
 import { isSupabaseUserId, supabase } from './supabaseClient';
 import { readSessionsForUser, upsertLocalSession } from './cbmSessionLocalStore';
+import { cbmWeeklyReviewSchema } from './ai/wizardSchemas';
 import {
   CbmProfile,
   BiasFingerprint,
   CbmSession,
   WeeklyReviewData,
-  CbmWeeklyReviewAI,
+  ExerciseReviewOutput,
   TrialMetrics,
   QuadrantScores,
   Quadrant,
@@ -224,7 +225,7 @@ export async function reconcileCbmProfile(userId: string): Promise<CbmProfile | 
   return reconciled;
 }
 
-export async function saveWeeklyReview(userId: string, data: WeeklyReviewData, aiReview: CbmWeeklyReviewAI, sessionIds: string[]): Promise<void> {
+export async function saveWeeklyReview(userId: string, data: WeeklyReviewData, aiReview: ExerciseReviewOutput, sessionIds: string[]): Promise<void> {
   const { error } = await (supabase as any)
     .from('cbm_weekly_reviews' as any)
     .insert({
@@ -238,7 +239,7 @@ export async function saveWeeklyReview(userId: string, data: WeeklyReviewData, a
   if (error) throw error;
 }
 
-export async function getLatestWeeklyReview(userId: string): Promise<CbmWeeklyReviewAI | null> {
+export async function getLatestWeeklyReview(userId: string): Promise<ExerciseReviewOutput | null> {
   const { data, error } = await (supabase as any)
     .from('cbm_weekly_reviews' as any)
     .select('ai_review')
@@ -253,7 +254,8 @@ export async function getLatestWeeklyReview(userId: string): Promise<CbmWeeklyRe
     return null;
   }
 
-  return data.ai_review as CbmWeeklyReviewAI;
+  const parsed = cbmWeeklyReviewSchema.safeParse(data.ai_review);
+  return parsed.success ? parsed.data : null;
 }
 
 export function computeAccuracyScore(trials: TrialMetrics[]): number {
@@ -320,6 +322,62 @@ export function computeQuadrantReviewTrend(sessions: CbmSession[], quadrant: Qua
 
 export function shouldTriggerWeeklyReview(sessionCount: number): boolean {
   return sessionCount > 0 && sessionCount % 4 === 0;
+}
+
+// Descriptive review payload: only what the user actually selected, in neutral
+// terms. No trend, mean, quadrant score or "hardest scenario" -- those either
+// imply a trait or force the model to invent facts the data does not contain.
+export type ExerciseReviewInput = {
+  reviewKind: 'four_session_exercise_review';
+  sessions: Array<{
+    sessionId: string;
+    completedAt: string;
+    completedScenarioCount: number;
+    choiceCounts: { cautious: number; neutral: number; alternative: number };
+    optionalReflection?: string;
+  }>;
+};
+
+export function buildExerciseReviewInput(sessions: CbmSession[]): ExerciseReviewInput {
+  return {
+    reviewKind: 'four_session_exercise_review',
+    sessions: sessions.map(session => {
+      const choiceCounts = { cautious: 0, neutral: 0, alternative: 0 };
+      for (const trial of session.trials) {
+        if (trial.selectedType === 'threat') choiceCounts.cautious += 1;
+        else if (trial.selectedType === 'neutral') choiceCounts.neutral += 1;
+        else if (trial.selectedType === 'growth') choiceCounts.alternative += 1;
+      }
+      const reflection = session.reflectionText?.trim();
+      return {
+        sessionId: session.id,
+        completedAt: session.createdAt,
+        completedScenarioCount: session.trials.length,
+        choiceCounts,
+        ...(reflection ? { optionalReflection: session.reflectionText } : {}),
+      };
+    }),
+  };
+}
+
+// Heuristic screen for trait/diagnostic claims in generated review text.
+// It cannot prove an inference is sound -- see companion section 3.3.
+export const REVIEW_OUTPUT_BANNED_PATTERNS: readonly RegExp[] = [
+  /\bdiagnos/i,
+  /\bdisorder\b/i,
+  /\bpersonality\b/i,
+  /\byour (?:psychological )?trait\b/i,
+  /\byou are (?:a|an)\b/i,
+  /\byour (?:psychological )?(?:bias|flexibility|score|results?|personality|profile)\b[^.!?]{0,30}\b(?:reveals?|shows?|indicates?|proves?|means?)\b/i,
+  /\bpersistent (?:negative |threat )?bias\b/i,
+];
+
+export function isAcceptableReviewOutput(output: ExerciseReviewOutput | null | undefined): output is ExerciseReviewOutput {
+  if (!output) return false;
+  const texts = [output.summary, output.observation, output.reflectionQuestion]
+    .filter((text): text is string => typeof text === 'string');
+  if (texts.some(text => text.trim().length === 0)) return false;
+  return !texts.some(text => REVIEW_OUTPUT_BANNED_PATTERNS.some(pattern => pattern.test(text)));
 }
 
 export function shouldFlagForShadowWork(sessions: CbmSession[], domain: Quadrant): boolean {
