@@ -98,4 +98,53 @@ describe('InterpretationLensWizard save reliability', () => {
     ).toBe(true));
     expect(saveCbmSession).toHaveBeenCalledTimes(1);
   });
+
+  it('reports an unknown outcome, not a failure, when the save may have committed', async () => {
+    vi.mocked(saveCbmSession).mockRejectedValue(new Error('network timeout'));
+
+    render(<InterpretationLensWizard onClose={vi.fn()} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /save session/i }));
+    });
+
+    await waitFor(() => expect(
+      screen.getAllByRole('status').some(el => el.textContent?.includes("couldn't confirm whether your session was saved")),
+    ).toBe(true));
+    expect(
+      screen.getAllByRole('status').some(el => el.textContent?.includes("We couldn't save your session")),
+    ).toBe(false);
+  });
+
+  it('retries with the same completion ID after an ambiguous failure', async () => {
+    vi.mocked(saveCbmSession)
+      .mockRejectedValueOnce(new Error('network timeout'))
+      .mockResolvedValueOnce({ id: 'saved-3', completionId: 'completion-stable' } as any);
+
+    render(<InterpretationLensWizard onClose={vi.fn()} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /save session/i }));
+    });
+    await waitFor(() => expect(saveCbmSession).toHaveBeenCalledTimes(1));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /save session/i }));
+    });
+
+    await waitFor(() => expect(saveCbmSession).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(saveCbmSession).mock.calls[0][2]).toBe('completion-stable');
+    expect(vi.mocked(saveCbmSession).mock.calls[1][2]).toBe('completion-stable');
+  });
+
+  it('reports a confirmed failure for a non-network error', async () => {
+    vi.mocked(saveCbmSession).mockRejectedValue(new Error('database constraint violated'));
+
+    render(<InterpretationLensWizard onClose={vi.fn()} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /save session/i }));
+    });
+
+    await waitFor(() => expect(
+      screen.getAllByRole('status').some(el => el.textContent?.includes("We couldn't save your session")),
+    ).toBe(true));
+  });
 });
