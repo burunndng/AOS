@@ -9,6 +9,7 @@ import ExtendedOnboarding from '../shared/ExtendedOnboarding';
 // Lazy load heavy components
 const AQALQuadrantsVisualization = lazy(() => import('../visualizations/AQALQuadrantsVisualization.tsx').then(module => ({ default: module.AQALQuadrantsVisualization })));
 const IntegralMapPDF = lazy(() => import('../shared/IntegralMapPDF.tsx'));
+const FirstSessionJourney = lazy(() => import('../../features/first-session/FirstSessionJourney'));
 
 interface DashboardTabProps {
   openGuidedPracticeGenerator: () => void;
@@ -43,9 +44,13 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
 
           {/* Subtitle with better spacing and hierarchy */}
           <p className="text-lg text-slate-300 mt-6 max-w-2xl mx-auto leading-relaxed font-light">
-            Your operating system for conscious development. Choose from evidence-based practices, or generate a custom journey tailored to your goals.
+            Begin with a situation from everyday life, then explore the frameworks behind the practice.
           </p>
         </header>
+
+        <Suspense fallback={<LoadingFallback text="Opening your starting point…" />}>
+          <FirstSessionJourney onBrowse={() => setActiveTab('browse')} />
+        </Suspense>
 
         {/* Central icon with subtle glow */}
         <button
@@ -78,7 +83,7 @@ export default function DashboardTab({ openGuidedPracticeGenerator, setActiveTab
             {/* Subtle shine effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
             <FlowerOfLifeIcon size={18} />
-            <span>Generate Custom Practice</span>
+            <span>Generate Custom Practice (AI)</span>
           </button>
 
           {/* Secondary action button — ghost style */}

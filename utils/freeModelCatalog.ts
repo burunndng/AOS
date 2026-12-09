@@ -18,7 +18,7 @@
 
 import { FREE_MODEL_FALLBACK_CHAIN, OPENROUTER_FREE } from '../config/modelConfig';
 
-const SESSION_KEY = 'aos:free-model-chain:v1';
+const SESSION_KEY = 'aos:free-model-chain:v2';
 const CATALOG_URL = '/api/openrouter-models';
 /**
  * Max age of a cached list. A brand-new tab session always re-fetches;
@@ -121,13 +121,15 @@ export function getFreeModelChain(): Promise<string[]> {
   }
   if (!inflight) {
     inflight = fetchLiveChain()
-      .catch((err) => {
-        console.warn('[FreeModelCatalog] Live fetch failed, using static fallback chain:', err);
-        return [...FREE_MODEL_FALLBACK_CHAIN];
+      .catch(() => {
+        console.warn('[FreeModelCatalog] Live catalog unavailable');
+        return [];
       })
       .then((chain) => {
-        memoryChain = chain;
-        writeSessionCache(chain);
+        if (chain.length) {
+          memoryChain = chain;
+          writeSessionCache(chain);
+        }
         console.log(`[FreeModelCatalog] Session chain ready (${chain.length} models). Primary: ${chain[0]}`);
         return chain;
       })
@@ -158,7 +160,7 @@ export function getCachedFreeChain(): string[] {
  */
 export async function nextFreeModel(): Promise<string> {
   const chain = await getFreeModelChain();
-  const model = chain[cursor % chain.length];
+  const model = chain.length ? chain[cursor % chain.length] : OPENROUTER_FREE;
   cursor += 1;
   return model;
 }

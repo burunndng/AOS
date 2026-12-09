@@ -51,7 +51,7 @@ Each module is a different room in the same temple — tonally and visually dist
 | **3D** | Three.js + React Three Fiber, Pixi.js |
 | **Database** | Supabase (Postgres, Auth, Realtime) |
 | **Mobile** | Capacitor 8 (Android) |
-| **AI** | Server-side `/api/openrouter-proxy` (OpenRouter free tier + Zen gateway fallback chain); primary model DeepSeek V4.1 Flash; canonical config `config/modelConfig.ts` |
+| **AI** | Server-side `/api/openrouter-proxy`; chat defaults to `openrouter/free` with verified free-model fallback; canonical config `config/modelConfig.ts` |
 | **State/Persistence** | `localforage`, Zod schemas |
 | **Testing** | Vitest + React Testing Library |
 | **Linting** | ESLint (typescript-eslint) |
