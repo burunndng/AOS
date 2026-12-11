@@ -561,8 +561,37 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
 
     const exercise = draft.exercise ?? FALLBACK_EXERCISE;
     const feedback = draft.feedback ?? FALLBACK_FEEDBACK;
+    const historyEntry: InteroceptionHistoryEntry = {
+      id: draft.sessionId,
+      date: new Date().toISOString(),
+      sessionNumber: draft.sessionNumber,
+      difficulty: draft.difficulty,
+      exercise,
+      regionReports: draft.regionReports,
+      feedback,
+      granularityScore: feedback.granularityScore,
+      prePracticeArousal: draft.prePracticeArousal,
+      microHabitCommitment: draft.microHabitCommitment,
+    };
 
+    let sessionSaved = false;
     try {
+      const saveResult = await wizardSessionService.saveSession({
+        session_id: draft.sessionId,
+        user_id: userId || 'anonymous',
+        type: 'Interoception',
+        content: historyEntry,
+      });
+      if (saveResult.ok === false) {
+        setError(saveResult.message);
+        return;
+      }
+      sessionSaved = true;
+
+      const newHistory = [...sessionHistory.filter((entry) => entry.id !== draft.sessionId), historyEntry];
+      setSessionHistory(newHistory);
+      writeHistory(newHistory);
+
       const insightFields = await generateInteroceptionInsight(
         exercise,
         feedback,
@@ -585,42 +614,32 @@ const InteroceptionWizard: React.FC<InteroceptionWizardProps> = ({ isOpen, onClo
       setIntegratedInsights([insight, ...integratedInsights]);
 
       // Persist session to history
-      const historyEntry: InteroceptionHistoryEntry = {
-        id: draft.sessionId,
-        date: new Date().toISOString(),
-        sessionNumber: draft.sessionNumber,
-        difficulty: draft.difficulty,
-        exercise,
-        regionReports: draft.regionReports,
-        feedback,
-        granularityScore: feedback.granularityScore,
-        prePracticeArousal: draft.prePracticeArousal,
-        microHabitCommitment: draft.microHabitCommitment,
-        linkedInsightId: insight.id,
-      };
-
-      const newHistory = [...sessionHistory, historyEntry];
-      setSessionHistory(newHistory);
-      writeHistory(newHistory);
-
-      // Persist the completed session before advancing. The local-first service
-      // keeps the session durable even when cloud sync is unavailable.
-      const saveResult = await wizardSessionService.saveSession({
+      const linkedHistoryEntry = { ...historyEntry, linkedInsightId: insight.id };
+      const insightSaveResult = await wizardSessionService.saveSession({
         session_id: draft.sessionId,
         user_id: userId || 'anonymous',
         type: 'Interoception',
-        content: historyEntry,
+        content: linkedHistoryEntry,
       });
-      if (saveResult.ok === false) {
-        setError(saveResult.message);
+      if (insightSaveResult.ok === false) {
+        setError(`Your session was saved, but its insight could not be linked. ${insightSaveResult.message}`);
         return;
       }
 
+      const completedHistory = newHistory.map((entry) => entry.id === draft.sessionId ? linkedHistoryEntry : entry);
+      setSessionHistory(completedHistory);
+      writeHistory(completedHistory);
+
+      updateDraft({ linkedInsightId: insight.id });
       updateDraft({ step: 5 });
     } catch (err) {
       console.error('[InteroceptionWizard] Insight generation failed:', err);
-      setError('Insight generation failed. Your session data has been preserved.');
-      updateDraft({ step: 5 });
+      if (sessionSaved) {
+        setError('Your session was saved, but insight generation failed. You can close this screen and keep your session.');
+        updateDraft({ step: 5 });
+      } else {
+        setError('Your session could not be saved. Your draft is still here; please try again.');
+      }
     } finally {
       setIsLoading(false);
     }

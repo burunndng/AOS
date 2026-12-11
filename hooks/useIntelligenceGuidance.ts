@@ -40,6 +40,7 @@ export function useIntelligenceGuidance(
   });
 
   const requestSeqRef = useRef(0);
+  const previousUserIdRef = useRef(userId);
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
@@ -98,12 +99,25 @@ export function useIntelligenceGuidance(
   }, []);
 
   // Auto-fire after render when the dimensions that invalidate the cache change.
-  const insightCount = integratedInsights.length;
-  const stackLength = practiceStack.length;
+  const contextFingerprint = JSON.stringify({
+    userProfile,
+    practiceStack,
+    practiceNotes,
+    integratedInsights,
+    completedToday,
+  });
   useEffect(() => {
+    requestSeqRef.current += 1;
+    setIsGuidanceLoading(false);
+    setIsRefreshing(false);
+    if (previousUserIdRef.current !== userId) {
+      previousUserIdRef.current = userId;
+      setIntelligentGuidance(null);
+      setGuidanceError(null);
+    }
     debouncedRef.current?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [insightCount, stackLength, userId]);
+  }, [contextFingerprint, userId]);
 
   return {
     intelligentGuidance,

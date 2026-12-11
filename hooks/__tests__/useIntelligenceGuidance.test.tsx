@@ -62,4 +62,21 @@ describe('useIntelligenceGuidance', () => {
     expect(result.current.guidanceError).toBe('proxy down');
     expect(result.current.isGuidanceLoading).toBe(false);
   });
+
+  it('clears prior guidance and ignores an in-flight result after an account switch', async () => {
+    let resolveRequest: (value: any) => void = () => {};
+    (getIntelligentGuidance as any).mockImplementation(() => new Promise((resolve) => {
+      resolveRequest = resolve;
+    }));
+    const { result, rerender } = renderHook(
+      ({ userId }) => useIntelligenceGuidance(userId, {}, [], {}, [], {}),
+      { initialProps: { userId: 'user-1' } }
+    );
+
+    act(() => { void result.current.refresh(); });
+    rerender({ userId: 'user-2' });
+    await act(async () => { resolveRequest({ synthesis: 'user 1 data' }); });
+
+    expect(result.current.intelligentGuidance).toBeNull();
+  });
 });
