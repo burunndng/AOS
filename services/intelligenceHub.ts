@@ -108,8 +108,8 @@ interface CachedGuidanceData {
 /**
  * Get cached guidance from Supabase with metadata
  */
-async function getCachedGuidance(userId: string, context: IntelligenceContext): Promise<CachedGuidanceData | null> {
-  const contextHash = hashContext(context);
+async function getCachedGuidance(userId: string, context: IntelligenceContext, userProfile?: UserProfile): Promise<CachedGuidanceData | null> {
+  const contextHash = hashContext(context, userProfile);
   let cached: { guidance: IntelligentGuidance; updatedAt: string } | null = null;
 
   try {
@@ -147,7 +147,7 @@ async function getCachedGuidance(userId: string, context: IntelligenceContext): 
  * match a Supabase auth.uid(); skip the cloud write to avoid the RLS denial
  * that previously surfaced as "Failed to cache guidance" on every page load.
  */
-async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance, insightCount: number): Promise<void> {
+async function cacheGuidance(userId: string, context: IntelligenceContext, guidance: IntelligentGuidance, insightCount: number, userProfile?: UserProfile): Promise<void> {
   // Quick UUID shape check: a real Supabase auth user id is a UUID; local
   // anonymous ids are not. Supabase auth.uid() returns a uuid.
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
@@ -156,7 +156,7 @@ async function cacheGuidance(userId: string, context: IntelligenceContext, guida
     }
     return;
   }
-  const contextHash = hashContext(context);
+  const contextHash = hashContext(context, userProfile);
   try {
     // Attach insight count for incremental update detection (avoid mutating original object)
     const dataToCache = { ...guidance, _insightCountAtGeneration: insightCount };
@@ -175,7 +175,8 @@ export async function getIntelligentGuidance(
   context: IntelligenceContext,
   userProfile?: UserProfile
 ): Promise<IntelligentGuidance> {
-  const cacheKey = hashContext(context);
+  const contextHash = hashContext(context, userProfile);
+  const cacheKey = `${userId}:${contextHash}`;
 
   // Check for pending identical request
   if (pendingRequests.has(cacheKey)) {
@@ -184,7 +185,7 @@ export async function getIntelligentGuidance(
   }
 
   // Check cache first
-  const cachedData = await getCachedGuidance(userId, context);
+  const cachedData = await getCachedGuidance(userId, context, userProfile);
   if (cachedData) {
     const currentInsightCount = (context.integratedInsights || []).length;
     const newInsightsSinceCache = currentInsightCount - cachedData.insightCountAtGeneration;
@@ -250,7 +251,7 @@ async function generateGuidanceInternal(
   if ((context.integratedInsights || []).length === 0 && (context.wizardSessions || []).length === 0) {
     console.log('[IntelligenceHub] No insights or sessions yet — returning local onboarding guidance (no AI call)');
     const onboardingGuidance = buildOnboardingGuidance();
-    await cacheGuidance(userId, context, onboardingGuidance, 0);
+    await cacheGuidance(userId, context, onboardingGuidance, 0, userProfile);
     return onboardingGuidance;
   }
 
@@ -260,7 +261,7 @@ async function generateGuidanceInternal(
   const insightCount = (context.integratedInsights || []).length;
 
   // Cache the result with metadata
-  await cacheGuidance(userId, context, guidance, insightCount);
+  await cacheGuidance(userId, context, guidance, insightCount, userProfile);
 
   return guidance;
 }

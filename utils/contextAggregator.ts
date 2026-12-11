@@ -463,23 +463,17 @@ export async function buildUserProfile(
 /**
  * Generate a hash of the context for cache invalidation
  */
-export function hashContext(context: IntelligenceContext): string {
-  const key = JSON.stringify({
-    stackLength: context.currentPracticeStack.length,
-    stackIds: context.currentPracticeStack.map((p) => p.id).sort(),
-    insightsCount: context.integratedInsights.length,
-    pendingPatternsCount: context.pendingPatterns.length,
-    wizardSessionsCount: context.wizardSessions.length,
-    lastWizardDate: context.wizardSessions[0]?.date || '',
-  });
+export function hashContext(context: IntelligenceContext, userProfile?: UserProfile): string {
+  const key = JSON.stringify({ context, userProfile });
 
-  // Simple hash function
-  let hash = 0;
+  // Two independent 32-bit hashes reduce accidental cache-key collisions.
+  let first = 0x811c9dc5;
+  let second = 0x9e3779b9;
   for (let i = 0; i < key.length; i++) {
     const char = key.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash; // Convert to 32bit integer
+    first = Math.imul(first ^ char, 0x01000193);
+    second = Math.imul(second ^ char, 0x85ebca6b);
   }
 
-  return Math.abs(hash).toString(36);
+  return `${(first >>> 0).toString(36)}${(second >>> 0).toString(36)}`;
 }
